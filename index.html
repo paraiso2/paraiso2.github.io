@@ -20,7 +20,9 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0f172a; overflow:
 /* Nov 28, 2026: keep the dashboard out from under the iPhone clock/battery bar and the home bar (installed app).
    The dashboard runs in Google's frame, which can't see these phone edges itself. 0 on Android and computers. */
 iframe { position: fixed; top: env(safe-area-inset-top, 0px); bottom: env(safe-area-inset-bottom, 0px); left: env(safe-area-inset-left, 0px); right: env(safe-area-inset-right, 0px);
-  width: auto; height: auto; border: 0; display: block; }
+  /* An iframe does not stretch between top/bottom/left/right (width/height auto = tiny 300x150 default), so size it explicitly */
+  width: calc(100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
+  height: calc(100% - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px)); border: 0; display: block; }
 /* "No connection" screen (same look as offline.html), shown over the dashboard when the connection drops */
 #mpOff { display: none; position: fixed; inset: 0; z-index: 9; background: linear-gradient(180deg,#1e293b,#0f172a); color: #e2e8f0;
   font: 16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; text-align: center; padding: 40px 24px; box-sizing: border-box; }
