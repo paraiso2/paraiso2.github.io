@@ -20,10 +20,11 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0f172a; overflow:
 /* Nov 28, 2026: keep the dashboard out from under the iPhone clock/battery bar (installed app). The home bar is NOT handled here -
    the dashboard's own tab bar already pads for it; lifting the frame too doubled the gap.
    The dashboard runs in Google's frame, which can't see these phone edges itself. 0 on Android and computers. */
-iframe { position: fixed; top: env(safe-area-inset-top, 0px); bottom: 0; left: env(safe-area-inset-left, 0px); right: env(safe-area-inset-right, 0px);
-  /* An iframe does not stretch between top/bottom/left/right (width/height auto = tiny 300x150 default), so size it explicitly */
-  width: calc(100% - env(safe-area-inset-left, 0px) - env(safe-area-inset-right, 0px));
-  height: calc(100% - env(safe-area-inset-top, 0px)); border: 0; display: block; }
+/* Nov 28, 2026: the frame sits in #mpBox, pinned to the real screen edges (a box stretches between top and bottom; an iframe
+   does not, and iPhone "100%" heights can come up short in the installed app, leaving an empty strip under the tab bar).
+   Top clears the iPhone clock bar; bottom goes to the very edge (the dashboard's tab bar handles the home bar). */
+#mpBox { position: fixed; top: env(safe-area-inset-top, 0px); bottom: 0; left: env(safe-area-inset-left, 0px); right: env(safe-area-inset-right, 0px); }
+#mpBox iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; display: block; }
 /* "No connection" screen (same look as offline.html), shown over the dashboard when the connection drops */
 #mpOff { display: none; position: fixed; inset: 0; z-index: 9; background: linear-gradient(180deg,#1e293b,#0f172a); color: #e2e8f0;
   font: 16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; text-align: center; padding: 40px 24px; box-sizing: border-box; }
@@ -35,11 +36,11 @@ iframe { position: fixed; top: env(safe-area-inset-top, 0px); bottom: 0; left: e
 </style>
 </head>
 <body>
-<iframe id="mpFrame"
+<div id="mpBox"><iframe id="mpFrame"
 src="https://script.google.com/macros/s/AKfycby_J_LoIlEipfRHj1Gcq2OFgjLhZLZg3b-wUCPukDhOA_hLUPUNntW1WHeYYO0GMocpOw/exec"
 title="Mi Paraiso"
 allow="geolocation; clipboard-write; fullscreen"
-referrerpolicy="no-referrer"></iframe>
+referrerpolicy="no-referrer"></iframe></div>
 <div id="mpOff" role="alert">
   <img src="icon-192.png" alt="">
   <h1>No connection · Sin conexión</h1>
