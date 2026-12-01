@@ -41,7 +41,7 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0f172a; overflow:
 <body>
 <div id="mpEdge"></div>
 <div id="mpBox"><iframe id="mpFrame"
-src="https://script.google.com/macros/s/AKfycby_J_LoIlEipfRHj1Gcq2OFgjLhZLZg3b-wUCPukDhOA_hLUPUNntW1WHeYYO0GMocpOw/exec"
+src="app.html"
 title="Mi Paraiso"
 allow="geolocation; clipboard-write; fullscreen"
 referrerpolicy="no-referrer"></iframe></div>
@@ -131,7 +131,7 @@ referrerpolicy="no-referrer"></iframe></div>
 
   window.addEventListener('message', function (e) {
     var d = e.data;
-    if (!d || typeof d !== 'object' || !d.mp || !/\.googleusercontent\.com$/.test(e.origin)) return;
+    if (!d || typeof d !== 'object' || !d.mp || !(/\.googleusercontent\.com$/.test(e.origin) || e.origin === location.origin)) return;
     if (d.mp === 'hello') {
       MP.src = e.source; if (d.cfg) MP.cfg = d.cfg;
       send({ mp: 'wrapper', pushOn: pushOn(), chat: MP.chat }); MP.chat = null;
@@ -162,6 +162,29 @@ referrerpolicy="no-referrer"></iframe></div>
       });
     }
   });
+})();
+</script>
+<script>
+/* SIGN-IN CARRY-OVER (Dec 1, 2026): the dashboard used to run on Google's site, where this device saved its sign-in and
+   settings. Once per device, a tiny hidden Google page (?handoff=1) sends them here; they are copied in (the old site's
+   values win, e.g. its device ID), and the dashboard reopens signed in. */
+(function () {
+  try { if (localStorage.getItem('mpHandoff') === 'done' || localStorage.getItem('mzToken')) return; } catch (e) { return; }
+  var f = document.createElement('iframe'); f.style.display = 'none'; f.setAttribute('aria-hidden', 'true');
+  f.src = 'https://script.google.com/macros/s/AKfycby_J_LoIlEipfRHj1Gcq2OFgjLhZLZg3b-wUCPukDhOA_hLUPUNntW1WHeYYO0GMocpOw/exec?handoff=1';
+  var t = setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 30000); // no answer: try again next open
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!d || d.mp !== 'handoff' || !/\.googleusercontent\.com$/.test(e.origin)) return;
+    clearTimeout(t); if (f.parentNode) f.parentNode.removeChild(f);
+    var n = 0;
+    try {
+      Object.keys(d.ls || {}).forEach(function (k) { if (localStorage.getItem(k) !== d.ls[k]) { localStorage.setItem(k, d.ls[k]); n++; } }); // the old site's copy wins (it is the device's real sign-in)
+      localStorage.setItem('mpHandoff', 'done');
+    } catch (x) {}
+    if (n) { var fr = document.getElementById('mpFrame'); if (fr) fr.src = fr.src; } // reopen signed in
+  });
+  (document.body || document.documentElement).appendChild(f);
 })();
 </script>
 </body>
