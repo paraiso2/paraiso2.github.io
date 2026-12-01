@@ -11117,6 +11117,7 @@ function cfgApply_(lay, collapse) {
     if (i.locked) return;
     var v = lay[i.key], off = v === 'hidden' || v === 'hide';
     if (i.key === 'testSwitch' && test) off = false; // never strand Test mode without its switch
+    if (dev === 'phone' && (i.grp || 'sections') === 'sections') off = false; // Dec 1, 2026: Sections shown is computer-only now, so nothing stays hidden on phones
     if (i.grp === 'buttons' && !i.admin && !cfgIsAdmin_()) off = false; // Dec 1, 2026: everyday users can't reach Buttons & guides any more, so nothing stays hidden
     if (i.dk && typeof dkOn_ === 'function' && dkOn_()) off = false; // computer postcards: the card shows inside its page (p_desk)
     if (b.classList.contains('cfg-h-' + i.key) !== off) b.classList.toggle('cfg-h-' + i.key, off);
