@@ -14618,6 +14618,8 @@ Oculta cualquier línea que no necesites; Mostrar todo en su sección las regres
 • Palapa events: Flip Night every Monday and Thursday, 5–6 PM, for everyone (all the rules on the Events tab), and Charcoal Grill Nights.
 • "Meet your miracle workers!!!" staff cards (tap a picture for their bio).
 
+• Menus look like the printed cards: photos of the snacks and dishes, two columns on computers, and both names on menus printed in both languages (like Snacks / Botanas). Editors' 🖨️ Generate flyer prints the same look on one page.
+
 Prices are in pesos. La Palapa is cashless, with tabs tied to your unit.`,
           `• Menús de Desayuno, Comida, Cena, Botanas y Bebidas, con selector English/Español. Se abre en el menú que se sirve ahora, o en el siguiente.
 • NUEVO: Cena de martes a sábado, 4:30–6:30 PM: nachos, guacamole, tabla de quesos, taco de camarón, tostadas de atún y de camarón, salmón, hamburguesas y arrachera (hasta seis platillos por noche de Manuel, servicio en barra, sin servicio para llevar).
@@ -14625,6 +14627,8 @@ Prices are in pesos. La Palapa is cashless, with tabs tied to your unit.`,
 • NUEVO en Bebidas: vinos Monte Xanic, Whispering Angel Rosado, espumoso brut, Mimosa, Aperol Spritz, dos mezcales y Tequila 7 Leguas.
 • Eventos de la Palapa: Flip Night todos los lunes y jueves, 5–6 PM, para todos (todas las reglas en la pestaña Eventos), y Noches de asador de carbón.
 • Tarjetas "Conoce a quienes hacen milagros!!!" (toca una foto para su biografía).
+
+• Los menús se ven como las tarjetas impresas: fotos de las botanas y platillos, dos columnas en computadora, y ambos nombres en los menús impresos en dos idiomas (como Snacks / Botanas). 🖨️ Crear volante (editores) imprime el mismo estilo en una página.
 
 Los precios están en pesos. La Palapa no maneja efectivo; las cuentas van a tu unidad.`] },
     { i: '💵', t: ['Tipping Guide', 'Guía de propinas'], go: 'tip',
@@ -21116,6 +21120,7 @@ function funEatSecHtml_() {
 
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Cabin+Sketch:wght@700&text=LaPlLAP%20&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap'); /* menu titles (Dec 1, 2026 menu redesign) */
 /* ============ La Palapa / La Palapa (Nov 29, 2026) - menus, hours, events, staff of the Paraiso II pool bar ============
    Button for everyone (desktop nav after Fun Places/Cruise, phone .tb-row-m, app tile, computer postcard), but only admin
    (incl. Standard view) + Office could get in until Nov 29, 2026; now EVERYONE gets in (PAL_PUBLIC in palapa.gs, palOk_).
@@ -21179,6 +21184,33 @@ function funEatSecHtml_() {
 .pal-it.sm{padding:6px 12px}
 .pal-it .ds{font-size:.9rem;line-height:1.35;margin-top:3px;color:var(--text-main);opacity:.92}
 .pal-new{background:#dc2626;color:#fff;font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:999px}
+/* Dec 1, 2026 menu redesign (user-approved mockup): each menu is a warm "paper" card like the printed La Palapa menus - script title,
+   gold hours ribbon, green section bars, item cards with the item's photo (cut from the printed menu, PAL_IMG_ items/), dotted leader,
+   the other language's name in small italics when the menu was printed in both languages on one card (menu.both).
+   Paper stays cream in dark mode too (like a real menu); all text dark blue / brown, never black or gray-on-dark. */
+.pal-sheet{position:relative;border-radius:16px;padding:14px 16px 10px;margin-top:4px;color:#0c2d6b;border:1px solid #ecd9ae;box-shadow:0 4px 18px rgba(0,0,0,.25);
+  background:radial-gradient(circle at 100% 0,rgba(201,147,43,.18),transparent 40%),radial-gradient(circle at 0 100%,rgba(122,155,61,.16),transparent 40%),linear-gradient(180deg,#fffaf0,#fdf3dc)}
+.pal-mh{text-align:center;position:relative;margin-bottom:4px}
+.pal-mt{font-family:'Dancing Script',Georgia,serif;font-weight:700;font-size:2.9rem;line-height:1.05;color:#7a4a1e}
+.pal-rib{display:inline-block;margin-top:4px;background:linear-gradient(90deg,#8a5a24,#b7782f,#8a5a24);color:#fff;font-weight:800;font-size:.95rem;padding:5px 16px;border-radius:999px;letter-spacing:.3px}
+.pal-stk{position:absolute;right:0;top:4px;background:#dc2626;color:#fff;font-weight:900;font-size:.78rem;padding:5px 10px;border-radius:999px;transform:rotate(8deg);box-shadow:0 2px 6px rgba(220,38,38,.4)}
+.pal-sheet .pal-sh{margin:14px 0 8px;padding:6px 14px;border:0;border-radius:999px 4px 4px 999px;background:linear-gradient(90deg,#4d5f24,#6f8a33 70%,#86a240);color:#fff}
+.pal-sheet .pal-sh .t{letter-spacing:1.5px;font-size:1.02rem}
+.pal-sheet .pal-sh .n{color:#fff;font-weight:700}
+.pal-sheet .pal-two{color:#7a4a1e}
+.pal-sheet .pal-it{display:flex;gap:10px;align-items:center;background:rgba(255,255,255,.78);border:1px solid #ecd9ae;border-radius:12px;padding:7px 11px;color:#0c2d6b}
+.pal-sheet .pal-it.ph{padding-left:6px}
+.pal-it .pim{width:3.9em;height:3.9em;object-fit:cover;border-radius:9px;flex:none;box-shadow:0 1px 4px rgba(122,74,30,.25);background:#f5e6c4}
+.pal-it .itx{flex:1;min-width:0}
+.pal-sheet .pal-it .nm{color:#0c2d6b;flex:0 1 auto;font-family:Georgia,'Times New Roman',serif;font-size:1.05rem}
+.pal-sheet .pal-it .alt,.pal-sheet .pal-it .ds{font-family:Georgia,'Times New Roman',serif}
+.pal-it .dt{flex:1;min-width:10px;border-bottom:2px dotted #c9a86a;transform:translateY(-4px)}
+.pal-sheet .pal-it .pr{color:#8a4b12}
+.pal-it .alt{font-style:italic;font-size:.85rem;color:#7a4a1e}
+.pal-sheet .pal-it .ds{color:#1e3a8a;opacity:1}
+.pal-sheet .pal-pz{text-align:center;font-weight:700;font-size:.85rem;color:#7a4a1e;margin:12px 0 2px}
+@media(max-width:600px){.pal-sheet{padding:10px 8px 8px;border-radius:12px}.pal-mt{font-size:2.4rem}.pal-stk{right:-2px;font-size:.7rem}.pal-rib{font-size:.88rem;padding:4px 12px}
+  .pal-it .pim{width:3.4em;height:3.4em}.pal-sheet .pal-it{gap:8px;padding:6px 9px}}
 .pal-hid{background:#475569;color:#fff;font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:999px}
 .pal-two{display:flex;justify-content:flex-end;gap:18px;font-size:.78rem;font-weight:800;color:#b45309;margin:-2px 4px 2px}
 [data-theme="dark"] .pal-two{color:#fcd34d}
@@ -21394,7 +21426,10 @@ function palMenuHtml_(m) {
     L('Collapse all', 'Cerrar todo') + '</button>' + (PAL_.can && !PAL_.edit && typeof palFlyOpen_ === 'function' ? '<button type="button" class="pal-b" data-a="flyer">🖨️ ' + L('Generate flyer', 'Crear volante') + '</button>' : '') +
     '<span class="sp"></span>' + (ph ? '<a class="pal-b" href="https://drive.google.com/file/d/' + encodeURIComponent(ph) + '/view" target="_blank" rel="noopener">' + palML_('View original menu', 'Ver menú original') + ' ›</a>' : '') + '</div>';
   else if (!PAL_.edit && !note) h += '<div class="pal-note big">' + palML_('Menu coming soon', 'Menú próximamente') + '</div>';
-  h += '<div class="' + (PAL_.edit ? 'pal-ed' : '') + '">';
+  var allNew = palAllNew_(m), when = [palWdTxt_(m.wd, PAL_.lang, true) || palML_('Every day', 'Todos los días'), m.from && m.to ? palTm_(m.from) + ' – ' + palTm_(m.to) : ''].filter(String).join(' · ');
+  h += '<div class="' + (PAL_.edit ? 'pal-ed' : 'pal-sheet') + '">';
+  if (!PAL_.edit && secs.length) h += '<div class="pal-mh"><div class="pal-mt">' + E(palT_(m)) + '</div>' + (palHot_(m) || allNew ? '<span class="pal-stk">' + palML_('NEW MENU!', '¡MENÚ NUEVO!') + '</span>' : '') +
+    (when ? '<div class="pal-rib">' + E(when) + '</div>' : '') + '</div>';
   secs.forEach(function (s, si) {
     var items = d.items.filter(function (it) { return it.sec === s.id && (PAL_.edit || !it.hide); }), shut = !!PAL_.shut[s.id];
     if (PAL_.edit) h += palSecEdHtml_(s, si, secs.length, items.length);
@@ -21403,19 +21438,34 @@ function palMenuHtml_(m) {
     if (shut) return;
     if (s.two && !PAL_.edit) h += '<div class="pal-two"><span>' + palML_('Bottle', 'Botella') + '</span><span>' + palML_('Glass', 'Copa') + '</span></div>';
     var sm = !items.some(function (it) { return palT_(it, 'd'); }); // drinks-style sections: slimmer rows
-    h += '<div class="pal-items">' + items.map(function (it) { return PAL_.edit ? palItEdHtml_(it, s) : palItHtml_(it, s, sm); }).join('') + '</div>';
+    h += '<div class="pal-items">' + items.map(function (it) { return PAL_.edit ? palItEdHtml_(it, s) : palItHtml_(it, s, sm, m, allNew); }).join('') + '</div>';
     if (PAL_.edit) h += '<div class="pal-bar"><button type="button" class="pal-b" data-a="addIt" data-v="' + E(s.id) + '">+ ' + L('Add item', 'Agregar platillo') + '</button></div>';
   });
   if (PAL_.edit) h += '<div class="pal-bar"><button type="button" class="pal-b" data-a="addSec" data-v="' + E(m.id) + '">+ ' + L('Add section', 'Agregar sección') + '</button></div>';
+  if (secs.length && !PAL_.edit) h += '<p class="pal-pz">' + palML_('Prices in Mexican pesos · cashless, charged to your unit', 'Precios en pesos mexicanos · sin efectivo, se cargan a tu unidad') + '</p>';
   h += '</div>';
-  if (secs.length) h += '<p class="pal-note" style="text-align:center">' + palML_('Prices in Mexican pesos', 'Precios en pesos mexicanos') + '</p>';
+  if (secs.length && PAL_.edit) h += '<p class="pal-note" style="text-align:center">' + palML_('Prices in Mexican pesos', 'Precios en pesos mexicanos') + '</p>';
   return h;
 }
 function palPrice_(v) { return v === '' || v == null ? '' : '$' + (Number(v) % 1 ? Number(v).toFixed(2) : Number(v)); }
-function palItHtml_(it, s, sm) {
-  var E = escapeHtml_, ds = palT_(it, 'd');
-  return '<div class="pal-it' + (sm ? ' sm' : '') + '"><div class="r1"><span class="nm">' + E(palT_(it)) + '</span>' + (it.isNew ? '<span class="pal-new">' + palML_('NEW', 'NUEVO') + '</span>' : '') +
-    '<span class="pr">' + E(palPrice_(it.p)) + '</span>' + (s.two ? '<span class="pr">' + E(palPrice_(it.p2)) + '</span>' : '') + '</div>' + (ds ? '<div class="ds">' + E(ds) + '</div>' : '') + '</div>';
+// Dec 1, 2026 redesign helpers (also used by the flyer, p_palapa_flyer)
+function palPhotoUrl_(it) { var f = palD_() && palD_().page && palD_().page.photos ? palD_().page.photos[it.id] : ''; return f ? PAL_IMG_ + 'items/' + encodeURIComponent(f) : ''; }
+function palAltName_(it, m, lg) { // other language's name, only for menus printed in both languages on one card
+  if (!m || !m.both) return '';
+  var a = palT_(it, '', lg), o = palT_(it, '', (lg || PAL_.lang) === 'es' ? 'en' : 'es');
+  return o && o.toLowerCase() !== a.toLowerCase() ? o : '';
+}
+function palAllNew_(m) { // a whole new menu gets one NEW MENU! sticker instead of a NEW pill on every item
+  var d = palD_(), secs = d.sections.filter(function (s) { return s.menu === m.id; }).map(function (s) { return s.id; });
+  var its = d.items.filter(function (it) { return secs.indexOf(it.sec) >= 0 && !it.hide; });
+  return its.length > 0 && its.every(function (it) { return it.isNew; });
+}
+function palItHtml_(it, s, sm, m, allNew) {
+  var E = escapeHtml_, ds = palT_(it, 'd'), ph = palPhotoUrl_(it), alt = palAltName_(it, m);
+  return '<div class="pal-it' + (sm ? ' sm' : '') + (ph ? ' ph' : '') + '">' + (ph ? '<img class="pim" src="' + E(ph) + '" alt="" loading="lazy">' : '') + '<div class="itx"><div class="r1"><span class="nm">' + E(palT_(it)) + '</span>' +
+    (it.isNew && !allNew ? '<span class="pal-new">' + palML_('NEW', 'NUEVO') + '</span>' : '') + '<span class="dt"></span>' +
+    '<span class="pr">' + E(palPrice_(it.p)) + '</span>' + (s.two ? '<span class="pr">' + E(palPrice_(it.p2)) + '</span>' : '') + '</div>' +
+    (alt ? '<div class="alt">' + E(alt) + '</div>' : '') + (ds ? '<div class="ds">' + E(ds) + '</div>' : '') + '</div></div>';
 }
 /* ---------- edit mode ---------- */
 function palDirty_() { return PAL_.edit && JSON.stringify(PAL_.w) !== JSON.stringify(PAL_.d); }
@@ -21439,6 +21489,7 @@ function palHoursEdHtml_() {
       '<label>' + L('Closes', 'Cierra') + '<input class="pal-in" type="time" data-k="' + k + 'to" value="' + E(m.to) + '"></label>' +
       '<label>' + L('Starts on (leave empty if already serving)', 'Empieza el (vacío si ya se sirve)') + '<input class="pal-in" type="date" data-k="' + k + 'start" value="' + E(m.start) + '"></label>' +
       '<label>' + L('Spotlight as NEW until (empty = no spotlight)', 'Destacar como NUEVO hasta (vacío = no)') + '<input class="pal-in" type="date" data-k="' + k + 'hot" value="' + E(m.hot || '') + '"></label>' +
+      '<label class="chk"><input type="checkbox" data-k="' + k + 'both"' + (m.both ? ' checked' : '') + '>' + L('Printed in both languages on one card (show both names)', 'Impreso en ambos idiomas en una tarjeta (mostrar ambos nombres)') + '</label>' +
       '<div class="full"><b>' + L('Days served (none ticked = every day)', 'Días que se sirve (ninguno = todos)') + '</b>' + palWdEdHtml_(k, m.wd) + '</div>' +
       '<label>' + L('Note at the top of the menu (English)', 'Nota arriba del menú (inglés)') + '<textarea class="pal-in" rows="4" data-k="' + k + 'noteEn">' + E(m.noteEn || '') + '</textarea></label>' +
       '<label>' + L('Note at the top of the menu (Spanish)', 'Nota arriba del menú (español)') + '<textarea class="pal-in" rows="4" data-k="' + k + 'noteEs">' + E(m.noteEs || '') + '</textarea></label>' +
@@ -22308,6 +22359,29 @@ function palBioTr_(id, to) {
 .pfl-pg .ds{font-size:.84em;font-style:italic;line-height:1.3;color:#1e3a8a;margin-top:1px}
 .pfl-pg .ft{position:absolute;left:80px;right:80px;bottom:26px;text-align:center;font-family:Arial,Helvetica,sans-serif;font-size:13px;font-weight:700;color:#0c2d6b;border-top:2px solid #f59e0b;padding-top:7px}
 .pfl-pg.long .ft{position:static;margin:18px 80px 26px}
+/* Dec 1, 2026 redesign (user-approved mockup, matches the page): warm paper with a double gold border, script title, gold hours ribbon,
+   green section bars, item cards with photos (palPhotoUrl_) in 2 columns (3 if needed to fit), other-language name for menus printed in
+   both languages (palAltName_). Ink saver = white paper, outlines only. */
+.pfl-pg.color{background:radial-gradient(circle at 100% 0,rgba(201,147,43,.18),transparent 40%),radial-gradient(circle at 0 100%,rgba(122,155,61,.16),transparent 40%),linear-gradient(180deg,#fffaf0,#fdf3dc)}
+.pfl-pg .frm{position:absolute;inset:14px;border:4px double #c9932b;border-radius:10px;pointer-events:none}
+.pfl-pg.color .hd{background:transparent}
+.pfl-pg .sub .m.ds2{font-family:'Dancing Script',Georgia,serif;font-weight:700;font-size:50px;color:#7a4a1e}
+.pfl-pg .rib{display:inline-block;margin-top:4px;background:linear-gradient(90deg,#8a5a24,#b7782f,#8a5a24);color:#fff;font-family:Arial,Helvetica,sans-serif;font-weight:800;font-size:16px;padding:5px 18px;border-radius:999px}
+.pfl-pg.ink .rib{background:none;color:#7a4a1e;border:2px solid #b7782f}
+.pfl-pg.color .sh.gb{background:linear-gradient(90deg,#4d5f24,#6f8a33 70%,#86a240);border-radius:999px 3px 3px 999px;text-shadow:none;box-shadow:none;padding:5px 14px;font-size:1.05em}
+.pfl-pg .cd{display:flex;gap:9px;align-items:center;background:rgba(255,255,255,.8);border:1px solid #ecd9ae;border-radius:10px;padding:6px 9px;margin:0 0 7px}
+.pfl-pg.ink .cd{background:#fff;border-color:#d6c49a}
+.pfl-pg .cd img{width:3.7em;height:3.7em;object-fit:cover;border-radius:8px;flex:none}
+.pfl-pg .cd .tx{flex:1;min-width:0}
+.pfl-pg .cd .nm{color:#0c2d6b}
+.pfl-pg .cd .dot{border-bottom-color:#c9a86a}
+.pfl-pg .cd .pr{color:#8a4b12}
+.pfl-pg .cd .alt{font-size:.82em;font-style:italic;color:#7a4a1e}
+.pfl-pg .cd .ds{font-style:normal}
+.pfl-pg .bd.tight .cd{background:none;border:0;border-bottom:1px solid #ecd9ae;border-radius:0;padding:1px 2px;margin:0 0 2px}
+.pfl-pg .bd.tight .cd img{width:2.4em;height:2.4em}
+.pfl-pg .bd.tight .sh{margin:6px 0 3px}
+.pfl-pg .stk{position:absolute;right:70px;top:150px;background:#dc2626;color:#fff;font-family:Arial,Helvetica,sans-serif;font-weight:900;font-size:15px;padding:6px 12px;border-radius:999px;transform:rotate(8deg)}
 @media print{
   html,body{overflow:visible!important;height:auto!important;background:#fff!important}
   body>*:not(#pflOv){display:none!important}
@@ -22340,35 +22414,36 @@ function palFlyMenus_() { // menus that have something to print, each in English
   });
   return out;
 }
-function palFlyPage_(m, lg) {
+function palFlyPage_(m, lg) { // Dec 1, 2026 redesign - see the CSS note above
   var E = escapeHtml_, d = PAL_.d, T = function (en, es) { return lg === 'es' ? es : en; }, col = PFL_.look === 'color';
-  var h = '', now = palNow_();
-  var hrs = m.from && m.to ? palTm_(m.from) + ' – ' + palTm_(m.to) : '';
+  var h = '', now = palNow_(), other = lg === 'es' ? 'en' : 'es';
+  var hrs = [palWdTxt_(m.wd, lg, true) || T('Every day', 'Todos los días'), m.from && m.to ? palTm_(m.from) + ' – ' + palTm_(m.to) : ''].filter(String).join(' · ');
   if (!palStarted_(m, now)) hrs = T('Starting ', 'A partir del ') + palDay_(m.start, false, lg) + (hrs ? ' · ' + hrs : '');
-  var im = PFL_.img || {};
-  var Z = PFL_SIZES_[PFL_.size] || PFL_SIZES_.letter;
-  h += '<div class="pfl-pg ' + (col ? 'color' : 'ink') + '" id="pflPg" style="height:' + Z[1] + 'px;--pz:' + Z[2] + '">';
-  if (col) h += '<div class="side l" style="background-image:url(' + PAL_IMG_ + 'day-left.jpg?v=617)"></div><div class="side r" style="background-image:url(' + PAL_IMG_ + 'day-right.jpg?v=617)"></div>';
+  var im = PFL_.img || {}, Z = PFL_SIZES_[PFL_.size] || PFL_SIZES_.letter, allNew = palAllNew_(m);
+  var ttl = palT_(m, '', lg), t2 = m.both ? palT_(m, '', other) : '';
+  if (t2 && t2.toLowerCase() !== ttl.toLowerCase()) ttl += ' / ' + t2;
+  h += '<div class="pfl-pg ' + (col ? 'color' : 'ink') + '" id="pflPg" style="height:' + Z[1] + 'px;--pz:' + Z[2] + '"><div class="frm"></div>';
   // header copied from the printed menu cards: Paraiso II Costa Bonita logo left, hand-lettered LA PALAPA right (palapa_flyer_img.gs)
   h += '<div class="hd">' + (im.logo ? '<img class="lg" src="' + im.logo + '" alt="Paraiso II Costa Bonita Mazatlán">' : '<span></span>') +
     (im.title ? '<img class="tt" src="' + im.title + '" alt="LA PALAPA">' : '<span class="tx sk">LA PALAPA</span>') + '</div>' +
-    '<div class="sub"><div class="m sk">' + E(palT_(m, '', lg)) + '</div>' + (hrs ? '<div class="h">' + E(hrs) + '</div>' : '') + '</div>';
+    (palHot_(m) || allNew ? '<span class="stk">' + T('NEW MENU!', '¡MENÚ NUEVO!') + '</span>' : '') +
+    '<div class="sub"><div class="m ds2">' + E(ttl) + '</div>' + (hrs ? '<div class="rib">' + E(hrs) + '</div>' : '') + '</div>';
   h += '<div class="rule"></div><div class="bd" id="pflBd">';
-  var si = -1;
   d.sections.filter(function (s) { return s.menu === m.id; }).forEach(function (s) {
     var items = d.items.filter(function (it) { return it.sec === s.id && !it.hide; });
     if (!items.length) return;
-    si++;
-    h += '<div class="sec"><div class="sh" style="--g:' + palFlyBar_(si) + '">' + E(palT_(s, '', lg)) + '</div>' + (s.two ? '<div class="two"><span>' + T('Bottle', 'Botella') + '</span><span>' + T('Glass', 'Copa') + '</span></div>' : '');
+    var sn = palT_(s, '', lg), s2 = m.both ? palT_(s, '', other) : '';
+    if (s2 && s2.toLowerCase() !== sn.toLowerCase()) sn += ' · ' + s2;
+    h += '<div class="sec"><div class="sh gb">' + E(sn) + '</div>' + (s.two ? '<div class="two"><span>' + T('Bottle', 'Botella') + '</span><span>' + T('Glass', 'Copa') + '</span></div>' : '');
     items.forEach(function (it) {
-      var ds = palT_(it, 'd', lg);
-      h += '<div class="it' + (s.two ? ' two-p' : '') + '"><div class="r1"><span class="nm">' + E(palT_(it, '', lg)) + '</span>' + (it.isNew ? '<span class="nw">' + T('NEW', 'NUEVO') + '</span>' : '') +
-        '<span class="dot"></span><span class="pr">' + E(palPrice_(it.p)) + '</span>' + (s.two ? '<span class="pr">' + E(palPrice_(it.p2)) + '</span>' : '') + '</div>' + (ds ? '<div class="ds">' + E(ds) + '</div>' : '') + '</div>';
+      var ds = palT_(it, 'd', lg), ph = palPhotoUrl_(it), alt = palAltName_(it, m, lg);
+      h += '<div class="it cd' + (s.two ? ' two-p' : '') + '">' + (ph ? '<img src="' + E(ph) + '" alt="">' : '') + '<div class="tx"><div class="r1"><span class="nm">' + E(palT_(it, '', lg)) + '</span>' +
+        (it.isNew && !allNew ? '<span class="nw">' + T('NEW', 'NUEVO') + '</span>' : '') + '<span class="dot"></span><span class="pr">' + E(palPrice_(it.p)) + '</span>' +
+        (s.two ? '<span class="pr">' + E(palPrice_(it.p2)) + '</span>' : '') + '</div>' + (alt ? '<div class="alt">' + E(alt) + '</div>' : '') + (ds ? '<div class="ds">' + E(ds) + '</div>' : '') + '</div></div>';
     });
     h += '</div>';
   });
-  var svc = m.from && m.to ? T('Service from ', 'Servicio de ') + palTm_(m.from) + T(' until ', ' a ') + palTm_(m.to) + ' · ' : '';
-  return h + '</div><div class="ft">' + E(svc) + T('Prices in Mexican pesos', 'Precios en pesos mexicanos') + ' · La Palapa · Paraiso II</div></div>';
+  return h + '</div><div class="ft">' + T('Prices in Mexican pesos · cashless, charged to your unit', 'Precios en pesos mexicanos · sin efectivo, se cargan a tu unidad') + ' · La Palapa · Paraiso II</div></div>';
 }
 function palFlyHtml_() {
   var E = escapeHtml_, L = L_, list = palFlyMenus_(), lgN = function (lg) { return lg === 'es' ? 'Español' : 'English'; };
@@ -22396,10 +22471,13 @@ function palFlyFit_() { // shrink the menu text until it fits one page, then sca
   if (!pg || !bd || !wr) return;
   pg.classList.remove('long');
   var room = function () { var ft = pg.querySelector('.ft'); return ft.offsetTop - 10 - bd.offsetTop; }, fits = function () { return bd.offsetHeight <= room(); };
-  var tries = [[1, 0.8], [2, 0.72], [3, 0.62]], ok = false; // 1 = the printed cards' rows: name ... price | description
+  // Dec 1, 2026: item cards in 2 columns (like the printed snack card), then 3, then compact rows (long menus like Drinks);
+  // a short menu grows its text to fill the page instead of leaving it half empty.
+  var tries = [[2, 0.72, 0], [3, 0.62, 0], [3, 0.5, 1]], ok = false;
   for (var i = 0; i < tries.length && !ok; i++) {
-    var fs = 1; bd.classList.toggle('one', tries[i][0] === 1); bd.style.columnCount = tries[i][0]; bd.style.columnGap = tries[i][0] === 3 ? '22px' : '34px'; bd.style.setProperty('--fs', fs);
+    var fs = 1; bd.classList.toggle('tight', !!tries[i][2]); bd.style.columnCount = tries[i][0]; bd.style.columnGap = tries[i][0] === 3 ? '18px' : '30px'; bd.style.setProperty('--fs', fs);
     while (!(ok = fits()) && fs > tries[i][1] + 0.001) { fs = Math.round((fs - 0.04) * 100) / 100; bd.style.setProperty('--fs', fs); }
+    if (ok && i === 0) { while (fs < 1.35) { bd.style.setProperty('--fs', fs + 0.05); if (!fits()) break; fs = Math.round((fs + 0.05) * 100) / 100; } bd.style.setProperty('--fs', fs); }
   }
   if (!ok) pg.classList.add('long'); // still too long: runs onto more pages
   var Z = PFL_SIZES_[PFL_.size] || PFL_SIZES_.letter, ps = document.getElementById('pflPage');
