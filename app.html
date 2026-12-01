@@ -4457,7 +4457,7 @@ function renderNewsFeed(category) {
         const itemSource = (item.source || '').toLowerCase().trim();
         const itemCat = (item.category || '').toLowerCase().trim();
         return itemSource === normTarget || itemCat === normTarget || itemSource.includes(normTarget) || normTarget.includes(itemSource);
-    }).slice(0, 5);
+    }).slice(0, category === 'Expat Insider' ? 10 : 5);
 
     header.innerText = category + " Feeds (" + filtered.length + " Articles)";
 
@@ -14016,6 +14016,7 @@ var FT_GO_ = {
   paradise: function () { window.scrollTo(0, 0); ftFn_('gpToggle_'); },
   cfg: function () { ftCfg_(); }, cfgTickers: function () { ftCfg_('tickers'); }, cfgNews: function () { ftCfg_('news'); }, cfgTabs: function () { ftCfg_('tabs', 'phone'); },
   news: function () { ftScr_('news') || ftDk_('news'); },
+  expat: function () { if (ftApp_()) nwOpenChip_('expat'); else ftDk_('expat'); },
   weather: function () { if (ftApp_()) appOpen_('weather'); else ftTop_(); },
   conv: ftTop_, home: ftTop_,
   sky: function () { ftFn_('skyOpen_'); },
@@ -14038,7 +14039,7 @@ var FT_GO_ = {
 };
 function ftGoOk_(k) {
   if (!FT_GO_[k]) return false;
-  if (k === 'evAdd' || k === 'placeAdd' || k === 'stone' || k === 'news') return ftApp_() || ftDkOn_(); // app-style screens: phone app + computer postcards
+  if (k === 'evAdd' || k === 'placeAdd' || k === 'stone' || k === 'news' || k === 'expat') return ftApp_() || ftDkOn_(); // app-style screens: phone app + computer postcards
   if (k === 'tv' || k === 'contacts' || k === 'homesvc' || k === 'contractors' || k === 'events') return ftApp_() || ftDkOn_();
   if (k === 'devcode' || k === 'devices') return !!(typeof NB !== 'undefined' && NB.token);
   if (k === 'cfgTabs') return ftApp_();
@@ -14244,6 +14245,16 @@ Filter by No subscription needed, Subscription required or All.`,
 • Computadora: Noticias, Local y seguridad y Turismo y eventos abren cada uno su página desde la postal Al tanto.
 
 Filtra por Sin suscripción, Con suscripción o Todas.`] },
+    { i: '💡', t: ['Expat Insider', 'Expat Insider'], go: 'expat',
+      s: ['Practical news and tips for foreigners living in Mexico, in your language.', 'Noticias y consejos prácticos para extranjeros en México, en tu idioma.'],
+      d: [`From El Expat Insider Mexico, a free newsletter: the peso, property and immigration rules, healthcare and more. It covers all of Mexico, not just Mazatlán. Each story has a short summary and a link to read the whole thing on their site. Updated every hour.
+
+• Phone app: the Expat Insider chip at the end of the News chips.
+• Computer: the Expat Insider button at the bottom of the In the Know postcard.`,
+          `De El Expat Insider Mexico, un boletín gratuito: el peso, reglas de propiedad e inmigración, salud y más. Cubre todo México, no solo Mazatlán. Cada nota tiene un resumen corto y un enlace para leerla completa en su sitio. Se actualiza cada hora.
+
+• App del teléfono: el botón Expat Insider al final de los botones de Noticias.
+• Computadora: el botón Expat Insider al final de la postal Al tanto.`] },
     { i: '➕', t: ['My news sources', 'Mis fuentes de noticias'], go: 'cfgNews',
       s: ['Hide any default source, or add up to 5 news sites of your own (signed in).', 'Oculta cualquier fuente, o agrega hasta 5 sitios de noticias propios (con sesión iniciada).'],
       d: ['Each new site is safety-checked first, and they refresh every hour. Find it in ⚙️ Configure > News sources.',
@@ -14662,14 +14673,14 @@ Toca un evento para ver su página: imagen, fecha y hora, lugar con Cómo llegar
       s: ['On a computer, every section is a button on one of five tilted postcards.', 'En la computadora, cada sección es un botón en una de cinco postales inclinadas.'],
       d: [`• On the Move: Cruise Ships, Bus Routes, Getting Around, Tipping
 • Explore: Fun Places, Nearby Locations, Neighbor Favorites, Local Events
-• In the Know: News, Local & Safety, Tourism & Events
+• In the Know: News, Local & Safety, Tourism & Events, Expat Insider
 • Home Base: La Palapa, Contractors, Stellar Staff!
 • Home Support: Emergency & Essential Contacts, Home Services, TV & Internet
 
 Each button shows a short live line (ships in port, events today, alerts now...) and opens its own full-screen page.`,
           `• En movimiento: Cruceros, Rutas de camión, Cómo moverse, Propinas
 • Explora: Lugares divertidos, Lugares cercanos, Favoritos de vecinos, Eventos locales
-• Al tanto: Noticias, Local y seguridad, Turismo y eventos
+• Al tanto: Noticias, Local y seguridad, Turismo y eventos, Expat Insider
 • Hogar: La Palapa, Contratistas, ¡Personal estelar!
 • Apoyo del hogar: Emergencias y contactos, Servicios del hogar, TV e internet
 
@@ -19231,8 +19242,8 @@ function evhSave_(kind, val) {
  * Data already on the page: globalNewsData (getNewsFeedData) + tickerLatest (safety ticker). No new server calls.
  * Sources hidden in Configure (nsHidden_ 'def:<source>') stay hidden here too. */
 var NW_ = { chip: 'top', q: '', qRaw: '', qOn: false, open: {}, tmr: null };
-var NW_SRC_COL_ = { 'Noroeste': '#E0742E', 'El Sol de Mazatlán': '#C98A12', 'Mexico News Daily': '#2B7BB9' };
-var NW_CHIPS_ = [['top', 'Top', 'Destacado'], ['safety', 'Safety', 'Seguridad'], ['local', 'Local', 'Local'], ['mexico', 'Mexico', 'México'], ['tourism', 'Tourism', 'Turismo'], ['more', 'More sites', 'Más sitios']];
+var NW_SRC_COL_ = { 'Noroeste': '#E0742E', 'El Sol de Mazatlán': '#C98A12', 'Mexico News Daily': '#2B7BB9', 'Expat Insider': '#0E8A7E' };
+var NW_CHIPS_ = [['top', 'Top', 'Destacado'], ['safety', 'Safety', 'Seguridad'], ['local', 'Local', 'Local'], ['mexico', 'Mexico', 'México'], ['tourism', 'Tourism', 'Turismo'], ['more', 'More sites', 'Más sitios'], ['expat', 'Expat Insider', 'Expat Insider']]; // Dec 1, 2026: Expat Insider last
 function nwAll_() { return (typeof globalNewsData !== 'undefined' && globalNewsData) || []; }
 function nwAlerts_() { return (typeof tickerLatest !== 'undefined' && tickerLatest && tickerLatest.items) || []; }
 function nwHid_(src) { return typeof nsHidden_ === 'function' && nsHidden_('def:' + src); }
@@ -19245,6 +19256,7 @@ function nwPick_(k) {
     if (!a.title) return false;
     if (k === 'local') return src === 'Noroeste' || src === 'El Sol de Mazatlán';
     if (k === 'mexico') return src === 'Mexico News Daily';
+    if (k === 'expat') return src === 'Expat Insider';
     if (k === 'tourism') return cat === 'Tourism & Events';
     if (k === 'safety') return cat === 'Local & Safety' && !!a.snippet; // alerts are listed separately above
     return true;
@@ -19333,6 +19345,12 @@ function nwBodyHtml_() {
     return h;
   }
   if (c === 'more') return nwMoreHtml_();
+  if (c === 'expat') { // Dec 1, 2026: El Expat Insider Mexico - tips for all of Mexico, short summaries + link to the full story
+    var ex = nwPick_('expat');
+    return '<p class="ap-mu" data-nt="1" style="font-size:13px;font-weight:700;margin:0 2px 10px">' + escapeHtml_(L_('Practical news and tips for foreigners living anywhere in Mexico (not just Mazatlán). ', 'Noticias y consejos prácticos para extranjeros que viven en cualquier parte de México (no solo Mazatlán). ')) +
+      '<a href="https://www.expatinsidermexico.com/" target="_blank" rel="noopener" style="color:var(--ap-ac);font-weight:800">expatinsidermexico.com ↗</a></p>' +
+      (ex.length ? '<div class="nw-list">' + ex.map(nwStoryHtml_).join('') + '</div>' : nwEmpty_(L_('No stories right now.', 'No hay notas por ahora.')));
+  }
   var lst = nwPick_(c);
   return lst.length ? '<div class="nw-list">' + lst.map(nwStoryHtml_).join('') + '</div>' + nwMoreBtnHtml_() : nwEmpty_(L_('No stories right now.', 'No hay notas por ahora.'));
 }
@@ -19374,6 +19392,7 @@ APP_SCR.newsClassic = {
 };
 function nwTop_() { return (typeof APP_ !== 'undefined' && APP_.on && APP_.stack.length) ? APP_.stack[APP_.stack.length - 1] : null; }
 function nwRedraw_() { var t = nwTop_(); if (!t || t.id !== 'news') return; var ov = document.getElementById('appScr'), y = ov ? ov.scrollTop : 0; appRender_(); if (ov) ov.scrollTop = y; }
+function nwOpenChip_(c) { NW_.visit = true; NW_.chip = c; NW_.q = ''; NW_.qRaw = ''; NW_.qOn = false; NW_.open = {}; appOpen_('news'); } // Features > Take me there
 function nwChip_(c) { NW_.chip = c; NW_.q = ''; NW_.qRaw = ''; var ov = document.getElementById('appScr'); nwRedraw_(); if (ov) ov.scrollTop = 0; }
 function nwSearchTog_() { NW_.qOn = !NW_.qOn; if (!NW_.qOn) { NW_.q = ''; NW_.qRaw = ''; } nwRedraw_(); }
 function nwQIn_(inp) {
@@ -23987,6 +24006,7 @@ var DK_BTNS = [
   { k: 'safety', g: 'know', ic: 'shield', en: 'Local & Safety', es: 'Local y seguridad', d: function () { var n = (typeof tickerShownIds !== 'undefined' && tickerShownIds) ? tickerShownIds.length : 0; return n ? [L_(n + (n === 1 ? ' alert now' : ' alerts now'), n + (n === 1 ? ' alerta ahora' : ' alertas ahora')), true] : L_('All clear right now', 'Todo tranquilo ahora'); }, go: function () { dkPage_('dkNews', 'Local & Safety'); } },
   { k: 'tourism', g: 'know', ic: 'cal', en: 'Tourism & Events', es: 'Turismo y eventos', d: function () { return L_('Festivals & tours', 'Festivales y paseos'); }, go: function () { dkPage_('dkNews', 'Tourism & Events'); } },
   { k: 'refresh', g: 'know', ga: 'admin', ic: 'refresh', en: 'Last Data Refresh', es: 'Última actualización', d: function () { return L_('When each source last updated', 'Cuándo se actualizó cada fuente'); }, go: function () { dkPage_('refresh'); } },
+  { k: 'expat', g: 'know', ic: 'bulb', en: 'Expat Insider', es: 'Expat Insider', d: function () { return L_('Living in Mexico tips', 'Consejos para vivir en México'); }, go: function () { dkPage_('dkNews', 'Expat Insider'); } }, // Dec 1, 2026
   { k: 'palapa', g: 'home', ic: 'palm', en: 'La Palapa', es: 'La Palapa', d: function () { return L_('Pool bar menus & hours', 'Menús y horario del bar'); }, go: function () { dkCall_('palOpen_'); } },
   { k: 'contractors', g: 'home', ic: 'wrench', en: 'Contractors', es: 'Contratistas', d: function () { var n = (typeof CT_ !== 'undefined' && CT_ && CT_.list) ? CT_.list.length : 0; return n ? L_(n + ' recommended by neighbors', n + ' recomendados por vecinos') : L_('Neighbor-recommended', 'Recomendados por vecinos'); }, go: function () { dkPage_('contractors'); } },
   { k: 'staff', g: 'home', ic: 'staff', en: 'Stellar Staff!', es: '¡Personal estelar!', ok: function () { return typeof stfOk_ === 'function' && stfOk_(); }, d: function () { var n = typeof stfCount_ === 'function' ? stfCount_() : 0; return n ? L_(n + ' Paraiso II stars', n + ' estrellas de Paraiso II') : ((typeof stfIn_ === 'function' && !stfIn_()) ? L_('Sign in to meet the staff', 'Inicia sesión para conocer al personal') : L_('Office, La Palapa, Security, Grounds', 'Oficina, La Palapa, Seguridad, Jardines')); }, go: function () { dkCall_('stfOpen_'); } }, // p_staff, button for everyone; staff shown to signed-in only (editing admin)
@@ -24237,7 +24257,7 @@ function dkNavBtn_(cat) {
 }
 /* Pages for sections that never had one on computers (hosted cards = the real cards, moved in and back by appHost_). */
 APP_SCR.dkNews = {
-  t: function (cat) { return cat === 'Local & Safety' ? L_('Local & Safety', 'Local y seguridad') : cat === 'Tourism & Events' ? L_('Tourism & Events', 'Turismo y eventos') : L_('News', 'Noticias'); },
+  t: function (cat) { return cat === 'Local & Safety' ? L_('Local & Safety', 'Local y seguridad') : cat === 'Tourism & Events' ? L_('Tourism & Events', 'Turismo y eventos') : cat === 'Expat Insider' ? 'Expat Insider' : L_('News', 'Noticias'); },
   build: function (body, cat) { if (typeof newsFilter_ !== 'undefined' && (!newsFilter_ || !cat || cat === 'News')) newsFilter_ = 'all'; /* computer News opens as if All were selected (like the phone app) */ if (typeof filterFeed === 'function') filterFeed(cat || 'News', dkNavBtn_(cat || 'News')); },
   host: function () { return [document.getElementById('mainFeedCard')]; }
 };
