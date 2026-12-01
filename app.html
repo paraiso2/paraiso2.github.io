@@ -14680,14 +14680,14 @@ Secciones, orden, ocultar marcados, deshacer, inglés/español y sin conexión f
       s: ['On phones the dashboard opens like an app: a header, a Home photo, the Today panel and Explore buttons.', 'En el teléfono el tablero abre como una app: encabezado, foto de Inicio, panel de Hoy y botones de Explorar.'],
       d: [`• Header: Mi Paraiso and MAZATLÁN, 📝 Lists, the 🔔 chat bell and a ? button that opens this Features list. "Welcome, [your name]" covers it for 3 seconds each time you open the app.
 • Home photo: our palms, following the time of day (sunrise and sunset colors, blue sky by day, the real moon at night). Rain and storms show falling rain, and hurricanes switch to stormy pictures.
-• Today panel: sunset, tide, moon, weather and the currency converter.
+• Today panel: sunrise, sunset, tide, moon, weather and the currency converter.
 • Explore: colorful buttons in 4 themed rows, then This week in Mazatlán.
 • Bottom bar: Home, your 3 picks (News, Events, Places to start) and Me.
 
 Me > Classic layout switches back to the older phone page on that phone.`,
           `• Encabezado: Mi Paraiso y MAZATLÁN, 📝 Listas, la 🔔 campana del chat y un botón ? que abre esta lista de Funciones. "Hola, [tu nombre]" lo cubre 3 segundos cada vez que abres la app.
 • Foto de Inicio: nuestras palmeras, según la hora (colores del amanecer y atardecer, cielo azul de día, la luna real de noche). Con lluvia y tormentas se ve llover, y con huracán cambia a fotos de tormenta.
-• Panel de Hoy: puesta de sol, marea, luna, clima y el convertidor de moneda.
+• Panel de Hoy: amanecer, puesta de sol, marea, luna, clima y el convertidor de moneda.
 • Explorar: botones de colores en 4 filas por tema, luego Esta semana en Mazatlán.
 • Barra de abajo: Inicio, tus 3 elegidos (Noticias, Eventos, Lugares al principio) y Yo.
 
@@ -16338,6 +16338,12 @@ body.app-on.ap-tmini #apToday{display:none}
 .ap-info button{cursor:pointer}.ap-info button[aria-expanded="true"]{border-color:var(--ap-ac)}
 .ap-info .k{display:flex;align-items:center;gap:4px;font-size:13.5px}.ap-info .tide .k{color:#3FA9EE}
 .ap-info .v{font-size:13px;font-weight:700}
+/* Dec 1, 2026: text row, no blocks - Sunrise | Sunset | Tide | Moon with thin dividers; icons drop when the panel is narrow (big text sizes) */
+.ap-info.ap-txt{grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.ap-info.ap-txt>*{background:none;border:0;border-radius:0;min-height:0;padding:2px 4px}
+.ap-info.ap-txt>*+*{border-left:1.5px solid color-mix(in srgb,var(--ap-tx) 45%,transparent)}
+.ap-info.ap-txt button[aria-expanded="true"] .k{text-decoration:underline;text-underline-offset:3px}
+@container (max-width:340px){.ap-today .ap-info.ap-txt .ic,.ap-today .ap-info.ap-txt .ap-wave{display:none}.ap-today .ap-info.ap-txt>*{padding:2px 2px}}
 .ap-wave{width:22px;height:22px;flex:0 0 auto}
 .ap-tides{margin:8px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
 .ap-tides div b{display:block;font-size:11px;font-weight:800;color:var(--ap-mu)}.ap-tides div span{font-weight:800;font-size:14px}
@@ -16387,7 +16393,7 @@ function appHomeRender_() {
   if (typeof evpSync_ === 'function') evpSync_(); // Today's Events pictures: slide timer + swipe (p_app_evpic)
   aphThumbSync_(); // header thumbnail follows the picture while it is shrunk
   set('apTdH', '🌤️ ' + escapeHtml_(L_('Today', 'Hoy')));
-  set('apInfo', aphInfoHtml_());
+  set('apInfo', aphInfoHtml_('ph'));
   set('apTide', aphTideHtml_());
   set('apWxBox', aphWxHtml_());
   var px = document.getElementById('apPxBox');
@@ -16521,8 +16527,8 @@ function aphRainImg_(b) { // one tile of rain streaks (made once per layer, then
   }
   return (APH_.rain[b] = "url('data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='120' height='160'>" + ln + "</svg>").replace(/'/g, '%27') + "')"); // no quotes inside: it sits in a style="..." attribute
 }
-function aphInfoHtml_(dk) { // Sunset · Tide (tap: today's highs/lows) · Moon (tap: details) in one row under the photo
-  // dk (computer photo strip, Dec 1, 2026): Sunrise | Sunset | Tide | Moon as plain text on the picture (.dk-txt, no blocks); after sunset = tomorrow's sunrise
+function aphInfoHtml_(dk) { // Sunrise | Sunset | Tide (tap: today's highs/lows) | Moon (tap: details) as plain text with dividers (.ap-txt, no blocks), after sunset = tomorrow's sunrise
+  // dk = true: computer photo strip (.dk-txt, white on the picture, p_desk_wx); dk = 'ph': phone Today panel (Dec 1, 2026)
   var w = typeof lastWx_ !== 'undefined' ? lastWx_ : null;
   var ss = (w && w.sunset && typeof wxClock_ === 'function') ? wxClock_(w.sunset) : '';
   var sr = '';
@@ -16533,7 +16539,7 @@ function aphInfoHtml_(dk) { // Sunset · Tide (tap: today's highs/lows) · Moon 
   var b = null; try { b = (typeof wxMar_ === 'function') ? wxMar_() : null; } catch (e) {}
   var t = b && b.tide, moon = (typeof wxMoonInfo_ === 'function') ? wxMoonInfo_().split(' · ') : [];
   if (!ss && !t && !moon[0]) return '';
-  var out = '<div class="ap-info' + (dk ? ' dk-txt' : '') + '">' +
+  var out = '<div class="ap-info' + (dk ? ' ap-txt' : '') + (dk === true ? ' dk-txt' : '') + '">' +
     (dk ? '<div class="sun"><span class="k"><span class="ic">🌄</span> ' + escapeHtml_(L_('Sunrise', 'Amanecer')) + '</span><span class="v">' + escapeHtml_(sr || '—') + '</span></div>' : '') +
     '<div class="sun"><span class="k"><span class="ic">🌅</span> ' + escapeHtml_(L_('Sunset', 'Atardecer')) + '</span><span class="v">' + escapeHtml_(ss || '—') + '</span></div>' +
     (t ? '<button type="button" class="tide" aria-expanded="' + APH_.tide + '" onclick="APH_.tide=!APH_.tide;APH_.moon=false;APH_.cr=false;appHomeRender_()"><span class="k">' + APH_WAVE_ + escapeHtml_(t.rising ? L_('Rising', 'Subiendo') : L_('Falling', 'Bajando')) + '</span>' +
