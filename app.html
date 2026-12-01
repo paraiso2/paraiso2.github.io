@@ -1212,6 +1212,74 @@ function tapBusyStart_() { // called by nbRun_: returns a "done" function, or nu
 </script>
 
 <style>
+/* ===== ACCESS LOCKS (Dec 1, 2026) - see the script below ===== */
+span.ak{display:inline-flex!important;align-items:center;justify-content:center;box-sizing:border-box;width:1.4em;height:1.4em;margin:0 0 0 .35em;padding:0;
+  border-radius:.36em;vertical-align:-.3em;flex:none;cursor:help;line-height:1;font-size:inherit;clear:none;position:relative}
+span.ak svg{width:1.18em;height:1.18em;display:block}
+span.ak.ak-in{background:#FDE047;box-shadow:0 0 0 1.5px rgba(255,255,255,.9)}span.ak.ak-in svg{stroke:#1E3A8A}
+span.ak.ak-own{background:#2563EB;box-shadow:0 0 0 1.5px rgba(255,255,255,.9)}span.ak.ak-own svg{stroke:#fff}
+span.ak.ak-open{background:rgba(15,32,72,.72);box-shadow:none}
+span.ak.ak-in.ak-open{border:2.5px solid #FDE047}span.ak.ak-in.ak-open svg{stroke:#FDE047}
+span.ak.ak-own.ak-open{border:2.5px solid #60A5FA}span.ak.ak-own.ak-open svg{stroke:#93C5FD}
+#akTip{position:fixed;z-index:2147483000;background:#1E3A8A;color:#fff;font:700 calc(14px * var(--mz-tz,1))/1.35 system-ui,-apple-system,sans-serif;
+  padding:.55em .8em;border-radius:10px;max-width:min(calc(260px * var(--mz-tz,1)),90vw);box-shadow:0 4px 14px rgba(0,0,0,.4);border:2px solid #FDE047;pointer-events:none}
+#akTip.own{border-color:#60A5FA}
+</style>
+<script>
+/* ===== ACCESS LOCKS (Dec 1, 2026) =====
+ * ONE shared lock for every restricted button. Call akHtml_('in') or akHtml_('own') right after the button's label text.
+ *   'in'  = yellow lock: needs to be signed in. Closed (solid) when signed out, open (outline) when signed in.
+ *   'own' = blue lock with an O: owner level (owners, co-owners, Office). Closed for guests/visitors, open for owners.
+ * No lock for features open to everyone or admin-only. Locks never change who sees what - only add them to buttons people can already see.
+ * Tapping a lock (or hovering on a computer) shows a short note in the viewer's language; the tap does not open the button.
+ * RULE: every new sign-in-only or owner-level button gets the matching lock, and its FT_USER line gets lk:'in' / lk:'own'. */
+function akSigned_() { return typeof NB !== 'undefined' && !!(NB.token || NB.local); }
+function akOwner_() { return typeof NB !== 'undefined' && !!NB.token && (NB.std || NB.role === 'admin' || NB.kind !== 'guest'); }
+function akHtml_(kind) {
+  if (kind !== 'in' && kind !== 'own') return '';
+  var open = kind === 'own' ? akOwner_() : akSigned_();
+  var sh = open ? 'M8 11V9a4 4 0 00-7.5-2' : 'M8 11V8a4 4 0 018 0v3';
+  var o = kind === 'own' ? '<text x="12" y="21" text-anchor="middle" font-size="12" font-weight="900" font-family="Arial,sans-serif" fill="' + (open ? '#93C5FD' : '#fff') + '" stroke="none">O</text>' : '';
+  return '<span class="ak ak-' + kind + (open ? ' ak-open' : '') + '" data-ak="' + kind + '" data-nt="1" role="img" aria-label="' + escapeHtml_(akTx_(kind)) + '">' +
+    '<svg viewBox="-3 0 27 24" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + sh + '"/>' +
+    '<rect x="4" y="10.5" width="16" height="12" rx="2"/>' + o + '</svg></span>';
+}
+// Sign in / sign out: flip every lock already on the page (called at the end of nbRenderHeader_ in p_nb_core).
+function akRefresh_() {
+  document.querySelectorAll('span.ak').forEach(function (el) {
+    var k = el.getAttribute('data-ak'), open = k === 'own' ? akOwner_() : akSigned_();
+    if (el.classList.contains('ak-open') !== open) el.outerHTML = akHtml_(k);
+  });
+}
+function akTx_(kind) {
+  return kind === 'own' ? L_('Owners only — guests and visitors can’t see this', 'Solo propietarios — los invitados y visitantes no lo ven')
+    : L_('Signed-in neighbors only', 'Solo vecinos con sesión iniciada');
+}
+var AK_ = { t: 0 };
+function akShow_(el) {
+  var d = document.getElementById('akTip'); if (!d) { d = document.createElement('div'); d.id = 'akTip'; d.setAttribute('role', 'status'); d.setAttribute('data-nt', '1'); document.body.appendChild(d); }
+  var k = el.getAttribute('data-ak'); d.className = k === 'own' ? 'own' : ''; d.textContent = akTx_(k); d.style.display = 'block';
+  var r = el.getBoundingClientRect(), w = d.offsetWidth, h = d.offsetHeight;
+  d.style.left = Math.max(8, Math.min(r.left - 10, window.innerWidth - w - 8)) + 'px';
+  d.style.top = (r.bottom + 8 + h > window.innerHeight ? Math.max(8, r.top - h - 8) : r.bottom + 8) + 'px';
+  clearTimeout(AK_.t); AK_.t = setTimeout(akHide_, 3500);
+}
+function akHide_() { var d = document.getElementById('akTip'); if (d) d.style.display = 'none'; }
+document.addEventListener('click', function (e) {
+  var el = e.target && e.target.closest ? e.target.closest('span.ak') : null;
+  if (!el) { akHide_(); return; }
+  e.preventDefault(); e.stopPropagation(); akShow_(el);
+}, true);
+document.addEventListener('mouseover', function (e) {
+  if (!window.matchMedia || !window.matchMedia('(hover: hover)').matches) return;
+  var el = e.target && e.target.closest ? e.target.closest('span.ak') : null;
+  if (el) akShow_(el);
+});
+document.addEventListener('mouseout', function (e) { if (e.target && e.target.closest && e.target.closest('span.ak')) akHide_(); });
+window.addEventListener('scroll', akHide_, true);
+</script>
+
+<style>
 /* ---------- Neighbor access + language (see neighbors.gs) ---------- */
 .nb-admin-only{display:none}
 .nb-std-on{outline:2px dashed var(--primary);outline-offset:1px}
@@ -1420,12 +1488,13 @@ acct = (NB.test
   box.innerHTML =
     acct + // English/Español moved to ⚙️ Configure (Nov 19, 2026)
     (typeof flBtnHtml_ === 'function' ? flBtnHtml_() : '') + // 📝 Lists, 103A admin + Standard view only (p_lists)
-    (NB.role ? '<button type="button" class="dark-toggle" onclick="nbOpenPanel_(\'sughelp\')" title="Send a suggestion or ask for help">\u{1F4A1} <span>Suggestions/Help</span></button>' : '') +
+    (NB.role ? '<button type="button" class="dark-toggle" onclick="nbOpenPanel_(\'sughelp\')" title="Send a suggestion or ask for help">\u{1F4A1} <span>Suggestions/Help</span>' + (typeof akHtml_ === 'function' ? akHtml_('in') : '') + '</button>' : '') +
     // ✉️ Message Admin (Nov 21, 2026): everyone but admin / test modes; signed out it opens Sign in (chatMsgAdmin_ in p_chat)
     (!NB.test && !NB.local && !NB.std && NB.role !== 'admin' ? '<button type="button" class="dark-toggle" id="maBtn" data-nt="1" onclick="chatMsgAdmin_()" title="' +
       escapeHtml_(L_('Send the admin a chat message', 'Envía un mensaje de chat al administrador')) + '">\u2709\uFE0F <span>' + escapeHtml_(L_('Message Admin', 'Mensaje al admin')) + '</span></button>' : '') +
     (NB.role && !NB.test ? '<button type="button" class="dark-toggle" onclick="nbSignOutTap_(this)" title="Sign out on this device">\u{1F6AA} <span>' + escapeHtml_(nbSignLbl_(false)) + '</span></button>' : '');
   if (typeof chatHdr_ === 'function') chatHdr_(box); // 💬 Chat button + start chat (p_chat)
+  if (typeof akRefresh_ === 'function') akRefresh_(); // access locks open/close with sign-in (p_locks)
   if (typeof appSync_ === 'function') appSync_(); // app-style phone layout header/Home (p_app_shell)
 }
 // Computers say "Switch user" (Nov 28, 2026: most people only sign out to change user, so it should not look like something to do every visit); phones keep "Sign out".
@@ -2306,7 +2375,7 @@ function nbUnitLoad_() {
     if (!box) return;
     if (!d || !d.ok) { box.innerHTML = '<p class="evsub">Unit info is unavailable right now.</p>'; return; }
     if (d.rank === 'office') { box.innerHTML = '<p class="nb-note" data-nt="1">' + escapeHtml_(L_('Office account. New Office accounts are approved by the site admin.', 'Cuenta de la oficina. Las cuentas nuevas de la oficina las aprueba el administrador.')) + '</p>'; return; }
-    var h = '<p class="nb-note"><strong><span>My unit</span></strong> · <span>' + (d.rank === 'co' ? 'You are the co-owner' : 'You are the original owner') + '</span></p>';
+    var h = '<p class="nb-note"><strong><span>My unit</span>' + (typeof akHtml_ === 'function' ? akHtml_('own') : '') + '</strong> · <span>' + (d.rank === 'co' ? 'You are the co-owner' : 'You are the original owner') + '</span></p>';
     if (!d.list.length) h += '<p class="evsub">No other accounts in your unit yet. A second owner and guests can sign up; you approve them here.</p>';
     var waiting = 0;
     d.list.forEach(function (x) {
@@ -9113,7 +9182,7 @@ function evTopRender_() {
   var ae = document.activeElement, focusId = (ae && ae.id && top.contains(ae)) ? ae.id : '', y = window.pageYOffset; // keep typing spot on a redraw
   var h = '';
   if (EVA_.canAdd || scan) {
-    h += (EVA_.canAdd ? '<button type="button" class="btn" onclick="evFormToggle_()">＋ ' + L_('Add event', 'Agregar evento') + '</button> ' : '') +
+    h += (EVA_.canAdd ? '<button type="button" class="btn" onclick="evFormToggle_()">＋ ' + L_('Add event', 'Agregar evento') + (typeof akHtml_ === 'function' ? akHtml_('in') : '') + '</button> ' : '') +
       ((typeof flyerTopHtml_ === 'function') ? flyerTopHtml_() : '') +
       '<div class="ev-form" id="evForm" style="display:' + (EV_FORM_OPEN_ ? 'grid' : 'none') + '">' +
       '<label>' + L_('Title', 'Título') + ' *<input id="evFTitle" maxlength="120" autocomplete="off"></label>' +
@@ -9298,7 +9367,7 @@ function flyerTopHtml_() {
   var sc = EVA_.scan;
   // Scan flyer opens two choices: Take photo (camera, via capture=) or Choose photo (gallery).
   // Newer Android photo pickers hide the camera unless capture= is set (Nov 15, 2026).
-  return '<button type="button" class="btn" id="flyBtn" onclick="flyerPick_()">📷 ' + L_('Scan flyer', 'Escanear volante') + '</button>' +
+  return '<button type="button" class="btn" id="flyBtn" onclick="flyerPick_()">📷 ' + L_('Scan flyer', 'Escanear volante') + (typeof akHtml_ === 'function' ? akHtml_('in') : '') + '</button>' +
     '<span class="fly-pick" id="flyPick" style="display:none">' +
     '<button type="button" class="btn" onclick="flyerOpen_(\'flyCam\')">📷 ' + L_('Take photo', 'Tomar foto') + '</button>' +
     '<button type="button" class="btn" onclick="flyerOpen_(\'flyIn\')">🖼️ ' + L_('Choose photo', 'Elegir foto') + '</button>' +
@@ -9644,7 +9713,7 @@ function flyerCfgHtml_() {
     '<p class="cfg-sub" style="margin:4px 0">' + L_('Take or pick a photo of a flyer and the event form fills itself in. Ask the admin to turn it on for your unit.',
       'Toma o elige una foto de un volante y el formulario del evento se llena solo. Pide al administrador que lo active para tu unidad.') + '</p>' +
     (sc.req ? '<span class="evsub">✔ ' + L_('Requested: waiting for admin approval.', 'Solicitado: esperando aprobación del administrador.') + '</span>'
-            : '<button type="button" id="flyReqBtn" onclick="flyerRequest_()">' + L_('Request flyer scanning', 'Solicitar escaneo de volantes') + '</button>') + '</div>';
+            : '<button type="button" id="flyReqBtn" onclick="flyerRequest_()">' + L_('Request flyer scanning', 'Solicitar escaneo de volantes') + (typeof akHtml_ === 'function' ? akHtml_('own') : '') + '</button>') + '</div>';
 }
 function flyerRequest_() {
   var b = document.getElementById('flyReqBtn');
@@ -11922,7 +11991,7 @@ function chatHdr_(box) {
   var b = document.createElement('button');
   b.type = 'button'; b.className = 'dark-toggle'; b.id = 'chatBtn'; b.setAttribute('data-nt', '1');
   b.onclick = function () { chatOpen_(); };
-  b.innerHTML = '\u{1F4AC} <span>' + escapeHtml_(L_('Chat', 'Chat')) + '</span><span class="nb-badge" id="chatBadge" style="display:none"></span>';
+  b.innerHTML = '\u{1F4AC} <span>' + escapeHtml_(L_('Chat', 'Chat')) + '</span>' + (typeof akHtml_ === 'function' ? akHtml_('in') : '') + '<span class="nb-badge" id="chatBadge" style="display:none"></span>';
   box.appendChild(b);
   chatBadge_();
 }
@@ -13970,7 +14039,7 @@ function ftCardHtml_(it, g, n, dl) {
     ftGoBtn_(it);
   return '<div class="ft-card ft-u' + (open ? ' ft-open' : '') + '" id="ftC' + id + '" style="' + dl + '"' +
     (pop ? ' onclick="ftdOpen_(' + g + ',' + n + ')"' : exp ? ' onclick="ftExp_(\'' + id + '\')"' : '') + '>' +
-    '<span class="ft-ic">' + it.i + '</span><b>' + escapeHtml_(it.t[es]) + '</b><span class="ft-s">' + escapeHtml_(it.s[es]) + '</span>' +
+    '<span class="ft-ic">' + it.i + '</span><b>' + escapeHtml_(it.t[es]) + (it.lk && typeof akHtml_ === 'function' ? akHtml_(it.lk) : '') + '</b><span class="ft-s">' + escapeHtml_(it.s[es]) + '</span>' +
     (exp ? '<div class="ft-d">' + ftParas_(it.d[es]) + '</div>' : '') + (acts ? '<div class="ft-acts">' + acts + '</div>' : '') + '</div>';
 }
 function ftExp_(id) {
@@ -13988,7 +14057,7 @@ function ftdOpen_(g, n) {
   ov.id = 'ftdOv'; ov.className = 'ft-ov tk-cover'; ov.setAttribute('data-nt', '1'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
   ov.style.setProperty('--ft-c', sec.c);
   ov.innerHTML = '<div class="ftd-wrap"><button type="button" class="tk-back" data-nt="1" onclick="ftdClose_()">‹ ' + escapeHtml_(L_('Features', 'Funciones')) + '</button>' +
-    '<div class="ftd-hero"><span class="ftd-ic">' + it.i + '</span><div><small>' + sec.i + ' ' + escapeHtml_(ftL_(sec)) + '</small><h2>' + escapeHtml_(it.t[es]) + '</h2></div></div>' +
+    '<div class="ftd-hero"><span class="ftd-ic">' + it.i + '</span><div><small>' + sec.i + ' ' + escapeHtml_(ftL_(sec)) + '</small><h2>' + escapeHtml_(it.t[es]) + (it.lk && typeof akHtml_ === 'function' ? akHtml_(it.lk) : '') + '</h2></div></div>' +
     '<div class="ftd-body"><p class="ftd-lead">' + escapeHtml_(it.s[es]) + '</p>' + ftParas_(it.d[es]) + '</div>' +
     (ftGoBtn_(it, true) ? '<div class="ftd-acts">' + ftGoBtn_(it, true) + '</div>' : '') + '</div>';
   if (typeof tkBackCss_ === 'function') tkBackCss_();
@@ -14255,7 +14324,7 @@ Filtra por Sin suscripción, Con suscripción o Todas.`] },
 
 • App del teléfono: el botón Expat Insider al final de los botones de Noticias.
 • Computadora: el botón Expat Insider al final de la postal Al tanto.`] },
-    { i: '➕', t: ['My news sources', 'Mis fuentes de noticias'], go: 'cfgNews',
+    { i: '➕', t: ['My news sources', 'Mis fuentes de noticias'], lk: 'in', go: 'cfgNews',
       s: ['Hide any default source, or add up to 5 news sites of your own (signed in).', 'Oculta cualquier fuente, o agrega hasta 5 sitios de noticias propios (con sesión iniciada).'],
       d: ['Each new site is safety-checked first, and they refresh every hour. Find it in ⚙️ Configure > News sources.',
           'Cada sitio nuevo se revisa primero por seguridad, y se actualizan cada hora. Está en ⚙️ Configurar > Fuentes de noticias.'] },
@@ -14396,10 +14465,10 @@ Quien publicó el evento puede cambiar su imagen: subir una foto, pegar un enlac
       d: ['Ones you\'ve hearted are kept for you, with a warning before you un-heart them.', 'Los que marcaste con ♥ se guardan para ti, con un aviso antes de quitarles el ♥.'] }
   ] },
   { i: '➕', c: '#8e44ad', en: 'Add & ask about events', es: 'Agregar y preguntar', items: [
-    { i: '✍️', t: ['Add your own events', 'Agrega tus eventos'], go: 'evAdd',
+    { i: '✍️', t: ['Add your own events', 'Agrega tus eventos'], lk: 'in', go: 'evAdd',
       s: ['Signed in, post events with dates, times and details, shown in each reader\'s language.', 'Con sesión iniciada, publica eventos con fechas, horas y detalles, en el idioma de cada lector.'],
       d: ['Events you add are hearted for you, editable with ✏️, and clean themselves up after they end.', 'Tus eventos quedan con ♥, se editan con ✏️ y se borran solos al terminar.'] },
-    { i: '📷', t: ['Scan a flyer', 'Escanear un volante'], go: 'evAdd',
+    { i: '📷', t: ['Scan a flyer', 'Escanear un volante'], lk: 'in', go: 'evAdd',
       s: ['Take or choose a photo of a flyer and the event form fills itself in for you to check.', 'Toma o elige una foto de un volante y el formulario se llena solo para que lo revises.'],
       d: [`• A flyer with several events lists them first so you pick which to post. It counts as one scan (up to 3 a day).
 • Same flyer printed separately in English and Spanish? Tap 📷📷 English + Spanish flyers (or choose both photos at once). Both are read in one scan and each language is copied from its own flyer.
@@ -14411,12 +14480,12 @@ Quien publicó el evento puede cambiar su imagen: subir una foto, pegar un enlac
 • Cualquiera puede abrir 🖼️ Ver volante, traducido cuando está en el otro idioma.
 • Los volantes que mencionan Paraiso II llevan títulos que empiezan con "Paraiso II".
 • De octubre a diciembre, un volante sin año cuya fecha cae el año siguiente pregunta a qué año te refieres.`] },
-    { i: '📷', t: ['Add a flyer to your event', 'Agrega un volante a tu evento'],
+    { i: '📷', t: ['Add a flyer to your event', 'Agrega un volante a tu evento'], lk: 'in',
       s: ['Already posted an event? Tap 📷 Add flyer on it to attach the flyer photo.', '¿Ya publicaste un evento? Toca 📷 Agregar volante para adjuntar la foto.'],
       d: ['The flyer fills in only what the event is missing (times, place, link, details). Nothing you typed changes. Counts as one scan.', 'El volante llena solo lo que le falta al evento (horas, lugar, enlace, detalles). Nada de lo que escribiste cambia. Cuenta como un escaneo.'] },
     { i: '🔁', t: ['Changes & cancellations', 'Cambios y cancelaciones'],
       s: ['Moved events show a clear "Date/time changed" note, and cancelled ones a big CANCELLED sign.', 'Los eventos movidos muestran "Fecha/hora cambió", y los cancelados un letrero grande de CANCELADO.'] },
-    { i: '💬', t: ['Event Q&A', 'Preguntas del evento'], go: 'events',
+    { i: '💬', t: ['Event Q&A', 'Preguntas del evento'], lk: 'in', go: 'events',
       s: ['Every event has public questions and answers. Sign in to ask, answer or comment.', 'Cada evento tiene preguntas y respuestas públicas. Inicia sesión para preguntar, responder o comentar.'],
       d: ['Names are never shown, the host\'s answers are marked, and a dot tells you when there\'s something new. You can mute an event.', 'Nunca se muestran nombres, las respuestas del anfitrión van marcadas y un punto te avisa si hay algo nuevo. Puedes silenciar un evento.'] }
   ] },
@@ -14452,10 +14521,10 @@ Phone app: Directions, Call, Website and Reviews buttons, Walk and Drive boxes f
 App del teléfono: botones Cómo llegar, Llamar, Sitio web y Reseñas, cuadros A pie y En auto desde Paraiso II, horario de hoy (Semana para todo), notas de vecinos y Calificar y agregar nota.`] },
     { i: '🏧', t: ['Banks & ATMs', 'Bancos y cajeros'], go: 'places',
       s: ['Their own section, including stores with an ATM, labeled pesos only or pesos and US dollars.', 'Su propia sección, incluidas tiendas con cajero, marcados solo pesos o pesos y dólares.'] },
-    { i: '⭐', t: ['Ratings & comments', 'Calificaciones y comentarios'], go: 'places',
+    { i: '⭐', t: ['Ratings & comments', 'Calificaciones y comentarios'], lk: 'in', go: 'places',
       s: ['Favorite, rate and comment on places. Neighbors\' comments show anonymously, newest first.', 'Marca favoritos, califica y comenta lugares. Los comentarios de vecinos son anónimos, los más nuevos primero.'],
       d: ['Rude words in comments, events and Q&A are swapped for kinder ones.', 'Las groserías en comentarios, eventos y preguntas se cambian por palabras más amables.'] },
-    { i: '♥', t: ['Neighbor Favorites', 'Favoritos de vecinos'], go: 'fav',
+    { i: '♥', t: ['Neighbor Favorites', 'Favoritos de vecinos'], lk: 'in', go: 'fav',
       s: ['The places and events neighbors love most, by category. Names are never shown.', 'Los lugares y eventos que más gustan a los vecinos, por categoría. Nunca se muestran nombres.'],
       d: [`Phone app: one Favorites screen.
 • Mine = your upcoming events and your places by category.
@@ -14470,7 +14539,7 @@ Cada categoría abre la lista de Lugares solo con esos favoritos. Se carga en se
     { i: '🏨', t: ['Resort & condo restaurants', 'Restaurantes de hoteles y condominios'], go: 'places',
       s: ['Restaurants inside neighboring hotels and condos a short walk away, listed under Restaurants.', 'Restaurantes dentro de hoteles y condominios vecinos a poca distancia, en Restaurantes.'],
       d: ['Torres Mazatlán\'s La Palapa, Costa Bonita 1\'s patio, the Garner Hotel and Park Royal\'s Veranda, each noting whether outside guests can walk in or should ask at the gate.', 'La Palapa de Torres Mazatlán, el patio de Costa Bonita 1, el Garner Hotel y la Veranda del Park Royal, cada uno indica si se puede entrar o hay que preguntar en la entrada.'] },
-    { i: '➕', t: ['Add a place', 'Agregar un lugar'], go: 'placeAdd',
+    { i: '➕', t: ['Add a place', 'Agregar un lugar'], lk: 'in', go: 'placeAdd',
       s: ['Missing a business? Search Google for it, pick categories, rate it, and it\'s added for everyone.', '¿Falta un negocio? Búscalo en Google, elige categorías, califícalo y se agrega para todos.'],
       d: ['A few a day per person. Phone app: Places > Add a place.', 'Unos cuantos al día por persona. App del teléfono: Lugares > Agregar un lugar.'] }
   ] },
@@ -14493,7 +14562,7 @@ Toca una línea para abrir su postal:
 • Acerca de, Cómo llegar (con la ruta de camión cuando hay una), Consejos y Qué hacer.
 
 Oculta cualquier línea que no necesites; Mostrar todo en su sección las regresa.`] },
-    { i: '⭐', t: ['Stellar Staff!', '¡Personal estelar!'], go: 'staff',
+    { i: '⭐', t: ['Stellar Staff!', '¡Personal estelar!'], lk: 'in', go: 'staff',
       s: ['Meet the people who make Paraiso II shine, by section, with a picture, nickname and job.', 'Conoce a quienes hacen brillar a Paraiso II, por sección, con foto, apodo y puesto.'],
       d: ['Sections: Office, La Palapa, Security, Grounds, Maintenance and Housekeeping. Tap a picture for their full bio postcard (on a computer, hover a card for a short bio). Signed-in neighbors only; signed-out visitors are asked to sign in.',
           'Secciones: Oficina, La Palapa, Seguridad, Jardines, Mantenimiento y Limpieza. Toca una foto para ver su postal con biografía completa (en la computadora, pasa el mouse para una biografía corta). Solo vecinos con sesión; a los demás se les pide iniciar sesión.'] },
@@ -14572,7 +14641,7 @@ El número del botón Cruceros cuenta solo los barcos que no han salido, así qu
     { i: '📺', t: ['TV & Internet from Mexico', 'TV e internet desde México'], go: 'tv',
       s: ['Why US and Canada streaming apps stop working here, and how a VPN or travel router fixes it.', 'Por qué las apps de streaming de EE. UU. y Canadá dejan de funcionar aquí, y cómo lo arregla una VPN o un router de viaje.'],
       d: ['Explained device by device.', 'Explicado dispositivo por dispositivo.'] },
-    { i: '📝', t: ['Lists', 'Listas'], go: 'lists',
+    { i: '📝', t: ['Lists', 'Listas'], lk: 'own', go: 'lists',
       s: ['Your own shopping, meds and to-do lists, from 📝 Lists at the top (owners, co-owners and Office).', 'Tus listas de compras, medicinas y pendientes, desde 📝 Listas arriba (propietarios, copropietarios y Oficina).'],
       d: [`It opens on the last list you used. Lists live in groups:
 • A personal group (like "Joe's"), private until you invite people.
@@ -14712,6 +14781,9 @@ El botón ☀️ Clima del encabezado oculta o muestra el panel, y una línea pe
       d: ['When a tap has to save something, the button stays dimmed with a soft glow until it\'s completely done.', 'Cuando un toque guarda algo, el botón queda atenuado con un brillo suave hasta que termina por completo.'] }
   ] },
   { i: '👤', c: '#d35400', en: 'Your account', es: 'Tu cuenta', items: [
+    { i: '🔒', t: ['Locks on buttons', 'Candados en los botones'],
+      s: ['A yellow lock = signed-in neighbors only. A blue lock with an O = owners only. Solid = locked for you; outline = open for you.', 'Candado amarillo = solo vecinos con sesión iniciada. Candado azul con una O = solo propietarios. Lleno = cerrado para ti; solo contorno = abierto para ti.'],
+      d: ['Tap a lock (or hover on a computer) to see who the feature is for. An open lock stays yellow or blue, so you know the feature is still private to others. Features open to everyone have no lock.', 'Toca un candado (o pasa el mouse en la computadora) para ver para quién es. Un candado abierto sigue amarillo o azul, así sabes que la función sigue siendo privada para otros. Las funciones abiertas a todos no tienen candado.'] },
     { i: '🔑', t: ['Simple sign-up', 'Registro sencillo'], go: 'signin',
       s: ['Unit number, a user ID you choose and a password. Real name optional.', 'Número de unidad, un usuario que tú eliges y una contraseña. Nombre real opcional.'],
       d: ['The dash in the unit is optional (103A or 103-A). Your unit\'s owner or the admin approves new accounts; you can keep using the app while you wait, and a pop-up tells you when you\'re approved.', 'El guion en la unidad es opcional (103A o 103-A). El dueño de tu unidad o el admin aprueba las cuentas nuevas; puedes seguir usando la app mientras esperas y un aviso te dice cuando te aprueban.'] },
@@ -14730,7 +14802,7 @@ A turned-off account can ask to be turned back on; the owner or admin confirms i
 • Desde otro dispositivo, mandas una solicitud; al aprobarse, ese dispositivo te pide la nueva contraseña solo.
 
 Una cuenta apagada puede pedir que la enciendan; el dueño o el admin confirma que eres tú.`] },
-    { i: '📲', t: ['Sign in another device with a code', 'Entra en otro dispositivo con un código'], go: 'devcode',
+    { i: '📲', t: ['Sign in another device with a code', 'Entra en otro dispositivo con un código'], lk: 'in', go: 'devcode',
       s: ['No password needed on a new device: get a 6-digit code on one where you\'re signed in.', 'Sin contraseña en un dispositivo nuevo: obtén un código de 6 dígitos en uno donde ya iniciaste sesión.'],
       d: [`• On your signed-in device: Me > Sign in another device.
 • On the new device: enter your unit and user ID, tap "Use a code from my other device" and type the code.
@@ -14740,10 +14812,10 @@ A code works for 10 minutes and on one device.`,
 • En el nuevo: escribe tu unidad y usuario, toca "Usar un código de mi otro dispositivo" y escribe el código.
 
 Un código sirve 10 minutos y en un solo dispositivo.`] },
-    { i: '💻', t: ['My devices', 'Mis dispositivos'], go: 'devices',
+    { i: '💻', t: ['My devices', 'Mis dispositivos'], lk: 'in', go: 'devices',
       s: ['See every phone and computer signed in to your account, and sign out any of them.', 'Ve cada teléfono y computadora con tu cuenta abierta, y cierra sesión en cualquiera.'],
       d: ['Handy for a lost phone. Each shows when it was last used.', 'Útil si pierdes un teléfono. Cada uno muestra cuándo se usó por última vez.'] },
-    { i: '🔑', t: ['Owners: reset a password', 'Dueños: restablecer contraseña'],
+    { i: '🔑', t: ['Owners: reset a password', 'Dueños: restablecer contraseña'], lk: 'own',
       s: ['In My unit, an owner can reset a guest\'s password (and the original owner, the co-owner\'s).', 'En Mi unidad, un dueño puede restablecer la contraseña de un invitado (y el dueño original, la del copropietario).'],
       d: ['That person picks a new password next time they sign in; their data and devices are kept.', 'Esa persona elige una contraseña nueva al iniciar sesión; se conservan sus datos y dispositivos.'] },
     { i: '🧪', t: ['Try it first', 'Pruébalo primero'], go: 'signin',
@@ -14753,7 +14825,7 @@ Un código sirve 10 minutos y en un solo dispositivo.`] },
       s: ['Signed in, message the admin anytime, with notifications if you want them.', 'Con sesión iniciada, escríbele al admin cuando quieras, con avisos si los quieres.'],
       d: ['✉️ Message Admin (in the Me tab on phones) reopens your latest chat with the admin, or starts one. Not signed in? It takes you to Sign in first. Neighbor-to-neighbor chat may be turned on later.',
           '✉️ Mensaje al admin (en Yo en el teléfono) reabre tu último chat con el admin o empieza uno. ¿Sin sesión? Te lleva primero a Iniciar sesión. El chat entre vecinos podría activarse después.'] },
-    { i: '💡', t: ['Help & Suggestions', 'Ayuda y sugerencias'], go: 'sughelp',
+    { i: '💡', t: ['Help & Suggestions', 'Ayuda y sugerencias'], lk: 'in', go: 'sughelp',
       s: ['Send an idea or ask for help right from the dashboard; the admin gets it right away.', 'Manda una idea o pide ayuda desde el tablero; el admin la recibe al momento.'],
       d: ['The button says Sending… right away, then ✓ Sent. On phones the box sits at the top so the keyboard never covers it.', 'El botón dice Enviando… al instante y luego ✓ Enviado. En el teléfono el cuadro queda arriba para que el teclado no lo tape.'] }
   ] },
@@ -15626,11 +15698,11 @@ function flCan_() { // Nov 29, 2026: every signed-in owner, co-owner and Office 
 function flBtnHtml_() { // computer header + classic phone header (nbRenderHeader_ in p_nb_core)
   if (!flCan_()) return '';
   return '<button type="button" class="dark-toggle" id="flBtn" data-nt="1" onclick="flOpen_()" title="' +
-    escapeHtml_(L_('Shopping, meds and to-do lists', 'Listas de compras, medicinas y pendientes')) + '">\u{1F4DD} <span>' + escapeHtml_(L_('Lists', 'Listas')) + '</span></button>';
+    escapeHtml_(L_('Shopping, meds and to-do lists', 'Listas de compras, medicinas y pendientes')) + '">\u{1F4DD} <span>' + escapeHtml_(L_('Lists', 'Listas')) + '</span>' + (typeof akHtml_ === 'function' ? akHtml_('own') : '') + '</button>';
 }
 function flLinkHtml_() { // app-style phone top (appTopRender_ in p_app_shell)
   if (!flCan_()) return '';
-  return '<button type="button" class="ft-link" onclick="flOpen_()">\u{1F4DD} ' + escapeHtml_(L_('Lists', 'Listas')) + '</button>';
+  return '<button type="button" class="ft-link" onclick="flOpen_()">\u{1F4DD} ' + escapeHtml_(L_('Lists', 'Listas')) + (typeof akHtml_ === 'function' ? akHtml_('own') : '') + '</button>';
 }
 function flMsg_(en, es) {
   var ov = document.getElementById('flOv'); if (!ov) return;
@@ -15869,7 +15941,7 @@ function appGridHtml_(items, cls) {
     var ico = APP_ICO_[it.ico] ? appIco_(it.ico, cls === 'g2' ? 22 : 24) : '<span style="font-size:22px">' + (it.ico || '') + '</span>';
     return '<button type="button" class="ap-t' + (it.color ? ' col' : '') + '"' + (it.color ? ' style="background:' + it.color + '"' : '') +
       (it.k ? ' data-k="' + escapeHtml_(it.k) + '"' : '') + ' onclick="' + it.js + '">' + ico +
-      '<span class="ap-tx"><span>' + escapeHtml_(it.label) + '</span>' + (it.n ? '<span class="ap-n">' + escapeHtml_(it.n) + '</span>' : '') + '</span>' +
+      '<span class="ap-tx"><span>' + escapeHtml_(it.label) + (it.lk && typeof akHtml_ === 'function' ? akHtml_(it.lk) : '') + '</span>' + (it.n ? '<span class="ap-n">' + escapeHtml_(it.n) + '</span>' : '') + '</span>' +
       (it.hearts ? '<span class="ap-h">♥ ' + it.hearts + '</span>' : '') + (it.badge ? '<span class="ap-dot">' + it.badge + '</span>' : '') + '</button>';
   }).join('') + '</div>';
 }
@@ -16537,7 +16609,7 @@ function aphTiles_() {
      { k: 'fav', ico: 'heart', label: L_('Favorites', 'Favoritos'), color: A('fav'), js: "appOpen_('fav')" }],
     [{ k: 'fun', ico: '🎡', label: L_('Fun Places', 'Lugares divertidos'), color: A('fun'), js: 'funOpen_()' }, // p_fun; hidden by CSS until allowed (body.fun-ok)
      { k: 'palapa', ico: '🌴', label: 'La Palapa', color: A('palapa'), js: 'palOpen_()' }, // p_palapa
-     (typeof stfOk_ === 'function' && stfOk_()) ? { k: 'staff', ico: '⭐', label: L_('Stellar Staff!', '¡Personal estelar!'), color: A('staff'), js: 'stfOpen_()' } : null, // p_staff
+     (typeof stfOk_ === 'function' && stfOk_()) ? { k: 'staff', lk: 'in', ico: '⭐', label: L_('Stellar Staff!', '¡Personal estelar!'), color: A('staff'), js: 'stfOpen_()' } : null, // p_staff
      { k: 'sky', ico: '🌙', label: L_('Sky Calendar', 'Calendario del cielo'), color: A('sky'), js: 'skyOpen_()' }], // p_sky
     [{ k: 'tip', ico: 'cash', label: L_('Tipping', 'Propinas'), color: A('tip'), js: 'tipOpen_()' },
      { k: 'cruise', ico: 'ship', label: L_('Cruise Ships', 'Cruceros'), color: crPic || A('cruise'), badge: (typeof crShips_ === 'function' && typeof crDay_ === 'function') ? (typeof crTodayN_ === 'function' ? crTodayN_() : crShips_(crDay_()).length) || '' : '', js: 'crBtn_()' }, // ship-day photo when ships are in (v410)
@@ -17197,9 +17269,9 @@ function evpFade_(box, html) {
  * Account card, My stuff (Chat, Favorites, Configure, Help & Suggestions, Features, Classic layout) and, for admin,
  * the admin cards (Requests/Help, Calendar, Neighbor Access, Moderation, Usage, Last Data Refresh). Every row opens
  * the existing feature; admin cards are moved in while open (APP_SCR hosts). */
-function apmRow_(ico, label, js, sub, badge) {
+function apmRow_(ico, label, js, sub, badge, lk) { // lk = 'in' / 'own' access lock (p_locks)
   return '<button type="button" class="ap-row" onclick="' + js + '">' + (APP_ICO_[ico] ? appIco_(ico, 22) : '<span style="font-size:20px">' + ico + '</span>') +
-    '<span class="x">' + escapeHtml_(label) + (sub ? '<span class="s" data-nt="1">' + escapeHtml_(sub) + '</span>' : '') + '</span>' +
+    '<span class="x">' + escapeHtml_(label) + (lk && typeof akHtml_ === 'function' ? akHtml_(lk) : '') + (sub ? '<span class="s" data-nt="1">' + escapeHtml_(sub) + '</span>' : '') + '</span>' +
     (badge ? '<span class="bd">' + badge + '</span>' : '') + '<span class="cv">›</span></button>';
 }
 APP_SCR.me = {
@@ -17220,12 +17292,12 @@ APP_SCR.me = {
     var cfgSub = [L_('Layout', 'Diseño'), (document.body.getAttribute('data-theme') === 'dark' ? L_('Dark', 'Oscuro') : L_('Light', 'Claro')), L_('English', 'Español'), (typeof distUnit_ === 'function' ? distUnit_() : 'mi')].join(' · ');
     var chatN = (function () { var b = document.getElementById('chatBadge'); return b && b.style.display !== 'none' ? b.textContent : ''; })();
     h += '<div class="ap-lbl">' + escapeHtml_(L_('MY STUFF', 'MIS COSAS')) + '</div><div class="ap-card ap-list">' +
-      ((typeof CH !== 'undefined' && CH.show) ? apmRow_('chat', 'Chat', 'chatOpen_()', '', chatN) : '') +
+      ((typeof CH !== 'undefined' && CH.show) ? apmRow_('chat', 'Chat', 'chatOpen_()', '', chatN, 'in') : '') +
       apmRow_('heart', L_('My favorites & events', 'Mis favoritos y eventos'), "appOpen_('fav')") +
       ((typeof nbDevOk_ === 'function' && nbDevOk_()) ? apmRow_('📲', L_('Sign in another device', 'Entrar en otro dispositivo'), "nbOpenPanel_('devcode')", L_('Get a code - no password needed', 'Obtén un código - sin contraseña')) +
         apmRow_('💻', L_('My devices', 'Mis dispositivos'), "nbOpenPanel_('devices')", L_('See and sign out devices', 'Ver y cerrar sesión')) : '') +
       apmRow_('gear', L_('Configure', 'Configurar'), 'cfgOpen_()', cfgSub) +
-      (signed ? apmRow_('help', L_('Help & Suggestions', 'Ayuda y sugerencias'), "nbOpenPanel_('sughelp')") : apmRow_('help', L_('Forgot password?', '¿Olvidaste tu contraseña?'), 'nbOpenHelp_()')) +
+      (signed ? apmRow_('help', L_('Help & Suggestions', 'Ayuda y sugerencias'), "nbOpenPanel_('sughelp')", '', '', 'in') : apmRow_('help', L_('Forgot password?', '¿Olvidaste tu contraseña?'), 'nbOpenHelp_()')) +
       (!(signed && NB.role === 'admin') && !NB.std && !NB.test && !NB.local ? apmRow_('✉️', L_('Message Admin', 'Mensaje al admin'), 'chatMsgAdmin_()', signed ? '' : L_('Sign in first', 'Primero inicia sesión')) : '') +
       apmRow_('spark', L_('Features', 'Funciones'), "ftOpen_('user')") +
       apmRow_('📲', (typeof APPI_ !== 'undefined' && APPI_.inst) ? appiLabel_() : L_('Get the app', 'Obtén la app'), 'appInstall_()').replace('class="ap-row"', 'class="ap-row appi-row"') +
@@ -17398,7 +17470,7 @@ function appPlacesRow_() {
   if (!row) { row = document.createElement('div'); row.id = 'apLfRow'; row.className = 'ap'; row.setAttribute('data-nt', '1'); }
   if (row.previousSibling !== head) head.parentNode.insertBefore(row, head.nextSibling); // scrolls away with the list; only Back + title stay pinned
   var G = (typeof globalDiningData !== 'undefined' && globalDiningData && globalDiningData.length) ? nfGroups_(true) : { order: [], groups: {}, all: [] };
-  var add = '<button type="button" class="ap-act" onclick="appOpen_(\'placeAdd\')">＋ ' + escapeHtml_(L_('Add a place', 'Agregar un lugar')) + '</button>';
+  var add = '<button type="button" class="ap-act" onclick="appOpen_(\'placeAdd\')">＋ ' + escapeHtml_(L_('Add a place', 'Agregar un lugar')) + (typeof akHtml_ === 'function' ? akHtml_('in') : '') + '</button>';
   row.innerHTML = '<div class="ap-rowh"><b>' + escapeHtml_(L_('My favorites', 'Mis favoritos')) + '</b>' + add + '</div>' +
     (G.order.length ? appGridHtml_(G.order.slice(0, 6).map(function (g) {
       return { ico: TYPE_GROUP_ICONS_[g] || '📍', label: g + ' ' + G.groups[g], js: "nfEnter_('" + g.replace(/'/g, "\\'") + "',1)" };
@@ -17639,7 +17711,7 @@ APP_SCR.contractors = {
     if (arg) CT_.cat = arg;
     body.innerHTML = '<p class="ap-mu" style="margin:0 2px 12px">' + escapeHtml_(L_('Trusted by your neighbors at Paraiso II', 'Recomendados por tus vecinos de Paraiso II')) + '</p><div id="ctBody"><div class="ap-card ap-mu">' + escapeHtml_(L_('Loading…', 'Cargando…')) + '</div></div>';
     ctLoad_(false, ctRender_);
-    return { act: '<button type="button" class="ap-act" onclick="appOpen_(\'ctAdd\')">＋ ' + escapeHtml_(L_('Recommend one', 'Recomendar')) + '</button>' };
+    return { act: '<button type="button" class="ap-act" onclick="appOpen_(\'ctAdd\')">＋ ' + escapeHtml_(L_('Recommend one', 'Recomendar')) + (typeof akHtml_ === 'function' ? akHtml_('in') : '') + '</button>' };
   }
 };
 function ctRender_() {
@@ -18264,7 +18336,7 @@ function plHubBuild_(body) {
       escapeHtml_(L_(c.en, c.es)) + '<span class="pl-n">' + c.n + '</span></button>';
   }).join('') + '</div>';
   h += '<div id="plListWrap">' + plListHtml_() + '</div>';
-  h += '<div class="pl-add"><span>' + escapeHtml_(L_('Missing a place?', '¿Falta un lugar?')) + '</span><button type="button" class="ap-act" onclick="appOpen_(\'placeAdd\')">＋ ' + escapeHtml_(L_('Add a place', 'Agregar un lugar')) + '</button></div></div>';
+  h += '<div class="pl-add"><span>' + escapeHtml_(L_('Missing a place?', '¿Falta un lugar?')) + '</span><button type="button" class="ap-act" onclick="appOpen_(\'placeAdd\')">＋ ' + escapeHtml_(L_('Add a place', 'Agregar un lugar')) + (typeof akHtml_ === 'function' ? akHtml_('in') : '') + '</button></div></div>';
   body.innerHTML = h;
 }
 APP_SCR.places = {
@@ -18959,7 +19031,7 @@ function edQaHtml_(e) {
   if (!qs.length) h += '<div class="ed-q" style="cursor:default"><div class="no">' + escapeHtml_(L_('No questions yet.', 'Aún no hay preguntas.')) + '</div></div>';
   if (d.ev && d.ev.readOnly) return h + '<div class="ev-s">' + escapeHtml_(d.ev.ended ? L_('This event has ended. Q&A is read-only.', 'Este evento ya terminó. Las preguntas son solo de lectura.') : L_('Q&A is closed (read-only).', 'Las preguntas están cerradas (solo lectura).')) + '</div>';
   if (!d.signedIn) return h + '<button type="button" class="pd-cta" onclick="nbOpenPanel_()">' + escapeHtml_(L_('Sign in to ask a question', 'Inicia sesión para preguntar')) + '</button>';
-  return h + '<button type="button" class="pd-cta" onclick="edAsk_()">' + escapeHtml_(L_('Ask a question', 'Haz una pregunta')) + '</button>';
+  return h + '<button type="button" class="pd-cta" onclick="edAsk_()">' + escapeHtml_(L_('Ask a question', 'Haz una pregunta')) + (typeof akHtml_ === 'function' ? akHtml_('in') : '') + '</button>';
 }
 function edAsk_() {
   var id = APEV_.ed && APEV_.ed.id; if (!id) return;
@@ -24000,7 +24072,7 @@ var DK_BTNS = [
   { k: 'tip', g: 'move', ic: 'tip', en: 'Tipping', es: 'Propinas', d: function () { return L_('Guide + calculator', 'Guía + calculadora'); }, go: function () { dkCall_('tipOpen_'); } },
   { k: 'fun', g: 'explore', ic: 'star', en: 'Fun Places', es: 'Lugares divertidos', ok: function () { return document.body.classList.contains('fun-ok'); }, d: function () { return L_('Stone Island & more', 'Isla de la Piedra y más'); }, go: function () { dkCall_('funOpen_'); } },
   { k: 'near', g: 'explore', ic: 'pin', en: 'Nearby Locations', es: 'Lugares cercanos', d: function () { var n = (typeof globalDiningData !== 'undefined' && globalDiningData) ? globalDiningData.length : 0; return n ? L_(n.toLocaleString() + ' places · walk or drive', n.toLocaleString() + ' lugares · a pie o en auto') : L_('Walk or drive', 'A pie o en auto'); }, go: function () { dkNear_(); } },
-  { k: 'nfav', g: 'explore', ic: 'heart', en: 'Neighbor Favorites', es: 'Favoritos de vecinos', d: function () { return dkFavTx_(); }, go: function () { if (!dkSigned_()) { dkCall_('nbOpenPanel_'); return; } dkCall_('nfOpen_'); } },
+  { k: 'nfav', lk: 'in', g: 'explore', ic: 'heart', en: 'Neighbor Favorites', es: 'Favoritos de vecinos', d: function () { return dkFavTx_(); }, go: function () { if (!dkSigned_()) { dkCall_('nbOpenPanel_'); return; } dkCall_('nfOpen_'); } },
   { k: 'events', g: 'explore', ic: 'ticket', en: 'Local Events', es: 'Eventos locales', d: function () { return dkEvTx_(); }, go: function () { dkPage_('evList', null, function () { var c = document.getElementById('eventsCard'); if (c) c.classList.remove('ev-closed'); }); } },
   { k: 'news', g: 'know', ic: 'news', en: 'News', es: 'Noticias', d: function () { return L_('Top stories', 'Noticias principales'); }, go: function () { dkPage_('dkNews', 'News'); } },
   { k: 'safety', g: 'know', ic: 'shield', en: 'Local & Safety', es: 'Local y seguridad', d: function () { var n = (typeof tickerShownIds !== 'undefined' && tickerShownIds) ? tickerShownIds.length : 0; return n ? [L_(n + (n === 1 ? ' alert now' : ' alerts now'), n + (n === 1 ? ' alerta ahora' : ' alertas ahora')), true] : L_('All clear right now', 'Todo tranquilo ahora'); }, go: function () { dkPage_('dkNews', 'Local & Safety'); } },
@@ -24009,7 +24081,7 @@ var DK_BTNS = [
   { k: 'expat', g: 'know', ic: 'bulb', en: 'Expat Insider', es: 'Expat Insider', d: function () { return L_('Living in Mexico tips', 'Consejos para vivir en México'); }, go: function () { dkPage_('dkNews', 'Expat Insider'); } }, // Dec 1, 2026
   { k: 'palapa', g: 'home', ic: 'palm', en: 'La Palapa', es: 'La Palapa', d: function () { return L_('Pool bar menus & hours', 'Menús y horario del bar'); }, go: function () { dkCall_('palOpen_'); } },
   { k: 'contractors', g: 'home', ic: 'wrench', en: 'Contractors', es: 'Contratistas', d: function () { var n = (typeof CT_ !== 'undefined' && CT_ && CT_.list) ? CT_.list.length : 0; return n ? L_(n + ' recommended by neighbors', n + ' recomendados por vecinos') : L_('Neighbor-recommended', 'Recomendados por vecinos'); }, go: function () { dkPage_('contractors'); } },
-  { k: 'staff', g: 'home', ic: 'staff', en: 'Stellar Staff!', es: '¡Personal estelar!', ok: function () { return typeof stfOk_ === 'function' && stfOk_(); }, d: function () { var n = typeof stfCount_ === 'function' ? stfCount_() : 0; return n ? L_(n + ' Paraiso II stars', n + ' estrellas de Paraiso II') : ((typeof stfIn_ === 'function' && !stfIn_()) ? L_('Sign in to meet the staff', 'Inicia sesión para conocer al personal') : L_('Office, La Palapa, Security, Grounds', 'Oficina, La Palapa, Seguridad, Jardines')); }, go: function () { dkCall_('stfOpen_'); } }, // p_staff, button for everyone; staff shown to signed-in only (editing admin)
+  { k: 'staff', lk: 'in', g: 'home', ic: 'staff', en: 'Stellar Staff!', es: '¡Personal estelar!', ok: function () { return typeof stfOk_ === 'function' && stfOk_(); }, d: function () { var n = typeof stfCount_ === 'function' ? stfCount_() : 0; return n ? L_(n + ' Paraiso II stars', n + ' estrellas de Paraiso II') : ((typeof stfIn_ === 'function' && !stfIn_()) ? L_('Sign in to meet the staff', 'Inicia sesión para conocer al personal') : L_('Office, La Palapa, Security, Grounds', 'Oficina, La Palapa, Seguridad, Jardines')); }, go: function () { dkCall_('stfOpen_'); } }, // p_staff, button for everyone; staff shown to signed-in only (editing admin)
   { k: 'emerg', g: 'support', g0: 'home', ic: 'plus', en: 'Emergency & Essential Contacts', es: 'Emergencias y contactos', d: function () { return L_('911, Red Cross, consulates', '911, Cruz Roja, consulados'); }, go: function () { dkPage_('dkEm'); } },
   { k: 'homesvc', g: 'support', g0: 'home', ic: 'house', en: 'Home Services', es: 'Servicios del hogar', d: function () { return L_('Water, power, gas, internet', 'Agua, luz, gas, internet'); }, go: function () { dkPage_('dkHs'); } },
   { k: 'tv', g: 'support', g0: 'home', ic: 'tv', en: 'TV & Internet', es: 'TV e internet', d: function () { return L_('Streaming & VPN help', 'Streaming y VPN'); }, go: function () { dkPage_('tv'); } },
@@ -24160,7 +24232,7 @@ function dkDesc_(b) {
 function dkRowHtml_(b) {
   var s = dkDesc_(b), nm = L_(b.en, b.es);
   return '<div class="dk-row" data-k="' + b.k + '"><button type="button" class="dk-go" onclick="dkGo_(\'' + b.k + '\')"><span class="dk-ic">' + dkSvg_(b.ic) + '</span>' +
-    '<span class="dk-tx"><span class="dk-l">' + escapeHtml_(nm) + '</span><span class="dk-s' + (s.hot ? ' hot' : '') + '">' + escapeHtml_(s.t) + '</span></span></button>' +
+    '<span class="dk-tx"><span class="dk-l">' + escapeHtml_(nm) + (b.lk && typeof akHtml_ === 'function' ? akHtml_(b.lk) : '') + '</span><span class="dk-s' + (s.hot ? ' hot' : '') + '">' + escapeHtml_(s.t) + '</span></span></button>' +
     '<button type="button" class="dk-grip" aria-label="' + escapeHtml_(L_('Drag to reorder ', 'Arrastra para mover ') + nm + L_(' (or use the arrow keys)', ' (o usa las flechas)')) + '" title="' + escapeHtml_(L_('Drag to reorder', 'Arrastra para mover')) + '">⋮⋮</button></div>';
 }
 function dkAttN_() { // Admin HQ: things that need you
