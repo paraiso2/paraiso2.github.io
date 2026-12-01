@@ -10970,6 +10970,7 @@ function cfgLayout(dev, own) {
   [(CFG.siteDefault || {})[dev] || {}, own === undefined ? (cfgSaved_()[dev] || {}) : (own || {})].forEach(function (src) {
     CFG_MASTER.forEach(function (i) { if (src[i.key] && cfgValid_(i, src[i.key], dev)) out[i.key] = src[i.key]; });
     if (dev === 'phone' && typeof src.order === 'string' && src.order) out.order = src.order; // phone section order
+    if (dev === 'phone' && typeof src.tabs === 'string' && src.tabs) out.tabs = src.tabs; // phone bottom bar picks (Dec 1, 2026; 'none' = Home + Me only)
     if (dev === 'computer') ['dkOrder', 'dkHide'].forEach(function (k) { if (typeof src[k] === 'string' && src[k]) out[k] = src[k]; }); // computer postcards: button order + hidden buttons (p_desk)
   });
   return out;
@@ -11058,6 +11059,13 @@ function cfgCss_() {
   '\n.cfg-row .cfg-name{font-size:.92rem}.cfg-row .cfg-adm{font-size:.72rem;color:var(--text-muted);margin-left:6px}' +
   '\n.cfg-seg{display:flex;gap:4px;flex-wrap:wrap}.cfg-seg button{padding:3px 8px;font-size:.78rem}' +
   '\n.cfg-acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;align-items:center}' +
+  '\n.cfg-tbs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}' + /* bottom bar picks (Dec 1, 2026) */
+  '\n.cfg-tb{display:flex;align-items:center;gap:6px;min-height:40px;padding:6px 8px;border:1px solid var(--border-color);border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:.88rem;font-weight:600;text-align:left;cursor:pointer}' +
+  '\n.cfg-tb span{min-width:0;line-height:1.2}@media (max-width:360px){.cfg-tb{font-size:.8rem;gap:4px;padding:6px 6px}}.cfg-tb svg{flex:none}.cfg-tb.on svg,.cfg-tb.on>span[aria-hidden]{display:none}' +
+  '\n.cfg-tb.on{background:var(--primary);border-color:var(--primary);color:#0F2D7A;font-weight:800}' +
+  '\n.cfg-tb.full{border-style:dashed}' +
+  '\n.cfg-tbn{flex:none;display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:#fff;color:#1E3A8A;font-size:.78rem;font-weight:800}' +
+  '\n.cfg-tbcnt{font-weight:700;color:inherit!important}.cfg-tbmsg{font-weight:800;color:#FFC94D;margin:0 0 6px;font-size:.88rem}body:not([data-theme=dark]) .cfg-tbmsg{color:#9A4A00}' +
   '\n.cfg-acts .cfg-save{background:var(--primary);border-color:var(--primary);color:#fff;font-weight:600}' +
   '\n.cfg-acts button:disabled{opacity:.45;cursor:default}' +
   '\n.cfg-msg.ok{color:#43a047;font-weight:600}' +
@@ -11160,6 +11168,8 @@ function cfgApply_(lay, collapse) {
     }
     cfgEvents_(lay.events);
   }
+  var tb = dev === 'phone' ? (lay.tabs || '') : b.dataset.cfgTabs || ''; // phone bottom bar picks: redraw the bar when they change (p_app_shell)
+  if ((b.dataset.cfgTabs || '') !== tb) { b.dataset.cfgTabs = tb; if (typeof appTabsRender_ === 'function') appTabsRender_(); }
   cfgPOrderApply_(lay);
   cfgTidy_();
   if (typeof dkApply_ === 'function') dkApply_(lay); // computer postcards: hidden buttons / order show right away (p_desk)
@@ -11431,6 +11441,7 @@ function cfgRender_(msg, ok) {
     else if (g.key === 'buttons') body = rowsIn('buttons');
     else if (g.key === 'dkbtns') body = dev === 'computer' ? call('dkCfgHtml_') : ''; // computer postcards (p_desk)
     else if (g.key === 'order') body = dev === 'phone' ? noTitle(cfgPOrderHtml_(lay)) : '';
+    else if (g.key === 'tabs') body = dev === 'phone' ? cfgTabsHtml_(lay) : '';
     if (!body) return '';
     var open = !!CFG.open[g.key];
     return '<div class="cfg-grp' + (open ? ' open' : '') + '" data-g="' + g.key + '"><button type="button" class="cfg-gh" onclick="cfgGrp_(\'' + g.key + '\')" aria-expanded="' + open + '">' +
@@ -11452,7 +11463,7 @@ function cfgRender_(msg, ok) {
     var which = rs.length === 2 ? L_('BOTH your phone and computer layouts', 'los diseños de tu teléfono Y tu computadora') : (L_('your ', 'tu diseño de ') + devName(rs[0]).toLowerCase() + L_(' layout', ''));
     resetH = '<div class="cfg-conf" role="alertdialog"><p><strong>⚠️ ' + L_('Reset ', 'Restablecer ') + which + L_(' to the default?', ' al estándar?') + '</strong></p>' +
       '<p>' + L_('This puts back which sections and buttons show, whether they start open or closed, the Tipping Guide choice', 'Esto regresa qué secciones y botones se ven, si empiezan abiertas o cerradas, la opción de la Guía de propinas') +
-        (rs.indexOf('phone') >= 0 ? L_(' and the phone section order', ' y el orden de secciones del teléfono') : '') +
+        (rs.indexOf('phone') >= 0 ? L_(', the phone section order and the phone bottom bar buttons', ', el orden de secciones y los botones de la barra inferior del teléfono') : '') +
         (rs.indexOf('computer') >= 0 ? L_(', plus the computer button order and hidden buttons', ', además del orden y los botones ocultos de la computadora') : '') + '.</p>' +
       '<p>' + L_('NOT changed: text size, language, colors, weather background, distances, safety ticker, future events, news sources, events, favorites, messaging or any of your saved data.',
                  'NO cambia: tamaño de letra, idioma, colores, fondo del clima, distancias, barra de seguridad, eventos futuros, fuentes de noticias, eventos, favoritos, mensajes ni ninguno de tus datos guardados.') + '</p>' +
@@ -11492,7 +11503,8 @@ var CFG_GROUPS = [
   { key: 'dkbtns',    icon: '🗂️', en: 'Buttons',              es: 'Botones', dev: true },
   { key: 'sections',  icon: '🧩', en: 'Sections shown',       es: 'Secciones visibles', dev: true },
   { key: 'buttons',   icon: '🔘', en: 'Buttons & guides',     es: 'Botones y guías', dev: true },
-  { key: 'order',     icon: '↕️', en: 'Section order',        es: 'Orden de secciones', dev: true }
+  { key: 'order',     icon: '↕️', en: 'Section order',        es: 'Orden de secciones', dev: true },
+  { key: 'tabs',      icon: '📱', en: 'Bottom bar buttons',   es: 'Botones de la barra inferior', dev: true } // Dec 1, 2026: phone only, everyone; last in the list
 ];
 function cfgGrp_(k) {
   CFG.open[k] = !CFG.open[k];
@@ -11501,6 +11513,48 @@ function cfgGrp_(k) {
   else cfgRender_();
 }
 function cfgResetAsk_(v) { CFG.resetAsk = v; cfgRender_(); }
+/* ---------- Bottom bar buttons (phone, Dec 1, 2026) ----------
+ * Pick up to 3 Explore buttons to sit between Home and Me. Saved as layout.phone.tabs ('a,b,c', 'none' = none,
+ * no value = the default News, Events, Places). Tiles = aphTileList_ (p_app_home); bar = appTabsRender_ (p_app_shell). */
+function cfgTabsPicks_(lay) {
+  var v = lay && lay.tabs;
+  return v === 'none' ? [] : String(v || (typeof APP_TABS_DEF_ !== 'undefined' ? APP_TABS_DEF_ : 'news,events,nearby')).split(',').filter(Boolean).slice(0, 3);
+}
+function cfgTabsHtml_(lay) {
+  var tiles = (typeof aphTileList_ === 'function' ? aphTileList_() : []).filter(function (t) { return t.k !== 'fun' || document.body.classList.contains('fun-ok'); });
+  var picks = cfgTabsPicks_(lay), full = picks.length >= 3;
+  var chips = tiles.map(function (t) {
+    var n = picks.indexOf(t.k), on = n >= 0;
+    var ico = (typeof APP_ICO_ !== 'undefined' && APP_ICO_[t.ico]) ? appIco_(t.ico, 18) : '<span aria-hidden="true">' + escapeHtml_(t.ico || '') + '</span>';
+    return '<button type="button" class="cfg-tb' + (on ? ' on' : '') + (!on && full ? ' full' : '') + '" aria-pressed="' + on + '" onclick="cfgTabsTap_(\'' + t.k + '\')">' +
+      (on ? '<b class="cfg-tbn">' + (n + 1) + '</b>' : '') + ico + '<span>' + escapeHtml_(t.label) + '</span></button>';
+  }).join('');
+  var isDef = !lay.tabs;
+  return '<p class="cfg-sub" style="margin:6px 0 4px">' + L_('Pick up to 3 Explore buttons to show on the bottom bar between Home and Me. Tap again to remove one.',
+      'Elige hasta 3 botones de Explorar para la barra de abajo, entre Inicio y Yo. Toca otra vez para quitarlo.') + '</p>' +
+    '<p class="cfg-sub cfg-tbcnt" style="margin:0 0 6px">' + picks.length + ' / 3 ' + L_('picked', 'elegidos') + (isDef ? ' · ' + L_('default', 'estándar') : '') + '</p>' +
+    (CFG.tabsMsg ? '<p class="cfg-tbmsg" role="status">' + escapeHtml_(CFG.tabsMsg) + '</p>' : '') + '<div class="cfg-tbs">' + chips + '</div>' +
+    (isDef ? '' : '<div class="cfg-acts" style="justify-content:flex-start;margin-top:8px"><button type="button" onclick="cfgTabsDef_()">↺ ' +
+      L_('Back to default (News, Events, Places)', 'Volver al estándar (Noticias, Eventos, Lugares)') + '</button></div>');
+}
+function cfgTabsSet_(v) {
+  if (!CFG.draft) return;
+  CFG.tabsMsg = '';
+  if (v) CFG.draft.phone.tabs = v; else delete CFG.draft.phone.tabs;
+  CFG.dirty.phone = true; CFG.open.tabs = true;
+  cfgPreview_(); if (typeof appTabsRender_ === 'function') appTabsRender_(); cfgRender_(); cfgAutoSave_();
+}
+function cfgTabsTap_(k) {
+  if (!CFG.draft) return;
+  var picks = cfgTabsPicks_(CFG.draft.phone), n = picks.indexOf(k);
+  if (n < 0 && !(typeof aphTileList_ === 'function' && aphTileList_().some(function (t) { return t.k === k; }))) return; // only real Explore buttons
+  if (n >= 0) picks.splice(n, 1);
+  else if (picks.length >= 3) { CFG.tabsMsg = L_('You can have up to 3 — tap one of yours to remove it first.', 'Puedes tener hasta 3 — primero toca uno de los tuyos para quitarlo.'); cfgRender_(); return; }
+  else picks.push(k);
+  var v = picks.join(',');
+  cfgTabsSet_(v === APP_TABS_DEF_ ? '' : (v || 'none'));
+}
+function cfgTabsDef_() { cfgTabsSet_(''); }
 /* ---------- Distances: miles or km for the whole dashboard (Nov 19, 2026) ----------
  * Same for computer and phone. Saved right away (account: prefs.units via nbSetUnits; signed out: this browser).
  * No choice yet = follows the language (English miles, Spanish km). Display helpers live in p_shared (fmtDist_). */
@@ -13854,8 +13908,8 @@ var FT_USER = [
            'Contratistas', 'Contratistas recomendados por vecinos por categoría (mantenimiento general, aire acondicionado, plomería, electricidad, remodelaciones, decoración, limpieza del hogar, transporte al aeropuerto, otros): llama o escribe por WhatsApp con un toque, marca favoritos, califica de 1 a 5 estrellas y comenta (anónimo para los vecinos). Recomienda uno y aparece de inmediato. Teléfono: botón Contratistas en Inicio.']
   ]},
   { i: '📱', c: '#3b82f6', en: 'Phone app', es: 'App del teléfono', items: [
-    ['📱', 'App-style phone layout', 'On phones the dashboard opens like an app: a header with Mi Paraiso and MAZATLÁN on top, 📝 Lists over the 🔔 bell, and a "Welcome, [your name]" (or "Welcome, Guest") that covers the header for 3 seconds each time you open it or sign in, then fades away, a Home photo of our palms that follows the time of day (sunset colors at sunrise and dusk, blue sky by day, and at night the real moon phase when the moon is up over Mazatlán, or a starry no-moon sky; rain and storms show realistic falling rain with wind and lightning, heavy storms and hurricanes switch to stormy pictures of the same palms, and on cruise days ships in port light up some rooms in heavy rain; kept clean) and a Today panel under it with sunset, tide (tap for today\'s highs and lows) and moon (tap for details), weather and a pesos converter, then Explore buttons in 4 themed rows, each a colorful picture tile (News, Events, Nearby, Favorites / Fun Places, La Palapa, Stellar Staff, Sky Calendar / Tipping, Cruise Ships, Getting Around, Bus Routes / Contractors, Contacts, TV & Internet) and This week in Mazatlán, plus a bottom bar (Home, News, Events, Places, Me). The Home photo is the only picture: soft colors from it wash the top of the page (no living background behind the app screens). Places and Events have their own app screens (see below). Me > Classic layout switches back on that phone.',
-           'Diseño tipo app en el teléfono', 'En el teléfono el tablero se abre como una app: un encabezado con Mi Paraiso y MAZATLÁN arriba, 📝 Listas sobre la 🔔 campana, y un "Hola, [tu nombre]" (o "Hola, Invitado") que cubre el encabezado 3 segundos cada vez que la abres o inicias sesión y luego se desvanece, Inicio con una foto de nuestras palmeras que cambia con la hora del día (colores del atardecer al amanecer y al anochecer, cielo azul de día y de noche la fase real de la luna cuando está sobre Mazatlán, o un cielo estrellado sin luna; con lluvia o tormenta se ve llover de forma realista con viento y relámpagos, las tormentas fuertes y huracanes cambian a fotos tormentosas de las mismas palmeras, y en días de cruceros los barcos en el puerto encienden algunos cuartos con lluvia fuerte; sin textos encima) y debajo un panel de Hoy con el atardecer, la marea (toca para ver las pleamares y bajamares de hoy) y la luna (toca para ver detalles), el clima y un convertidor de pesos, luego botones Explorar en 4 filas por tema, cada uno con un dibujo de colores y Esta semana en Mazatlán, más una barra abajo (Inicio, Noticias, Eventos, Lugares, Yo). La foto de Inicio es la única imagen: colores suaves de la foto tiñen la parte de arriba (sin fondo animado detrás de las pantallas de la app). Lugares y Eventos tienen sus propias pantallas de app (ver abajo). Yo > Diseño clásico regresa al anterior en ese teléfono.'],
+    ['📱', 'App-style phone layout', 'On phones the dashboard opens like an app: a header with Mi Paraiso and MAZATLÁN on top, 📝 Lists over the 🔔 bell, and a "Welcome, [your name]" (or "Welcome, Guest") that covers the header for 3 seconds each time you open it or sign in, then fades away, a Home photo of our palms that follows the time of day (sunset colors at sunrise and dusk, blue sky by day, and at night the real moon phase when the moon is up over Mazatlán, or a starry no-moon sky; rain and storms show realistic falling rain with wind and lightning, heavy storms and hurricanes switch to stormy pictures of the same palms, and on cruise days ships in port light up some rooms in heavy rain; kept clean) and a Today panel under it with sunset, tide (tap for today\'s highs and lows) and moon (tap for details), weather and a pesos converter, then Explore buttons in 4 themed rows, each a colorful picture tile (News, Events, Nearby, Favorites / Fun Places, La Palapa, Stellar Staff, Sky Calendar / Tipping, Cruise Ships, Getting Around, Bus Routes / Contractors, Contacts, TV & Internet) and This week in Mazatlán, plus a bottom bar (Home, News, Events, Places, Me) - in ⚙️ Configure > Phone > Bottom bar buttons you can swap the middle three for any Explore buttons you like (up to 3; Back to default puts News, Events, Places back). The Home photo is the only picture: soft colors from it wash the top of the page (no living background behind the app screens). Places and Events have their own app screens (see below). Me > Classic layout switches back on that phone.',
+           'Diseño tipo app en el teléfono', 'En el teléfono el tablero se abre como una app: un encabezado con Mi Paraiso y MAZATLÁN arriba, 📝 Listas sobre la 🔔 campana, y un "Hola, [tu nombre]" (o "Hola, Invitado") que cubre el encabezado 3 segundos cada vez que la abres o inicias sesión y luego se desvanece, Inicio con una foto de nuestras palmeras que cambia con la hora del día (colores del atardecer al amanecer y al anochecer, cielo azul de día y de noche la fase real de la luna cuando está sobre Mazatlán, o un cielo estrellado sin luna; con lluvia o tormenta se ve llover de forma realista con viento y relámpagos, las tormentas fuertes y huracanes cambian a fotos tormentosas de las mismas palmeras, y en días de cruceros los barcos en el puerto encienden algunos cuartos con lluvia fuerte; sin textos encima) y debajo un panel de Hoy con el atardecer, la marea (toca para ver las pleamares y bajamares de hoy) y la luna (toca para ver detalles), el clima y un convertidor de pesos, luego botones Explorar en 4 filas por tema, cada uno con un dibujo de colores y Esta semana en Mazatlán, más una barra abajo (Inicio, Noticias, Eventos, Lugares, Yo) - en ⚙️ Configurar > Teléfono > Botones de la barra inferior puedes cambiar los tres del centro por los botones de Explorar que quieras (hasta 3; Volver al estándar regresa Noticias, Eventos, Lugares). La foto de Inicio es la única imagen: colores suaves de la foto tiñen la parte de arriba (sin fondo animado detrás de las pantallas de la app). Lugares y Eventos tienen sus propias pantallas de app (ver abajo). Yo > Diseño clásico regresa al anterior en ese teléfono.'],
     ['🖼️', "Today's Events Home picture (phone app)", 'In ⚙️ Configure > Home picture, choose Scenery (our palm photos), Today\'s events or Favorites live today. Events show each flyer straight and whole in a fun frame, or a dressed-up card when there is no flyer, with surroundings themed to the event (every major US, Canadian and Mexican holiday has its own; otherwise music, market, nature, food, culture, sports, Paraiso II or a beach theme). Only events live today (multi-day ones every day they run; not Daily Markets or Music Venues). It slides to the next event every 5 seconds; swipe for more, dots show where you are, tap one to open it. Heavy rain puts a warning banner across it, a hurricane brings back our hurricane photo with a warning strip, and with no events today the normal photos show. Every Home picture change now fades softly.',
            'Foto de Inicio con eventos de hoy (app del teléfono)', 'En ⚙️ Configurar > Foto de Inicio elige Paisaje (nuestras palmeras), Eventos de hoy o Favoritos de hoy. Los eventos muestran cada volante derecho y completo en un marco divertido, o una tarjeta vistosa cuando no hay volante, con un fondo según el evento (cada día festivo importante de EE. UU., Canadá y México tiene el suyo; si no, música, mercado, naturaleza, comida, cultura, deportes, Paraiso II o playa). Solo eventos de hoy (los de varios días, cada día que duran; no Mercados diarios ni Lugares con música). Pasa al siguiente cada 5 segundos; desliza para ver más, los puntos muestran dónde vas y al tocar uno se abre. Con lluvia fuerte aparece un aviso encima, con huracán vuelve nuestra foto de huracán con una franja de alerta, y sin eventos hoy se ven las fotos normales. Todo cambio de la foto de Inicio ahora se desvanece suavemente.'],
     ['👁', 'Make room (phone app)', 'Tap the 👁 in the top-right corner of the Home picture or of the Today panel (weather, converter, sunset, tide, moon) to shrink it into a small tile at the top, beside Lists and the bell, so there is more room and less scrolling. Tap the tile to bring it back. It remembers your choice for next time (also in ⚙️ Configure > Home (phone)).',
@@ -15070,6 +15124,8 @@ body.app-on .tk-back::after{display:none}
 #appTabs{position:fixed;left:0;right:0;bottom:0;z-index:260;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--ap-nav);border-top:1px solid var(--ap-line);padding:6px 4px max(10px, calc(var(--mp-sab, env(safe-area-inset-bottom, 0px)) - 14px))} /* Nov 28, 2026: snug over the iPhone home bar (was 10px + full inset = big empty strip) */
 #appTabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:50px;font-size:11px;font-weight:700;color:var(--ap-mu);background:none;border:0;cursor:pointer;font-family:'Nunito Sans',sans-serif}
 #appTabs button.on{color:var(--ap-ac);font-weight:800}
+#appTabs .ap-tlb{display:block;max-width:100%;text-align:center;line-height:1.15;padding:0 1px;font-size:clamp(9.5px,2.95vw,11px);letter-spacing:-.1px;hyphens:manual} /* Dec 1, 2026: picked buttons can have 2-word names */
+#appTabs .ap-temo{font-size:21px;line-height:24px;height:24px}
 body.ap-typing #appTabs{display:none!important}
 .ap-ico{display:inline-block;vertical-align:middle;flex:0 0 auto}
 </style>
@@ -15256,14 +15312,35 @@ function appBellSync_() {
   if (d) d.remove();
   if (n) b.insertAdjacentHTML('beforeend', '<span class="ap-dot">' + escapeHtml_(n) + '</span>');
 }
-var APP_TABS_ = [['home', 'home', 'Home', 'Inicio'], ['news', 'news', 'News', 'Noticias'], ['events', 'cal', 'Events', 'Eventos'], ['places', 'pin', 'Places', 'Lugares'], ['me', 'user', 'Me', 'Yo']];
+// Bottom bar (Dec 1, 2026): Home + up to 3 Explore buttons the person picks (Configure > Phone > Bottom bar, saved as layout.phone.tabs) + Me.
+// Nothing picked = the default News, Events, Places (unchanged). 'none' = just Home and Me. Tiles come from aphTileList_ (p_app_home).
+var APP_TABS_DEF_ = 'news,events,nearby';
+var APP_TAB_LBL_ = { nearby: ['Places', 'Lugares'], staff: ['Staff', 'Personal'], sky: ['Sky', 'Cielo'] }; // short bar names
+function appTabsPick_() { // the saved (or Configure preview) choice, as tile keys
+  var v = '';
+  try { v = (CFG.draft && CFG.draft.phone) ? CFG.draft.phone.tabs : cfgLayout('phone').tabs; } catch (e) {}
+  return v === 'none' ? [] : String(v || APP_TABS_DEF_).split(',').filter(Boolean).slice(0, 3);
+}
+function appTabsList_() {
+  var tiles = {}, fun = document.body && document.body.classList.contains('fun-ok');
+  try { (typeof aphTileList_ === 'function' ? aphTileList_() : []).forEach(function (t) { if (t.k !== 'fun' || fun) tiles[t.k] = t; }); } catch (e) {}
+  var mid = appTabsPick_().map(function (k) {
+    var t = tiles[k]; if (!t) return null;
+    var lb = APP_TAB_LBL_[k];
+    return { t: k === 'nearby' ? 'places' : k, ico: t.ico, label: lb ? L_(lb[0], lb[1]) : t.label, js: t.js };
+  }).filter(Boolean);
+  return [{ t: 'home', ico: 'home', label: L_('Home', 'Inicio') }].concat(mid, [{ t: 'me', ico: 'user', label: L_('Me', 'Yo') }]);
+}
 function appTabsRender_() {
   var n = document.getElementById('appTabs'); if (!n) return;
-  n.innerHTML = APP_TABS_.map(function (t) {
-    var on = APP_.tab === t[0];
-    return '<button type="button" class="' + (on ? 'on' : '') + '"' + (on ? ' aria-current="page"' : '') + ' onclick="appTab_(\'' + t[0] + '\')">' +
-      appIco_(t[1], 24, (on && t[0] === 'home') ? 'currentColor' : '') + escapeHtml_(L_(t[2], t[3])) +
-      (t[0] === 'me' && typeof nbAlertOn_ === 'function' && nbAlertOn_() ? '<span class="ap-tdot" data-nt="1">' + NBA_.n + '</span>' : '') + '</button>';   // admin open requests (p_nb_live)
+  var list = APP_.tabsNow = appTabsList_();
+  n.style.gridTemplateColumns = 'repeat(' + list.length + ',minmax(0,1fr))';
+  n.innerHTML = list.map(function (t) {
+    var on = APP_.tab === t.t;
+    var ico = APP_ICO_[t.ico] ? appIco_(t.ico, 24, (on && t.t === 'home') ? 'currentColor' : '') : '<span class="ap-temo" aria-hidden="true">' + escapeHtml_(t.ico || '') + '</span>';
+    return '<button type="button" class="' + (on ? 'on' : '') + '"' + (on ? ' aria-current="page"' : '') + ' onclick="appTab_(\'' + t.t + '\')">' +
+      ico + '<span class="ap-tlb">' + escapeHtml_(t.label) + '</span>' +
+      (t.t === 'me' && typeof nbAlertOn_ === 'function' && nbAlertOn_() ? '<span class="ap-tdot" data-nt="1">' + NBA_.n + '</span>' : '') + '</button>';   // admin open requests (p_nb_live)
   }).join('');
 }
 function appSetTab_(t) { APP_.tab = t; appTabsRender_(); }
@@ -15275,6 +15352,11 @@ function appTab_(t) {
   try { if (APP_.stack.length || document.getElementById('appScr')) appCloseAll_(); }   // Nov 25, 2026 safety net: never keep a stale screen list behind a tab tap
   catch (e) { appTabLog_('close', e); appForceClear_(); }
   if (t === 'home') { appSetTab_('home'); return; }
+  if (!APP_SCR[t]) { // a picked Explore button that opens its own full-screen page (Tipping, Bus Routes, La Palapa...): same as tapping its Home tile
+    var it = (APP_.tabsNow || []).filter(function (x) { return x.t === t; })[0];
+    try { if (it && it.js) new Function(it.js)(); } catch (e) { appTabLog_('open', e); }
+    return;
+  }
   try { appOpen_(t); } // Places = the app-feel Places screen (p_app_places, Nov 22, 2026); the full Nearby list stays behind appPlaces_
   catch (e) { appTabLog_('open', e); appForceClear_(); try { appOpen_(t); } catch (x) { appTabLog_('reopen', x); } }
 }
@@ -15299,10 +15381,11 @@ document.addEventListener('click', function (e) {
   if (appTyping_() || (e.target && e.target.closest && e.target.closest('input,textarea,select,[contenteditable]'))) return;
   var r = bar.getBoundingClientRect();
   if (!r.height || e.clientY < r.top || e.clientY > r.bottom || e.clientX < r.left || e.clientX > r.right) return;
-  var i = Math.min(APP_TABS_.length - 1, Math.max(0, Math.floor((e.clientX - r.left) / (r.width / APP_TABS_.length))));
+  var L = APP_.tabsNow || []; if (!L.length) return;
+  var i = Math.min(L.length - 1, Math.max(0, Math.floor((e.clientX - r.left) / (r.width / L.length))));
   appTabLog_('cover', (e.target && (e.target.id || e.target.className || e.target.tagName)) || '?');
   e.preventDefault(); e.stopPropagation();
-  appTab_(APP_TABS_[i][0]);
+  appTab_(L[i].t);
 }, true);
 
 /* ---------------- screens ---------------- */
@@ -15314,7 +15397,11 @@ function appScrEl_() {
   }
   return ov;
 }
-var APP_TAB_OF_ = { news: 'news', events: 'events', me: 'me', places: 'places' };
+var APP_TAB_OF_ = { news: 'news', events: 'events', me: 'me', places: 'places', fav: 'fav', contractors: 'contractors', contacts: 'contacts', tv: 'tv' };
+function appTabOf_(id) { // screen -> lit bottom button; Home when that button isn't in this person's bar (Dec 1, 2026)
+  var t = APP_TAB_OF_[id], L = APP_.tabsNow || [];
+  return (t && L.some(function (x) { return x.t === t; })) ? t : 'home';
+}
 function appOpen_(id, arg) {
   if (typeof lateNow_ === 'function') lateNow_(); // run the loads still waiting from launch (p_phone_layout)
   if (!APP_SCR[id]) return;
@@ -15329,7 +15416,7 @@ function appOpen_(id, arg) {
     tkBackOpen_('app', appCloseAll_); // phone/browser Back goes home (p_shared)
   }
   appRender_();
-  if (APP_.on) appSetTab_(APP_TAB_OF_[APP_.stack[0].id] || 'home');
+  if (APP_.on) appSetTab_(appTabOf_(APP_.stack[0].id));
 }
 function appRender_() {
   var top = APP_.stack[APP_.stack.length - 1]; if (!top) return;
@@ -15404,7 +15491,7 @@ function appLfClosed_() {
   var dv = document.getElementById('diningView');
   var keep = APP_HOSTED_.filter(function (h) { return h.el !== dv; }), mine = APP_HOSTED_.filter(function (h) { return h.el === dv; });
   APP_HOSTED_ = mine; appUnhost_(); APP_HOSTED_ = keep;
-  if (APP_.tab === 'places') appSetTab_(APP_.stack.length ? (APP_TAB_OF_[APP_.stack[0].id] || 'home') : 'home');
+  if (APP_.tab === 'places') appSetTab_(APP_.stack.length ? appTabOf_(APP_.stack[0].id) : 'home');
 }
 // Switch between the app layout and the classic phone page (this browser).
 function appUseClassic_(off) {
@@ -15740,7 +15827,10 @@ function aphConv_(from) {
 }
 // Explore (Dec 1, 2026, user's order): 4 themed rows - info / Paraiso life / getting around & money / home. Each row is its own grid so a
 // hidden tile (Configure, Fun Places not yet open, staff) never shifts the next row. Every tile is a drawn picture (aphArt_).
-function aphGridHtml_() {
+// Dec 1, 2026: ONE list of Explore tiles - the Home grid rows AND the bottom-bar choices (Configure > Bottom bar, appTabsList_ in p_app_shell).
+function aphGridHtml_() { return '<div class="ap-rows">' + aphTiles_().map(function (r) { return appGridHtml_(r, 'art'); }).join('') + '</div>'; }
+function aphTileList_() { return [].concat.apply([], aphTiles_()).filter(Boolean); } // flat, only tiles this person can see
+function aphTiles_() {
   var today = typeof gnToday_ === 'function' ? gnToday_() : '';
   var nToday = (today && typeof gnEvents_ === 'function') ? gnEvents_(today, today).filter(aphEvLeft_).length : 0; // only events not over yet (v531)
   var crPic = (typeof crBtnBg_ === 'function' && crBtnBg_()) ? crBtnBg_().replace('.jpg)', '.jpg) center/cover no-repeat #0A1522') : '';
@@ -15762,7 +15852,7 @@ function aphGridHtml_() {
      { k: 'contacts', ico: 'phone', label: L_('Contacts', 'Contactos'), color: A('contacts'), js: "appOpen_('contacts')" },
      { k: 'tv', ico: 'tv', label: L_('TV & Internet', 'TV e internet'), color: A('tv'), js: "appOpen_('tv')" }]
   ];
-  return '<div class="ap-rows">' + rows.map(function (r) { return appGridHtml_(r, 'art'); }).join('') + '</div>';
+  return rows;
 }
 // Tile pictures: [top color, bottom color, drawing]. White/bright shapes on a rich gradient; a soft shade at the bottom keeps the label readable.
 var APH_ART_ = {
@@ -19854,7 +19944,7 @@ function funOk_() { return FUN_.on || ((typeof cfgIsAdmin_ === 'function') && cf
 function funPreview_() { return !FUN_.on; } // shown only to admin while off for everyone
 function funGate_() { // body.fun-ok shows the buttons (CSS); runs on page changes (sign-in, Standard view) - cheap
   var ok = funOk_();
-  if (document.body && document.body.classList.contains('fun-ok') !== ok) document.body.classList.toggle('fun-ok', ok);
+  if (document.body && document.body.classList.contains('fun-ok') !== ok) { document.body.classList.toggle('fun-ok', ok); if (typeof appTabsRender_ === 'function') appTabsRender_(); } // Fun Places can be a bottom-bar pick (p_app_shell)
   if (!ok && FUN_.open) funClose_();
 }
 function funLabel_() { return '\u{1F3A1} ' + L_('Fun Places', 'Lugares divertidos'); }
