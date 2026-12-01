@@ -11117,6 +11117,7 @@ function cfgApply_(lay, collapse) {
     if (i.locked) return;
     var v = lay[i.key], off = v === 'hidden' || v === 'hide';
     if (i.key === 'testSwitch' && test) off = false; // never strand Test mode without its switch
+    if (i.grp === 'buttons' && !i.admin && !cfgIsAdmin_()) off = false; // Dec 1, 2026: everyday users can't reach Buttons & guides any more, so nothing stays hidden
     if (i.dk && typeof dkOn_ === 'function' && dkOn_()) off = false; // computer postcards: the card shows inside its page (p_desk)
     if (b.classList.contains('cfg-h-' + i.key) !== off) b.classList.toggle('cfg-h-' + i.key, off);
   });
@@ -23206,7 +23207,7 @@ function dkLay_() { // the computer layout now (Configure preview while its Comp
   if (typeof CFG !== 'undefined' && CFG.draft && CFG.tab === 'computer') return CFG.draft.computer;
   return typeof cfgLayout === 'function' ? cfgLayout('computer') : {};
 }
-function dkHidden_(lay) { return String((lay || dkLay_()).dkHide || '').split(',').slice(1); }
+function dkHidden_(lay) { if (typeof cfgIsAdmin_ === 'function' && !cfgIsAdmin_()) return []; return String((lay || dkLay_()).dkHide || '').split(',').slice(1); } // Dec 1, 2026: everyday users have no Buttons panel, so none stay hidden
 function dkOrderList_(lay) { return DK_.pend || String((lay || dkLay_()).dkOrder || '').split(',').filter(Boolean); } // pend = moved, save waiting (p_desk_drag)
 // A button missing from a saved order (added after the person last arranged them) sits just before the next button
 // that follows it in DK_BTNS, so a new button shows where it was designed to go (e.g. La Palapa at the top of Home Base).
