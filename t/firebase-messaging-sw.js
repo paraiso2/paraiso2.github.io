@@ -3,13 +3,22 @@
       the saved copies are used only when there is no connection) and the "No connection" screen.
    2) Push notifications (neighbor chat). The Firebase settings come in the registration address (?c=...),
       sent by the dashboard, so nothing is hard-coded here. Without ?c= no push is set up. */
-var MP_CACHE = 'mp-test-v2';
+var MP_CACHE = 'mp-test-v3';
+var MP_VER = new URL('app-version', self.location.href).href; // saved copy's version (cache entry)
+function mpVerNow() {
+  var t = new Promise(function (ok) { setTimeout(function () { ok(''); }, 800); });
+  var v = fetch(new URL('version.txt', self.location.href).href, { cache: 'no-store' })
+    .then(function (r) { return r.ok ? r.text() : ''; }).then(function (x) { return String(x || '').trim(); }).catch(function () { return ''; });
+  return Promise.race([v, t]);
+}
 var MP_KEEP = ['../offline.html', '../icon-192.png', '../manifest.webmanifest']; // TEST copy (/t/)
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(MP_CACHE).then(function (c) {
       // TEST (Dec 1, 2026): save the dashboard page during the FIRST visit, so the second open is already instant
-      var page = c.add(new Request(new URL('app.html', self.location.href).href, { cache: 'reload' })).catch(function () {});
+      var page = mpVerNow().then(function (v) {
+        return c.add(new Request(new URL('app.html', self.location.href).href, { cache: 'reload' })).then(function () { if (v) return c.put(MP_VER, new Response(v)); });
+      }).catch(function () {});
       return Promise.all([page, c.addAll(MP_KEEP.map(function (u) { return new Request(u, { cache: 'reload' }); }))]); })
     .catch(function () {}).then(function () { return self.skipWaiting(); }));
 });
@@ -21,15 +30,21 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   var r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== self.location.origin) return; // the dashboard itself (Google) is always live
-  // TEST (Dec 1, 2026): the dashboard page (app.html) opens from the copy saved on this device right away; a fresh copy is
-  // fetched in the background for next time. First visit (nothing saved yet) waits for the internet as usual.
+  // TEST (Dec 1, 2026): the dashboard page (app.html). Each open asks GitHub for version.txt (tiny; gives up after 0.8 s).
+  // Same version as the saved copy -> the saved copy opens at once. New version (a deploy) -> the new page is downloaded,
+  // saved and shown right away. No connection / slow answer -> the saved copy.
   if (r.mode === 'navigate' && /\/app\.html(\?|#|$)/.test(r.url)) {
     var key = r.url.split(/[?#]/)[0];
     e.respondWith(caches.open(MP_CACHE).then(function (c) {
-      return c.match(key).then(function (hit) {
-        var net = fetch(key, { cache: 'no-cache' }).then(function (res) { if (res && res.ok) c.put(key, res.clone()); return res; });
-        if (hit) { e.waitUntil(net.catch(function () {})); return hit; }
-        return net.catch(function () { return caches.match('../offline.html', { ignoreSearch: true }); });
+      return Promise.all([c.match(key), c.match(MP_VER), mpVerNow()]).then(function (x) {
+        var hit = x[0], vnow = x[2];
+        return (x[1] ? x[1].text() : Promise.resolve('')).then(function (vold) {
+          if (hit && (!vnow || vnow === vold)) return hit;
+          return fetch(key, { cache: 'no-cache' }).then(function (res) {
+            if (res && res.ok) { c.put(key, res.clone()); if (vnow) c.put(MP_VER, new Response(vnow)); }
+            return res;
+          }).catch(function () { return hit || caches.match('../offline.html', { ignoreSearch: true }); });
+        });
       });
     }));
     return;
