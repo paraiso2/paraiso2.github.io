@@ -862,6 +862,7 @@ var TKBG_ = [
   ['sky', '#skyOv', 1160, '#a5b4fc,#c4b5fd,#f0abfc', '#1e1b4b,#3b0764,#4a044e', '🌙⭐🪐🌠☄️✨'],
   ['cruise', '#crUp', 760, '#93c5fd,#67e8f9,#a7f3d0', '#1e3a8a,#155e75,#064e3b', '🚢⚓🌊🐬🧭🏝️'],
   ['ft', '#ftOv', 1160, '#fdba74,#fda4af,#d8b4fe', '#7c2d12,#881337,#581c87', '✨🎉🌴⭐🎈🌺'],
+  ['ftd', '#ftdOv', 760, '#fde68a,#fdba74,#a5f3fc', '#713f12,#7c2d12,#164e63', '✨💡🌴📱🧭⭐'], // one feature's own page (p_features, Dec 1, 2026)
   ['usage', '#usgOv', 1160, '#93c5fd,#a5f3fc,#bbf7d0', '#1e3a8a,#164e63,#14532d', '📊📈👥🌴📅☀️'],
   ['nf', '#nfOv.nf-full', 760, '#fda4af,#f9a8d4,#fde68a', '#881337,#831843,#713f12', '❤️💖⭐🏠🌺🥰'],
   ['loc', 'body.loc-full #diningView,#appScr[data-scr="places"],#appScr[data-scr="place"],#appScr[data-scr="placeAdd"],#appScr[data-scr="fav"]', 1160,
@@ -11044,7 +11045,10 @@ function cfgCss_() {
   '\nbody.cfg-tip-calc #tipOv .tip-body>*:not(.tp-two){display:none !important}' +
   '\nbody.cfg-tip-calc #tipOv .tp-two>*:not(.tp-calc){display:none !important}' +
   '\nbody.cfg-tip-calc #tipOv .tp-two{display:block !important}' +
-  '\n.container,.tip-ov>*,#appLf>*,.nf-card,.nb-overlay>*,.rate-hist-card{zoom:var(--mz-tz,1)}' + // Nov 22, 2026: every full-screen panel (app screens, Bus, Getting Around, Cruise, Fun) + app Places, not just Tipping
+  '\n.container,.tip-ov>*,#appLf>*,.nf-card,.nb-overlay>*,.rate-hist-card{zoom:var(--mz-tz,1)}' +
+  '\n.ft-ov>*,.cfg-ov>*,.ch-ov>*,.fly-ov>*,.np-ov>*,.cr-ov>*,.appi-ov>*,.pal-pop>*,#qaOv>*,#evhAbOv>*,#palBioOv>*,#palPickOv>*,.nb-paused{zoom:var(--mz-tz,1)}' + // Dec 1, 2026: every pop-up follows text size too (Features, Configure, Chat, flyers, Cruise, install, Q&A, Palapa)
+  '\nbody .ch-box{height:min(calc(88vh / var(--mz-tz,1)),820px)}body .appi-box{max-height:calc(92vh / var(--mz-tz,1));box-sizing:border-box}body .np-box{max-height:calc(85vh / var(--mz-tz,1))}body .cr-ov .cr-sh{max-height:calc(86vh / var(--mz-tz,1))}body.app-on #nbOverlay .nb-card{max-height:calc(94vh / var(--mz-tz,1))}' + // zoomed boxes: screen-height limits divided by the text size so they still fit the screen
+  '\n#hlpPop{font-size:calc(14px * var(--mz-tz,1));width:min(calc(280px * var(--mz-tz,1)),92vw)}' + // help balloons: bigger text, same placement // Nov 22, 2026: every full-screen panel (app screens, Bus, Getting Around, Cruise, Fun) + app Places, not just Tipping
   '\n.cfg-empty{display:none !important}' +
   '\n.grid.cfg-noside{grid-template-columns:1fr !important}' +
   '\n.cfg-ov{position:fixed;inset:0;z-index:9990;background:rgba(0,0,0,.45);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:24px 10px}' +
@@ -13752,13 +13756,31 @@ body.ft-lock{overflow:hidden}
 .ft-sec h3{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:1.2rem;border:none;padding:0}
 .ft-sec h3 .ft-bub{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-size:1.25rem;background:var(--ft-c);box-shadow:0 3px 8px rgba(0,0,0,.18)}
 .ft-sec h3 small{font-size:.75rem;font-weight:600;color:var(--text-muted)}
-.ft-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+@media(min-width:601px){#ftOv .ft-bar::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:90px;background:var(--bg-color)}} /* fill the strip beside the Back bar */
+.ft-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;align-items:start} /* an opened card never stretches its row (Dec 1, 2026) */
 .ft-card{position:relative;background:var(--card-bg);border:1px solid var(--border-color);border-left:5px solid var(--ft-c);border-radius:14px;padding:12px 14px 12px 14px;
   transition:transform .18s ease,box-shadow .18s ease;animation:ftIn .35s ease both}
 .ft-card:hover{transform:translateY(-3px) rotate(-.4deg);box-shadow:0 8px 18px rgba(0,0,0,.18)}
 .ft-card .ft-ic{font-size:1.5rem;float:left;margin:0 10px 2px 0;line-height:1}
 .ft-card b{display:block;font-size:.98rem;margin-bottom:3px}
 .ft-card span{display:block;font-size:.86rem;line-height:1.45;color:var(--text-muted);clear:none}
+/* user cards (Dec 1, 2026): bright text (never gray on dark), detail, More / Take me there */
+.ft-card.ft-u{cursor:pointer}.ft-card.ft-u .ft-s{color:var(--text-main)}
+.ft-card .ft-d{display:none;clear:both;margin-top:8px;font-size:.9rem;line-height:1.5}
+.ft-card.ft-open .ft-d{display:block}
+.ft-d p,.ftd-body p{margin:0 0 8px}.ft-d ul,.ftd-body ul{margin:0 0 8px;padding-left:20px}.ft-d li,.ftd-body li{margin:0 0 4px}
+.ft-acts{clear:both;display:flex;flex-wrap:wrap;gap:8px;margin-top:9px}
+.ft-more,.ft-go{border-radius:16px;padding:5px 12px;font:inherit;font-size:.84rem;font-weight:800;cursor:pointer}
+.ft-more{background:transparent;border:2px solid var(--ft-c);color:var(--text-main)}
+.ft-go{background:var(--ft-c);border:2px solid var(--ft-c);color:#fff}
+.ft-go.big{font-size:1rem;padding:10px 20px;border-radius:22px}
+#ftdOv .ftd-wrap{max-width:760px;margin:0 auto;padding-bottom:30px}
+.ftd-hero{display:flex;gap:14px;align-items:center;background:var(--ft-c);color:#fff;border-radius:18px;padding:18px 18px;margin:0 0 14px;box-shadow:0 6px 18px rgba(0,0,0,.2)}
+.ftd-hero .ftd-ic{font-size:2.4rem;line-height:1}.ftd-hero small{font-size:.85rem;font-weight:700;opacity:.95}
+.ftd-hero h2{margin:2px 0 0;font-size:1.45rem;color:#fff;border:0;padding:0;line-height:1.2}
+.ftd-body{background:var(--card-bg);color:var(--text-main);border-radius:16px;padding:16px 18px 8px;font-size:1rem;line-height:1.55;border-left:6px solid var(--ft-c)}
+.ftd-body .ftd-lead{font-weight:800;font-size:1.05rem}
+.ftd-acts{text-align:center;margin-top:16px}
 .ft-card .ft-where{display:block;margin-top:7px;padding-top:6px;border-top:1px dashed var(--border-color);font-style:normal;font-size:.8rem;font-weight:600;color:var(--ft-c)}
 .ft-card.ft-pop{animation:ftPop .9s ease;box-shadow:0 0 0 3px var(--ft-c),0 10px 24px rgba(0,0,0,.25)}
 .ft-none{padding:30px;text-align:center;color:var(--text-muted)}
@@ -13769,242 +13791,145 @@ body.ft-lock{overflow:hidden}
 @keyframes ftGlow{0%,100%{transform:scale(1);opacity:.95}50%{transform:scale(1.12);opacity:1}}
 @media(prefers-reduced-motion:reduce){.ft-card,.ft-sun,.ft-card.ft-pop{animation:none}.ft-card:hover{transform:none}}
 @media(max-width:600px){.ft-ov{padding:8px 8px 30px}.ft-hero{padding:18px 16px 46px}.ft-hero h2{font-size:1.3rem}.ft-sun{width:52px;height:52px;right:16px;top:46px}
-  .ft-grid{grid-template-columns:1fr}.ft-sec{scroll-margin-top:150px}}
+  .ft-grid{grid-template-columns:1fr}.ft-sec{scroll-margin-top:20px}#ftOv .ft-bar{position:static}} /* phones: the search + chips scroll away (they filled a third of the screen) */
 </style>
 <script>
 /* ============ Features panels (Nov 19, 2026) ============
  * "✨ Features" (everyone) and "🛡️ Admin features" (admin only) sit right under the Mazatlán Dashboard title.
  * Each opens a full-screen panel over the whole screen, tickers included (tk-cover, like the Tipping Guide) until ← Back to Dashboard, phone Back or Esc.
- * User list: FT_USER below. Admin list comes from the server (features.gs FT_ADMIN, admin sign-in only).
- * RULE: when a user feature is added or changed, update its line in FT_USER in the same change.
- * Item: [icon, en title, en text, es title, es text] (+ optional [en where, es where] -> 📍 line; admin list uses it). */
-var FT_USER = [
-  { i: '🚨', c: '#e05252', en: 'Live tickers', es: 'Barras en vivo', items: [
-    ['🚨', 'Safety ticker', 'The most important part of the site. Checks every few minutes for serious news: violence in the main tourist areas (like the Malecón), severe weather, and accidents that affect driving (opinion columns and book stories never scroll). Each item shows the headline, time and distance from Paraíso; red means violence, a curfew or a hurricane; yellow WATCH is only for non-violent warnings - storms and heavy rain before or without a hurricane, road closures, accidents, Malecón damage, outages. Updates on screen by itself every 30 seconds and catches up the moment you come back to the app - no refresh needed.',
-           'Barra de seguridad', 'Lo más importante del sitio. Revisa cada pocos minutos las noticias serias: violencia en las zonas turísticas (como el Malecón), clima severo y accidentes que afectan el manejo (las columnas de opinión y notas de libros nunca pasan en la barra). Cada nota muestra el titular, la hora y la distancia desde Paraíso; rojo es violencia, toque de queda o huracán; el amarillo AVISO es solo para avisos sin violencia: tormentas y lluvias fuertes antes o sin huracán, cierres de calles, accidentes, daños en el Malecón, apagones. Se actualiza sola en pantalla cada 30 segundos y se pone al día en cuanto regresas a la app, sin recargar.'],
-    ['📋', 'See all', 'Opens every recent Mazatlán item with place, source and a link to the story. Stories scrolling right now are listed first under "In the ticker now", then a divider and "Other stories"; 🔒 marks subscription sites (tap for a summary first). Several outlets\' reports of the same incident show as one item with "Also reported by" links, placed at the neighborhood the story names (a landmark only mentioned in passing no longer moves it). The list closes by itself when you open another screen or tab.',
-           'Ver todo', 'Abre todas las notas recientes de Mazatlán con lugar, fuente y enlace. Las que pasan en la barra ahora salen primero en "En la barra ahora", luego una división y "Otras notas"; 🔒 indica sitios con suscripción (toca para ver un resumen primero). Las notas de varios medios sobre el mismo hecho salen como una sola, con enlaces "También en", ubicada en la colonia que nombra la nota (un lugar conocido mencionado de paso ya no la mueve). La lista se cierra sola al abrir otra pantalla o pestaña.'],
-    ['⚠️', 'CAUTION alert', 'When a hurricane or tropical storm alert is out, the dashboard title turns into a CAUTION alert you can open for details or dismiss. Other alerts, even near the condo, just turn the safety ticker red.',
-           'Alerta CAUTION', 'Cuando hay una alerta de huracán o tormenta tropical, el título del tablero se vuelve una alerta CAUTION (precaución) que puedes abrir para ver detalles o descartar. Las demás alertas, aun cerca del condominio, solo ponen en rojo el ticker de seguridad.'],
-    ['🌴', 'Paradise ticker', 'The happy side of living here: festivals, turtle releases, today\'s events and good news. On quiet days it suggests things like a beach day or visiting neighbors. Tap its count for a See all with links - what is scrolling now first ("In the ticker now"), then "More events"; events are boxed like the Local Events list, and tapping a title opens its details. Updates on screen by itself every hour and catches up when you come back to the app.',
-           'Barra Paraiso', 'El lado alegre de vivir aquí: festivales, liberación de tortugas, eventos de hoy y buenas noticias. En días tranquilos sugiere ideas como un día de playa o visitar a los vecinos. Toca el número para Ver todo con enlaces - primero lo que pasa ahora ("En la barra ahora") y luego "Más eventos"; los eventos van en cuadros como en Eventos locales, y al tocar un título se abren sus detalles. Se actualiza sola en pantalla cada hora y se pone al día cuando regresas a la app.'],
-    ['💖', 'Your future events', 'Upcoming events you\'ve hearted scroll by in the Paradise ticker as "Future Event". Turn this off in ⚙️ Configure.',
-           'Tus eventos futuros', 'Los eventos próximos que marcaste con ♥ pasan en la barra Paraiso como "Evento futuro". Apágalo en ⚙️ Configurar.'],
-    ['🙈', 'Hide a ticker', 'Either ticker can be hidden in ⚙️ Configure (no more ✕ on the bars to tap by accident). The safety ticker pops back up by itself for a severe alert within 1 mile (1.6 km) or a hurricane threat.',
-           'Ocultar una barra', 'Puedes ocultar cualquiera de las dos en ⚙️ Configurar (ya no hay ✕ en las barras para tocar por error). La barra de seguridad vuelve sola si hay una alerta grave a menos de 1.6 km (1 milla) o amenaza de huracán.']
-  ]},
-  { i: '📰', c: '#29a3d6', en: 'News, weather & sky', es: 'Noticias, clima y cielo', items: [
-    ['📰', 'News', 'Mexico News Daily, Noroeste, El Sol de Mazatlán and more in one News section, in your language. Each story has a short summary, "view more" and a link to the original. Filter by No subscription needed, Subscription required or All (on computers, until you pick one, the News box shows Top stories from all the main sources plus quick links to more local news sites); 🔒 = subscription site. On computers, the News, Local & Safety and Tourism & Events buttons scroll you down to their stories.',
-           'Noticias', 'Mexico News Daily, Noroeste, El Sol de Mazatlán y más en una sola sección, en tu idioma. Cada nota trae un resumen, "ver más" y enlace al original. Filtra por Sin suscripción, Con suscripción o Todas (en computadora, hasta que eliges uno, el cuadro de Noticias muestra las noticias principales de todas las fuentes y enlaces rápidos a más sitios locales); 🔒 = sitio con suscripción. En computadora, los botones Noticias, Local y Seguridad, y Turismo y Eventos te llevan directo a sus notas.'],
-    ['➕', 'My news sources', 'Hide any default source. Signed in, add up to 5 news sites of your own (each is safety-checked first); they refresh every hour.',
-           'Mis fuentes de noticias', 'Oculta cualquier fuente. Con sesión iniciada, agrega hasta 5 sitios propios (cada uno se revisa por seguridad); se actualizan cada hora.'],
-    ['☀️', 'Weather', 'Current Mazatlán weather with hourly and 7-day forecasts - every temperature shows both °F and °C (your Configure distance unit first: miles = °F, km = °C) - sunset time, a beach line and a Water block (water temperature, waves, swell; refreshed every 30 minutes), each showing when it was last updated. Updates on screen by itself every 10 minutes - every 5 minutes when rain, storms or strong wind are here or very likely within about 2 hours - and catches up the moment you come back to the app - no refresh needed. On the phone app Weather screen, signed-in residents can tap the Rain button ("Paraiso II: tap if raining") when a shower starts (the forecast can miss it) - the weather shows "Raining now" for an hour, with "Rain since [time]" next to a Stop button anyone signed in can tap once it stops - and an airport line appears when Mazatlán\'s airport reports a thunderstorm or rain toward Cerritos. The weather box on computers (and the Classic phone layout) now shows the same Now card as the phone app - Google temperature, high/low, rain chance and the Rain button. The phone app Weather screen runs on Google weather (Google Maps credit shown): current conditions every 10 minutes, Next 24 hours and Today/Tomorrow from Google\'s hourly forecast, and a 10-day forecast. Rain chance for the next 4 days combines Google with Mexico\'s official forecast (SMN) - a range when they disagree - and a rain box shows when rain is likely in the next 24 hours, with start, end and expected amount. Google\'s rain and thunderstorms also drive the Home rain picture. If Google is not answering, the regular forecast fills in by itself.',
-           'Clima', 'El clima actual de Mazatlán con pronóstico por hora y de 7 días (cada temperatura en °F y °C; primero la unidad de tus distancias en Configurar: millas = °F, km = °C), la puesta de sol, una línea de playa y un bloque de Agua (temperatura, olas, oleaje; se actualiza cada 30 minutos), con la hora de su última actualización. Se actualiza solo en pantalla cada 10 minutos (cada 5 minutos cuando hay lluvia, tormenta o viento fuerte, o es muy probable en unas 2 horas) y se pone al día en cuanto regresas a la app, sin recargar. En la pantalla de Clima de la app, los residentes con sesión pueden tocar el botón Lluvia ("Paraiso II: toca si llueve") cuando empieza a llover (el pronóstico puede no detectarlo) - el clima muestra "Lloviendo ahora" por una hora, con "Lluvia desde [hora]" junto a un botón Paró que cualquiera con sesión puede tocar cuando deje de llover - y aparece una línea del aeropuerto cuando el aeropuerto de Mazatlán reporta tormenta eléctrica o lluvia hacia Cerritos. La pantalla de Clima de la app usa el clima de Google (con el crédito de Google Maps): condiciones actuales cada 10 minutos, Próximas 24 horas y Hoy/Mañana del pronóstico por hora de Google, y pronóstico de 10 días. La probabilidad de lluvia de los próximos 4 días combina Google con el pronóstico oficial de México (SMN) - como rango cuando no coinciden - y un cuadro de lluvia aparece cuando es probable que llueva en las próximas 24 horas, con inicio, fin y cantidad esperada. La lluvia y las tormentas de Google también controlan la imagen de lluvia del Inicio. Si Google no responde, el pronóstico normal la sustituye solo.'],
-    ['🌡️', 'Feels like, UV, Humidity & Air', 'Colorful readings on the Weather screen and the Home weather card: how hot it feels, the UV index with today\'s peak (plus a shade-hours line), Humidity from the dew point (level words like Dry, Sticky, Muggy, Oppressive), and air quality (US AQI, checked every hour). Each one\'s tab is colored by its level - tap it (or hover on a computer) for a bubble explaining the number and the full scale.',
-           'Sensación, UV, humedad y aire', 'Lecturas de colores en la pantalla de Clima y en la tarjeta de clima de Inicio: la sensación térmica, el índice UV con el máximo de hoy (y una línea de horas de sombra), la humedad según el punto de rocío (con niveles como Seco, Pegajoso, Bochornoso, Agobiante) y la calidad del aire (ICA de EE. UU., cada hora). La pestaña de cada una tiene el color de su nivel; tócala (o pasa el mouse en computadora) para ver una burbuja que explica el número y la escala completa.'],
-    ['🌅', 'Living background', 'The scene behind the page follows the real weather and time of day: dawn, sunny, cloudy, rain, dusk and night (computers and Classic phone layout). Turn it on or off with its button.',
-           'Fondo vivo', 'La escena detrás de la página sigue el clima real y la hora: amanecer, sol, nublado, lluvia, atardecer y noche (computadoras y diseño clásico del teléfono). Enciéndela o apágala con su botón.'],
-    ['🌙', 'Moon & sea', 'The moon sits where it really is over Mazatlán, in its real phase. Tap the moon or the sea for phase, % lit, next full moon (exact date, its traditional name and whether it is a supermoon) and tide details.',
-           'Luna y mar', 'La luna está donde realmente está sobre Mazatlán, en su fase real. Toca la luna o el mar para ver fase, % iluminado, próxima luna llena (fecha exacta, su nombre tradicional y si es superluna) y mareas.'],
-    ['🌙', 'Sky Calendar', 'Full moons, eclipses, meteor showers and planets over Mazatlán for the next 12 months, in Mazatlán time. Each full moon shows its traditional name (Beaver Moon, Cold Moon, Harvest Moon, Blue Moon...), when it is fullest, about when it rises over Mazatlán and how far away it is, with supermoons and the biggest moon of the year marked. Lunar eclipses say whether Mazatlán can see them (and how long totality lasts); solar eclipses link to whether they reach Mazatlán. Meteor showers show the peak night, how many per hour and how bright the moon will be. Planets: the best nights for Jupiter, Mars and Saturn and the best evening or morning views of Venus and Mercury; plus solstices and equinoxes. Filter by Full moons / Eclipses / Meteor showers / Planets & seasons; every title links to more detail. The Paradise bar mentions them tonight (and the night before for supermoons, visible eclipses and big meteor showers). Open it with the 🌙 Sky Calendar button (after Getting Around), the app Explore tile, or the Sky Calendar link on the app moon card and Weather screen. Calculated in the page - no data costs.',
-           'Calendario del cielo', 'Lunas llenas, eclipses, lluvias de meteoros y planetas sobre Mazatlán los próximos 12 meses, en hora de Mazatlán. Cada luna llena muestra su nombre tradicional (Luna del Castor, Luna Fría, Luna de la Cosecha, Luna Azul...), a qué hora está más llena, cuándo sale sobre Mazatlán y a qué distancia está, con las superlunas y la luna más grande del año marcadas. Los eclipses de luna dicen si se ven desde Mazatlán (y cuánto dura la totalidad); los de sol enlazan para ver si llegan a Mazatlán. Las lluvias de meteoros muestran la noche del pico, cuántos por hora y qué tan brillante estará la luna. Planetas: las mejores noches para Júpiter, Marte y Saturno y las mejores vistas de Venus y Mercurio al anochecer o al amanecer; además solsticios y equinoccios. Filtra por Lunas llenas / Eclipses / Lluvias de meteoros / Planetas y estaciones; cada título lleva a más detalle. La barra Paraiso los menciona esa noche (y la noche anterior para superlunas, eclipses visibles y grandes lluvias de meteoros). Ábrelo con el botón 🌙 Calendario del cielo (después de Cómo moverse), el mosaico de la app o el enlace en la tarjeta de la luna y la pantalla del Clima. Se calcula en la página, sin costos de datos.'],
-    ['💱', 'Currency converter', 'US dollars, Canadian dollars and pesos at the Daily rate most people in Mexico get today (Banco de México, with an "as of" note), or the Current market rate, plus a 10-day History. On the phone app Home screen (in the Today panel), tap any amount to change it and the others update; choose US $ → Peso, CAN $ → Peso or Both when you first sign in or in ⚙️ Configure > Home (phone). On a computer, the converter box at the top has a US dollar row and a Canadian dollar row - type in any box.',
-           'Convertidor de divisas', 'Dólares estadounidenses, dólares canadienses y pesos al tipo Diario que casi todos reciben hoy en México (Banco de México, con nota de fecha), o al tipo Actual del mercado, más un Historial de 10 días. En la pantalla Inicio de la app (en el panel de Hoy), toca cualquier cantidad para cambiarla y las demás se actualizan; elige US $ → Peso, CAN $ → Peso o Ambos al iniciar sesión por primera vez o en ⚙️ Configurar > Inicio (teléfono). En la computadora, el cuadro del convertidor arriba tiene una fila de dólares estadounidenses y otra de dólares canadienses - escribe en cualquier casilla.'],
-    ['🔄', 'Last Data Refresh', 'Shows when each part of the dashboard last updated itself, in your device\'s own time zone, so you know how fresh everything is. ✅ = on schedule, ⏰ late by … = how far past its scheduled time, ⏸ paused / 🐢 slowed = held back to save the safety ticker\'s daily allowance.',
-           'Última actualización', 'Muestra cuándo se actualizó sola cada parte del tablero, en la zona horaria de tu dispositivo, para saber qué tan reciente es todo. ✅ = a tiempo, ⏰ atrasado … = cuánto pasó de su hora, ⏸ en pausa / 🐢 más lento = se frena para cuidar el tiempo diario de la barra de seguridad.']
-  ]},
-  { i: '🗓️', c: '#8e6bd8', en: 'Events', es: 'Eventos', items: [
-    ['🗓️', 'Local Events', 'Pulled in automatically from local event sites, in boxed sections: Today (tapping the Events button on the phone Home, with its count of today\'s events, opens just this one), My events, Paraiso II (hand-added events that mention any form of Paraiso, and events that mention our building, including scanned flyers with it in the logo; Coming Soon!!! when there are none), Music Venues, Daily Markets, Upcoming events and Archived events. Opening one folds the others. Dates in another year show the year (e.g. Mon, Nov 15, 2027). Every event sits in its own box (Paraiso II events in gold); tap an event\'s name to open all its details right there (Add to calendar, Event page link) - it stays open while the list refreshes. Events show their street address whenever we know it. Events you added have a ✏️ Edit button right on them, in every list.',
-           'Eventos locales', 'Se cargan solos desde sitios locales, en secciones: Hoy (el botón Eventos del Inicio en el teléfono, con su número de eventos de hoy, abre solo esta), Mis eventos, Paraiso II (eventos agregados a mano que mencionan cualquier forma de Paraiso, y eventos que mencionan nuestro edificio, incluso volantes escaneados con su logo; ¡¡¡Próximamente!!! cuando no hay), Música en vivo, Mercados diarios, Próximos eventos y Eventos archivados. Al abrir una se cierran las demás. Las fechas de otro año muestran el año (p. ej. lun, 15 nov 2027). Cada evento va en su propio recuadro (los de Paraiso II en dorado); toca el nombre de un evento para ver todos sus detalles ahí mismo (Agregar al calendario, enlace a la página del evento), y sigue abierto aunque la lista se actualice. Los eventos muestran su dirección cuando la conocemos. Los eventos que agregaste tienen un botón ✏️ Editar en cada lista.'],
-    ['📅', 'This week in Mazatlán', 'A quick look at what\'s coming up in the next few days.',
-           'Esta semana en Mazatlán', 'Un vistazo rápido a lo que viene en los próximos días.'],
-    ['🗂️', 'Show all / Shrink to days', 'See the full list, or fold it into one row per day and open only the days you want.',
-           'Ver todos / Reducir a días', 'Ve la lista completa o agrúpala en un renglón por día y abre solo los días que quieras.'],
-    ['♥', 'Favorites everywhere', 'Heart any event, market or music venue wherever it shows. "My events" keeps yours at the top, and the All events / Favorites switch in the header shows only your hearts.',
-           'Favoritos en todos lados', 'Marca con ♥ cualquier evento, mercado o lugar de música donde aparezca. "Mis eventos" los pone arriba, y el interruptor Todos / Favoritos del encabezado muestra solo tus favoritos.'],
-    ['🌟', 'Paraiso II spotlight', 'Any event a neighbor posts that mentions Paraiso (Paraiso, Paraíso, Paraiso II...) in its title, details, place or flyer - even if it\'s added later - gets a gold frame and a bouncing ⭐ Paraiso II badge in the event lists, and comes up every other turn in the Paradise ticker with a gold shimmer and stays on screen twice as long, from the day it\'s posted until it ends. It also appears in the Paraiso II group.',
-           'Paraiso II destacado', 'Cualquier evento publicado por un vecino que mencione Paraiso (Paraiso, Paraíso, Paraiso II...) en el título, detalles, lugar o volante, aunque se agregue después, lleva un marco dorado y una insignia ⭐ Paraiso II en las listas de eventos, y aparece cada dos turnos en la barra Paraíso con brillo dorado y se queda el doble de tiempo, desde que se publica hasta que termina. También aparece en el grupo Paraiso II.'],
-    ['🔁', 'Repeating events in the ticker', 'An event that happens on several dates shows in the Paradise ticker only once, with its date and time: the first one, and once it is over the next one rolls in.',
-           'Eventos repetidos en la barra', 'Un evento con varias fechas aparece en la barra Paraíso solo una vez, con su fecha y hora: el primero, y cuando termina entra el siguiente.'],
-    ['🖼️', 'Event pages', 'Every event page opens with a picture: the event\'s own picture from its website, its flyer, or a fun drawn banner themed to the event (music, market, culture, holidays and more). Wide pictures show whole, never cut off. Events that run several days show which day it is and how many days are left. One tap to Add to calendar or open the Event page, the cost when the site lists it, a short About from the event\'s website, and "Also this week" with other events to explore. The person who posted an event can change its picture (upload a photo, paste a picture link, or pick a drawn banner).',
-           'Páginas de eventos', 'Cada página de evento abre con una imagen: la del sitio web del evento, su volante, o un dibujo divertido según el evento (música, mercado, cultura, días festivos y más). Las imágenes anchas se ven completas, sin recortes. Los eventos de varios días muestran qué día es y cuántos días quedan. Un toque para Agregar al calendario o abrir la Página del evento, el costo cuando el sitio lo indica, un breve Acerca de tomado del sitio del evento, y "También esta semana" con otros eventos. Quien publicó un evento puede cambiar su imagen (subir una foto, pegar un enlace de imagen o elegir un dibujo).'],
-    ['📍', 'Place name and address on events', 'Adding or editing an event has separate Place name and Address boxes (handy when the flyer has no address). Both show on the event, with a Directions from Paraiso II link to the address in Google Maps.',
-           'Nombre del lugar y dirección en eventos', 'Al agregar o editar un evento hay cuadros separados para Nombre del lugar y Dirección (útil si el volante no trae la dirección). Ambos se muestran en el evento, con un enlace Cómo llegar desde Paraiso II a la dirección en Google Maps.'],
-    ['🔗', 'Clickable links in events', 'Web addresses in an event\'s details (http://, https:// or www.) are links you can tap, in every event list and on event pages - including events posted before. On phones, Back brings you to the dashboard.',
-           'Enlaces en los eventos', 'Las direcciones web en los detalles de un evento (http://, https:// o www.) son enlaces que puedes tocar, en todas las listas y páginas de eventos, incluso en eventos publicados antes. En el teléfono, Atrás te regresa al tablero.'],
-    ['🧩', 'No more double events', 'When two event sites list the same event (even one in Spanish and the other in English), you see it once, with "Also listed by" links to the other site.',
-           'Sin eventos repetidos', 'Cuando dos sitios publican el mismo evento (aunque uno esté en español y el otro en inglés), lo ves una sola vez, con enlaces "También en" al otro sitio.'],
-    ['📦', 'Event archive', 'Ended events stay in Archived events for 30 days. Ones you\'ve hearted are kept for you, with a warning before you un-heart them.',
-           'Archivo de eventos', 'Los eventos terminados quedan 30 días en Eventos archivados. Los que marcaste con ♥ se guardan para ti, con un aviso antes de quitarlos.']
-  ]},
-  { i: '➕', c: '#b05cc8', en: 'Add & ask about events', es: 'Agregar y preguntar sobre eventos', items: [
-    ['✍️', 'Add your own events', 'Signed-in members can post events with start/end dates and times and details, shown in each reader\'s language. Events you add are hearted for you, editable with ✏️, and clean themselves up after they end.',
-           'Agrega tus eventos', 'Los miembros con sesión pueden publicar eventos con fechas, horas y detalles, que se muestran en el idioma de cada lector. Tus eventos quedan con ♥, se editan con ✏️ y se limpian solos al terminar.'],
-    ['📷', 'Scan a flyer', 'Take or choose a photo of a flyer and the event form fills itself in for you to check. A flyer with several events lists them first so you pick which to post; it counts as one scan (up to 3 a day). Anyone can open 🖼️ View flyer, translated when it\'s in the other language (flyers already printed in English and Spanish need no translation, and their event keeps the flyer\'s own wording in each language). Flyers that mention Paraiso II get titles starting with "Paraiso II". From October to December, a flyer with no year whose date falls in next year asks whether it is an old flyer (this year) or next year\'s.',
-           'Escanear volante', 'Toma o elige la foto de un volante y el formulario se llena solo para que lo revises. Si trae varios eventos, primero se listan para que elijas cuáles publicar; cuenta como un escaneo (hasta 3 al día). Cualquiera puede abrir 🖼️ Ver volante, traducido si está en el otro idioma (los volantes ya impresos en inglés y español no necesitan traducción y su evento conserva el texto del volante en cada idioma). Los volantes que mencionan Paraiso II reciben títulos que empiezan con "Paraiso II". De octubre a diciembre, si un volante no trae año y su fecha cae el próximo año, pregunta si es un volante viejo (de este año) o del próximo año.'],
-    ['📷', 'Add a flyer to your event', 'Already posted an event? Tap 📷 Add flyer on it to attach the flyer photo. The flyer fills in only what the event is missing (times, place, link, details) - nothing you typed changes. Counts as one scan.',
-           'Agregar volante a tu evento', '¿Ya publicaste un evento? Toca 📷 Agregar volante para añadir la foto del volante. El volante solo llena lo que le falta al evento (horas, lugar, enlace, detalles); nada de lo que escribiste cambia. Cuenta como un escaneo.'],
-    ['🔁', 'Changes & cancellations', 'Moved events show a clear "Date/time changed" note, and cancelled ones a big CANCELLED sign.',
-           'Cambios y cancelaciones', 'Los eventos movidos muestran "Fecha/hora cambiada", y los cancelados un gran letrero CANCELADO.'],
-    ['💬', 'Event Q&A', 'Every event has public questions and answers. Sign in to ask, answer or comment; names are never shown, the host\'s answers are marked, and a dot tells you when there\'s something new. You can mute an event.',
-           'Preguntas del evento', 'Cada evento tiene preguntas y respuestas públicas. Inicia sesión para preguntar, responder o comentar; nunca se muestran nombres, las respuestas del anfitrión van marcadas y un punto te avisa si hay algo nuevo. Puedes silenciar un evento.'],
-    ['✉️', 'Sending a suggestion', 'One tap sends it: the button says Sending… right away, then ✓ Sent. On phones the box sits at the top of the screen so the keyboard never covers it, and tapping inside to fix a word no longer kicks you out of the box.',
-           'Enviar una sugerencia', 'Un toque la envía: el botón dice Enviando… al instante y luego ✓ Enviada. En el teléfono el cuadro queda arriba para que el teclado no lo tape, y tocar dentro para corregir una palabra ya no te saca del cuadro.']
-  ]},
-  { i: '📍', c: '#2bb673', en: 'Nearby places', es: 'Lugares cercanos', items: [
-    ['🍽️', 'Nearby Locations', 'Restaurants, bars, shops, health and wellness, banks and ATMs, vets, secondhand shops and more. Every kind of business within walking distance, plus everyday errands out to 5 miles: supermarkets, malls and stores, hardware and home, gas and car care, salons, laundry and shipping, home repair trades and government offices. Opens full screen; the big ← Back to Dashboard bar or your phone\'s Back button goes back.',
-           'Lugares cercanos', 'Restaurantes, bares, tiendas, salud y bienestar, bancos y cajeros, veterinarios, tiendas de segunda mano y más. Todo tipo de negocio a distancia caminable, y además los mandados de todos los días hasta 8 km: súpers, plazas y tiendas, ferretería y hogar, gasolina y servicio de auto, salones, lavandería y envíos, oficios para reparaciones y oficinas de gobierno. Se abre en pantalla completa; la barra ← Volver al panel o el botón Atrás del teléfono regresa.'],
-    ['🗂️', 'Errand categories', 'Places are grouped into Shopping & Malls, Home & Hardware, Auto & Gas, Errands & Services, Home Repair & Trades and Government & Public (along with the existing categories), each split into subcategories like Gas station or Laundry. Phone app: Home & Hardware, Auto & Gas and Errands buttons in Places.',
-           'Categorías de mandados', 'Los lugares se agrupan en Compras y plazas, Hogar y ferretería, Autos y gasolina, Trámites y servicios, Reparaciones y oficios y Gobierno y servicios públicos (además de las categorías que ya existían), cada una con subcategorías como Gasolinera o Lavandería. App del teléfono: botones Hogar y ferretería, Autos y gasolina y Trámites en Lugares.'],
-    ['▸', 'Subcategories & arrows', 'Tap the big ▸ beside a category for its subcategories, then ▸ on one to see its places; tap the category name for all of them.',
-           'Subcategorías y flechas', 'Toca la flecha ▸ junto a una categoría para ver sus subcategorías y ▸ en una para ver sus lugares; toca el nombre para verlos todos.'],
-    ['🔍', 'Search', 'Type a name, type or category to find places within your current filters.',
-           'Buscar', 'Escribe un nombre, tipo o categoría para encontrar lugares dentro de tus filtros.'],
-    ['👁', 'View', 'Hide whole categories or single subcategories you don\'t need; they leave the lists, counts and Neighbor Favorites.',
-           'Ver', 'Oculta categorías o subcategorías que no necesitas; salen de las listas, conteos y Favoritos de vecinos.'],
-    ['🚶', 'Real distances', 'Actual walking and driving route distances from the condo, not straight lines, in miles or km.',
-           'Distancias reales', 'Distancias reales a pie y en auto desde el condominio, no en línea recta, en millas o km.'],
-    ['🎚️', 'Filters & sorting', 'Every visit starts at 0.5 mile (0.8 km) with all types. Widen the distance, pick types by category (only the sections with matches show, already open), sort by distance or name; counts show matches out of the total.',
-           'Filtros y orden', 'Cada visita empieza a 0.8 km (0.5 milla) con todos los tipos. Amplía la distancia, elige tipos por categoría (solo aparecen, ya abiertas, las secciones con coincidencias), ordena por distancia o nombre; los conteos muestran coincidencias del total.'],
-    ['🗺️', 'Place cards', 'Link to Google Maps, Google ratings and review counts for restaurants, cafés, bars and personal care (tap the count to read the reviews), hours, phone and website (looked up the first time anyone opens a place), and each place under every category it fits.',
-           'Tarjetas de lugares', 'Enlace a Google Maps, calificaciones y número de reseñas de Google para restaurantes, cafés, bares y cuidado personal (toca el número para leerlas), horario, teléfono y sitio web (se buscan la primera vez que alguien abre un lugar), y cada lugar en todas las categorías que le tocan.'],
-    ['🏧', 'Banks & ATMs', 'Their own section in Nearby Locations (just above Other Places), so ATMs are easy to find - including stores that have one. ATMs are labeled by whether they give pesos only or pesos and US dollars.',
-           'Bancos y cajeros', 'Su propia sección en Lugares cercanos (justo arriba de Otros lugares), para encontrar cajeros fácilmente, incluso tiendas que tienen uno. Los cajeros están marcados según den solo pesos o pesos y dólares.'],
-    ['⭐', 'Ratings & comments', 'Favorite, rate and comment on places. Neighbors\' comments show anonymously, newest first, with their date. Rude words in comments, events and Q&A are swapped for kinder ones.',
-           'Calificaciones y comentarios', 'Marca favoritos, califica y comenta lugares. Los comentarios de vecinos son anónimos, del más nuevo al más viejo, con su fecha. Las groserías en comentarios, eventos y preguntas se cambian por palabras más amables.'],
-    ['♥', 'Neighbor Favorites', 'The places and events neighbors love most, by category, with a jump straight to them. Names are never shown.',
-           'Favoritos de vecinos', 'Los lugares y eventos que más les gustan a los vecinos, por categoría, con acceso directo. Nunca se muestran nombres.'],
-    ['🏨', 'Resort & condo restaurants', 'Restaurants inside the neighboring hotels and condos a short walk away (Torres Mazatlán\'s La Palapa, Costa Bonita 1\'s patio, the Garner Hotel and Park Royal\'s Veranda) are listed under Restaurants, each with a note on whether outside guests can walk in or should ask at the gate.',
-           'Restaurantes de hoteles y condominios', 'Los restaurantes dentro de los hoteles y condominios vecinos a pocos pasos (La Palapa de Torres Mazatlán, el patio de Costa Bonita 1, el Hotel Garner y la Veranda de Park Royal) aparecen en Restaurantes, cada uno con una nota sobre si los visitantes pueden entrar o deben preguntar en la entrada.'],
-    ['➕', 'Add a place', 'Missing a business in Nearby Locations? Search Google for it, pick categories, rate it and it\'s added for everyone right away (a few a day per person). Phones: Places > Add a place.',
-           'Agregar un lugar', '¿Falta un negocio en Lugares cercanos? Búscalo en Google, elige categorías, califícalo y se agrega para todos de inmediato (unos cuantos al día por persona). Teléfono: Lugares > Agregar un lugar.']
-  ]},
-  { i: '🧭', c: '#0d9488', en: 'Guides & getting around', es: 'Guías y cómo moverse', items: [
-    ['⭐', 'Stellar Staff!', 'Meet the people who make Paraiso II shine: staff by section - Office, La Palapa, Security, Grounds, Maintenance and Housekeeping - with a picture, nickname and job. Hover a card for a short bio, or tap the picture for their full bio postcard. Signed-in neighbors only (the button shows for everyone; signed-out visitors are asked to sign in); on a computer it is on the Home Base postcard, on the phone app it is a tile.',
-           '¡Personal estelar!', 'Conoce a las personas que hacen brillar Paraiso II: el personal por sección - Oficina, Palapa, Seguridad y Jardines - con foto, apodo y puesto. Pasa el mouse por una tarjeta para una biografía corta, o toca la foto para ver su tarjeta completa. Abierto a todos; en la computadora está en la postal Hogar, en la app del teléfono es un ícono.'],
-    ['🌴', 'La Palapa', 'The Paraiso II pool bar page: Breakfast, Lunch, Dinner and Drinks menus (English/Español switch, sections that open and close), hours with an Open now badge, Palapa events like Flip Night, and "Meet your miracle workers!!!" staff cards (tap a picture for their bio). Open to everyone. The page is still being finished, so a Coming Soon banner shows first — tap anywhere to take a look. Prices are in pesos; La Palapa is cashless, with tabs tied to your unit.',
-           'La Palapa', 'La página del bar de la alberca de Paraiso II: menús de Desayuno, Comida, Cena y Bebidas (selector English/Español, secciones que abren y cierran), horario con aviso Abierto, eventos como Noche de volado y tarjetas del personal "¡¡¡Conoce a nuestros hacedores de milagros!!!" (toca una foto para ver su biografía). Abierta a todos. La página aún se está terminando, así que primero aparece un aviso Próximamente — toca en cualquier lugar para echar un vistazo. Precios en pesos; La Palapa no usa efectivo, la cuenta va a tu unidad.'],
-    ['💵', 'Tipping Guide', 'Includes the Paraiso II holiday staff fund (on the November HOA). How much to tip for common services in Mexico (all figures in pesos), plus a quick tip calculator. Opens full screen; ← Back to Dashboard or your phone\'s Back button closes it.',
-           'Guía de propinas', 'Incluye la aportación navideña para el personal de Paraiso II (en la cuota de noviembre). Cuánto dejar de propina en México (todo en pesos), con una calculadora rápida. Se abre en pantalla completa; ← Volver al panel o el botón Atrás del teléfono la cierra.'],
-    ['🚌', 'Bus Routes', 'Official fares (with US$ at today\'s rate), one row per route with the words to look for on the windshield (no route numbers here), its hours, how often it comes, the streets it takes in order, its stops, a full route map, and whether it passes Paraiso II; how to spot your bus and which side of Av. Sábalo Cerritos to wait on; wave a bus down anywhere on its route. Which city bus route to take from Hacienda del Sol to stores, Centro, the Aquarium, Stone Island and more, with places linked to the map (an all-routes map is coming soon). On phones it sits right next to the Tipping button. Opens full screen; ← Back to Dashboard or your phone\'s Back button closes it.',
-           'Rutas de camión', 'Tarifas oficiales (con US$ al tipo de cambio de hoy), una fila por ruta con las palabras que buscar en el parabrisas (aquí no hay números de ruta), su horario, cada cuánto pasa, las calles que recorre en orden, sus paradas, un mapa completo de la ruta, cómo reconocer tu camión y de qué lado de Av. Sábalo Cerritos esperar, y si pasa por Paraiso II; haz la parada en cualquier punto de la ruta. Qué ruta de camión tomar desde Hacienda del Sol a tiendas, el Centro, el Acuario, la Isla de la Piedra y más, con los lugares enlazados al mapa (pronto un mapa con todas las rutas). En el teléfono está junto al botón de Propinas. Se abre en pantalla completa; ← Volver al panel o el botón Atrás del teléfono la cierra.'],
-    ['📝', 'Lists', 'Your own shopping, meds and to-do lists, from the 📝 Lists button at the top (signed-in admins, owners, co-owners and Office; not guests). It opens on the last list you used. Your lists live in groups: everyone has a personal group (like \"Joe\'s\"), private until you invite people, and you can make one shared group of your own (like \"Baseball\") so your personal lists stay private; everyone in the Office is in the Office group. Lists ▾ shows every list you can see under a heading for each group, each with its own color; the header shows the group and its member count - tap it to see the members and purpose, invite people (they get a chat message and a notification right away), quit, or (owners) remove someone (choosing whether they keep a copy), edit the purpose or delete the group (members get copies). In a shared group whoever makes a list picks who can see it, items show who added them, and only the adder or the group owner can change an item - anyone can check it off. Sections, sorting, hiding checked items, undo, English/Spanish and offline all work as before; sections with nothing in them stay out of the way (find them under + Section to rename or delete). The ⓘ button has a Quick guide and How it works. Opens full screen over our sunset palm photo, already signed in; ← Back to Dashboard closes it.',
-           'Listas', 'Tus propias listas de compras, medicinas y pendientes, desde el botón 📝 Listas de arriba (admins, propietarios, copropietarios y Oficina con sesión iniciada; no invitados). Se abre en la última lista que usaste. Tus listas viven en grupos: cada quien tiene un grupo personal (como \"De Joe\"), privado hasta que invites gente, y puedes crear un grupo compartido propio (como \"Béisbol\") para que tus listas personales sigan privadas; todos en la Oficina están en el grupo de Oficina. Listas ▾ muestra cada lista que puedes ver bajo un encabezado por grupo, cada uno con su color; arriba se ve el grupo y cuántos miembros tiene - tócalo para ver los miembros y el propósito, invitar gente (reciben un mensaje en el chat y una notificación al instante), salir, o (dueños) quitar a alguien (eligiendo si se queda con una copia), editar el propósito o borrar el grupo (los miembros reciben copias). En un grupo compartido quien crea una lista elige quién la ve, cada artículo muestra quién lo agregó, y solo quien lo agregó o el dueño del grupo puede cambiarlo - cualquiera puede palomearlo. Secciones, orden, ocultar marcados, deshacer, inglés/español y sin conexión funcionan igual; las secciones sin nada no se muestran (están en + Sección para renombrarlas o borrarlas). El botón ⓘ tiene una Guía rápida y Cómo funciona. Se abre en pantalla completa sobre nuestra foto de palmera al atardecer, ya con sesión iniciada; ← Volver al panel la cierra.'],
-    ['🏝️', 'Stone Island guide', 'Step by step to Isla de la Piedra by bus and panga, with costs, the dock on the map and when the last boat leaves. Inside Bus Routes.',
-           'Guía de Isla de la Piedra', 'Paso a paso a la Isla de la Piedra en camión y panga, con costos, el embarcadero en el mapa y a qué hora sale la última lancha. Dentro de Rutas de camión.'],
-    ['🚕', 'Getting Around', 'Everything about getting places, in pesos. From Paraiso II: real walk and drive times plus estimated bus, Uber/DiDi, ECO taxi and pulmonía fares to the Marina, Golden Zone, Centro and more (Show more for Galerías, Gran Plaza, the Aquarium, the Stone Island dock, hospitals, the bus station and the airport), a cruise-ship-day price warning, and what neighbors actually paid (tap + I paid… to add yours; only averages are shown). Ways to get around: each kind of ride with its typical tip and how to call it (bus, apps, ECO taxis, pulmonías, aurigas, water taxis, rental cars). Airport: who may pick you up, transfer companies with Call/WhatsApp/Website and neighbor ratings, and landing tips. Out of town: bus station lines, the Baja ferry and driving tips. Nearby Locations cards show walking time only up to 45 minutes; farther places get a "Ride from Paraiso II" fare box that opens this guide. Opens full screen; ← Back to Dashboard or your phone\'s Back button closes it.',
-           'Cómo moverse', 'Todo para moverte, en pesos. Desde Paraiso II: tiempos reales a pie y en auto y tarifas estimadas de camión, Uber/DiDi, eco taxi y pulmonía a la Marina, Zona Dorada, Centro y más (Ver más: Galerías, Gran Plaza, el Acuario, el embarcadero a Isla de la Piedra, hospitales, la central de autobuses y el aeropuerto), aviso de precios en días de crucero, y lo que pagaron los vecinos (toca + Yo pagué… para agregar el tuyo; solo se muestran promedios). Cómo moverte: cada tipo de transporte con su propina y cómo pedirlo (camión, apps, eco taxis, pulmonías, aurigas, lanchas, autos de renta). Aeropuerto: quién te puede recoger, empresas de transporte con Llamar/WhatsApp/Sitio web y calificaciones de vecinos, y consejos al llegar. Fuera de la ciudad: líneas de la central de autobuses, el ferry a Baja y consejos para manejar. Las tarjetas de Lugares cercanos muestran el tiempo a pie solo hasta 45 minutos; los lugares más lejanos tienen un cuadro "Transporte desde Paraiso II" que abre esta guía. Se abre en pantalla completa; ← Volver al panel o el botón Atrás del teléfono la cierra.'],
-    ['🚢', 'Cruise Ships', 'Any cruise ship in port means a busier downtown (Malecón, Centro, Golden Zone) and higher prices. On ship days the Paradise ticker says how many ships and about how many visitors, and tapping it (or the 🚢 Cruise Ships button next to Tourism & Events, on phones beside Bus Routes, or the Explore tile in the app) opens today\'s ships: a timeline with a NOW marker, each ship and cruise line linked, arrival and departure times, passengers, live position and the cruise terminal map. Other days the button opens Upcoming ships full screen: a month calendar with a little ship on every ship day (a number when there are 2+; tap the day for its ships, times and passengers), ‹ › to move through future months and Today to jump back, plus a Next 7 days list (ship days tap for details, quiet days marked calm). The picture changes too: on computers, the in-port photo on ship days (until the last ship leaves) and a ship far out on the horizon the day before - hover or tap it to see tomorrow\'s ships. On phones, ship days show a close-up of 1, 2 or 3 ships docked in port from midnight until dusk; from dusk, if ships arrive tomorrow, our sunset palm photo shows 1, 2 or 3 ships far out on the horizon until 30 minutes after sunset, then our night photo (with the real moon) shows their lit windows glowing out on the dark sea (tap it to see tomorrow\'s ships). On the phone app Home, ship days show a fun ocean banner on the water under the ships ("Ahoy! 1 cruise ship in port today" plus the expected passengers); tap it or a ship for the Cruise Ships page. On ship days the 🚢 button itself shows that ship-day photo, so you can tell at a glance: hover it on a computer for the count, and on phones the number of ships is on the button (and on the app Home Cruise Ships tile). That number counts only ships that have not left yet, rechecked every hour, so it drops to none once the last ship sails. Schedule updates itself weekly.',
-           'Cruceros', 'Cualquier crucero en el puerto significa más gente en el centro (Malecón, Centro, Zona Dorada) y precios más altos. Los días con barco, la barra Paraiso dice cuántos barcos y cuántos visitantes aproximados, y al tocarla (o el botón 🚢 Cruceros junto a Turismo y eventos, en el teléfono junto a Rutas de camión, o el botón en Explorar de la app) se abren los barcos de hoy: línea de tiempo con marca de AHORA, cada barco y naviera con enlace, horas de llegada y salida, pasajeros, posición en vivo y el mapa de la terminal. Otros días el botón abre Próximos cruceros en pantalla completa: un calendario del mes con un barquito en cada día con crucero (un número si hay 2 o más; toca el día para ver sus barcos, horarios y pasajeros), ‹ › para avanzar a meses futuros y Hoy para regresar, más una lista de los Próximos 7 días (los días con barco se tocan para detalles, los tranquilos van marcados). También cambia la foto: en computadora, la foto del puerto los días con crucero (hasta que sale el último) y un barco a lo lejos en el horizonte el día anterior - pasa el mouse o tócalo para ver los de mañana. En el teléfono, los días con crucero se ve de cerca 1, 2 o 3 barcos atracados en el puerto desde la medianoche hasta el atardecer; desde el atardecer, si llegan barcos mañana, nuestra foto del atardecer con palmeras muestra 1, 2 o 3 barcos a lo lejos hasta 30 minutos después de la puesta del sol; luego nuestra foto de noche (con la luna real) muestra sus ventanas iluminadas brillando en el mar oscuro (tócala para ver los de mañana). En el Inicio de la app del teléfono, los días con crucero aparece un divertido letrero sobre el agua bajo los barcos ("¡Ahoy! 1 crucero en el puerto hoy" y los pasajeros esperados); tócalo o toca un barco para abrir Cruceros. Los días con barco, el botón 🚢 muestra esa foto del día con crucero, para saberlo de un vistazo: en computadora pasa el cursor para ver cuántos, y en el teléfono el número de barcos aparece en el botón (y en el botón Cruceros del Inicio de la app). Ese número cuenta solo los barcos que aún no han salido, revisado cada hora, así que desaparece cuando zarpa el último. El horario se actualiza solo cada semana.'],
-    ['📺', 'TV & Internet from Mexico', 'Why US/Canada streaming apps stop working here and how a VPN or travel router fixes it, device by device. Phones: Home Explore tile.',
-           'TV e internet desde México', 'Por qué las apps de streaming de EE. UU./Canadá dejan de funcionar aquí y cómo lo arregla una VPN o un router de viaje, por dispositivo. Teléfono: botón Explorar en Inicio.']
-  ]},
-  { i: '☎️', c: '#e0743a', en: 'Contacts & services', es: 'Contactos y servicios', items: [
-    ['🆘', 'Emergency & Essential Contacts', 'Key numbers and offices, each linked so you can call or visit in one tap.',
-           'Emergencias y contactos', 'Números y oficinas clave, cada uno con enlace para llamar o visitar con un toque.'],
-    ['🏠', 'Home Services', 'Water (JUMAPAM), electricity (CFE), gas, internet and drinking-water delivery, with links and phone numbers.',
-           'Servicios del hogar', 'Agua (JUMAPAM), luz (CFE), gas, internet y agua purificada a domicilio, con enlaces y teléfonos.'],
-    ['🛠️', 'Contractors', 'Neighbor-recommended contractors by category (General Maintenance, A/C, Plumbing, Electric, Remodels, Decorating, Maids & Housekeeping, Airport transfers, Other): call or WhatsApp in one tap, heart your favorites, rate 1–5 stars and comment (anonymous to neighbors). Recommend one and it shows right away. Phones: Contractors button on Home.',
-           'Contratistas', 'Contratistas recomendados por vecinos por categoría (mantenimiento general, aire acondicionado, plomería, electricidad, remodelaciones, decoración, limpieza del hogar, transporte al aeropuerto, otros): llama o escribe por WhatsApp con un toque, marca favoritos, califica de 1 a 5 estrellas y comenta (anónimo para los vecinos). Recomienda uno y aparece de inmediato. Teléfono: botón Contratistas en Inicio.']
-  ]},
-  { i: '📱', c: '#3b82f6', en: 'Phone app', es: 'App del teléfono', items: [
-    ['📱', 'App-style phone layout', 'On phones the dashboard opens like an app: a header with Mi Paraiso and MAZATLÁN on top, 📝 Lists over the 🔔 bell and a ? button that opens this Features list, and a "Welcome, [your name]" (or "Welcome, Guest") that covers the header for 3 seconds each time you open it or sign in, then fades away, a Home photo of our palms that follows the time of day (sunset colors at sunrise and dusk, blue sky by day, and at night the real moon phase when the moon is up over Mazatlán, or a starry no-moon sky; rain and storms show realistic falling rain with wind and lightning, heavy storms and hurricanes switch to stormy pictures of the same palms, and on cruise days ships in port light up some rooms in heavy rain; kept clean) and a Today panel under it with sunset, tide (tap for today\'s highs and lows) and moon (tap for details), weather and a pesos converter, then Explore buttons in 4 themed rows, each a colorful picture tile (News, Events, Nearby, Favorites / Fun Places, La Palapa, Stellar Staff, Sky Calendar / Tipping, Cruise Ships, Getting Around, Bus Routes / Contractors, Contacts, TV & Internet) and This week in Mazatlán, plus a bottom bar (Home, News, Events, Places, Me) - in ⚙️ Configure > Phone > Bottom bar buttons you can swap the middle three for any Explore buttons you like (up to 3; Back to default puts News, Events, Places back). The Home photo is the only picture: soft colors from it wash the top of the page (no living background behind the app screens). Places and Events have their own app screens (see below). Me > Classic layout switches back on that phone.',
-           'Diseño tipo app en el teléfono', 'En el teléfono el tablero se abre como una app: un encabezado con Mi Paraiso y MAZATLÁN arriba, 📝 Listas sobre la 🔔 campana y un botón ? que abre esta lista de Funciones, y un "Hola, [tu nombre]" (o "Hola, Invitado") que cubre el encabezado 3 segundos cada vez que la abres o inicias sesión y luego se desvanece, Inicio con una foto de nuestras palmeras que cambia con la hora del día (colores del atardecer al amanecer y al anochecer, cielo azul de día y de noche la fase real de la luna cuando está sobre Mazatlán, o un cielo estrellado sin luna; con lluvia o tormenta se ve llover de forma realista con viento y relámpagos, las tormentas fuertes y huracanes cambian a fotos tormentosas de las mismas palmeras, y en días de cruceros los barcos en el puerto encienden algunos cuartos con lluvia fuerte; sin textos encima) y debajo un panel de Hoy con el atardecer, la marea (toca para ver las pleamares y bajamares de hoy) y la luna (toca para ver detalles), el clima y un convertidor de pesos, luego botones Explorar en 4 filas por tema, cada uno con un dibujo de colores y Esta semana en Mazatlán, más una barra abajo (Inicio, Noticias, Eventos, Lugares, Yo) - en ⚙️ Configurar > Teléfono > Botones de la barra inferior puedes cambiar los tres del centro por los botones de Explorar que quieras (hasta 3; Volver al estándar regresa Noticias, Eventos, Lugares). La foto de Inicio es la única imagen: colores suaves de la foto tiñen la parte de arriba (sin fondo animado detrás de las pantallas de la app). Lugares y Eventos tienen sus propias pantallas de app (ver abajo). Yo > Diseño clásico regresa al anterior en ese teléfono.'],
-    ['🖼️', "Today's Events Home picture (phone app)", 'In ⚙️ Configure > Home picture, choose Scenery (our palm photos), Today\'s events or Favorites live today. Events show each flyer straight and whole in a fun frame, or a dressed-up card when there is no flyer, with surroundings themed to the event (every major US, Canadian and Mexican holiday has its own; otherwise music, market, nature, food, culture, sports, Paraiso II or a beach theme). Only events live today (multi-day ones every day they run; not Daily Markets or Music Venues). It slides to the next event every 5 seconds; swipe for more, dots show where you are, tap one to open it. Heavy rain puts a warning banner across it, a hurricane brings back our hurricane photo with a warning strip, and with no events today the normal photos show. Every Home picture change now fades softly.',
-           'Foto de Inicio con eventos de hoy (app del teléfono)', 'En ⚙️ Configurar > Foto de Inicio elige Paisaje (nuestras palmeras), Eventos de hoy o Favoritos de hoy. Los eventos muestran cada volante derecho y completo en un marco divertido, o una tarjeta vistosa cuando no hay volante, con un fondo según el evento (cada día festivo importante de EE. UU., Canadá y México tiene el suyo; si no, música, mercado, naturaleza, comida, cultura, deportes, Paraiso II o playa). Solo eventos de hoy (los de varios días, cada día que duran; no Mercados diarios ni Lugares con música). Pasa al siguiente cada 5 segundos; desliza para ver más, los puntos muestran dónde vas y al tocar uno se abre. Con lluvia fuerte aparece un aviso encima, con huracán vuelve nuestra foto de huracán con una franja de alerta, y sin eventos hoy se ven las fotos normales. Todo cambio de la foto de Inicio ahora se desvanece suavemente.'],
-    ['👁', 'Make room (phone app)', 'Tap the 👁 in the top-right corner of the Home picture or of the Today panel (weather, converter, sunset, tide, moon) to shrink it into a small tile at the top, beside Lists and the bell, so there is more room and less scrolling. Tap the tile to bring it back. It remembers your choice for next time (also in ⚙️ Configure > Home (phone)).',
-           'Hacer espacio (app del teléfono)', 'Toca el 👁 en la esquina superior derecha de la foto de Inicio o del panel de Hoy (clima, convertidor, atardecer, marea, luna) para hacerlo pequeño arriba, junto a Listas y la campana, y tener más espacio sin tanto desplazarte. Toca la miniatura para volver a verlo. Recuerda tu elección para la próxima vez (también en ⚙️ Configurar > Inicio (teléfono)).'],
-    ['📍', 'Places (phone app)', 'The Places tab: search, distance buttons (0.5 / 1 / 2 / 5), category bubbles with counts (♥ Mine and ♥ Neighbors first), a header heart that cycles All → ♥ Mine → ♥ Neighbors (neighbor counts on each place, most-loved first, never names) and the list (Closest / Name / Top rated, with open now and walk/drive minutes). Tap a place for its page: Directions from where you are, Call, Website and Reviews buttons, Walk and Drive boxes that open the route from Paraiso II, today\'s hours (Week for all), neighbor notes and Rate & add a note. Starts at 0.5 mi and all categories every visit.',
-           'Lugares (app del teléfono)', 'La pestaña Lugares: buscador, botones de distancia (0.5 / 1 / 2 / 5), burbujas de categorías con conteo (♥ Míos y ♥ Vecinos primero), un corazón arriba que cambia Todo → ♥ Míos → ♥ Vecinos (conteo de vecinos en cada lugar, los más queridos primero, nunca nombres) y la lista (Más cerca / Nombre / Mejor calificados, con abierto ahora y minutos a pie/en auto). Toca un lugar para su página: botones Cómo llegar desde donde estás, Llamar, Sitio web y Reseñas, cuadros A pie y En auto que abren la ruta desde Paraiso II, el horario de hoy (Semana para todos), notas de vecinos y Califica y agrega una nota. Cada visita empieza en 0.5 mi y todas las categorías.'],
-    ['🔢', 'Events tile count (phone app Home)', 'The number on the Events tile counts only today\'s events that are not over yet, rechecked every hour. An event ends at its end time; with only a start time it ends at 8 PM if it starts at 5 PM or earlier, or at midnight if it starts later; events with no time count all day. When none are left, the tile shows no number.',
-           'Contador del botón Eventos (Inicio de la app)', 'El número del botón Eventos cuenta solo los eventos de hoy que aún no terminan, revisado cada hora. Un evento termina a su hora de fin; si solo tiene hora de inicio, termina a las 8 PM si empieza a las 5 PM o antes, o a medianoche si empieza después; los eventos sin hora cuentan todo el día. Cuando no queda ninguno, el botón no muestra número.'],
-    ['📅', 'Events (phone app)', 'The Events tab: a strip of days (today first; swipe for later days; a dot means something is on, pink = one of your favorites), chips All, My events, Paraiso II, Music, Markets and the Full list. All lists every upcoming event (what\'s happening now at the top, then by day); tap a day to see just that day in time order, tap it again (or All) for everything; the Home Events tile opens today. The keyboard opens only when you tap search. Add/Scan, search and a heart in the header (the heart that cycles All → ♥ Mine (only your favorites) → ♥ Neighbors (events, music venues and markets neighbors hearted, with a count on each, most-loved first, no names)); Add/Scan opens the Add event / Scan flyer form. Tap an event for its page: flyer photo, date and time, place with Directions, details, source, and its questions with Ask a question.',
-           'Eventos (app del teléfono)', 'La pestaña Eventos: una tira de días (hoy primero; desliza para más días; un punto indica que hay algo, rosa = uno de tus favoritos), botones Todos, Mis eventos, Paraiso II, Música, Mercados y la Lista completa. Todos muestra cada evento próximo (lo que pasa ahora arriba, luego por día); toca un día para ver solo ese día por hora, tócalo otra vez (o Todos) para ver todo; el botón Eventos de Inicio abre hoy. El teclado solo se abre al tocar buscar. Agregar/Escanear, buscar y un corazón arriba (el corazón que cambia Todo → ♥ Míos (solo tus favoritos) → ♥ Vecinos (eventos, música y mercados que marcaron los vecinos, con conteo en cada uno, los más queridos primero, sin nombres)); Agregar/Escanear abre el formulario Agregar evento / Escanear volante. Toca un evento para su página: foto del volante, fecha y hora, lugar con Cómo llegar, detalles, fuente y sus preguntas con Haz una pregunta.'],
-    ['💖', 'Favorites: Mine / Neighbors', 'One Favorites screen in the app look: Mine = your upcoming events and your places by category; Neighbors = the 5 most-loved places, every category ranked by hearts, and neighbors\' favorite events. Each category opens the Places list on just those favorites (Neighbors: most-loved first, counts only, no names); Back returns to Favorites. Phones: Favorites on Home.',
-           'Favoritos: Míos / Vecinos', 'Una sola pantalla de Favoritos con el look de la app: Míos = tus próximos eventos y tus lugares por categoría; Vecinos = los 5 lugares más queridos, cada categoría ordenada por corazones y los eventos favoritos de los vecinos. Cada categoría abre la lista de Lugares solo con esos favoritos (Vecinos: los más queridos primero, solo conteos, sin nombres); Atrás regresa a Favoritos. Teléfono: Favoritos en Inicio.'],
-    ['🗞️', 'News, Weather & Contacts (phone app)', 'App screens like Places and Events. News: chips Top / Safety / Local / Mexico / Tourism / More sites, a safety card that matches the safety ticker (calm when the ticker shows 0 alerts, with See all for the full list; warm colors only for alerts in the ticker), a Safety chip whose number is yellow or red like the ticker and whose list starts with those ticker alerts ("In the ticker now"), story cards you tap to read more, search, and My news sources for your own sources. Weather: a big now card, sunrise/sunset/humidity/wind, the next 24 hours, Beach & water (risk, water temperature, waves, swell, today\'s tides, rip-current tip), 7 days and the moon. Contacts: big 911 and 065 buttons, search, and every number as a tap-to-call button.',
-           'Noticias, Clima y Contactos (app del teléfono)', 'Pantallas de app como Lugares y Eventos. Noticias: botones Destacado / Seguridad / Local / México / Turismo / Más sitios, una tarjeta de seguridad igual a la barra de seguridad (tranquila cuando la barra marca 0 alertas, con Ver todas para la lista completa; colores cálidos solo para alertas de la barra), un botón Seguridad cuyo número es amarillo o rojo como la barra y cuya lista empieza con esas alertas ("En la barra ahora"), notas que tocas para leer más, búsqueda y Mis fuentes para tus propias fuentes. Clima: tarjeta grande de ahora, amanecer/atardecer/humedad/viento, las próximas 24 horas, Playa y agua (riesgo, temperatura del agua, olas, oleaje, mareas de hoy, consejo de corrientes), 7 días y la luna. Contactos: botones grandes 911 y 065, búsqueda y cada número como botón para llamar.'],
-    ['🎨', 'One app look everywhere (phone app)', 'Add event / Scan flyer, Q&A, Tipping, Bus Routes, Cruise Ships, Fun Places, Chat, Configure, Sign in and the admin screens open in the same app style: app colors, rounded cards, big buttons, pop-ups as full-height sheets. Admins also get a ✏️ Fix type button on each place page.',
-           'Un solo estilo de app (app del teléfono)', 'Agregar evento / Escanear volante, Preguntas, Propinas, Rutas de camión, Cruceros, Lugares divertidos, Chat, Configurar, Iniciar sesión y las pantallas de admin se abren con el mismo estilo: colores de la app, tarjetas redondeadas, botones grandes y ventanas como hojas de pantalla completa. Los admins también tienen un botón ✏️ Corregir tipo en cada lugar.'],
-    ['📲', 'Get the app', 'Install Mi Paraiso on any phone (Android or iPhone) or computer from "📲 Get the app" under the title: one tap on Android and computers, a short picture how-to on iPhone. Free, no app store; it works just like the link, always opens the newest version and shows a "No connection" screen when offline. The button hides when you are already in the app; on Android phones and computers where it is already installed it reads "✓ App installed" and tells you where to open it (iPhone: the how-to reminds you to tap the home-screen icon).',
-           'Obtén la app', 'Instala Mi Paraiso en cualquier teléfono (Android o iPhone) o computadora desde "📲 Obtén la app" bajo el título: un toque en Android y computadoras, una guía corta con dibujos en iPhone. Gratis, sin tienda de apps; funciona igual que el enlace, siempre abre la versión más nueva y muestra "Sin conexión" cuando no hay internet. El botón se oculta si ya estás en la app; en teléfonos Android y computadoras donde ya está instalada dice "✓ App instalada" y te indica dónde abrirla (iPhone: la guía te recuerda tocar el ícono en tu pantalla de inicio).']
-  ]},
-  { i: '🖥️', c: '#6366f1', en: 'Computer & every screen', es: 'Computadora y todas las pantallas', items: [
-    ['💌', 'Computer postcards layout', 'On a computer, every section is a button on one of five tilted postcards: On the Move (Cruise Ships, Bus Routes, Getting Around, Tipping), Explore (Fun Places, Nearby Locations, Neighbor Favorites, Local Events), In the Know (News, Local & Safety, Tourism & Events, Last Data Refresh), Home Base (La Palapa, Contractors, Stellar Staff!) and Home Support (Emergency & Essential Contacts, Home Services, TV & Internet). Each row shows a short live line (ships in port, events today, alerts now...) and opens its own full-screen page with the ← Back to Dashboard bar (your Back button works too). Only the weather stays on the page. The buttons across the top (Chat, Suggestions, Configure, Weather and the rest) have easy-to-see drawn icons in white badges, and the sign-out button reads Switch user with an exit sign. Phones are unchanged.',
-           'Diseño de postales en la computadora', 'En la computadora cada sección es un botón en una de cinco postales inclinadas: En movimiento (Cruceros, Rutas de camión, Cómo moverse, Propinas), Explora (Lugares divertidos, Lugares cercanos, Favoritos de vecinos, Eventos locales), Al tanto (Noticias, Local y seguridad, Turismo y eventos, Última actualización), Hogar (La Palapa, Contratistas, ¡Personal estelar!) y Apoyo del hogar (Emergencias y contactos, Servicios del hogar, TV e internet). Cada fila muestra una línea en vivo (cruceros en el puerto, eventos de hoy, alertas...) y abre su propia página completa con la barra ← Volver al panel (el botón Atrás también funciona). Solo el clima se queda en la página. Los botones de arriba (Chat, Sugerencias, Configurar, Clima y los demás) tienen íconos dibujados fáciles de ver en insignias blancas, y el botón de salir dice Cambiar de usuario con un letrero de salida. El teléfono no cambia.'],
-    ['↕️', 'Arrange and hide postcard buttons', 'Drag a button by the ⋮⋮ strip on its right to move it within its postcard (or focus the strip and use the arrow keys) - move as many as you like, nothing pops up. Your order saves by itself to your account; when not signed in it is kept on that device, and a small note says so. "Reset order" above the postcards puts the default order back (it asks first; hidden buttons stay hidden). Hide any button, or a whole postcard, in ⚙️ Configure > Computer > Buttons.',
-           'Ordena y oculta los botones de las postales', 'Arrastra un botón por la franja ⋮⋮ a su derecha para moverlo dentro de su postal (o enfoca la franja y usa las flechas) - mueve los que quieras, no sale ninguna ventana. Tu orden se guarda solo en tu cuenta; sin sesión se guarda en ese equipo, y una pequeña nota lo indica. "Restablecer orden" arriba de las postales regresa el orden estándar (pregunta primero; los botones ocultos siguen ocultos). Oculta cualquier botón, o una postal completa, en ⚙️ Configurar > Computadora > Botones.'],
-    ['🌅', 'Computer weather panel', 'At the top of the computer page: on the left the same picture as the phone app Home - by time of day, the real moon at night, rain and storm photos with falling rain, and cruise ship pictures with a "ships in port today" bubble that opens today\'s ships (and the link to upcoming ones) - with a Sunset · Tide · Moon strip along the bottom (tap Tide or Moon for details). On the right the blue Now card with "feels like" and the Sky Calendar link in its corner, then UV, Air, Humidity and Water stickers (hover for the scale), the next hours and 7 days. The weather card and the header share the same sea-blue background. The header is two thin rows: the title with Features, Get the app and English | Español on the right, then a wavy light-blue converter box (US and Canadian dollars) with the buttons as colorful stickers lined up in four neat columns of two beside it (kept thin so more fits on screen). "Mazatlán Weather" is written in sunny colored letters in the top-left of the picture (on cruise ship days it moves to the top of the blue Now card so it never covers the ships bubble). The ☀️ Weather button in the header hides the weather panel and brings it back (white while hidden). A small weather line sits in the header next to the title (icon, temperature in °F and °C, sky and today\'s rain chance) so you still see the weather with the panel hidden - click it to show or hide the panel too. On the regular (non-admin) view it also shows UV, Air, Humidity and Water as small chips in their sticker colors (hover a chip for its level, like Low or Moderate); in a narrow window chips drop from the right so the temperature always shows whole. On a computer your browser remembers whether you left Weather showing or hidden and brings it back that way next time.',
-           'Panel del clima en la computadora', 'Arriba en la computadora: a la izquierda la misma foto que el Inicio de la app del teléfono - según la hora, la luna real de noche, fotos de lluvia y tormenta con lluvia cayendo, y fotos de cruceros con una burbuja de "cruceros en el puerto hoy" que abre los de hoy (y el enlace a los próximos) - con una franja de Atardecer · Marea · Luna abajo (toca Marea o Luna para detalles). A la derecha la tarjeta azul de Ahora con la sensación térmica y el enlace al Calendario del cielo en su esquina, luego las etiquetas de UV, Aire, Humedad y Agua (pasa el mouse para ver la escala), las próximas horas y 7 días. La tarjeta del clima y el encabezado comparten el mismo fondo azul mar. El encabezado son dos filas delgadas: el título con Funciones, Obtén la app y English | Español a la derecha, luego un cuadro del convertidor azul claro con olas (dólares estadounidenses y canadienses) y los botones como calcomanías de colores repartidas en el resto. El botón ☀️ Clima del encabezado oculta el panel del clima y lo vuelve a mostrar. Una pequeña línea del clima junto al título (ícono, temperatura en °F y °C, cielo y probabilidad de lluvia de hoy) te deja ver el clima con el panel oculto - haz clic en ella para mostrar u ocultar el panel también. En la vista normal (no admin) también muestra UV, Aire, Humedad y Agua como pequeñas etiquetas en los colores de sus calcomanías (pasa el mouse para ver el nivel, como Bajo o Moderado); en una ventana angosta las etiquetas se quitan de derecha a izquierda para que la temperatura siempre se vea completa. En la computadora tu navegador recuerda si dejaste el clima visible u oculto y lo muestra así la próxima vez.'],
-    ['🖼️', 'Full-screen pages', 'Every page you open with the ← Back to Dashboard bar (Tipping, Bus Routes, Getting Around, Fun Places, Cruise Ships, Nearby Locations, Events, News, Contacts and more) now uses the whole screen, tickers included, for the most room. Critical alerts still come first: when a hurricane is headed our way or a critical alert is within 1 mile, the tickers stay showing above every page. Each has its own fun background to match the page: beach colors and floating doodles on the sides on computers, a soft color wash at the top on phones.',
-           'Páginas en pantalla completa', 'Cada página que abres con la barra ← Volver al panel (Propinas, Rutas de camión, Cómo moverse, Lugares divertidos, Cruceros, Lugares cercanos, Eventos, Noticias, Contactos y más) ahora usa toda la pantalla, incluidas las barras, para tener más espacio. Las alertas críticas siguen primero: si un huracán viene hacia acá o hay una alerta crítica a menos de 1.6 km, las barras se quedan visibles arriba de cada página. Cada una tiene su propio fondo divertido según la página: colores de playa y dibujitos flotantes a los lados en computadora, y un toque de color arriba en el teléfono.'],
-    ['↩️', 'Back button = home', 'Your phone or browser Back button never leaves by accident: it closes whatever is open and takes you to the top of the dashboard, just like a fresh visit. Press Back again from there to leave.',
-           'Atrás = inicio', 'El botón Atrás del teléfono o navegador no te saca por accidente: cierra lo que esté abierto y te lleva arriba del tablero, como una visita nueva. Desde ahí, Atrás otra vez para salir.'],
-    ['🔗', 'Links bring you back', 'On phones, every outside link brings you back: map links open the Google Maps app, and going back returns you to the dashboard right where you were (no Maps app = Maps in the browser). Other links (news, websites) open in place, and Back brings you to the top of the dashboard.',
-           'Los enlaces te regresan', 'En teléfonos, todo enlace externo te regresa: los mapas abren la app Google Maps y al regresar vuelves al tablero donde estabas (sin la app Maps, Maps se abre en el navegador). Los demás enlaces (noticias, sitios) se abren en la misma ventana y Atrás te lleva al inicio del tablero.'],
-    ['⚡', 'Instant Neighbor Favorites', 'Neighbor Favorites gets ready in the background after the dashboard opens (it never slows the page), so tapping it shows the list right away; it then checks for anything new and redraws only if something changed. On a computer it opens as its own page.',
-           'Favoritos de vecinos al instante', 'Favoritos de vecinos se prepara en segundo plano al abrir el tablero (nunca hace lenta la página), así que al tocarlo la lista sale de inmediato; luego revisa si hay algo nuevo y solo la vuelve a dibujar si algo cambió. En la computadora se abre como su propia página.'],
-    ['👆', 'Instant tap response', 'Every button and link lights up the moment you touch it, so you know the tap registered. When a tap has to save or check something (like the weather Rain / Stop button or clearing an alert), the button stays dimmed with a soft pulsing glow until it is completely done (including the list redrawing) - the Rain / Stop line also says "Saving…" right away.',
-           'Respuesta inmediata al tocar', 'Cada botón y enlace se ilumina en cuanto lo tocas, para que sepas que el toque se registró. Cuando un toque tiene que guardar o revisar algo (como el botón Lluvia / Paró del clima o borrar una alerta), el botón queda atenuado y brillando suavemente hasta terminar por completo (incluso cuando la lista se vuelve a dibujar) - la línea de Lluvia / Paró también dice "Guardando…" de inmediato.']
-  ]},
-  { i: '👤', c: '#f39c34', en: 'Your account', es: 'Tu cuenta', items: [
-    ['🔑', 'Simple sign-up', 'Unit number (from the building\'s real unit list; the dash is optional, e.g. 103A or 103-A), a user ID you choose and a password (real name optional). New accounts are approved by your unit\'s owner or the admin; you can keep using the app while you wait, and a pop-up tells you you\'re approved (right away if the app is open, or the next time you open it), with a Sign in button.',
-           'Registro sencillo', 'Número de unidad (de la lista real de unidades del edificio; el guion es opcional, p. ej. 103A o 103-A), un usuario que tú eliges y una contraseña (nombre real opcional). El dueño de tu unidad o el admin aprueba las cuentas nuevas; puedes seguir usando la app mientras esperas, y un aviso te dirá que fue aprobada (al instante si tienes la app abierta, o la próxima vez que la abras), con un botón para iniciar sesión.'],
-    ['👨‍👩‍👧', 'Owners, co-owners & guests', 'Everyone gets their own account, favorites and settings. Owners approve their co-owner and guests and can turn guest access off; returning renters keep their old favorites and comments.',
-           'Dueños, copropietarios e invitados', 'Cada quien tiene su propia cuenta, favoritos y ajustes. Los dueños aprueban a su copropietario e invitados y pueden quitarles el acceso; quienes regresan a rentar conservan sus favoritos y comentarios.'],
-    ['📱', 'Stays signed in', 'Devices you\'ve used are remembered; sign out anytime. The sign-in screen has a 👁 show-password eye and "Forgot password?". On a device that has signed in to that account before, Forgot password goes straight to Create a new password (no waiting, everything kept). A turned-off account can ask to be turned back on; the owner or admin confirms it is the same person (if not, you sign up with a new user ID). After a Forgot-password request from another device, the same device asks you for a new password by itself as soon as it is cleared (no new sign-up, everything kept); other devices ask you to finish on that device or send a new request.',
-           'Sesión recordada', 'Los equipos que usas se recuerdan; cierra sesión cuando quieras. Al iniciar sesión hay un ojo 👁 para ver la contraseña y "¿Olvidaste tu contraseña?". En un dispositivo que ya inició sesión en esa cuenta, Olvidé mi contraseña va directo a Crear una contraseña nueva (sin esperar, todo se conserva). Una cuenta desactivada puede pedir que la reactiven; el dueño o el admin confirma que es la misma persona (si no, te registras con un nuevo ID). Después de pedir ayuda desde otro dispositivo por contraseña olvidada, el mismo dispositivo te pide una nueva en cuanto se borra (sin registrarte de nuevo, todo se conserva); otros dispositivos te piden terminar en ese dispositivo o enviar una nueva solicitud.'],
-    ['📲', 'Sign in another device with a code', 'No password needed on a new phone or computer: on a device where you are signed in, open your account (the Me tab in the app) and tap Sign in another device to get a 6-digit code. On the new device enter your unit and user ID, tap "Use a code from my other device" and type the code. A code works for 10 minutes and on one device.',
-           'Entrar en otro dispositivo con un código', 'Sin contraseña en un teléfono o computadora nuevos: en un dispositivo con tu sesión, abre tu cuenta (pestaña Yo en la app) y toca Entrar en otro dispositivo para obtener un código de 6 dígitos. En el nuevo, escribe tu unidad e ID, toca "Usar un código de mi otro dispositivo" y escribe el código. Sirve 10 minutos y en un solo dispositivo.'],
-    ['💻', 'My devices', 'See every phone and computer signed in to your account (with when each was last used) and sign out any of them, for example a lost phone.',
-           'Mis dispositivos', 'Mira cada teléfono y computadora con tu sesión (y cuándo se usó por última vez) y cierra la sesión en cualquiera, por ejemplo un teléfono perdido.'],
-    ['🔑', 'Owners: reset a password', 'In My unit, an owner can reset the password of their guests (and the original owner, of the co-owner). That person picks a new password the next time they sign in; their data and signed-in devices are kept.',
-           'Dueños: restablecer una contraseña', 'En Mi unidad, un dueño puede restablecer la contraseña de sus invitados (y el dueño original, la del copropietario). Esa persona elige una nueva al iniciar sesión; sus datos y dispositivos con sesión se conservan.'],
-    ['🧪', 'Try it first', 'Test on this device (on the sign-in screen) lets you try member features without an account; anything saved stays on that device only.',
-           'Pruébalo primero', 'Probar en este equipo (en la pantalla de inicio de sesión) te deja usar funciones de miembro sin cuenta; lo que guardes queda solo en ese equipo.'],
-    ['💬', 'Chat', 'Message the admin anytime once signed in, with notifications if you want them. Neighbor-to-neighbor chat may be turned on later.',
-           'Chat', 'Escribe al admin cuando quieras con tu sesión iniciada, con notificaciones si las quieres. El chat entre vecinos podría activarse más adelante.'],
-    ['✉️', 'Message Admin', 'One tap to message the admin: the ✉️ Message Admin button next to Suggestions/Help (phones with the app layout: the Me tab). It reopens your latest chat with the admin, or starts one with the admin already picked. Not signed in? It takes you to Sign in first.',
-           'Mensaje al admin', 'Un toque para escribirle al administrador: el botón ✉️ Mensaje al admin junto a Sugerencias/Ayuda (en el teléfono con el diseño de app: la pestaña Yo). Reabre tu último chat con el admin o inicia uno con el admin ya elegido. ¿Sin sesión? Primero te lleva a Entrar.'],
-    ['💡', 'Suggestions/Help', 'Send an idea or ask for help right from the dashboard; the admin gets it right away.',
-           'Sugerencias/Ayuda', 'Envía una idea o pide ayuda desde el tablero; el admin la recibe al momento.']
-  ]},
-  { i: '⚙️', c: '#c2860f', en: 'Settings & help', es: 'Ajustes y ayuda', items: [
-    ['🌐', 'English or Español', 'The first time you sign in, a quick-choices screen asks for your language, which currency converter you want (US $, CAN $ or both) and your text size - each saves as you tap it. Change it any time in ⚙️ Configure (on a computer also with 🌐 English | Español under ✨ Features at the top). English is the default until you choose; your choice saves by itself.',
-           'English o Español', 'La primera vez que inicias sesión, una pantalla de elecciones rápidas te pide idioma, qué convertidor quieres (US $, CAN $ o ambos) y tamaño de letra - cada una se guarda al tocarla. Cámbialo cuando quieras en ⚙️ Configurar (en la computadora también con 🌐 English | Español bajo ✨ Funciones arriba). El inglés es el predeterminado hasta que elijas; tu elección se guarda sola.'],
-    ['🌙', 'Dark or Light', 'Dark is the default; switch colors in ⚙️ Configure (saves by itself).',
-           'Oscuro o Claro', 'Oscuro es el predeterminado; cambia los colores en ⚙️ Configurar (se guarda solo).'],
-    ['⚙️', 'Configure', 'Configure my screen (Me menu), with Computer and Phone tabs: Language, Text size, Distances (miles or km), Light / Dark mode, Weather background, Currency converter (US $, CAN $ or both), Home picture (phone), then groups that start closed (Alert tickers, News sources, Messaging & flyers, and on a computer Sections shown and Buttons), with Cancel changes and Reset layout to default. Each tab shows only what works on that kind of device (Weather background on Computer; Currency converter and Home picture on Phone), it opens on the tab for the device you are on, and closing it takes you back to Home. Everything saves by itself the moment you tap it. Text size picked in Configure applies to all your phones (or computers); the size picked at first sign-in applies only to that device.',
-           'Configurar', 'Configurar mi pantalla (menú Yo), con pestañas Computadora y Teléfono: Idioma, Tamaño de letra, Distancias (millas o km), Modo claro / oscuro, Fondo del clima, Convertidor de moneda (US $, CAN $ o ambos), Foto de Inicio (teléfono), luego grupos que empiezan cerrados (Barras de alertas, Fuentes de noticias, Mensajes y volantes, y en la computadora Secciones visibles y Botones), con Cancelar cambios y Restablecer diseño. Cada pestaña muestra solo lo que funciona en ese tipo de equipo (Fondo del clima en Computadora; Convertidor y Foto de Inicio en Teléfono), se abre en la pestaña del equipo que usas, y al cerrarla vuelves a Inicio. Todo se guarda solo al tocarlo. El tamaño de letra elegido en Configurar aplica a todos tus teléfonos (o computadoras); el que eliges al iniciar sesión por primera vez aplica solo a ese equipo.'],
-    ['🔄', 'Reset layout to default', 'In ⚙️ Configure, pick Phone, Computer or Both, then confirm. It puts back which sections and buttons show, open/closed, Tipping view and phone order. Your text size, language, colors, distances, tickers, news sources, events, favorites and messages stay as they are.',
-           'Restablecer diseño', 'En ⚙️ Configurar, elige Teléfono, Computadora o Ambos y confirma. Regresa qué secciones y botones se ven, abiertas/cerradas, la vista de propinas y el orden del teléfono. Tu tamaño de letra, idioma, colores, distancias, barras, fuentes de noticias, eventos, favoritos y mensajes no cambian.'],
-    ['↕️', 'Your phone order', 'On the phone, put sections in the order you like: drag the ≡ grip or use ▲▼ in ⚙️ Configure > Phone.',
-           'Tu orden en el teléfono', 'En el teléfono, pon las secciones en el orden que prefieras: arrastra el ≡ o usa ▲▼ en ⚙️ Configurar > Teléfono.'],
-    ['🔠', 'Larger text', 'Make the dashboard\'s text bigger (up to 130%) without touching your phone or computer settings.',
-           'Letra más grande', 'Agranda la letra del tablero (hasta 130%) sin cambiar los ajustes de tu teléfono o computadora.'],
-    ['❓', 'Help tips', 'Little ? tips explain each item: tap them on a phone, or rest the mouse on an item on a computer.',
-           'Ayudas', 'Pequeñas ayudas ? explican cada cosa: tócalas en el teléfono o deja el mouse sobre el elemento en la computadora.'],
-    ['✨', 'This Features page', 'Everything the dashboard can do, in English and Spanish, right under the title (phone app: under Mi Paraiso at the top, and in the Me tab).',
-           'Esta página de funciones', 'Todo lo que hace el tablero, en inglés y español, justo bajo el título (app del teléfono: bajo Mi Paraiso arriba, y en la pestaña Yo).']
-  ]}
-];
+ * User list: FT_USER in p_features_user (objects: short card line + detail; Dec 1, 2026). Admin list comes from the server
+ * (features.gs FT_ADMIN, admin sign-in only) as arrays: [icon, en title, en text, es title, es text] (+ optional [en where, es where] -> 📍 line).
+ * Dec 1, 2026: user cards = short line; detail expands in place, or opens its own page (ftdOpen_) when long (FT_POP_X / FT_POP_MIN);
+ * every card can have a ➜ Take me there button (FT_GO_ keys, ftTake_). */
+// FT_USER (the user list) lives in p_features_user (Dec 1, 2026).
 
-var FT_ = { open: '', q: '', admin: null, adminBusy: false };
+var FT_ = { open: '', q: '', admin: null, adminBusy: false, exp: {}, det: null };
 function ftL_(o) { return L_(o.en, o.es); }
 function ftCount_(secs) { var n = 0; secs.forEach(function (s) { n += s.items.length; }); return n; }
 function ftSecHtml_(s, k) {
   var q = FT_.q.toLowerCase(), es = L_(0, 1);
   var cards = s.items.filter(function (it) {
-    if (!it || !it[1]) return false;   // a broken line never stops the whole list (Nov 21, 2026)
+    if (!it) return false;   // a broken line never stops the whole list (Nov 21, 2026)
+    if (!Array.isArray(it)) { // user list objects (p_features_user)
+      if (it.when === 'fun' && !document.body.classList.contains('fun-ok')) return false;
+      return !q || (it.t[es] + ' ' + it.s[es] + ' ' + (it.d ? it.d[es] : '')).toLowerCase().indexOf(q) !== -1;
+    }
+    if (!it[1]) return false;
     return !q || (it[1 + es * 2] + ' ' + it[2 + es * 2] + ' ' + (it[5 + es] || '')).toLowerCase().indexOf(q) !== -1;
   }).map(function (it, j) {
-    return '<div class="ft-card" style="animation-delay:' + Math.min(j * 40, 400) + 'ms"><span class="ft-ic">' + it[0] + '</span><b>' +
+    var dl = 'animation-delay:' + Math.min(j * 40, 400) + 'ms';
+    if (!Array.isArray(it)) return ftCardHtml_(it, k, s.items.indexOf(it), dl);
+    return '<div class="ft-card" style="' + dl + '"><span class="ft-ic">' + it[0] + '</span><b>' +
       escapeHtml_(it[1 + es * 2]) + '</b><span>' + escapeHtml_(it[2 + es * 2]) + '</span>' +
       (it[5 + es] ? '<em class="ft-where">📍 ' + escapeHtml_(it[5 + es]) + '</em>' : '') + '</div>';
   });
   if (!cards.length) return '';
   return '<section class="ft-sec" id="ftSec' + k + '" style="--ft-c:' + s.c + '"><h3><span class="ft-bub">' + s.i + '</span>' + escapeHtml_(ftL_(s)) +
     ' <small>' + cards.length + '</small></h3><div class="ft-grid">' + cards.join('') + '</div></section>';
+}
+/* ---- user cards (Dec 1, 2026): short line, detail expands in place or opens its own page, ➜ Take me there ---- */
+var FT_POP_X = 3, FT_POP_MIN = 320; // own page when card + detail is over 3x the card AND the detail is over 320 characters (English)
+function ftIsPop_(it) { return !!it.d && (it.s[0].length + it.d[0].length > FT_POP_X * it.s[0].length) && it.d[0].length > FT_POP_MIN; }
+// Detail text -> HTML: blank line = new paragraph, "• " lines = a list.
+function ftParas_(t) {
+  return String(t || '').split(/\n\s*\n/).map(function (blk) {
+    var out = '', ul = [];
+    var flush = function () { if (ul.length) { out += '<ul>' + ul.map(function (x) { return '<li>' + escapeHtml_(x) + '</li>'; }).join('') + '</ul>'; ul = []; } };
+    blk.split('\n').forEach(function (ln) {
+      ln = ln.trim(); if (!ln) return;
+      if (ln.indexOf('• ') === 0) ul.push(ln.slice(2)); else { flush(); out += '<p>' + escapeHtml_(ln) + '</p>'; }
+    });
+    flush(); return out;
+  }).join('');
+}
+function ftGoBtn_(it, big) {
+  if (!it.go || !ftGoOk_(it.go)) return '';
+  return '<button type="button" class="ft-go' + (big ? ' big' : '') + '" onclick="event.stopPropagation();ftTake_(\'' + it.go + '\')">➜ ' + escapeHtml_(L_('Take me there', 'Llévame ahí')) + '</button>';
+}
+function ftCardHtml_(it, g, n, dl) {
+  var es = L_(0, 1), id = g + '_' + n, pop = ftIsPop_(it), exp = !!it.d && !pop, open = exp && FT_.exp[id];
+  var acts = (pop ? '<button type="button" class="ft-more" onclick="event.stopPropagation();ftdOpen_(' + g + ',' + n + ')">' + escapeHtml_(L_('More', 'Más')) + ' ›</button>'
+    : exp ? '<button type="button" class="ft-more" aria-expanded="' + !!open + '" onclick="event.stopPropagation();ftExp_(\'' + id + '\')">' + (open ? escapeHtml_(L_('Less', 'Menos')) + ' ▴' : escapeHtml_(L_('More', 'Más')) + ' ▾') + '</button>' : '') +
+    ftGoBtn_(it);
+  return '<div class="ft-card ft-u' + (open ? ' ft-open' : '') + '" id="ftC' + id + '" style="' + dl + '"' +
+    (pop ? ' onclick="ftdOpen_(' + g + ',' + n + ')"' : exp ? ' onclick="ftExp_(\'' + id + '\')"' : '') + '>' +
+    '<span class="ft-ic">' + it.i + '</span><b>' + escapeHtml_(it.t[es]) + '</b><span class="ft-s">' + escapeHtml_(it.s[es]) + '</span>' +
+    (exp ? '<div class="ft-d">' + ftParas_(it.d[es]) + '</div>' : '') + (acts ? '<div class="ft-acts">' + acts + '</div>' : '') + '</div>';
+}
+function ftExp_(id) {
+  FT_.exp[id] = !FT_.exp[id];
+  var c = document.getElementById('ftC' + id); if (!c) return;
+  c.classList.toggle('ft-open', !!FT_.exp[id]);
+  var b = c.querySelector('.ft-more');
+  if (b) { b.setAttribute('aria-expanded', String(!!FT_.exp[id])); b.textContent = FT_.exp[id] ? L_('Less', 'Menos') + ' ▴' : L_('More', 'Más') + ' ▾'; }
+}
+// Own page for a long feature (covers the list; ‹ Features goes back to it, phone Back goes home like every page)
+function ftdOpen_(g, n) {
+  var sec = FT_USER[g], it = sec && sec.items[n]; if (!it) return;
+  ftdClose_(true);
+  var es = L_(0, 1), ov = document.createElement('div');
+  ov.id = 'ftdOv'; ov.className = 'ft-ov tk-cover'; ov.setAttribute('data-nt', '1'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+  ov.style.setProperty('--ft-c', sec.c);
+  ov.innerHTML = '<div class="ftd-wrap"><button type="button" class="tk-back" data-nt="1" onclick="ftdClose_()">‹ ' + escapeHtml_(L_('Features', 'Funciones')) + '</button>' +
+    '<div class="ftd-hero"><span class="ftd-ic">' + it.i + '</span><div><small>' + sec.i + ' ' + escapeHtml_(ftL_(sec)) + '</small><h2>' + escapeHtml_(it.t[es]) + '</h2></div></div>' +
+    '<div class="ftd-body"><p class="ftd-lead">' + escapeHtml_(it.s[es]) + '</p>' + ftParas_(it.d[es]) + '</div>' +
+    (ftGoBtn_(it, true) ? '<div class="ftd-acts">' + ftGoBtn_(it, true) + '</div>' : '') + '</div>';
+  if (typeof tkBackCss_ === 'function') tkBackCss_();
+  document.body.appendChild(ov);
+  FT_.det = [g, n];
+  tkBackOpen_('ftd', function () { ftdClose_(true); });
+  tkCoverPlace_();
+}
+function ftdClose_(quiet) {
+  var ov = document.getElementById('ftdOv'); if (ov) ov.remove();
+  if (FT_.det && !quiet) tkBackDone_('ftd');
+  FT_.det = null;
+}
+/* ➜ Take me there: closes Features, then opens the feature the way this screen does it
+ * (phone app screens, computer postcard pages, or the shared full-screen pages). */
+function ftApp_() { return typeof APP_ !== 'undefined' && APP_.on; }
+function ftDkOn_() { return typeof dkOn_ === 'function' && dkOn_(); }
+function ftFn_(n) { var a = [].slice.call(arguments, 1); if (typeof window[n] !== 'function') return false; window[n].apply(null, a); return true; }
+function ftDk_(k) { if (!ftDkOn_() || typeof DK_BTNS === 'undefined') return false; var b = DK_BTNS.filter(function (x) { return x.k === k; })[0]; if (!b) return false; b.go(); return true; }
+function ftScr_(id, arg) { if (!(ftApp_() || ftDkOn_()) || typeof appOpen_ !== 'function') return false; appOpen_(id, arg); return true; }
+function ftTop_() { if (ftApp_() && typeof appTab_ === 'function') appTab_('home'); window.scrollTo(0, 0); return true; }
+function ftCfg_(grp, tab) { if (!ftFn_('cfgOpen_')) return false; if (typeof CFG !== 'undefined' && CFG.draft) { if (grp) CFG.open[grp] = true; if (tab) CFG.tab = tab; if (typeof cfgRender_ === 'function') cfgRender_(); } return true; }
+var FT_GO_ = {
+  safety: function () { var p = document.getElementById('tickerPanel'); window.scrollTo(0, 0); if (p && !p.classList.contains('open')) ftFn_('toggleTickerPanel'); },
+  paradise: function () { window.scrollTo(0, 0); ftFn_('gpToggle_'); },
+  cfg: function () { ftCfg_(); }, cfgTickers: function () { ftCfg_('tickers'); }, cfgNews: function () { ftCfg_('news'); }, cfgTabs: function () { ftCfg_('tabs', 'phone'); },
+  news: function () { ftScr_('news') || ftDk_('news'); },
+  weather: function () { if (ftApp_()) appOpen_('weather'); else ftTop_(); },
+  conv: ftTop_, home: ftTop_,
+  sky: function () { ftFn_('skyOpen_'); },
+  events: function () { if (ftApp_()) appOpen_('events'); else ftDk_('events'); },
+  evAdd: function () { ftScr_('evAdd'); },
+  places: function () { if (ftApp_()) appOpen_('places'); else ftDk_('near') || ftFn_('lfOpen_'); },
+  placeAdd: function () { ftScr_('placeAdd'); },
+  fav: function () { if (ftApp_()) appOpen_('fav'); else ftDk_('nfav') || ftFn_('nfOpen_'); },
+  fun: function () { ftFn_('funOpen_'); }, staff: function () { ftFn_('stfOpen_'); }, palapa: function () { ftFn_('palOpen_'); },
+  tip: function () { ftFn_('tipOpen_'); }, bus: function () { ftFn_('busOpen_'); }, ga: function () { ftFn_('gaOpen_'); },
+  cruise: function () { ftFn_('crBtn_') || ftFn_('crOpen_'); }, stone: function () { ftScr_('stone'); }, lists: function () { ftFn_('flOpen_'); },
+  tv: function () { if (ftApp_()) appOpen_('tv'); else ftDk_('tv'); },
+  contacts: function () { if (ftApp_()) appOpen_('contacts'); else ftDk_('emerg'); },
+  homesvc: function () { if (ftApp_()) appOpen_('contacts'); else ftDk_('homesvc'); },
+  contractors: function () { if (ftApp_()) appOpen_('contractors'); else ftDk_('contractors'); },
+  signin: function () { var s = typeof NB !== 'undefined' && NB.token; if (s && ftApp_()) appTab_('me'); else ftFn_('nbOpenPanel_'); },
+  devcode: function () { ftFn_('nbOpenPanel_', 'devcode'); }, devices: function () { ftFn_('nbOpenPanel_', 'devices'); },
+  msgAdmin: function () { ftFn_('chatMsgAdmin_'); }, sughelp: function () { ftFn_('nbOpenPanel_', 'sughelp'); },
+  install: function () { ftFn_('appInstall_'); }
+};
+function ftGoOk_(k) {
+  if (!FT_GO_[k]) return false;
+  if (k === 'evAdd' || k === 'placeAdd' || k === 'stone' || k === 'news') return ftApp_() || ftDkOn_(); // app-style screens: phone app + computer postcards
+  if (k === 'tv' || k === 'contacts' || k === 'homesvc' || k === 'contractors' || k === 'events') return ftApp_() || ftDkOn_();
+  if (k === 'devcode' || k === 'devices') return !!(typeof NB !== 'undefined' && NB.token);
+  if (k === 'cfgTabs') return ftApp_();
+  return true;
+}
+function ftTake_(k) {
+  ftdClose_(); ftClose_();
+  setTimeout(function () { try { FT_GO_[k](); } catch (e) { try { console.warn('[ft go] ' + k, e); } catch (x) {} } }, 0);
 }
 function ftBodyHtml_(secs) {
   var h = secs.map(ftSecHtml_).join('');
@@ -14038,6 +13963,8 @@ function ftRender_() {
     try { console.error('Features list:', e); } catch (x) {}
   }
   ov.innerHTML = h; ov.scrollTop = y;
+  var bk = document.getElementById('ftBack'), bar = ov.querySelector('.ft-bar'); // pinned search row sits under the Back bar, never behind it (Dec 1, 2026)
+  if (bk && bar) bar.style.top = bk.offsetHeight + 'px';
 }
 function ftSearch_(v) {
   FT_.q = String(v || '').trim();
@@ -14059,7 +13986,7 @@ function ftSurprise_() {
 }
 function ftOpen_(which) {
   if (FT_.open) ftClose_(true); // switching lists keeps the same Back step
-  FT_.open = which; FT_.q = '';
+  FT_.open = which; FT_.q = ''; FT_.exp = {};
   if (window.matchMedia && window.matchMedia('(max-width: 600px)').matches) window.scrollTo(0, 0); // bring the tickers back first
   var ov = document.createElement('div'); ov.id = 'ftOv'; ov.className = 'ft-ov tk-cover'; ov.setAttribute('data-nt', '1');
   ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
@@ -14069,6 +13996,7 @@ function ftOpen_(which) {
   ftRender_(); tkCoverPlace_();
 }
 function ftClose_(keepBack) {
+  ftdClose_();
   if (FT_.open && !keepBack) tkBackDone_('ft');
   FT_.open = '';
   var ov = document.getElementById('ftOv'); if (ov) ov.remove();
@@ -14115,12 +14043,622 @@ function ftBoot_() {
   // Capture first so Esc closes only this panel (not Nearby Locations or Tipping underneath).
   window.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape' || !FT_.open) return;
+    if (FT_.det) { e.stopPropagation(); ftdClose_(); return; }
     if (FT_.q && e.target && e.target.id === 'ftQ') { e.target.value = ''; ftSearch_(''); e.stopPropagation(); return; }
     e.stopPropagation(); ftClose_();
   }, true);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ftBoot_); else ftBoot_();
 </script>
+
+<script>
+/* ============ User Features list (Dec 1, 2026 rewrite) ============
+ * Shown by p_features (ftOpen_('user')). One section per group; one object per feature:
+ *   i = icon, t = [EN title, ES title], s = [EN, ES] short card line (1-2 lines),
+ *   d = [EN, ES] more detail (optional): paragraphs split by a blank line (\n\n), lines starting "• " become a list,
+ *   go = "Take me there" key in FT_GO_ (p_features; optional), when = 'fun' (only while Fun Places is on).
+ * Long detail (whole text over FT_POP_X times the card) opens its own page; short detail expands in place.
+ * RULE: when a user feature is added or changed, update it here in the same change (English + Spanish). */
+var FT_USER = [
+  { i: '🚨', c: '#e05252', en: 'Live tickers', es: 'Barras en vivo', items: [
+    { i: '🚨', t: ['Safety ticker', 'Barra de seguridad'], go: 'safety',
+      s: ['The most important part of the site: serious news near the tourist areas, with time and distance from Paraíso.',
+          'Lo más importante del sitio: noticias serias cerca de las zonas turísticas, con hora y distancia desde Paraíso.'],
+      d: [`It checks every few minutes for violence in the main tourist areas (like the Malecón), severe weather, and accidents that affect driving. Opinion columns and book stories never scroll.
+
+• Red = violence, a curfew or a hurricane.
+• Yellow WATCH = non-violent warnings only: storms and heavy rain, road closures, accidents, Malecón damage, outages.
+
+It updates on screen by itself every 30 seconds and catches up the moment you come back to the app. No refresh needed.`,
+          `Revisa cada pocos minutos si hay violencia en las zonas turísticas (como el Malecón), clima severo o accidentes que afectan el manejo. Las columnas de opinión y notas de libros nunca pasan.
+
+• Rojo = violencia, toque de queda o huracán.
+• Amarillo VIGILANCIA = solo avisos sin violencia: tormentas y lluvias fuertes, cierres de calles, accidentes, daños en el Malecón, apagones.
+
+Se actualiza sola en pantalla cada 30 segundos y se pone al día en cuanto regresas a la app. No hace falta recargar.`] },
+    { i: '📋', t: ['See all', 'Ver todo'], go: 'safety',
+      s: ['Tap the ticker\'s count for every recent Mazatlán item, with place, source and a link to the story.',
+          'Toca el número de la barra para ver todas las notas recientes de Mazatlán, con lugar, fuente y enlace.'],
+      d: [`Stories scrolling right now are listed first under "In the ticker now", then "Other stories". 🔒 marks subscription sites (tap for a summary first).
+
+When several outlets report the same incident, it shows once with "Also reported by" links. The list closes by itself when you open another screen.`,
+          `Las que pasan en la barra ahora salen primero en "En la barra ahora", luego "Otras notas". 🔒 indica sitios con suscripción (toca para ver un resumen primero).
+
+Cuando varios medios reportan el mismo hecho, sale una sola vez con enlaces "También en". La lista se cierra sola al abrir otra pantalla.`] },
+    { i: '⚠️', t: ['CAUTION alert', 'Alerta CAUTION'],
+      s: ['During a hurricane or tropical storm alert, the title turns into a CAUTION alert you can open or dismiss.',
+          'Con alerta de huracán o tormenta tropical, el título se vuelve una alerta CAUTION que puedes abrir o descartar.'],
+      d: ['Other alerts, even near the condo, just turn the safety ticker red.', 'Las demás alertas, aun cerca del condominio, solo ponen en rojo la barra de seguridad.'] },
+    { i: '🌴', t: ['Paradise ticker', 'Barra Paraiso'], go: 'paradise',
+      s: ['The happy side of living here: festivals, turtle releases, today\'s events and good news.',
+          'El lado alegre de vivir aquí: festivales, liberación de tortugas, eventos de hoy y buenas noticias.'],
+      d: [`On quiet days it suggests things like a beach day or visiting neighbors.
+
+Tap its count for See all: what is scrolling now comes first ("In the ticker now"), then "More events". Tap a title to open its details.
+
+It updates by itself every hour and catches up when you come back to the app.`,
+          `En días tranquilos sugiere ideas como un día de playa o visitar a los vecinos.
+
+Toca el número para Ver todo: primero lo que pasa ahora ("En la barra ahora") y luego "Más eventos". Toca un título para ver sus detalles.
+
+Se actualiza sola cada hora y se pone al día cuando regresas a la app.`] },
+    { i: '💖', t: ['Your future events', 'Tus eventos futuros'], go: 'cfgTickers',
+      s: ['Upcoming events you\'ve hearted scroll by in the Paradise ticker as "Future Event".',
+          'Los eventos próximos que marcaste con ♥ pasan en la barra Paraiso como "Evento futuro".'],
+      d: ['Turn this off in ⚙️ Configure > Alert tickers.', 'Apágalo en ⚙️ Configurar > Barras de alertas.'] },
+    { i: '🙈', t: ['Hide a ticker', 'Ocultar una barra'], go: 'cfgTickers',
+      s: ['Either ticker can be hidden in ⚙️ Configure > Alert tickers.', 'Cualquiera de las dos barras se puede ocultar en ⚙️ Configurar > Barras de alertas.'],
+      d: ['The safety ticker pops back up by itself for a severe alert within 1 mile (1.6 km) or a hurricane threat.',
+          'La barra de seguridad vuelve a salir sola con una alerta grave a menos de 1 milla (1.6 km) o amenaza de huracán.'] }
+  ] },
+  { i: '📰', c: '#3a7bd5', en: 'News, weather & sky', es: 'Noticias, clima y cielo', items: [
+    { i: '📰', t: ['News', 'Noticias'], go: 'news',
+      s: ['Mexico News Daily, Noroeste, El Sol de Mazatlán and more in one place, in your language.',
+          'Mexico News Daily, Noroeste, El Sol de Mazatlán y más en un solo lugar, en tu idioma.'],
+      d: [`Each story has a short summary, "view more" and a link to the original. 🔒 = subscription site.
+
+• Phone app: chips for Top, Safety, Local, Mexico, Tourism and More sites, plus search. The Safety chip's number is yellow or red like the ticker, and its list starts with the ticker's alerts.
+• Computer: News, Local & Safety and Tourism & Events each open their own page from the In the Know postcard.
+
+Filter by No subscription needed, Subscription required or All.`,
+          `Cada nota tiene un resumen, "ver más" y enlace al original. 🔒 = sitio con suscripción.
+
+• App del teléfono: botones Principales, Seguridad, Local, México, Turismo y Más sitios, además de búsqueda. El número de Seguridad es amarillo o rojo como la barra, y su lista empieza con las alertas de la barra.
+• Computadora: Noticias, Local y seguridad y Turismo y eventos abren cada uno su página desde la postal Al tanto.
+
+Filtra por Sin suscripción, Con suscripción o Todas.`] },
+    { i: '➕', t: ['My news sources', 'Mis fuentes de noticias'], go: 'cfgNews',
+      s: ['Hide any default source, or add up to 5 news sites of your own (signed in).', 'Oculta cualquier fuente, o agrega hasta 5 sitios de noticias propios (con sesión iniciada).'],
+      d: ['Each new site is safety-checked first, and they refresh every hour. Find it in ⚙️ Configure > News sources.',
+          'Cada sitio nuevo se revisa primero por seguridad, y se actualizan cada hora. Está en ⚙️ Configurar > Fuentes de noticias.'] },
+    { i: '☀️', t: ['Weather', 'Clima'], go: 'weather',
+      s: ['Current Mazatlán weather, the next 24 hours and 10 days, with every temperature in °F and °C.',
+          'El clima actual de Mazatlán, las próximas 24 horas y 10 días, con cada temperatura en °F y °C.'],
+      d: [`Your Configure distance unit decides which comes first (miles = °F, km = °C). You also get sunset, a beach line and a Water block (water temperature, waves, swell), each showing when it last updated.
+
+It updates by itself every 10 minutes, and every 5 minutes when rain, storms or strong wind are here or likely within about 2 hours.
+
+Rain:
+• Rain chance for the next 4 days combines Google with Mexico's official forecast (SMN), shown as a range when they disagree.
+• When rain is likely in the next 24 hours, a rain box shows start, end and expected amount.
+• Signed-in residents can tap "Paraiso II: tap if raining" when a shower starts. It shows "Raining now" for an hour, with a Stop button anyone signed in can tap once it stops.
+• An airport line appears when Mazatlán's airport reports a thunderstorm or rain toward Cerritos.
+
+The phone app and the computer weather card use Google weather (Google Maps credit shown). If Google is not answering, the regular forecast fills in by itself.`,
+          `Tu unidad de distancia en Configurar decide cuál va primero (millas = °F, km = °C). También verás la puesta de sol, una línea de playa y un bloque de Agua (temperatura del agua, olas, oleaje), cada uno con su hora de actualización.
+
+Se actualiza sola cada 10 minutos, y cada 5 minutos cuando hay o es probable lluvia, tormenta o viento fuerte en unas 2 horas.
+
+Lluvia:
+• La probabilidad de lluvia de los próximos 4 días combina Google con el pronóstico oficial de México (SMN), como rango cuando no coinciden.
+• Si es probable que llueva en las próximas 24 horas, un cuadro muestra inicio, fin y cantidad esperada.
+• Los residentes con sesión pueden tocar "Paraiso II: toca si llueve" cuando empieza a llover. Se ve "Lloviendo ahora" por una hora, con un botón Paró que cualquiera con sesión puede tocar.
+• Sale una línea del aeropuerto cuando reporta tormenta o lluvia hacia Cerritos.
+
+La app del teléfono y el clima de la computadora usan el clima de Google (con crédito de Google Maps). Si Google no responde, el pronóstico normal entra solo.`] },
+    { i: '🌡️', t: ['Feels like, UV, Humidity & Air', 'Sensación, UV, Humedad y Aire'], go: 'weather',
+      s: ['Colorful readings: how hot it feels, UV, humidity and air quality, each colored by its level.',
+          'Lecturas de colores: sensación térmica, UV, humedad y calidad del aire, cada una con el color de su nivel.'],
+      d: [`• UV shows today's peak plus a shade-hours line.
+• Humidity uses level words like Dry, Sticky, Muggy and Oppressive.
+• Air quality is the US AQI, checked every hour.
+
+Tap one (or hover on a computer) for a bubble explaining the number and the full scale.`,
+          `• El UV muestra el máximo de hoy y una línea de horas de sombra.
+• La humedad usa palabras como Seco, Pegajoso, Bochornoso y Agobiante.
+• La calidad del aire es el AQI de EE. UU., revisado cada hora.
+
+Toca una (o pasa el mouse en la computadora) para ver qué significa y la escala completa.`] },
+    { i: '🌅', t: ['Living background', 'Fondo vivo'], go: 'cfg',
+      s: ['On computers, the scene behind the page follows the real weather and time of day.', 'En la computadora, la escena detrás de la página sigue el clima real y la hora del día.'],
+      d: ['Dawn, sunny, cloudy, rain, dusk and night (also on the Classic phone layout). Turn it on or off in ⚙️ Configure > Computer > Weather background.',
+          'Amanecer, soleado, nublado, lluvia, atardecer y noche (también en el diseño clásico del teléfono). Enciéndelo o apágalo en ⚙️ Configurar > Computadora > Fondo del clima.'] },
+    { i: '🌙', t: ['Moon & tides', 'Luna y mareas'],
+      s: ['The real moon over Mazatlán, in its real phase, plus today\'s tides.', 'La luna real sobre Mazatlán, en su fase real, y las mareas de hoy.'],
+      d: ['Tap the moon for phase, % lit and the next full moon (date, traditional name, and whether it is a supermoon). Tap Tide for today\'s highs and lows.',
+          'Toca la luna para ver la fase, el % iluminado y la próxima luna llena (fecha, nombre tradicional y si es superluna). Toca Marea para ver las altas y bajas de hoy.'] },
+    { i: '🌙', t: ['Sky Calendar', 'Calendario del cielo'], go: 'sky',
+      s: ['Full moons, eclipses, meteor showers and planets over Mazatlán for the next 12 months.', 'Lunas llenas, eclipses, lluvias de estrellas y planetas sobre Mazatlán los próximos 12 meses.'],
+      d: [`All in Mazatlán time:
+• Full moons: traditional name (Beaver, Cold, Harvest, Blue...), when fullest, about when it rises, how far away; supermoons and the year's biggest moon marked.
+• Eclipses: whether Mazatlán can see them and how long totality lasts.
+• Meteor showers: peak night, how many per hour and how bright the moon will be.
+• Planets & seasons: best nights for Jupiter, Mars and Saturn, best Venus and Mercury views, solstices and equinoxes.
+
+Filter by type; every title links to more detail. The Paradise ticker mentions them on the night.
+
+Open it from the app's Explore tile, the Sky Calendar link on the moon card and Weather screen, or the Now card on a computer.`,
+          `Todo en hora de Mazatlán:
+• Lunas llenas: nombre tradicional, cuándo está más llena, a qué hora sale aprox. y su distancia; superlunas y la luna más grande del año marcadas.
+• Eclipses: si se ven desde Mazatlán y cuánto dura la totalidad.
+• Lluvias de estrellas: noche máxima, cuántas por hora y qué tan brillante estará la luna.
+• Planetas y estaciones: mejores noches para Júpiter, Marte y Saturno, mejores vistas de Venus y Mercurio, solsticios y equinoccios.
+
+Filtra por tipo; cada título lleva a más detalle. La barra Paraiso los menciona esa noche.
+
+Ábrelo desde el botón de Explorar en la app, el enlace en la tarjeta de la luna y en Clima, o la tarjeta Ahora en la computadora.`] },
+    { i: '💱', t: ['Currency converter', 'Convertidor de moneda'], go: 'conv',
+      s: ['US dollars, Canadian dollars and pesos at the rate most people in Mexico get today.', 'Dólares de EE. UU., dólares canadienses y pesos al tipo que la mayoría obtiene hoy en México.'],
+      d: [`It uses the Daily rate (Banco de México, with an "as of" note) or the Current market rate, plus a 10-day History.
+
+• Phone app: in the Today panel on Home. Tap any amount to change it and the others update. Choose US $, CAN $ or Both at first sign-in or in ⚙️ Configure > Phone.
+• Computer: the converter box at the top has a US and a Canadian row. Type in any box.`,
+          `Usa el tipo Diario (Banco de México, con nota "al día") o el Actual del mercado, y un Historial de 10 días.
+
+• App del teléfono: en el panel de Hoy en Inicio. Toca cualquier cantidad para cambiarla y las demás se actualizan. Elige US $, CAN $ o Ambos al iniciar sesión por primera vez o en ⚙️ Configurar > Teléfono.
+• Computadora: el cuadro de arriba tiene una fila de dólares de EE. UU. y otra de canadienses. Escribe en cualquiera.`] },
+    { i: '🔄', t: ['Last Data Refresh', 'Última actualización'],
+      s: ['When each part of the dashboard last updated itself, in your own time zone.', 'Cuándo se actualizó cada parte del tablero, en tu propia zona horaria.'],
+      d: ['• ✅ = on schedule\n• ⏰ late by … = how far past its scheduled time\n• ⏸ paused / 🐢 slowed = held back to save the safety ticker\'s daily allowance',
+          '• ✅ = a tiempo\n• ⏰ retraso de … = cuánto pasó de su hora\n• ⏸ en pausa / 🐢 más lento = se frenó para cuidar la cuota diaria de la barra de seguridad'] }
+  ] },
+  { i: '🗓️', c: '#e0528f', en: 'Events', es: 'Eventos', items: [
+    { i: '🗓️', t: ['Local Events', 'Eventos locales'], go: 'events',
+      s: ['Events pulled in automatically from local event sites, plus the ones neighbors post.', 'Eventos que llegan solos de los sitios locales, más los que publican los vecinos.'],
+      d: [`Groups: Today, My events, Paraiso II, Music Venues, Daily Markets, Upcoming and Archived. Opening one folds the others.
+
+Every event sits in its own box (Paraiso II events in gold). Tap a name to open all its details right there, with Add to calendar and the event page link. Street addresses show whenever we know them.
+
+Events you added have a ✏️ Edit button on them in every list. Dates in another year show the year.`,
+          `Grupos: Hoy, Mis eventos, Paraiso II, Lugares con música, Mercados diarios, Próximos y Archivados. Al abrir uno se cierran los demás.
+
+Cada evento va en su propio cuadro (los de Paraiso II en dorado). Toca un nombre para ver todos sus detalles ahí mismo, con Agregar al calendario y el enlace del evento. La dirección sale siempre que la conocemos.
+
+Los eventos que agregaste tienen un botón ✏️ Editar en todas las listas. Las fechas de otro año muestran el año.`] },
+    { i: '📅', t: ['This week in Mazatlán', 'Esta semana en Mazatlán'], go: 'home',
+      s: ['A quick look at what\'s coming up in the next few days, at the bottom of Home.', 'Un vistazo a lo que viene en los próximos días, al final de Inicio.'] },
+    { i: '🗂️', t: ['Show all / Shrink to days', 'Ver todo / Encoger por días'], go: 'events',
+      s: ['See the full events list, or fold it into one row per day and open only the days you want.', 'Ve la lista completa, o dóblala en una fila por día y abre solo los días que quieras.'] },
+    { i: '♥', t: ['Favorites everywhere', 'Favoritos en todas partes'], go: 'events',
+      s: ['Heart any event, market or music venue wherever it shows; "My events" keeps yours at the top.', 'Marca con ♥ cualquier evento, mercado o lugar con música donde aparezca; "Mis eventos" los pone arriba.'],
+      d: ['In the phone app, the heart in the Events header cycles All → ♥ Mine → ♥ Neighbors.', 'En la app del teléfono, el corazón arriba en Eventos cambia entre Todos → ♥ Míos → ♥ Vecinos.'] },
+    { i: '🌟', t: ['Paraiso II spotlight', 'Paraiso II destacado'], go: 'events',
+      s: ['Events that mention Paraiso get a gold frame and a bouncing ⭐ Paraiso II badge.', 'Los eventos que mencionan Paraiso llevan marco dorado y una insignia ⭐ Paraiso II que rebota.'],
+      d: ['It works for any spelling (Paraiso, Paraíso, Paraiso II...) in the title, details, place or flyer, even when added later. In the Paradise ticker they come up every other turn with a gold shimmer and stay twice as long, from the day they\'re posted until they end. They also appear in the Paraiso II group.',
+          'Funciona con cualquier forma (Paraiso, Paraíso, Paraiso II...) en el título, detalles, lugar o volante, aunque se agregue después. En la barra Paraiso salen cada dos turnos con brillo dorado y duran el doble, desde que se publican hasta que terminan. También salen en el grupo Paraiso II.'] },
+    { i: '🔁', t: ['Repeating events in the ticker', 'Eventos repetidos en la barra'],
+      s: ['An event on several dates shows in the Paradise ticker once, with its next date and time.', 'Un evento con varias fechas sale una sola vez en la barra Paraiso, con su siguiente fecha y hora.'] },
+    { i: '🖼️', t: ['Event pages', 'Páginas de eventos'], go: 'events',
+      s: ['Every event page opens with a picture: its own, its flyer, or a fun themed banner.', 'Cada página de evento abre con una imagen: la suya, su volante o un banner temático divertido.'],
+      d: [`Wide pictures show whole, never cut off. Events that run several days show which day it is and how many are left.
+
+• One tap to Add to calendar or open the event page.
+• The cost, when the site lists it.
+• A short About from the event's website.
+• "Also this week" with other events to explore.
+
+The person who posted an event can change its picture: upload a photo, paste a picture link, or pick a drawn banner.`,
+          `Las imágenes anchas se ven completas, sin cortes. Los eventos de varios días muestran qué día es y cuántos faltan.
+
+• Un toque para Agregar al calendario o abrir la página del evento.
+• El costo, cuando el sitio lo indica.
+• Un Acerca de corto del sitio del evento.
+• "También esta semana" con otros eventos.
+
+Quien publicó el evento puede cambiar su imagen: subir una foto, pegar un enlace o elegir un banner.`] },
+    { i: '📍', t: ['Place name and address', 'Lugar y dirección'],
+      s: ['Events have separate Place name and Address boxes, with a Directions from Paraiso II link.', 'Los eventos tienen campos separados de Lugar y Dirección, con enlace Cómo llegar desde Paraiso II.'] },
+    { i: '🔗', t: ['Clickable links in events', 'Enlaces en los eventos'],
+      s: ['Web addresses in event details are links you can tap, in every list and on event pages.', 'Las direcciones web en los detalles son enlaces que puedes tocar, en todas las listas y páginas.'] },
+    { i: '🧩', t: ['No double events', 'Sin eventos repetidos'],
+      s: ['When two sites list the same event (even in different languages), you see it once.', 'Cuando dos sitios publican el mismo evento (aunque en otro idioma), lo ves una sola vez.'],
+      d: ['It shows "Also listed by" links to the other site.', 'Muestra enlaces "También en" al otro sitio.'] },
+    { i: '📦', t: ['Event archive', 'Archivo de eventos'], go: 'events',
+      s: ['Ended events stay in Archived events for 30 days.', 'Los eventos terminados quedan en Archivados por 30 días.'],
+      d: ['Ones you\'ve hearted are kept for you, with a warning before you un-heart them.', 'Los que marcaste con ♥ se guardan para ti, con un aviso antes de quitarles el ♥.'] }
+  ] },
+  { i: '➕', c: '#8e44ad', en: 'Add & ask about events', es: 'Agregar y preguntar', items: [
+    { i: '✍️', t: ['Add your own events', 'Agrega tus eventos'], go: 'evAdd',
+      s: ['Signed in, post events with dates, times and details, shown in each reader\'s language.', 'Con sesión iniciada, publica eventos con fechas, horas y detalles, en el idioma de cada lector.'],
+      d: ['Events you add are hearted for you, editable with ✏️, and clean themselves up after they end.', 'Tus eventos quedan con ♥, se editan con ✏️ y se borran solos al terminar.'] },
+    { i: '📷', t: ['Scan a flyer', 'Escanear un volante'], go: 'evAdd',
+      s: ['Take or choose a photo of a flyer and the event form fills itself in for you to check.', 'Toma o elige una foto de un volante y el formulario se llena solo para que lo revises.'],
+      d: [`• A flyer with several events lists them first so you pick which to post. It counts as one scan (up to 3 a day).
+• Anyone can open 🖼️ View flyer, translated when it's in the other language.
+• Flyers that mention Paraiso II get titles starting with "Paraiso II".
+• From October to December, a flyer with no year whose date falls in next year asks which year you mean.`,
+          `• Un volante con varios eventos los muestra primero para que elijas cuáles publicar. Cuenta como un escaneo (hasta 3 al día).
+• Cualquiera puede abrir 🖼️ Ver volante, traducido cuando está en el otro idioma.
+• Los volantes que mencionan Paraiso II llevan títulos que empiezan con "Paraiso II".
+• De octubre a diciembre, un volante sin año cuya fecha cae el año siguiente pregunta a qué año te refieres.`] },
+    { i: '📷', t: ['Add a flyer to your event', 'Agrega un volante a tu evento'],
+      s: ['Already posted an event? Tap 📷 Add flyer on it to attach the flyer photo.', '¿Ya publicaste un evento? Toca 📷 Agregar volante para adjuntar la foto.'],
+      d: ['The flyer fills in only what the event is missing (times, place, link, details). Nothing you typed changes. Counts as one scan.', 'El volante llena solo lo que le falta al evento (horas, lugar, enlace, detalles). Nada de lo que escribiste cambia. Cuenta como un escaneo.'] },
+    { i: '🔁', t: ['Changes & cancellations', 'Cambios y cancelaciones'],
+      s: ['Moved events show a clear "Date/time changed" note, and cancelled ones a big CANCELLED sign.', 'Los eventos movidos muestran "Fecha/hora cambió", y los cancelados un letrero grande de CANCELADO.'] },
+    { i: '💬', t: ['Event Q&A', 'Preguntas del evento'], go: 'events',
+      s: ['Every event has public questions and answers. Sign in to ask, answer or comment.', 'Cada evento tiene preguntas y respuestas públicas. Inicia sesión para preguntar, responder o comentar.'],
+      d: ['Names are never shown, the host\'s answers are marked, and a dot tells you when there\'s something new. You can mute an event.', 'Nunca se muestran nombres, las respuestas del anfitrión van marcadas y un punto te avisa si hay algo nuevo. Puedes silenciar un evento.'] }
+  ] },
+  { i: '📍', c: '#27ae60', en: 'Nearby places', es: 'Lugares cercanos', items: [
+    { i: '🍽️', t: ['Nearby Locations', 'Lugares cercanos'], go: 'places',
+      s: ['Restaurants, bars, shops, health, banks and ATMs, vets and more, near Paraiso II.', 'Restaurantes, bares, tiendas, salud, bancos y cajeros, veterinarios y más, cerca de Paraiso II.'],
+      d: ['Every kind of business within walking distance, plus everyday errands out to 5 miles: supermarkets, malls, hardware and home, gas and car care, salons, laundry and shipping, home repair trades and government offices.',
+          'Todo tipo de negocio a distancia caminable, más mandados del día a día hasta 5 millas: supermercados, plazas, ferreterías y hogar, gasolina y autos, estéticas, lavandería y paquetería, oficios de reparación y oficinas de gobierno.'] },
+    { i: '🗂️', t: ['Categories & subcategories', 'Categorías y subcategorías'], go: 'places',
+      s: ['Places are grouped into categories like Shopping & Malls or Auto & Gas, each split into subcategories.', 'Los lugares van en categorías como Compras y plazas o Autos y gasolina, cada una con subcategorías.'],
+      d: ['Tap the big ▸ beside a category for its subcategories, then ▸ on one to see its places. Tap the category name for all of them.', 'Toca la ▸ grande junto a una categoría para ver sus subcategorías, y ▸ en una para ver sus lugares. Toca el nombre para verlos todos.'] },
+    { i: '🔍', t: ['Search places', 'Buscar lugares'], go: 'places',
+      s: ['Type a name, type or category to find places within your current filters.', 'Escribe un nombre, tipo o categoría para encontrar lugares dentro de tus filtros.'] },
+    { i: '👁', t: ['View: hide categories', 'Vista: ocultar categorías'], go: 'places',
+      s: ['Hide whole categories or single subcategories you don\'t need.', 'Oculta categorías completas o subcategorías que no necesitas.'],
+      d: ['They leave the lists, counts and Neighbor Favorites for your account.', 'Desaparecen de las listas, los conteos y Favoritos de vecinos en tu cuenta.'] },
+    { i: '🚶', t: ['Real distances', 'Distancias reales'],
+      s: ['Actual walking and driving route distances from the condo, in miles or km.', 'Distancias reales de ruta caminando y en auto desde el condominio, en millas o km.'] },
+    { i: '🎚️', t: ['Filters & sorting', 'Filtros y orden'], go: 'places',
+      s: ['Every visit starts at 0.5 mile (0.8 km) with all types. Widen the distance, pick types, sort.', 'Cada visita empieza en 0.5 milla (0.8 km) con todos los tipos. Amplía la distancia, elige tipos, ordena.'],
+      d: ['Sort by distance or name (phone app also Top rated). Counts show matches out of the total.', 'Ordena por distancia o nombre (en la app también Mejor calificados). Los conteos muestran coincidencias del total.'] },
+    { i: '🗺️', t: ['Place pages', 'Páginas de lugares'], go: 'places',
+      s: ['Google Maps link, ratings and reviews, hours, phone and website for each place.', 'Enlace a Google Maps, calificaciones y reseñas, horario, teléfono y sitio web de cada lugar.'],
+      d: [`• Ratings and review counts for restaurants, cafés, bars and personal care (tap the count to read reviews).
+• Hours, phone and website, looked up the first time anyone opens a place.
+• Each place shows under every category it fits.
+
+Phone app: Directions, Call, Website and Reviews buttons, Walk and Drive boxes from Paraiso II, today's hours (Week for all), neighbor notes and Rate & add a note.`,
+          `• Calificaciones y número de reseñas para restaurantes, cafés, bares y cuidado personal (toca el número para leerlas).
+• Horario, teléfono y sitio web, que se buscan la primera vez que alguien abre el lugar.
+• Cada lugar sale en todas las categorías que le corresponden.
+
+App del teléfono: botones Cómo llegar, Llamar, Sitio web y Reseñas, cuadros A pie y En auto desde Paraiso II, horario de hoy (Semana para todo), notas de vecinos y Calificar y agregar nota.`] },
+    { i: '🏧', t: ['Banks & ATMs', 'Bancos y cajeros'], go: 'places',
+      s: ['Their own section, including stores with an ATM, labeled pesos only or pesos and US dollars.', 'Su propia sección, incluidas tiendas con cajero, marcados solo pesos o pesos y dólares.'] },
+    { i: '⭐', t: ['Ratings & comments', 'Calificaciones y comentarios'], go: 'places',
+      s: ['Favorite, rate and comment on places. Neighbors\' comments show anonymously, newest first.', 'Marca favoritos, califica y comenta lugares. Los comentarios de vecinos son anónimos, los más nuevos primero.'],
+      d: ['Rude words in comments, events and Q&A are swapped for kinder ones.', 'Las groserías en comentarios, eventos y preguntas se cambian por palabras más amables.'] },
+    { i: '♥', t: ['Neighbor Favorites', 'Favoritos de vecinos'], go: 'fav',
+      s: ['The places and events neighbors love most, by category. Names are never shown.', 'Los lugares y eventos que más gustan a los vecinos, por categoría. Nunca se muestran nombres.'],
+      d: [`Phone app: one Favorites screen.
+• Mine = your upcoming events and your places by category.
+• Neighbors = the 5 most-loved places, every category ranked by hearts, and neighbors' favorite events.
+
+Each category opens the Places list on just those favorites. It loads in the background, so it opens right away.`,
+          `App del teléfono: una pantalla de Favoritos.
+• Míos = tus próximos eventos y tus lugares por categoría.
+• Vecinos = los 5 lugares más queridos, cada categoría ordenada por corazones y los eventos favoritos de los vecinos.
+
+Cada categoría abre la lista de Lugares solo con esos favoritos. Se carga en segundo plano, así que abre al instante.`] },
+    { i: '🏨', t: ['Resort & condo restaurants', 'Restaurantes de hoteles y condominios'], go: 'places',
+      s: ['Restaurants inside neighboring hotels and condos a short walk away, listed under Restaurants.', 'Restaurantes dentro de hoteles y condominios vecinos a poca distancia, en Restaurantes.'],
+      d: ['Torres Mazatlán\'s La Palapa, Costa Bonita 1\'s patio, the Garner Hotel and Park Royal\'s Veranda, each noting whether outside guests can walk in or should ask at the gate.', 'La Palapa de Torres Mazatlán, el patio de Costa Bonita 1, el Garner Hotel y la Veranda del Park Royal, cada uno indica si se puede entrar o hay que preguntar en la entrada.'] },
+    { i: '➕', t: ['Add a place', 'Agregar un lugar'], go: 'placeAdd',
+      s: ['Missing a business? Search Google for it, pick categories, rate it, and it\'s added for everyone.', '¿Falta un negocio? Búscalo en Google, elige categorías, califícalo y se agrega para todos.'],
+      d: ['A few a day per person. Phone app: Places > Add a place.', 'Unos cuantos al día por persona. App del teléfono: Lugares > Agregar un lugar.'] }
+  ] },
+  { i: '🧭', c: '#16a085', en: 'Guides & getting around', es: 'Guías y transporte', items: [
+    { i: '🎡', t: ['Fun Places', 'Lugares divertidos'], go: 'fun', when: 'fun',
+      s: ['The places everyone ends up going, as photo postcards with distance from Paraiso II.', 'Los lugares a los que todos terminan yendo, en postales con foto y distancia desde Paraiso II.'],
+      d: [`Three sections, each A to Z: Must-See Places, Sports & Active Adventures (baseball, soccer, golf, surf, fishing) and ⭐ Realtor's Pick Restaurants.
+
+Tap a line to open its postcard:
+• Photo, stickers and route distance from Paraiso II.
+• Address with directions, tap-to-call and website.
+• About, Getting there (with the bus route when one goes there), Tips and Things to do.
+
+Hide any line you don't need; Show all in its section brings them back.`,
+          `Tres secciones, cada una de la A a la Z: Imperdibles, Deportes y aventuras (béisbol, fútbol, golf, surf, pesca) y ⭐ Restaurantes recomendados por el agente inmobiliario.
+
+Toca una línea para abrir su postal:
+• Foto, calcomanías y distancia de ruta desde Paraiso II.
+• Dirección con cómo llegar, llamar con un toque y sitio web.
+• Acerca de, Cómo llegar (con la ruta de camión cuando hay una), Consejos y Qué hacer.
+
+Oculta cualquier línea que no necesites; Mostrar todo en su sección las regresa.`] },
+    { i: '⭐', t: ['Stellar Staff!', '¡Personal estelar!'], go: 'staff',
+      s: ['Meet the people who make Paraiso II shine, by section, with a picture, nickname and job.', 'Conoce a quienes hacen brillar a Paraiso II, por sección, con foto, apodo y puesto.'],
+      d: ['Sections: Office, La Palapa, Security, Grounds, Maintenance and Housekeeping. Tap a picture for their full bio postcard (on a computer, hover a card for a short bio). Signed-in neighbors only; signed-out visitors are asked to sign in.',
+          'Secciones: Oficina, La Palapa, Seguridad, Jardines, Mantenimiento y Limpieza. Toca una foto para ver su postal con biografía completa (en la computadora, pasa el mouse para una biografía corta). Solo vecinos con sesión; a los demás se les pide iniciar sesión.'] },
+    { i: '🌴', t: ['La Palapa', 'La Palapa'], go: 'palapa',
+      s: ['The Paraiso II pool bar: menus, hours with an Open now badge, Palapa events and staff.', 'El bar de la alberca de Paraiso II: menús, horario con aviso Abierto ahora, eventos y personal.'],
+      d: [`• Breakfast, Lunch, Dinner and Drinks menus, with an English/Español switch.
+• Palapa events like Flip Night.
+• "Meet your miracle workers!!!" staff cards (tap a picture for their bio).
+
+Prices are in pesos. La Palapa is cashless, with tabs tied to your unit. The page is still being finished, so a Coming Soon banner shows first; tap anywhere to take a look.`,
+          `• Menús de Desayuno, Comida, Cena y Bebidas, con selector English/Español.
+• Eventos de la Palapa como Flip Night.
+• Tarjetas "Conoce a quienes hacen milagros!!!" (toca una foto para su biografía).
+
+Los precios están en pesos. La Palapa no maneja efectivo; las cuentas van a tu unidad. La página aún se está terminando, así que primero sale un aviso Próximamente; toca en cualquier parte para verla.`] },
+    { i: '💵', t: ['Tipping Guide', 'Guía de propinas'], go: 'tip',
+      s: ['How much to tip for common services in Mexico (in pesos), plus a quick tip calculator.', 'Cuánto dar de propina por servicios comunes en México (en pesos), más una calculadora.'],
+      d: ['It includes the Paraiso II holiday staff fund (on the November HOA).', 'Incluye el fondo navideño para el personal de Paraiso II (en la cuota de noviembre).'] },
+    { i: '🚌', t: ['Bus Routes', 'Rutas de camión'], go: 'bus',
+      s: ['Which city bus to take from Paraiso II, with official fares (and US$ at today\'s rate).', 'Qué camión tomar desde Paraiso II, con tarifas oficiales (y en US$ al tipo de hoy).'],
+      d: [`One row per route:
+• The words to look for on the windshield.
+• Its hours, how often it comes and the streets it takes.
+• Its stops, a route map, and whether it passes Paraiso II.
+
+Learn how to spot your bus and which side of Av. Sábalo Cerritos to wait on. You can wave a bus down anywhere on its route. Destinations (stores, Centro, the Aquarium, Stone Island and more) link to the map.`,
+          `Una fila por ruta:
+• Las palabras que hay que buscar en el parabrisas.
+• Su horario, cada cuánto pasa y las calles por donde va.
+• Sus paradas, un mapa de la ruta y si pasa por Paraiso II.
+
+Aprende a reconocer tu camión y de qué lado de Av. Sábalo Cerritos esperar. Puedes pararlo en cualquier punto de su ruta. Los destinos (tiendas, Centro, el Acuario, Isla de la Piedra y más) llevan al mapa.`] },
+    { i: '🏝️', t: ['Stone Island guide', 'Guía de Isla de la Piedra'], go: 'stone',
+      s: ['Step by step to Isla de la Piedra by bus and panga, with costs and when the last boat leaves.', 'Paso a paso a Isla de la Piedra en camión y panga, con costos y la hora de la última lancha.'],
+      d: ['It shows the dock on the map too.', 'También muestra el muelle en el mapa.'] },
+    { i: '🚕', t: ['Getting Around', 'Cómo moverse'], go: 'ga',
+      s: ['Everything about getting places from Paraiso II, in pesos: times, fares, airport and out of town.', 'Todo para moverte desde Paraiso II, en pesos: tiempos, tarifas, aeropuerto y fuera de la ciudad.'],
+      d: [`From Paraiso II: real walk and drive times, plus estimated bus, Uber/DiDi, ECO taxi and pulmonía fares to the Marina, Golden Zone, Centro and more (Show more for malls, the Aquarium, hospitals, the bus station and the airport). On cruise-ship days you get a price warning.
+
+What neighbors actually paid: tap + I paid… to add yours. Only averages are shown.
+
+Ways to get around: every kind of ride with its typical tip and how to call it, from buses and apps to pulmonías, aurigas, water taxis and rental cars.
+
+Airport: who may pick you up, transfer companies with Call / WhatsApp / Website and neighbor ratings, and landing tips. Out of town: bus lines, the Baja ferry and driving tips.`,
+          `Desde Paraiso II: tiempos reales a pie y en auto, y tarifas estimadas de camión, Uber/DiDi, taxi ECO y pulmonía a la Marina, Zona Dorada, Centro y más (Ver más para plazas, el Acuario, hospitales, la central de camiones y el aeropuerto). En días de cruceros sale un aviso de precios.
+
+Lo que de verdad pagaron los vecinos: toca + Yo pagué… para agregar lo tuyo. Solo se muestran promedios.
+
+Formas de moverse: cada tipo de transporte con su propina típica y cómo pedirlo, de camiones y apps a pulmonías, aurigas, taxis acuáticos y autos de renta.
+
+Aeropuerto: quién puede recogerte, empresas de traslado con Llamar / WhatsApp / Sitio y calificaciones de vecinos, y consejos al llegar. Fuera de la ciudad: líneas de camión, el ferry a Baja y consejos para manejar.`] },
+    { i: '🚢', t: ['Cruise Ships', 'Cruceros'], go: 'cruise',
+      s: ['Any cruise ship in port means a busier downtown and higher prices; see today\'s and upcoming ships.', 'Un crucero en el puerto significa más gente en el centro y precios más altos; ve los de hoy y los próximos.'],
+      d: [`On ship days the Paradise ticker says how many ships and about how many visitors. Tap it, or the Cruise Ships button, for today's ships: a timeline with a NOW marker, each ship and line linked, arrival and departure times, passengers, live position and the terminal map.
+
+Other days it opens Upcoming ships: a month calendar with a little ship on every ship day (tap a day for its ships), plus a Next 7 days list.
+
+The pictures change too:
+• Ship days: the Home photo shows 1, 2 or 3 ships docked in port, with a "cruise ships in port" banner you can tap.
+• The evening before ship days: ships far out on the horizon at sunset, then their lit windows at night (tap to see tomorrow's ships).
+
+The number on the Cruise Ships button counts only ships that haven't left yet, so it drops to none once the last ship sails. The schedule updates itself weekly.`,
+          `En días de cruceros la barra Paraiso dice cuántos barcos y cuántos visitantes aprox. Tócala, o el botón Cruceros, para ver los de hoy: una línea de tiempo con marca AHORA, cada barco y naviera con enlace, horas de llegada y salida, pasajeros, posición en vivo y el mapa de la terminal.
+
+Otros días abre Próximos cruceros: un calendario del mes con un barquito en cada día con cruceros (toca un día para ver sus barcos), y una lista de los próximos 7 días.
+
+Las imágenes también cambian:
+• Días de cruceros: la foto de Inicio muestra 1, 2 o 3 barcos en el puerto, con un aviso que puedes tocar.
+• La tarde anterior: barcos lejos en el horizonte al atardecer y luego sus ventanas encendidas de noche (toca para ver los de mañana).
+
+El número del botón Cruceros cuenta solo los barcos que no han salido, así que llega a cero cuando zarpa el último. El horario se actualiza solo cada semana.`] },
+    { i: '📺', t: ['TV & Internet from Mexico', 'TV e internet desde México'], go: 'tv',
+      s: ['Why US and Canada streaming apps stop working here, and how a VPN or travel router fixes it.', 'Por qué las apps de streaming de EE. UU. y Canadá dejan de funcionar aquí, y cómo lo arregla una VPN o un router de viaje.'],
+      d: ['Explained device by device.', 'Explicado dispositivo por dispositivo.'] },
+    { i: '📝', t: ['Lists', 'Listas'], go: 'lists',
+      s: ['Your own shopping, meds and to-do lists, from 📝 Lists at the top (owners, co-owners and Office).', 'Tus listas de compras, medicinas y pendientes, desde 📝 Listas arriba (propietarios, copropietarios y Oficina).'],
+      d: [`It opens on the last list you used. Lists live in groups:
+• A personal group (like "Joe's"), private until you invite people.
+• One shared group of your own (like "Baseball"), so personal lists stay private.
+• The Office group for everyone in the Office.
+
+Tap the group header to see members and its purpose, invite people (they get a chat message right away), quit, or (owners) remove someone or delete the group; members get copies.
+
+In a shared group, whoever makes a list picks who can see it. Items show who added them; only the adder or group owner can change an item, but anyone can check it off.
+
+Sections, sorting, hiding checked items, undo, English/Spanish and offline all work. The ⓘ button has a Quick guide.`,
+          `Abre en la última lista que usaste. Las listas van en grupos:
+• Un grupo personal (como "Joe's"), privado hasta que invites a alguien.
+• Un grupo compartido propio (como "Béisbol"), para que tus listas personales sigan privadas.
+• El grupo Oficina para todos los de la Oficina.
+
+Toca el encabezado del grupo para ver miembros y propósito, invitar (reciben un mensaje de chat al momento), salir o (dueños) quitar a alguien o borrar el grupo; los miembros reciben copias.
+
+En un grupo compartido, quien crea una lista elige quién la ve. Cada artículo muestra quién lo agregó; solo esa persona o el dueño del grupo lo cambian, pero cualquiera puede marcarlo.
+
+Secciones, orden, ocultar marcados, deshacer, inglés/español y sin conexión funcionan. El botón ⓘ tiene una Guía rápida.`] }
+  ] },
+  { i: '☎️', c: '#c0392b', en: 'Contacts & services', es: 'Contactos y servicios', items: [
+    { i: '🆘', t: ['Emergency & Essential Contacts', 'Emergencias y contactos'], go: 'contacts',
+      s: ['Key numbers and offices, each linked so you can call or visit in one tap.', 'Números y oficinas clave, cada uno con enlace para llamar o visitar con un toque.'],
+      d: ['Phone app: big 911 and 065 buttons, search, and every number as a tap-to-call button.', 'App del teléfono: botones grandes de 911 y 065, búsqueda y cada número como botón para llamar.'] },
+    { i: '🏠', t: ['Home Services', 'Servicios del hogar'], go: 'homesvc',
+      s: ['Water (JUMAPAM), electricity (CFE), gas, internet and drinking-water delivery, with links and numbers.', 'Agua (JUMAPAM), luz (CFE), gas, internet y garrafones a domicilio, con enlaces y teléfonos.'] },
+    { i: '🛠️', t: ['Contractors', 'Contratistas'], go: 'contractors',
+      s: ['Neighbor-recommended contractors by category: call or WhatsApp in one tap.', 'Contratistas recomendados por vecinos, por categoría: llama o manda WhatsApp con un toque.'],
+      d: ['Categories: General Maintenance, A/C, Plumbing, Electric, Remodels, Decorating, Maids & Housekeeping, Airport transfers and Other. Heart your favorites, rate 1–5 stars and comment (anonymous to neighbors). Recommend one and it shows right away.',
+          'Categorías: Mantenimiento general, Aire acondicionado, Plomería, Electricidad, Remodelaciones, Decoración, Limpieza, Traslados al aeropuerto y Otros. Marca favoritos, califica de 1 a 5 estrellas y comenta (anónimo para los vecinos). Recomienda uno y sale al momento.'] }
+  ] },
+  { i: '📱', c: '#2c3e50', en: 'Phone app', es: 'App del teléfono', items: [
+    { i: '📱', t: ['App-style phone layout', 'Diseño tipo app'], go: 'home',
+      s: ['On phones the dashboard opens like an app: a header, a Home photo, the Today panel and Explore buttons.', 'En el teléfono el tablero abre como una app: encabezado, foto de Inicio, panel de Hoy y botones de Explorar.'],
+      d: [`• Header: Mi Paraiso and MAZATLÁN, 📝 Lists, the 🔔 chat bell and a ? button that opens this Features list. "Welcome, [your name]" covers it for 3 seconds each time you open the app.
+• Home photo: our palms, following the time of day (sunrise and sunset colors, blue sky by day, the real moon at night). Rain and storms show falling rain, and hurricanes switch to stormy pictures.
+• Today panel: sunset, tide, moon, weather and the currency converter.
+• Explore: colorful buttons in 4 themed rows, then This week in Mazatlán.
+• Bottom bar: Home, your 3 picks (News, Events, Places to start) and Me.
+
+Me > Classic layout switches back to the older phone page on that phone.`,
+          `• Encabezado: Mi Paraiso y MAZATLÁN, 📝 Listas, la 🔔 campana del chat y un botón ? que abre esta lista de Funciones. "Hola, [tu nombre]" lo cubre 3 segundos cada vez que abres la app.
+• Foto de Inicio: nuestras palmeras, según la hora (colores del amanecer y atardecer, cielo azul de día, la luna real de noche). Con lluvia y tormentas se ve llover, y con huracán cambia a fotos de tormenta.
+• Panel de Hoy: puesta de sol, marea, luna, clima y el convertidor de moneda.
+• Explorar: botones de colores en 4 filas por tema, luego Esta semana en Mazatlán.
+• Barra de abajo: Inicio, tus 3 elegidos (Noticias, Eventos, Lugares al principio) y Yo.
+
+Yo > Diseño clásico regresa a la página anterior en ese teléfono.`] },
+    { i: '📱', t: ['Bottom bar buttons', 'Botones de la barra de abajo'], go: 'cfgTabs',
+      s: ['Pick up to 3 Explore buttons to sit between Home and Me on the bottom bar.', 'Elige hasta 3 botones de Explorar para la barra de abajo, entre Inicio y Yo.'],
+      d: ['In ⚙️ Configure > Phone > Bottom bar buttons. Tap to add or remove; Back to default puts News, Events and Places back.', 'En ⚙️ Configurar > Teléfono > Botones de la barra inferior. Toca para agregar o quitar; Volver al estándar regresa Noticias, Eventos y Lugares.'] },
+    { i: '🖼️', t: ['Today\'s Events Home picture', 'Foto de Inicio con eventos de hoy'], go: 'cfg',
+      s: ['Instead of scenery, the Home picture can show today\'s events or your favorites live today.', 'En lugar del paisaje, la foto de Inicio puede mostrar los eventos de hoy o tus favoritos de hoy.'],
+      d: [`Choose in ⚙️ Configure > Phone > Home picture: Scenery, Today's events or Favorites live today.
+
+Each flyer shows whole in a fun frame (or a dressed-up card when there's no flyer), themed to the event or holiday. It slides to the next event every 5 seconds; swipe for more and tap one to open it.
+
+Heavy rain adds a warning banner, a hurricane brings back the hurricane photo, and with no events today the normal photos show.`,
+          `Elige en ⚙️ Configurar > Teléfono > Foto de Inicio: Paisaje, Eventos de hoy o Favoritos de hoy.
+
+Cada volante se ve completo en un marco divertido (o una tarjeta decorada si no hay volante), con tema del evento o día festivo. Cambia al siguiente cada 5 segundos; desliza para ver más y toca uno para abrirlo.
+
+Con lluvia fuerte sale un aviso, con huracán regresa la foto de huracán y sin eventos hoy se ven las fotos normales.`] },
+    { i: '👁', t: ['Make room', 'Hacer espacio'], go: 'home',
+      s: ['Tap the 👁 on the Home picture or the Today panel to shrink it into a small tile in the header.', 'Toca el 👁 en la foto de Inicio o en el panel de Hoy para encogerlo a un cuadrito en el encabezado.'],
+      d: ['More room, less scrolling. Tap the tile to bring it back. It remembers your choice for next time.', 'Más espacio, menos desplazamiento. Toca el cuadrito para regresarlo. Recuerda tu elección para la próxima vez.'] },
+    { i: '📍', t: ['Places (phone app)', 'Lugares (app)'], go: 'places',
+      s: ['Search, distance buttons, category bubbles with counts and a list sorted your way.', 'Búsqueda, botones de distancia, burbujas de categorías con conteo y una lista en el orden que quieras.'],
+      d: ['The heart in the header cycles All → ♥ Mine → ♥ Neighbors (neighbor counts, most-loved first, never names). The list sorts by Closest, Name or Top rated, with open now and walk/drive minutes. It starts at 0.5 mi and all categories every visit.',
+          'El corazón de arriba cambia entre Todos → ♥ Míos → ♥ Vecinos (conteo de vecinos, los más queridos primero, nunca nombres). La lista se ordena por Más cerca, Nombre o Mejor calificados, con abierto ahora y minutos a pie/en auto. Empieza en 0.5 mi y todas las categorías en cada visita.'] },
+    { i: '📅', t: ['Events (phone app)', 'Eventos (app)'], go: 'events',
+      s: ['A strip of days, chips for My events, Paraiso II, Music and Markets, and every upcoming event.', 'Una tira de días, botones de Mis eventos, Paraiso II, Música y Mercados, y todos los próximos eventos.'],
+      d: [`A dot on a day means something is on (pink = one of your favorites). Tap a day for just that day in time order; tap it again for everything.
+
+The header has Add/Scan, search and the heart (All → ♥ Mine → ♥ Neighbors). The Home Events button opens today; its number counts only today's events that aren't over yet.
+
+Tap an event for its page: picture, date and time, place with Directions, details, source and its questions.`,
+          `Un punto en un día significa que hay algo (rosa = uno de tus favoritos). Toca un día para ver solo ese día en orden; tócalo otra vez para ver todo.
+
+Arriba están Agregar/Escanear, búsqueda y el corazón (Todos → ♥ Míos → ♥ Vecinos). El botón Eventos de Inicio abre hoy; su número cuenta solo los eventos de hoy que no han terminado.
+
+Toca un evento para ver su página: imagen, fecha y hora, lugar con Cómo llegar, detalles, fuente y sus preguntas.`] },
+    { i: '🗞️', t: ['News & Weather screens', 'Pantallas de Noticias y Clima'], go: 'weather',
+      s: ['App screens for News and Weather, with a safety card that matches the safety ticker.', 'Pantallas de app para Noticias y Clima, con una tarjeta de seguridad igual a la barra.'],
+      d: ['Weather: a big now card, sunrise/sunset/humidity/wind, the next 24 hours, Beach & water (risk, water temperature, waves, swell, tides, rip-current tip), 10 days and the moon.',
+          'Clima: tarjeta grande de ahora, amanecer/atardecer/humedad/viento, las próximas 24 horas, Playa y agua (riesgo, temperatura del agua, olas, oleaje, mareas, consejo de corrientes), 10 días y la luna.'] },
+    { i: '🎨', t: ['One app look everywhere', 'El mismo estilo en todo'],
+      s: ['Every screen and pop-up opens in the same app style: app colors, rounded cards, big buttons.', 'Cada pantalla y ventana abre con el mismo estilo de app: colores, tarjetas redondeadas, botones grandes.'] },
+    { i: '📲', t: ['Get the app', 'Obtén la app'], go: 'install',
+      s: ['Install Mi Paraiso on any phone or computer. Free, no app store.', 'Instala Mi Paraiso en cualquier teléfono o computadora. Gratis, sin tienda de apps.'],
+      d: ['One tap on Android and computers, a short picture how-to on iPhone. It works just like the link, always opens the newest version and shows a "No connection" screen when offline. Where it\'s already installed, the button reads "✓ App installed" and tells you where to open it.',
+          'Un toque en Android y computadoras, una guía corta con imágenes en iPhone. Funciona igual que el enlace, siempre abre la versión más nueva y muestra "Sin conexión" cuando no hay internet. Donde ya está instalada, el botón dice "✓ App instalada" y te dice dónde abrirla.'] }
+  ] },
+  { i: '🖥️', c: '#7f8c8d', en: 'Computer & every screen', es: 'Computadora y todas las pantallas', items: [
+    { i: '💌', t: ['Computer postcards layout', 'Postales en la computadora'],
+      s: ['On a computer, every section is a button on one of five tilted postcards.', 'En la computadora, cada sección es un botón en una de cinco postales inclinadas.'],
+      d: [`• On the Move: Cruise Ships, Bus Routes, Getting Around, Tipping
+• Explore: Fun Places, Nearby Locations, Neighbor Favorites, Local Events
+• In the Know: News, Local & Safety, Tourism & Events
+• Home Base: La Palapa, Contractors, Stellar Staff!
+• Home Support: Emergency & Essential Contacts, Home Services, TV & Internet
+
+Each button shows a short live line (ships in port, events today, alerts now...) and opens its own full-screen page.`,
+          `• En movimiento: Cruceros, Rutas de camión, Cómo moverse, Propinas
+• Explora: Lugares divertidos, Lugares cercanos, Favoritos de vecinos, Eventos locales
+• Al tanto: Noticias, Local y seguridad, Turismo y eventos
+• Hogar: La Palapa, Contratistas, ¡Personal estelar!
+• Apoyo del hogar: Emergencias y contactos, Servicios del hogar, TV e internet
+
+Cada botón muestra una línea en vivo (cruceros en el puerto, eventos de hoy, alertas...) y abre su propia página.`] },
+    { i: '↕️', t: ['Arrange and hide postcard buttons', 'Ordena y oculta botones de las postales'], go: 'cfg',
+      s: ['Drag a button by the ⋮⋮ strip on its right to move it within its postcard.', 'Arrastra un botón por la franja ⋮⋮ a su derecha para moverlo dentro de su postal.'],
+      d: ['Your order saves by itself. "Reset order" above the postcards puts the default back. Hide any button, or a whole postcard, in ⚙️ Configure > Computer > Buttons.', 'Tu orden se guarda solo. "Restablecer orden" arriba de las postales regresa el original. Oculta cualquier botón, o una postal completa, en ⚙️ Configurar > Computadora > Botones.'] },
+    { i: '🌅', t: ['Computer weather panel', 'Panel del clima en la computadora'],
+      s: ['At the top: the same Home picture as the phone app, plus the blue Now card and forecasts.', 'Arriba: la misma foto de Inicio que la app, más la tarjeta azul de Ahora y los pronósticos.'],
+      d: [`• Left: the picture by time of day, with rain, storm and cruise ship pictures, and a Sunset · Tide · Moon strip.
+• Right: the Now card with "feels like" and the Sky Calendar link, then UV, Air, Humidity and Water stickers, the next hours and 7 days.
+
+The ☀️ Weather button in the header hides or shows the panel, and a small weather line next to the title keeps the temperature in view. Your browser remembers whether you left it showing.`,
+          `• Izquierda: la foto según la hora, con lluvia, tormenta y cruceros, y una franja Atardecer · Marea · Luna.
+• Derecha: la tarjeta Ahora con "sensación" y el enlace al Calendario del cielo, luego calcomanías de UV, Aire, Humedad y Agua, las próximas horas y 7 días.
+
+El botón ☀️ Clima del encabezado oculta o muestra el panel, y una línea pequeña junto al título deja ver la temperatura. Tu navegador recuerda si lo dejaste visible.`] },
+    { i: '🖼️', t: ['Full-screen pages', 'Páginas a pantalla completa'],
+      s: ['Every page you open uses the whole screen, with its own fun background.', 'Cada página que abres usa toda la pantalla, con su propio fondo divertido.'],
+      d: ['Critical alerts still come first: when a hurricane is headed our way or a critical alert is within 1 mile, the tickers stay showing above every page.', 'Las alertas críticas siguen primero: si viene un huracán o hay una alerta crítica a menos de 1 milla, las barras se quedan arriba de cada página.'] },
+    { i: '↩️', t: ['Back button = home', 'Atrás = inicio'],
+      s: ['Your phone or browser Back button closes whatever is open and takes you to the top of the dashboard.', 'El botón Atrás del teléfono o navegador cierra lo que esté abierto y te lleva al inicio del tablero.'],
+      d: ['Press Back again from there to leave.', 'Presiona Atrás otra vez desde ahí para salir.'] },
+    { i: '🔗', t: ['Links bring you back', 'Los enlaces te regresan'],
+      s: ['On phones, outside links always bring you back to the dashboard.', 'En el teléfono, los enlaces externos siempre te regresan al tablero.'],
+      d: ['Map links open the Google Maps app, and going back returns you right where you were. Other links open in place, and Back brings you to the top of the dashboard.', 'Los enlaces de mapas abren la app de Google Maps y al regresar vuelves a donde estabas. Otros enlaces abren ahí mismo, y Atrás te lleva al inicio del tablero.'] },
+    { i: '👆', t: ['Instant tap response', 'Respuesta al instante'],
+      s: ['Every button lights up the moment you touch it, so you know the tap registered.', 'Cada botón se ilumina en cuanto lo tocas, para que sepas que sí se registró.'],
+      d: ['When a tap has to save something, the button stays dimmed with a soft glow until it\'s completely done.', 'Cuando un toque guarda algo, el botón queda atenuado con un brillo suave hasta que termina por completo.'] }
+  ] },
+  { i: '👤', c: '#d35400', en: 'Your account', es: 'Tu cuenta', items: [
+    { i: '🔑', t: ['Simple sign-up', 'Registro sencillo'], go: 'signin',
+      s: ['Unit number, a user ID you choose and a password. Real name optional.', 'Número de unidad, un usuario que tú eliges y una contraseña. Nombre real opcional.'],
+      d: ['The dash in the unit is optional (103A or 103-A). Your unit\'s owner or the admin approves new accounts; you can keep using the app while you wait, and a pop-up tells you when you\'re approved.', 'El guion en la unidad es opcional (103A o 103-A). El dueño de tu unidad o el admin aprueba las cuentas nuevas; puedes seguir usando la app mientras esperas y un aviso te dice cuando te aprueban.'] },
+    { i: '👨‍👩‍👧', t: ['Owners, co-owners & guests', 'Dueños, copropietarios e invitados'],
+      s: ['Everyone gets their own account, favorites and settings.', 'Cada quien tiene su propia cuenta, favoritos y ajustes.'],
+      d: ['Owners approve their co-owner and guests and can turn guest access off. Returning renters keep their old favorites and comments.', 'Los dueños aprueban a su copropietario e invitados y pueden apagar el acceso de invitados. Los inquilinos que regresan conservan sus favoritos y comentarios.'] },
+    { i: '📱', t: ['Stays signed in', 'Sesión que se queda'], go: 'signin',
+      s: ['Devices you\'ve used are remembered; sign out anytime. The sign-in screen has a 👁 show-password eye.', 'Los dispositivos que usaste se recuerdan; cierra sesión cuando quieras. El inicio de sesión tiene un 👁 para ver la contraseña.'],
+      d: [`Forgot password?
+• On a device that has signed in before, it goes straight to Create a new password. No waiting, everything kept.
+• From another device, you send a request; once it's cleared, that device asks for your new password by itself.
+
+A turned-off account can ask to be turned back on; the owner or admin confirms it's you.`,
+          `¿Olvidaste tu contraseña?
+• En un dispositivo donde ya iniciaste sesión, va directo a Crear una nueva contraseña. Sin esperar, se conserva todo.
+• Desde otro dispositivo, mandas una solicitud; al aprobarse, ese dispositivo te pide la nueva contraseña solo.
+
+Una cuenta apagada puede pedir que la enciendan; el dueño o el admin confirma que eres tú.`] },
+    { i: '📲', t: ['Sign in another device with a code', 'Entra en otro dispositivo con un código'], go: 'devcode',
+      s: ['No password needed on a new device: get a 6-digit code on one where you\'re signed in.', 'Sin contraseña en un dispositivo nuevo: obtén un código de 6 dígitos en uno donde ya iniciaste sesión.'],
+      d: [`• On your signed-in device: Me > Sign in another device.
+• On the new device: enter your unit and user ID, tap "Use a code from my other device" and type the code.
+
+A code works for 10 minutes and on one device.`,
+          `• En tu dispositivo con sesión: Yo > Entrar en otro dispositivo.
+• En el nuevo: escribe tu unidad y usuario, toca "Usar un código de mi otro dispositivo" y escribe el código.
+
+Un código sirve 10 minutos y en un solo dispositivo.`] },
+    { i: '💻', t: ['My devices', 'Mis dispositivos'], go: 'devices',
+      s: ['See every phone and computer signed in to your account, and sign out any of them.', 'Ve cada teléfono y computadora con tu cuenta abierta, y cierra sesión en cualquiera.'],
+      d: ['Handy for a lost phone. Each shows when it was last used.', 'Útil si pierdes un teléfono. Cada uno muestra cuándo se usó por última vez.'] },
+    { i: '🔑', t: ['Owners: reset a password', 'Dueños: restablecer contraseña'],
+      s: ['In My unit, an owner can reset a guest\'s password (and the original owner, the co-owner\'s).', 'En Mi unidad, un dueño puede restablecer la contraseña de un invitado (y el dueño original, la del copropietario).'],
+      d: ['That person picks a new password next time they sign in; their data and devices are kept.', 'Esa persona elige una contraseña nueva al iniciar sesión; se conservan sus datos y dispositivos.'] },
+    { i: '🧪', t: ['Try it first', 'Pruébalo primero'], go: 'signin',
+      s: ['"Test on this device" on the sign-in screen lets you try member features without an account.', '"Probar en este dispositivo" en el inicio de sesión te deja probar funciones sin cuenta.'],
+      d: ['Anything saved stays on that device only.', 'Lo que guardes se queda solo en ese dispositivo.'] },
+    { i: '💬', t: ['Chat & Message Admin', 'Chat y mensaje al admin'], go: 'msgAdmin',
+      s: ['Signed in, message the admin anytime, with notifications if you want them.', 'Con sesión iniciada, escríbele al admin cuando quieras, con avisos si los quieres.'],
+      d: ['✉️ Message Admin (in the Me tab on phones) reopens your latest chat with the admin, or starts one. Not signed in? It takes you to Sign in first. Neighbor-to-neighbor chat may be turned on later.',
+          '✉️ Mensaje al admin (en Yo en el teléfono) reabre tu último chat con el admin o empieza uno. ¿Sin sesión? Te lleva primero a Iniciar sesión. El chat entre vecinos podría activarse después.'] },
+    { i: '💡', t: ['Help & Suggestions', 'Ayuda y sugerencias'], go: 'sughelp',
+      s: ['Send an idea or ask for help right from the dashboard; the admin gets it right away.', 'Manda una idea o pide ayuda desde el tablero; el admin la recibe al momento.'],
+      d: ['The button says Sending… right away, then ✓ Sent. On phones the box sits at the top so the keyboard never covers it.', 'El botón dice Enviando… al instante y luego ✓ Enviado. En el teléfono el cuadro queda arriba para que el teclado no lo tape.'] }
+  ] },
+  { i: '⚙️', c: '#34495e', en: 'Settings & help', es: 'Ajustes y ayuda', items: [
+    { i: '🌐', t: ['English or Español', 'English o Español'], go: 'cfg',
+      s: ['Use the whole dashboard in English or Spanish. English is the default until you choose.', 'Usa todo el tablero en inglés o español. Inglés es lo normal hasta que elijas.'],
+      d: ['The first time you sign in, a quick-choices screen asks for your language, currency converter and text size; each saves as you tap it. Change it anytime in ⚙️ Configure (on a computer also with 🌐 English | Español at the top).',
+          'La primera vez que inicias sesión, una pantalla rápida te pide idioma, convertidor de moneda y tamaño de letra; cada uno se guarda al tocarlo. Cámbialo cuando quieras en ⚙️ Configurar (en la computadora también con 🌐 English | Español arriba).'] },
+    { i: '🌙', t: ['Dark or Light', 'Oscuro o Claro'], go: 'cfg',
+      s: ['Dark is the default; switch colors in ⚙️ Configure. It saves by itself.', 'Oscuro es lo normal; cambia los colores en ⚙️ Configurar. Se guarda solo.'] },
+    { i: '⚙️', t: ['Configure', 'Configurar'], go: 'cfg',
+      s: ['Configure my screen (in the Me tab) sets how the dashboard looks, separately for phone and computer.', 'Configurar mi pantalla (en Yo) ajusta cómo se ve el tablero, por separado en teléfono y computadora.'],
+      d: [`At the top: Language, Text size, Distances (miles or km) and Light / Dark. The Phone tab adds the Currency converter and Home picture; the Computer tab adds the Weather background.
+
+Below are groups that start closed: Alert tickers, News sources and Messaging & flyers, plus Bottom bar buttons on the Phone tab, and Buttons and Sections shown on the Computer tab.
+
+Everything saves the moment you tap it. Cancel changes puts back how it was when you opened Configure. It opens on the tab for the device you're on.`,
+          `Arriba: Idioma, Tamaño de letra, Distancias (millas o km) y Claro / Oscuro. La pestaña Teléfono agrega el Convertidor de moneda y la Foto de Inicio; la de Computadora agrega el Fondo del clima.
+
+Abajo hay grupos que empiezan cerrados: Barras de alertas, Fuentes de noticias y Mensajes y volantes, más Botones de la barra inferior en Teléfono, y Botones y Secciones visibles en Computadora.
+
+Todo se guarda al tocarlo. Cancelar cambios regresa a como estaba al abrir Configurar. Abre en la pestaña del dispositivo que usas.`] },
+    { i: '🔄', t: ['Reset layout to default', 'Restablecer diseño'], go: 'cfg',
+      s: ['In ⚙️ Configure, pick Phone, Computer or Both, then confirm.', 'En ⚙️ Configurar, elige Teléfono, Computadora o Ambos, y confirma.'],
+      d: ['It puts back the phone bottom bar buttons, the computer\'s sections shown, and its postcard button order and hidden buttons. Your text size, language, colors, distances, tickers, news sources, events, favorites and messages stay as they are.',
+          'Regresa los botones de la barra inferior del teléfono, las secciones visibles de la computadora, y el orden y botones ocultos de sus postales. Tu tamaño de letra, idioma, colores, distancias, barras, fuentes de noticias, eventos, favoritos y mensajes se quedan igual.'] },
+    { i: '🔠', t: ['Larger text', 'Letra más grande'], go: 'cfg',
+      s: ['Make all the dashboard\'s text bigger (up to 130%) without touching your device settings.', 'Agranda todo el texto del tablero (hasta 130%) sin tocar los ajustes de tu dispositivo.'],
+      d: ['It applies everywhere: every page, pop-up, the bottom bar and this Features list. Set in Configure, it applies to all your phones (or computers); picked at first sign-in, only to that device.',
+          'Se aplica en todo: cada página, ventana, la barra de abajo y esta lista de Funciones. En Configurar, aplica a todos tus teléfonos (o computadoras); al iniciar sesión por primera vez, solo a ese dispositivo.'] },
+    { i: '❓', t: ['Help tips', 'Consejos de ayuda'],
+      s: ['Little ? tips explain each item: tap them on a phone, or rest the mouse on an item on a computer.', 'Pequeños consejos ? explican cada cosa: tócalos en el teléfono, o pon el mouse encima en la computadora.'] },
+    { i: '✨', t: ['This Features page', 'Esta página de Funciones'],
+      s: ['Everything the dashboard can do, in English and Spanish, with a Take me there button.', 'Todo lo que hace el tablero, en inglés y español, con un botón Llévame ahí.'],
+      d: ['Phone app: the ? next to the bell, or the Me tab. Computer: ✨ Features at the top.', 'App del teléfono: el ? junto a la campana, o en Yo. Computadora: ✨ Funciones arriba.'] }
+  ] }
+];
+</script>
+
 
 <!-- p_app_install: "📲 Get the app" (Nov 20, 2026) - link under the title next to Features (+ a row in the app-style Me tab).
      Works with the wrapper site (paraiso2.github.io): Android/computers = one-tap install (the wrapper holds the browser's
@@ -15125,10 +15663,11 @@ body.app-on .tk-back{max-width:none;width:auto;display:inline-flex;align-items:c
 body.app-on .tk-back::after{display:none}
 /* Bottom tab bar */
 #appTabs{position:fixed;left:0;right:0;bottom:0;z-index:260;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--ap-nav);border-top:1px solid var(--ap-line);padding:6px 4px max(10px, calc(var(--mp-sab, env(safe-area-inset-bottom, 0px)) - 14px))} /* Nov 28, 2026: snug over the iPhone home bar (was 10px + full inset = big empty strip) */
-#appTabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:50px;font-size:11px;font-weight:700;color:var(--ap-mu);background:none;border:0;cursor:pointer;font-family:'Nunito Sans',sans-serif}
+#appTabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:calc(50px * var(--mz-tz,1));font-size:calc(11px * var(--mz-tz,1));font-weight:700;color:var(--ap-mu);background:none;border:0;cursor:pointer;font-family:'Nunito Sans',sans-serif}
 #appTabs button.on{color:var(--ap-ac);font-weight:800}
-#appTabs .ap-tlb{display:block;max-width:100%;text-align:center;line-height:1.15;padding:0 1px;font-size:clamp(9.5px,2.95vw,11px);letter-spacing:-.1px;hyphens:manual} /* Dec 1, 2026: picked buttons can have 2-word names */
-#appTabs .ap-temo{font-size:21px;line-height:24px;height:24px}
+#appTabs .ap-tlb{display:block;max-width:100%;text-align:center;line-height:1.15;padding:0 1px;font-size:min(calc(11px * var(--mz-tz,1)),calc(2.95vw * var(--mz-tz,1)));letter-spacing:-.1px;hyphens:manual} /* follows text size (Dec 1, 2026) */
+#appTabs .ap-ico{width:calc(24px * var(--mz-tz,1));height:calc(24px * var(--mz-tz,1))} /* Dec 1, 2026: picked buttons can have 2-word names */
+#appTabs .ap-temo{font-size:calc(21px * var(--mz-tz,1));line-height:calc(24px * var(--mz-tz,1));height:calc(24px * var(--mz-tz,1))}
 body.ap-typing #appTabs{display:none!important}
 .ap-ico{display:inline-block;vertical-align:middle;flex:0 0 auto}
 </style>
