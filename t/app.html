@@ -1,15 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta name="mp-build" content="2">
 <script>/* GitHub-hosted page (Dec 1, 2026, speed work "option A"): stand-in for google.script.run / google.script.url.
    Each call is posted to the dashboard's web app (doPost -> gsr.gs) and answered with {ok, r}. Same handlers as before. */
 (function () {
   var EXEC = 'https://script.google.com/macros/s/AKfycby_J_LoIlEipfRHj1Gcq2OFgjLhZLZg3b-wUCPukDhOA_hLUPUNntW1WHeYYO0GMocpOw/exec';
+  var LOG = window.__gsrLog = []; // [fn, start ms, took ms] - for timing checks
   function call(fn, args) {
+    var t0 = Date.now(), row = [fn, Math.round(performance.now()), 0]; LOG.push(row);
     return fetch(EXEC, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
       body: JSON.stringify({ gsr: 1, fn: fn, args: args }) })
-      .then(function (r) { return r.json(); })
+      .then(function (r) { row[2] = Date.now() - t0; return r.json(); })
       .then(function (o) { if (o && o.ok) return o.r; throw new Error((o && o.error) || 'Server error'); });
   }
   function runner(ok, bad, user) {
