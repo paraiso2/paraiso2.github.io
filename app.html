@@ -410,6 +410,9 @@ body.dining-on main>#eventsCard{display:none} body.dining-on main>#emCard{displa
 /* Calendar, app style (Nov 23, 2026; renderOurCalendar_ in p_calendar_events). Text stays --text-main (no gray on dark). */
 #calendarContainer p{margin:0}
 .cal-empty{color:var(--text-main);font-size:.95em;padding:10px 2px;line-height:1.45}
+.cal-bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:0 0 10px;font-size:.9rem;font-weight:700;color:var(--text-main)}
+.cal-bar button{padding:6px 14px;border-radius:999px;border:1.5px solid #38bdf8;background:transparent;color:#7dd3fc;font:inherit;font-weight:800;cursor:pointer}
+.cal-bar button:disabled{opacity:.6;cursor:default}
 .cal-seg{display:flex;gap:4px;padding:4px;margin:0 0 14px;background:var(--bg-color);border:1px solid var(--border-color);border-radius:999px}
 .cal-seg button{flex:1 1 0;border:0;border-radius:999px;padding:8px 10px;background:transparent;color:var(--text-main);font:inherit;font-weight:700;font-size:.95em;cursor:pointer}
 .cal-seg button span{display:inline-block;min-width:1.4em;margin-left:4px;padding:0 6px;border-radius:999px;background:var(--border-color);font-size:.85em}
@@ -6291,6 +6294,23 @@ function fetchOurCalendar_(code, typedNow) {
         .getOurCalendar(code);
 }
 
+// Dec 1, 2026: the calendar is read from Google once a day at 8 AM; this bar shows when, and 🔄 Refresh reads it now (calRefreshNow, events.gs).
+function calBarHtml_(d) {
+    var at = d && d.at ? new Date(d.at) : null;
+    var when = at ? at.toLocaleString(L_('en-US', 'es-MX'), { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : L_('not yet', 'aún no');
+    return '<div class="cal-bar"><span>' + L_('Updated', 'Actualizado') + ': ' + escapeHtml_(when) + '</span>' +
+        '<button type="button" id="calRefBtn" onclick="calRefresh_()">🔄 ' + L_('Refresh', 'Actualizar') + '</button></div>';
+}
+function calRefresh_() {
+    var code = getEditCode_(), b = document.getElementById('calRefBtn');
+    if (!code) return;
+    if (b) { b.disabled = true; b.textContent = '⏳ ' + L_('Refreshing…', 'Actualizando…'); }
+    google.script.run
+        .withSuccessHandler(function (data) { if (data && data.error === 'PASSCODE') { setEditCode_(''); nbHideCalendar_(); return; } renderOurCalendar_(data); })
+        .withFailureHandler(function () { if (b) { b.disabled = false; b.textContent = '🔄 ' + L_('Try again', 'Reintentar'); } })
+        .calRefreshNow(code);
+}
+
 // App-style calendar (Nov 23, 2026): every event comes in; Mazatlán ones show by default with a
 // 🌴 Mazatlán | All switch (resets each visit). The 🌴 button on each event tags it into (or out of) the Mazatlán view.
 var CAL_ = { d: null, all: false, more: false };
@@ -6302,13 +6322,13 @@ function renderOurCalendar_(data) {
     const box = document.getElementById('calendarContainer');
     if (!box) return;
     if (!data || data.error) {
-        box.innerHTML = '<p class="cal-empty">' + L_('Your calendar is unavailable right now.', 'Tu calendario no está disponible ahora.') + '</p>';
+        box.innerHTML = calBarHtml_(null) + '<p class="cal-empty">' + L_('Your calendar is unavailable right now.', 'Tu calendario no está disponible ahora.') + '</p>';
         return;
     }
     const items = data.items || [];
     const nMaz = items.filter(function (i) { return i.maz; }).length;
     const list = CAL_.all ? items : items.filter(function (i) { return i.maz; });
-    const seg = '<div class="cal-seg" role="tablist">' +
+    const seg = calBarHtml_(data) + '<div class="cal-seg" role="tablist">' +
         '<button type="button" class="' + (CAL_.all ? '' : 'on') + '" onclick="calView_(false)">🌴 Mazatlán <span>' + nMaz + '</span></button>' +
         '<button type="button" class="' + (CAL_.all ? 'on' : '') + '" onclick="calView_(true)">' + L_('All', 'Todos') + ' <span>' + items.length + '</span></button></div>';
     if (!list.length) {
@@ -13436,8 +13456,8 @@ var HELP_TIPS = [
     en: ['Sky Calendar', 'Full moons (with their names and supermoons), eclipses, meteor showers and planets over Mazatlán for the next 12 months. The Paradise bar mentions the big ones the night before and the night of.'],
     es: ['Calendario del cielo', 'Lunas llenas (con su nombre y superlunas), eclipses, lluvias de meteoros y planetas sobre Mazatlán los próximos 12 meses. La barra Paraiso avisa de los importantes la noche anterior y esa noche.'] },
   { k: 'calendar', c: '#8e6bd8', ico: '🏡', sel: { c: ['#calBtn'], p: ['#mTab_calendar .m-head'] }, at: 'in', admin: true,
-    en: ['Calendar (admin)', 'Your family calendar (only admin sees it). Mazatlán / All switches the view; tap 🌴 on an event to tag it Mazatlán.'],
-    es: ['Calendario (admin)', 'El calendario familiar (solo lo ve el admin). Mazatlán / Todos cambia la vista; toca 🌴 en un evento para marcarlo Mazatlán.'] },
+    en: ['Calendar (admin)', 'Your family calendar (only admin sees it). Mazatlán / All switches the view; tap 🌴 on an event to tag it Mazatlán. It reads Google once a day at 8 AM; 🔄 Refresh reads it now.'],
+    es: ['Calendario (admin)', 'El calendario familiar (solo lo ve el admin). Mazatlán / Todos cambia la vista; toca 🌴 en un evento para marcarlo Mazatlán. Lee Google una vez al día a las 8 AM; 🔄 Actualizar lo lee ahora.'] },
   { k: 'weather', c: '#f5b301', ico: '☀️', sel: { c: ['#wxBtn'], p: ['#mTab_weather .m-head'] }, at: 'in',
     en: ['Weather', 'Current weather for Mazatlán, plus hourly and 7-day forecasts.'],
     es: ['Clima', 'El clima actual de Mazatlán, con pronóstico por hora y de 7 días.'] },
@@ -14136,7 +14156,7 @@ Filtra por Sin suscripción, Con suscripción o Todas.`] },
           'El clima actual de Mazatlán, las próximas 24 horas y 10 días, con cada temperatura en °F y °C.'],
       d: [`Your Configure distance unit decides which comes first (miles = °F, km = °C). You also get sunset, a beach line and a Water block (water temperature, waves, swell), each showing when it last updated.
 
-It updates by itself every 10 minutes, and every 5 minutes when rain, storms or strong wind are here or likely within about 2 hours.
+It updates by itself every 30 minutes, and every 5 minutes during heavy rain, thunderstorms or strong wind (or when a thunderstorm is likely within about 2 hours).
 
 Rain:
 • Rain chance for the next 4 days combines Google with Mexico's official forecast (SMN), shown as a range when they disagree.
@@ -14147,7 +14167,7 @@ Rain:
 The phone app and the computer weather card use Google weather (Google Maps credit shown). If Google is not answering, the regular forecast fills in by itself.`,
           `Tu unidad de distancia en Configurar decide cuál va primero (millas = °F, km = °C). También verás la puesta de sol, una línea de playa y un bloque de Agua (temperatura del agua, olas, oleaje), cada uno con su hora de actualización.
 
-Se actualiza sola cada 10 minutos, y cada 5 minutos cuando hay o es probable lluvia, tormenta o viento fuerte en unas 2 horas.
+Se actualiza sola cada 30 minutos, y cada 5 minutos con lluvia fuerte, tormenta eléctrica o viento fuerte (o si es probable una tormenta eléctrica en unas 2 horas).
 
 Lluvia:
 • La probabilidad de lluvia de los próximos 4 días combina Google con el pronóstico oficial de México (SMN), como rango cuando no coinciden.
