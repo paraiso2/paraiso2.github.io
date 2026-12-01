@@ -15655,7 +15655,9 @@ body.app-on[data-theme="dark"] #appTop .ft-adm{color:#fbbf24}body.app-on:not([da
 .app-scr{background:var(--ap-bg)!important;padding:0 14px 24px!important}
 body.app-on .tk-cover{bottom:var(--ap-tabh,70px)!important} /* Nov 28, 2026: real tab-bar height (taller on iPhones with a home bar), so screens scroll to their very bottom */
 .ap-hd{position:sticky;top:0;z-index:6;display:flex;align-items:center;gap:6px;padding:10px 0 8px;background:var(--ap-bg)}
-.ap-hd h2{flex:1;font-size:22px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ap-hd h2{flex:1 1 auto;min-width:min(9em, calc(100% - 52px));font-size:22px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Dec 1, 2026: a header button (#apAct, e.g. Contractors' Recommend one) drops to its own line instead of squeezing the title to "C..." at bigger text sizes */
+.ap-hd{flex-wrap:wrap;row-gap:6px}#apAct{margin-left:auto}#apAct:empty{display:none}
 .ap-bk{width:44px;height:44px;border-radius:22px;border:0;background:var(--ap-card);color:var(--ap-tx);display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
 .ap-act{height:40px;padding:0 14px;border-radius:20px;border:0;background:var(--ap-cta);color:#fff;font-weight:800;font-size:14px;cursor:pointer}
 .ap-chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
@@ -17449,10 +17451,11 @@ function apaGo_() {
 
 <style>
 /* ============ App layout: Contractors (Nov 20, 2026) ============ */
-.ct-list{padding:2px 14px}
-.ct-row{display:flex;gap:12px;align-items:center;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--ap-line);background:none;color:var(--ap-tx);text-align:left;cursor:pointer;font-family:inherit}
-.ct-row:last-child{border-bottom:0}
-.ct-row .x{flex:1;min-width:0}.ct-row b{display:block;font-size:16px}.ct-row .s{font-size:13px;color:var(--ap-mu)}
+/* Dec 1, 2026: scoped to the Contractors rows (ap-card list of buttons) - plain .ct-row/.ct-list also styled the Contacts screen (p_app_wx) and pushed its call buttons off phones */
+.ap-card.ct-list{padding:2px 14px}
+button.ct-row{display:flex;gap:12px;align-items:center;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--ap-line);background:none;color:var(--ap-tx);text-align:left;cursor:pointer;font-family:inherit}
+button.ct-row:last-child{border-bottom:0}
+button.ct-row .x{flex:1;min-width:0}button.ct-row b{display:block;font-size:16px}button.ct-row .s{font-size:13px;color:var(--ap-mu)}
 .ct-st{color:#F2B33D;letter-spacing:1px}
 .ct-tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
 .ct-tag{padding:4px 10px;border-radius:12px;background:var(--ap-bg);border:1px solid var(--ap-bd);font-size:12px;font-weight:700}
@@ -17826,6 +17829,7 @@ body.app-on .appi-toast{bottom:96px}
 .pl-row .pl-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .pl-row .pl-tx b{font-size:16px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pl-row .pl-s{font-size:13px;font-weight:700;color:var(--ap-mu);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(max-width:760px){.pl-row{gap:10px;padding:8px 10px;border-radius:16px}.pl-row .pl-ic{width:46px;height:46px;border-radius:12px}} /* Dec 1, 2026: compact phone rows */
 .pl-pills{display:flex;gap:6px;flex-wrap:wrap}
 .pl-pills span{font-size:12px;font-weight:800;background:var(--ap-bg);padding:3px 8px;border-radius:8px;color:var(--ap-tx)}
 .pl-ok{color:var(--pl-ok)}.pl-warn{color:var(--pl-warn)}
@@ -18374,9 +18378,20 @@ function pdRevSaved_() {
 .ev-rw{flex:1;min-width:0;background:var(--ap-card);border:1px solid var(--ap-bd);border-radius:20px;padding:12px;display:flex;gap:12px;align-items:center;cursor:pointer;color:var(--ap-tx)}
 .ev-ic{width:48px;height:48px;flex:0 0 auto;border-radius:14px;display:flex;align-items:center;justify-content:center;color:#fff}
 .ev-rw .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.ev-rw .tx b{font-size:16px;font-weight:800;overflow-wrap:anywhere}
+.ev-rw .tx b{font-size:16px;font-weight:800;overflow-wrap:break-word}
 .ev-tag{font-size:12px;font-weight:800;color:var(--ap-ac)}.ev-tag.y{color:var(--pl-yel)}.ev-tag.r{color:#E5484D}
 .ev-rw .ev-heart,.ev-now .ev-heart{flex:0 0 auto}
+/* Dec 1, 2026 compact phone rows: the day/time is a small line ABOVE each card instead of a side column, so titles get the full width
+   at every text size (Events tab, Favorites, Home, neighbor favorites). Computers keep the side column. */
+@media(max-width:760px){
+  .ev-tl{flex-direction:column;gap:2px}
+  .ev-tm{width:auto;text-align:left;padding:6px 4px 0;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 5px}
+  .ev-tm b,.ev-tm span{display:inline;font-size:14px!important;font-weight:800;color:var(--ap-tx)}
+  .ev-tm.d span:not(:empty)::before{content:'· '}
+  .ev-tm .hm-rank{align-self:center;margin:0 4px 0 0!important;width:24px;height:24px;font-size:12px}
+  .ev-rw{padding:10px;gap:10px;border-radius:16px}
+  .ev-ic{width:40px;height:40px;border-radius:12px}
+}
 .ev-dh{font-family:'Baloo 2','Nunito Sans',sans-serif;font-size:18px;font-weight:700;margin:6px 0 -2px}
 .ev-two{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:4px}
 .ev-two button{height:56px;border-radius:18px;border:1px solid var(--ap-bd);background:var(--ap-card);color:var(--ap-tx);font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:space-between;padding:0 14px;cursor:pointer;font-family:inherit}
@@ -18514,7 +18529,7 @@ function apEvRowHtml_(e, showDay) {
   var tm = c ? '<b>' + escapeHtml_(c.n) + '</b><span>' + escapeHtml_(c.ap) + '</span>' : '<b style="font-size:13px">' + escapeHtml_(L_('All day', 'Todo el día')) + '</b>';
   if (showDay) tm = '<b style="font-size:13px">' + escapeHtml_(apEvDayFmt_(e.start > apEvToday_() ? e.start : apEvToday_(), { weekday: 'short' })) + '</b><span>' + (c ? escapeHtml_(c.n + ' ' + c.ap) : '') + '</span>';
   var spot = typeof ppSpot_ === 'function' && ppSpot_(e); // Paraiso II spotlight (p_calendar_events)
-  return '<div class="ev-tl"><div class="ev-tm">' + tm + '</div><div class="ev-rw' + (spot ? ' ev-spot' : '') + '" role="button" tabindex="0" onclick="apEvGo_(' + i + ')" onkeydown="if(event.key===\'Enter\')apEvGo_(' + i + ')">' + (spot ? ppSpotBadge_() : '') +
+  return '<div class="ev-tl"><div class="ev-tm' + (showDay ? ' d' : '') + '">' + tm + '</div><div class="ev-rw' + (spot ? ' ev-spot' : '') + '" role="button" tabindex="0" onclick="apEvGo_(' + i + ')" onkeydown="if(event.key===\'Enter\')apEvGo_(' + i + ')">' + (spot ? ppSpotBadge_() : '') +
     '<span class="ev-ic" style="background:' + k.c + '">' + appIco_(k.ico, 24) + '</span><span class="tx"><b>' + apEvTitle_(e) + '</b><span class="ev-s">' + apEvSub_(e) + '</span>' + apEvTags_(e) + '</span>' +
     apEvHeart_(e) + '</div></div>';
 }
@@ -18528,7 +18543,7 @@ function apEvNbHtml_(items, venues) {
   var l = items.filter(function (e) { return apEvLove_(e) > 0; }).sort(function (a, b) { return (apEvLove_(b) - apEvLove_(a)) || String(a.sort || a.start || '').localeCompare(String(b.sort || b.start || '')); });
   if (!l.length) return '<div class="ev-empty">' + escapeHtml_(L_('No neighbor favorites here yet.', 'Aún no hay favoritos de vecinos aquí.')) + '</div>';
   if (venues) return venues(l);
-  return l.map(function (e, k) { return apEvRowHtml_(e, true).replace('<div class="ev-tl"><div class="ev-tm">', '<div class="ev-tl"><div class="ev-tm"><span class="hm-rank" style="margin:0 0 4px auto">' + (k + 1) + '</span>'); }).join('');
+  return l.map(function (e, k) { return apEvRowHtml_(e, true).replace('<div class="ev-tl"><div class="ev-tm d">', '<div class="ev-tl"><div class="ev-tm d"><span class="hm-rank" style="margin:0 0 4px auto">' + (k + 1) + '</span>'); }).join('');
 }
 function apEvDays_() {
   var today = apEvToday_(), last = apEvAdd_(today, 6);
@@ -20272,20 +20287,26 @@ body:not(.fun-ok) #funBtnD,body:not(.fun-ok) .fun-wrap-m,body:not(.fun-ok) .ap-t
 #funOv .fp-credit{text-align:center;font-size:.92rem;font-weight:700;padding:4px 0 6px;color:var(--text-main)}
 #funOv .fp-credit a{color:var(--tp-sea);font-weight:800}
 @media(max-width:600px){
-  #funOv .fp-th{width:72px;height:56px}
-  #funOv .fp-cv{width:40px;height:40px;font-size:1.5rem}
-  #funOv .fp-row{gap:6px;padding:7px}
-  #funOv .fp-line{gap:10px}
-  #funOv .fp-hd{margin-left:8px;padding:4px 4px;font-size:.74rem}
+  /* Dec 1, 2026 compact phone line: picture + name/description get the full width; distance, Hide and the ▾ share one footer line
+     (the row and its button become one grid via display:contents, so no fixed side column squeezes the text at bigger text sizes) */
+  #funOv .fp-row{display:grid;grid-template-columns:60px minmax(0,1fr) auto auto;grid-template-areas:"th b b b" "th s s s" "i i hd cv";column-gap:10px;row-gap:2px;align-items:start;padding:8px 8px 6px}
+  #funOv .fp-line,#funOv .fp-nm{display:contents}
+  #funOv .fp-th{grid-area:th;width:60px;height:60px;border-radius:10px}
+  #funOv .fp-nm b{grid-area:b;font-size:1.02rem;line-height:1.25}
+  #funOv .fp-nm span{grid-area:s;font-size:.86rem;line-height:1.3}
+  #funOv .fp-nm i{grid-area:i;align-self:center;margin-top:4px;font-size:.84rem}
+  #funOv .fp-hd{grid-area:hd;align-self:center;margin:4px 0 0;padding:6px 4px;font-size:.78rem}
+  #funOv .fp-cv{grid-area:cv;align-self:center;margin-top:4px;width:34px;height:34px;font-size:1.15rem}
   #funOv .fp-card,#funOv .fp-card.flip{flex-direction:column;min-height:0}
   #funOv .fp-pic{flex:none;height:200px}
   #funOv .fp-card.flip .fp-stamp{left:auto;right:12px;transform:rotate(6deg)}
   #funOv .fp-txt{padding:14px 14px 14px}
   #funOv .fp-top h3{font-size:1.3rem}
-  #funOv .fp-more{gap:4px;flex-wrap:nowrap}
-  #funOv .fp-more button{flex:1 1 0;min-width:0;white-space:nowrap;padding:8px 2px;font-size:.76rem}
+  #funOv .fp-more{display:grid;grid-template-columns:1fr 1fr;gap:6px} /* Dec 1, 2026: 2 x 2 so the four tabs never overlap at bigger text sizes */
+  #funOv .fp-more button{min-width:0;padding:8px 6px;font-size:.84rem;line-height:1.2}
   #funOv .fp-body{padding:14px 14px 10px}
   #funOv .fp-sh{font-size:1.05rem;padding:13px 12px}
+  #funOv .fp-sb{padding:8px 6px}
 }
 </style>
 <script>
@@ -20742,6 +20763,7 @@ window.addEventListener('load', funBoot_);
 #funOv .fe-main{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px;font-size:.93rem;font-weight:700}
 #funOv .fe-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 #funOv .fe-top b{font-size:1.06rem;color:#fff}
+@media(max-width:600px){#funOv .fe-row{position:relative;display:block;padding:10px}#funOv .fe-row>.fp-hd{position:absolute;top:8px;right:6px;margin:0}#funOv .fe-top{padding-right:58px}} /* Dec 1, 2026: Hide in the corner on phones, details get the full width */
 #funOv .fe-note{font-weight:600;color:#e2e8f0}
 #funOv .fe-main a{color:#7dd3fc;text-decoration:none}
 #funOv .fe-main a:hover{text-decoration:underline}
@@ -20835,6 +20857,7 @@ function funEatSecHtml_() {
 @media(max-width:1020px){#palOv .pal-sd{width:22px;opacity:.95}}
 .pal-col{position:relative;z-index:1;max-width:960px;min-height:100%;margin:0 auto;padding:10px 14px 60px;box-sizing:border-box;background:var(--bg-color);color:var(--text-main)}
 @media(max-width:1020px){.pal-col{margin:0 22px;padding:8px 8px 50px}}
+@media(max-width:600px){.pal-col{margin:0 8px;padding:8px 6px 50px}#palOv .pal-sd,#stfOv .pal-sd{width:8px}} /* Dec 1, 2026: phones are compact - thin palm accent, content gets the width (La Palapa + Stellar Staff) */
 .pal-hero{position:relative;border-radius:16px;overflow:hidden;height:250px;background:#0c4a6e}
 .pal-hero img{width:100%;height:100%;object-fit:cover;object-position:center 40%;display:block}
 .pal-hero .ph-ov{position:absolute;left:0;right:0;bottom:0;padding:50px 18px 14px;background:linear-gradient(180deg,rgba(12,45,107,0),rgba(12,45,107,.9) 70%);display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
