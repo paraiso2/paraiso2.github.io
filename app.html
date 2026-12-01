@@ -11407,18 +11407,18 @@ function cfgRender_(msg, ok) {
   var call = function (fn) { return (typeof window[fn] === 'function') ? (window[fn]() || '') : ''; };
   var noTitle = function (h) { return String(h || '').replace(/<strong>[\s\S]*?<\/strong>/, '').replace(/<h3>[\s\S]*?<\/h3>/, ''); };
   // Top (always open), Dec 1, 2026 order: Language, Text size, Distances, Colors, Weather background, Currency converter
-  // (+ Home picture choice, admin only). Picture size / Today panel are set only by the 👁 on the Home screen.
+  // then the Home picture choice (phone). Picture size / Today panel are set only by the 👁 on the Home screen.
   var adm = cfgIsAdmin_();
   var lk = function (k) { return typeof lookRowHtml_ === 'function' ? lookRowHtml_(k) : ''; };
   var top = '<div class="hlp-cfg">' + lk('lang') +
       rowsIn('top').replace(/<span class="cfg-name">[^<]*<\/span>/, '<span class="cfg-name">🔠 ' + L_('Text size', 'Tamaño de letra') + ' (' + devName(dev).toLowerCase() + ')</span>') +
       unitsCfgHtml_(true) + lk('theme') + lk('bg') +
       rowsIn('conv').replace(/<span class="cfg-name">/, '<span class="cfg-name">💱 ') + '</div>' +
-    (adm && dev === 'phone' ? '<div class="hlp-cfg"><strong>🏠 ' + L_('Home picture (phone)', 'Foto de Inicio (teléfono)') + '</strong>' + rowsIn('homepic') +
+    (dev === 'phone' ? '<div class="hlp-cfg"><strong>🏠 ' + L_('Home picture (phone)', 'Foto de Inicio (teléfono)') + '</strong>' + rowsIn('homepic') +
       '<p class="cfg-sub" style="margin:4px 0 0">' + L_('Events show flyers or cards of what is on today, changing every 5 seconds (swipe for more). With none, the normal photos show.',
         'Los eventos muestran volantes o tarjetas de lo que hay hoy, cambiando cada 5 segundos (desliza para ver más). Si no hay, se ven las fotos normales.') + '</p></div>' : '');
   var adminH = call('cwCfgHtml_') + call('helpCfgHtml_') + call('mapsCfgHtml_') + call('funCfgHtml_') + call('lvCfgHtml_');
-  var groups = CFG_GROUPS.filter(function (g) { return adm || CFG_USER_GROUPS.indexOf(g.key) >= 0; }).map(function (g) {
+  var groups = CFG_GROUPS.filter(function (g) { return adm || CFG_USER_HIDE.indexOf(g.key) < 0; }).map(function (g) {
     var body = '';
     if (g.key === 'tickers') body = call('tkCfgHtml_') + rowsIn('tickers');
     else if (g.key === 'news') body = noTitle(call('nsCfgHtml_'));
@@ -11468,10 +11468,11 @@ function cfgRender_(msg, ok) {
     (dev !== here ? '<p class="cfg-sub">' + L_('Changes here show the next time you use a ', 'Estos cambios se verán la próxima vez que uses un(a) ') + devName(dev).toLowerCase() + '.</p>'
                   : '<p class="cfg-sub">' + L_('Changes preview live behind this box.', 'Los cambios se ven al momento detrás de este cuadro.') + '</p>') +
     top + '<p class="cfg-top-h">' + L_('More settings — tap a group to open', 'Más ajustes — toca un grupo para abrirlo') + '</p>' + groups +
-    '<div class="cfg-acts">' + (adm ? // Dec 1, 2026: everyday users get only Reset (everything saves by itself); admins keep the full set
+    '<div class="cfg-acts">' + (adm ? // Dec 1, 2026: Done + Copy layout removed for everyday users (everything saves by itself)
       '<button type="button" class="cfg-save" onclick="cfgClose_()">' + L_('Done', 'Listo') + '</button>' +
+      '' : '') +
       '<button type="button" onclick="cfgUndo_()"' + (dirtyAny || CFG.changed || CFG.unitsChanged || CFG.shChanged || CFG.lookChanged ? '' : ' disabled') + ' title="' + escapeHtml_(L_('Put back how it was when you opened Configure', 'Volver a como estaba al abrir Configurar')) + '">↩ ' + L_('Cancel changes', 'Cancelar cambios') + '</button>' +
-      '<button type="button" onclick="cfgCopy_()">' + L_('Copy layout to ', 'Copiar diseño a ') + devName(other).toLowerCase() + '</button>' : '') +
+      (adm ? '<button type="button" onclick="cfgCopy_()">' + L_('Copy layout to ', 'Copiar diseño a ') + devName(other).toLowerCase() + '</button>' : '') +
       '<button type="button" onclick="cfgResetAsk_(\'pick\')">🔄 ' + L_('Reset layout to default…', 'Restablecer diseño…') + '</button>' +
       (cfgIsAdmin_() ? '<button type="button" onclick="cfgSiteDefault_()">' + L_('Make this the default for everyone', 'Hacer esto el estándar para todos') + '</button>' : '') +
     '</div>' + resetH +
@@ -11479,7 +11480,7 @@ function cfgRender_(msg, ok) {
 }
 // Configure categories (Nov 21, 2026): shown in this order under the always-open top settings; each starts
 // collapsed every time Configure opens. dev = depends on the Computer/Phone tab. Empty groups don't show.
-var CFG_USER_GROUPS = ['tickers', 'news', 'messaging']; // Dec 1, 2026: groups everyday (non-admin) users see
+var CFG_USER_HIDE = ['buttons', 'order']; // Dec 1, 2026: the only groups removed for everyday (non-admin) users (Buttons & guides, Section order)
 var CFG_GROUPS = [
   { key: 'tickers',   icon: '🚨', en: 'Alert tickers',        es: 'Barras de alertas' },
   { key: 'news',      icon: '📰', en: 'News sources',         es: 'Fuentes de noticias' },
@@ -13916,8 +13917,8 @@ var FT_USER = [
            'English o Español', 'La primera vez que inicias sesión, una pantalla de elecciones rápidas te pide idioma, qué convertidor quieres (US $, CAN $ o ambos) y tamaño de letra - cada una se guarda al tocarla. Cámbialo cuando quieras en ⚙️ Configurar (en la computadora también con 🌐 English | Español bajo ✨ Funciones arriba). El inglés es el predeterminado hasta que elijas; tu elección se guarda sola.'],
     ['🌙', 'Dark or Light', 'Dark is the default; switch colors in ⚙️ Configure (saves by itself).',
            'Oscuro o Claro', 'Oscuro es el predeterminado; cambia los colores en ⚙️ Configurar (se guarda solo).'],
-    ['⚙️', 'Configure', 'Configure my screen (Me menu), with Computer and Phone tabs: Language, Text size, Distances (miles or km), Light / Dark mode, Weather background, Currency converter (US $, CAN $ or both), then Alert tickers, News sources and Messaging & flyers in groups that start closed, and Reset layout to default. Everything saves by itself the moment you tap it. Text size picked in Configure applies to all your phones (or computers); the size picked at first sign-in applies only to that device.',
-           'Configurar', 'Configurar mi pantalla (menú Yo), con pestañas Computadora y Teléfono: Idioma, Tamaño de letra, Distancias (millas o km), Modo claro / oscuro, Fondo del clima, Convertidor de moneda (US $, CAN $ o ambos), luego Barras de alertas, Fuentes de noticias y Mensajes y volantes en grupos que empiezan cerrados, y Restablecer diseño. Todo se guarda solo al tocarlo. El tamaño de letra elegido en Configurar aplica a todos tus teléfonos (o computadoras); el que eliges al iniciar sesión por primera vez aplica solo a ese equipo.'],
+    ['⚙️', 'Configure', 'Configure my screen (Me menu), with Computer and Phone tabs: Language, Text size, Distances (miles or km), Light / Dark mode, Weather background, Currency converter (US $, CAN $ or both), Home picture (phone), then groups that start closed (Alert tickers, News sources, Messaging & flyers, Sections shown, and on a computer Buttons), with Cancel changes and Reset layout to default. Everything saves by itself the moment you tap it. Text size picked in Configure applies to all your phones (or computers); the size picked at first sign-in applies only to that device.',
+           'Configurar', 'Configurar mi pantalla (menú Yo), con pestañas Computadora y Teléfono: Idioma, Tamaño de letra, Distancias (millas o km), Modo claro / oscuro, Fondo del clima, Convertidor de moneda (US $, CAN $ o ambos), Foto de Inicio (teléfono), luego grupos que empiezan cerrados (Barras de alertas, Fuentes de noticias, Mensajes y volantes, Secciones visibles y en la computadora Botones), con Cancelar cambios y Restablecer diseño. Todo se guarda solo al tocarlo. El tamaño de letra elegido en Configurar aplica a todos tus teléfonos (o computadoras); el que eliges al iniciar sesión por primera vez aplica solo a ese equipo.'],
     ['🔄', 'Reset layout to default', 'In ⚙️ Configure, pick Phone, Computer or Both, then confirm. It puts back which sections and buttons show, open/closed, Tipping view and phone order. Your text size, language, colors, distances, tickers, news sources, events, favorites and messages stay as they are.',
            'Restablecer diseño', 'En ⚙️ Configurar, elige Teléfono, Computadora o Ambos y confirma. Regresa qué secciones y botones se ven, abiertas/cerradas, la vista de propinas y el orden del teléfono. Tu tamaño de letra, idioma, colores, distancias, barras, fuentes de noticias, eventos, favoritos y mensajes no cambian.'],
     ['↕️', 'Your phone order', 'On the phone, put sections in the order you like: drag the ≡ grip or use ▲▼ in ⚙️ Configure > Phone.',
@@ -23207,7 +23208,7 @@ function dkLay_() { // the computer layout now (Configure preview while its Comp
   if (typeof CFG !== 'undefined' && CFG.draft && CFG.tab === 'computer') return CFG.draft.computer;
   return typeof cfgLayout === 'function' ? cfgLayout('computer') : {};
 }
-function dkHidden_(lay) { if (typeof cfgIsAdmin_ === 'function' && !cfgIsAdmin_()) return []; return String((lay || dkLay_()).dkHide || '').split(',').slice(1); } // Dec 1, 2026: everyday users have no Buttons panel, so none stay hidden
+function dkHidden_(lay) { return String((lay || dkLay_()).dkHide || '').split(',').slice(1); }
 function dkOrderList_(lay) { return DK_.pend || String((lay || dkLay_()).dkOrder || '').split(',').filter(Boolean); } // pend = moved, save waiting (p_desk_drag)
 // A button missing from a saved order (added after the person last arranged them) sits just before the next button
 // that follows it in DK_BTNS, so a new button shows where it was designed to go (e.g. La Palapa at the top of Home Base).
