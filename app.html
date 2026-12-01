@@ -14494,14 +14494,14 @@ Oculta cualquier línea que no necesites; Mostrar todo en su sección las regres
 • Palapa events: Flip Night every Monday and Thursday, 5–6 PM, for everyone (all the rules on the Events tab), and Charcoal Grill Nights.
 • "Meet your miracle workers!!!" staff cards (tap a picture for their bio).
 
-Prices are in pesos. La Palapa is cashless, with tabs tied to your unit. The page is still being finished, so a Coming Soon banner shows first; tap anywhere to take a look.`,
+Prices are in pesos. La Palapa is cashless, with tabs tied to your unit.`,
           `• Menús de Desayuno, Comida, Cena y Bebidas, con selector English/Español. Se abre en el menú que se sirve ahora, o en el siguiente.
 • NUEVO: Cena de martes a sábado, 4:30–6:30 PM: hasta seis platillos por noche de Manuel, servicio en barra, sin servicio para llevar.
 • Snacks de 3:30 a 7:30 PM (ver el menú de Bebidas).
 • Eventos de la Palapa: Flip Night todos los lunes y jueves, 5–6 PM, para todos (todas las reglas en la pestaña Eventos), y Noches de asador de carbón.
 • Tarjetas "Conoce a quienes hacen milagros!!!" (toca una foto para su biografía).
 
-Los precios están en pesos. La Palapa no maneja efectivo; las cuentas van a tu unidad. La página aún se está terminando, así que primero sale un aviso Próximamente; toca en cualquier parte para verla.`] },
+Los precios están en pesos. La Palapa no maneja efectivo; las cuentas van a tu unidad.`] },
     { i: '💵', t: ['Tipping Guide', 'Guía de propinas'], go: 'tip',
       s: ['How much to tip for common services in Mexico (in pesos), plus a quick tip calculator.', 'Cuánto dar de propina por servicios comunes en México (en pesos), más una calculadora.'],
       d: ['It includes the Paraiso II holiday staff fund (on the November HOA).', 'Incluye el fondo navideño para el personal de Paraiso II (en la cuota de noviembre).'] },
@@ -20967,7 +20967,7 @@ function funEatSecHtml_() {
 /* ============ La Palapa / La Palapa (Nov 29, 2026) - menus, hours, events, staff of the Paraiso II pool bar ============
    Button for everyone (desktop nav after Fun Places/Cruise, phone .tb-row-m, app tile, computer postcard), but only admin
    (incl. Standard view) + Office could get in until Nov 29, 2026; now EVERYONE gets in (PAL_PUBLIC in palapa.gs, palOk_).
-   Everyone but admin sees a COMING SOON cover (tap = gone until the app restarts) with full use underneath (palCoverOn_).
+   Dec 1, 2026: Coming Soon cover removed - everyone goes straight in.
    Sides: the dashboard's palm photo on the left, mirrored on the right - sunny until dinner time, then the sunset one. */
 /* hand-lettered name like the printed menus (Cabin Sketch, only these letters load) */
 #palBtnD,#palBtnM,.ap-t[data-k="palapa"] .ap-tx>span:first-child,.dk-row[data-k="palapa"] .dk-l,.pal-hero h2{font-family:'Cabin Sketch',inherit;font-weight:700;letter-spacing:.5px}
@@ -21106,10 +21106,7 @@ textarea.pal-in{min-height:52px;resize:vertical}
 .pal-hrow .bf{color:#b91c1c}.pal-hrow .af{color:#15803d}
 [data-theme="dark"] .pal-hrow .bf{color:#fca5a5}[data-theme="dark"] .pal-hrow .af{color:#86efac}
 @media(max-width:760px){.pal-hrow{grid-template-columns:1fr 1fr}.pal-hrow .it{grid-column:1/-1}}
-/* Coming soon cover (everyone but admin) + Coming soon pop-up */
-.pal-soon{position:fixed;inset:0;z-index:30;border:0;padding:0;background:rgba(12,45,107,.55);cursor:pointer;overflow:hidden;font:inherit}
-.pal-soon .rb{position:absolute;left:-10%;right:-10%;top:42%;transform:rotate(-14deg);background:rgba(245,158,11,.95);color:#0c2d6b;font-size:2.4rem;font-weight:900;letter-spacing:4px;padding:14px 0;text-align:center}
-.pal-soon .tx{position:absolute;left:50%;top:18%;transform:translateX(-50%);width:min(88%,460px);text-align:center;color:#fff;font-weight:800;font-size:1.05rem;padding:12px 16px;background:#0c2d6b;border:2px solid #f59e0b;border-radius:14px;box-sizing:border-box}
+/* Coming soon pop-up (only if the server ever says no access) */
 .pal-pop{position:fixed;inset:0;z-index:400;background:rgba(12,45,107,.55);display:flex;align-items:center;justify-content:center;padding:16px}
 .pal-pop .bx{max-width:380px;background:var(--card-bg);color:var(--text-main);border-radius:16px;padding:20px;text-align:center;border:2px solid #f59e0b}
 .pal-pop .bx b{display:block;font-size:1.4rem;margin-bottom:6px;color:#b45309}
@@ -21122,12 +21119,10 @@ textarea.pal-in{min-height:52px;resize:vertical}
  * Items carry English + Spanish on one record, so moving one keeps both menus in step; the English/Español switch
  * (PAL_.lang, starts at the dashboard language) only picks which text shows. Clicks: one delegate on #palOv (data-a). */
 var PAL_ = { open: false, d: null, at: 0, key: '', loading: false, w: null, edit: false, lang: '', tab: '', shut: {}, it: '', office: false, can: false, scanOk: false,
-  cover: true, msg: '', err: '', busy: false, scan: null, hist: null, drag: null };
+  msg: '', err: '', busy: false, scan: null, hist: null, drag: null };
 var PAL_IMG_ = 'https://paraiso2.github.io/palapa/';
 // Nov 29, 2026: open to everyone (signed in or not). Editing stays admin + Office (server palWho_). Anyone who isn't admin sees the
-// COMING SOON cover first (tap = gone until the app restarts); admin's Standard view sees it too, like a neighbor would.
 function palOk_() { return typeof NB !== 'undefined'; }
-function palCoverOn_() { return PAL_.cover && !(typeof cfgIsAdmin_ === 'function' && cfgIsAdmin_()); }
 function palLabel_() { return 'La Palapa'; } // same name as the printed menus (user, Nov 29)
 /* User rule (Nov 29, 2026): the page's English/Español switch is ONLY for the menus (items, sections, menu labels).
  * Everything else (tabs, hours, status, events, staff) follows the person's dashboard language: palDL_() + L_. */
@@ -21478,8 +21473,7 @@ function palRender_() {
   }
   ov.querySelector('.pal-sd.l').style.backgroundImage = 'url(' + sd + '-left.jpg?v=617)'; // ?v= = new address, so phones drop any older cached copy
   ov.querySelector('.pal-sd.r').style.backgroundImage = 'url(' + sd + '-right.jpg?v=617)';
-  col.innerHTML = palHtml_() + (palCoverOn_() ? '<button type="button" class="pal-soon" data-a="cover" aria-label="' + L_('Coming soon — tap to continue', 'Próximamente — toca para continuar') + '"><span class="tx">' +
-    L_('La Palapa\'s page is still being finished. Tap anywhere to take a look!', 'La página de La Palapa aún se está terminando. ¡Toca en cualquier lugar para echar un vistazo!') + '</span><span class="rb">' + L_('COMING SOON', 'PRÓXIMAMENTE') + '</span></button>' : '');
+  col.innerHTML = palHtml_();
   ov.scrollTop = y;
 }
 function palSoonPop_() {
@@ -21633,7 +21627,6 @@ function palClick_(e) {
   if (b.tagName === 'A') return;
   e.preventDefault();
   switch (a) {
-    case 'cover': PAL_.cover = false; break;          // gone until the app restarts (not saved anywhere)
     case 'lang': PAL_.lang = v; break;
     case 'flyer': palFlyOpen_(); return;
     case 'tab': PAL_.tab = v; PAL_.it = ''; break;
