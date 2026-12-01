@@ -14606,9 +14606,9 @@ Oculta cualquier línea que no necesites; Mostrar todo en su sección las regres
       d: ['Sections: Office, La Palapa, Security, Grounds, Maintenance and Housekeeping. Tap a picture for their full bio postcard (on a computer, hover a card for a short bio). Signed-in neighbors only; signed-out visitors are asked to sign in.',
           'Secciones: Oficina, La Palapa, Seguridad, Jardines, Mantenimiento y Limpieza. Toca una foto para ver su postal con biografía completa (en la computadora, pasa el mouse para una biografía corta). Solo vecinos con sesión; a los demás se les pide iniciar sesión.'] },
     { i: '👑', t: ['Owner\'s Page', 'Página de propietarios'], lk: 'own', go: 'owners',
-      s: ['Owners only: the Paraiso II staff with their real photos and full names.', 'Solo propietarios: el personal de Paraiso II con sus fotos reales y nombres completos.'],
-      d: ['The same people and sections as Stellar Staff!, but with each person\'s real photo, full name and a bio (tap a picture for their card). On a computer it\'s the last button in Home Support; on a phone, the last box in Explore. Only owners and co-owners see it. It loads in the background after you sign in and is saved on your device, so it opens instantly.',
-          'Las mismas personas y secciones que ¡Personal estelar!, pero con la foto real, el nombre completo y una biografía de cada quien (toca una foto para ver su tarjeta). En la computadora es el último botón de Apoyo del hogar; en el teléfono, el último cuadro de Explorar. Solo propietarios y copropietarios lo ven. Se carga en segundo plano al iniciar sesión y se guarda en tu dispositivo, así que abre al instante.'] },
+      s: ['Owners only: a page of owner sections, starting with Stellar Staff! showing real photos, full names and bios.', 'Solo propietarios: una página de secciones para propietarios, empezando con ¡Personal estelar! con fotos reales, nombres completos y biografías.'],
+      d: ['It opens with tiles like Explore (more owner sections will be added). The Stellar Staff! tile shows the same people as Stellar Staff!, but with everything on each card: real photo, full name, nickname, job and bio (tap a picture for their postcard). On a computer it\'s the last button in Home Support; on a phone, the last box in Explore. Only owners and co-owners see it. It loads in the background after you sign in and is saved on your device, so it opens instantly.',
+          'Se abre con cuadros como Explorar (se agregarán más secciones para propietarios). El cuadro ¡Personal estelar! muestra a las mismas personas, pero con todo en cada tarjeta: foto real, nombre completo, apodo, puesto y biografía (toca una foto para ver su postal). En la computadora es el último botón de Apoyo del hogar; en el teléfono, el último cuadro de Explorar. Solo propietarios y copropietarios lo ven. Se carga en segundo plano al iniciar sesión y se guarda en tu dispositivo, así que abre al instante.'] },
     { i: '🌴', t: ['La Palapa', 'La Palapa'], go: 'palapa',
       s: ['The Paraiso II pool bar: menus, hours with an Open now badge, Palapa events and staff.', 'El bar de la alberca de Paraiso II: menús, horario con aviso Abierto ahora, eventos y personal.'],
       d: [`• Breakfast, Lunch, Dinner, Snacks and Drinks menus, with an English/Español switch. It opens on the menu being served right now, or the next one coming up.
@@ -22815,6 +22815,18 @@ window.addEventListener('load', stfBoot_);
 .own-hero h2{margin:2px 0 0;font-family:'Pacifico',cursive;font-weight:400;font-size:2.2rem;line-height:1.25;color:#fde047;text-shadow:0 3px 0 #1e3a8a,0 6px 14px rgba(0,0,0,.35)}
 .own-hero .sb{font-weight:800;font-size:1.02rem;margin-top:4px;color:#fff}
 .own-hero .ak{vertical-align:middle;margin-left:4px}
+.own-hub{margin:6px 0 12px}
+#ownOv .ap-grid.g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#ownOv .ap-t{min-height:150px;font-family:'Baloo 2','Nunito Sans',sans-serif;font-size:1.25rem;font-weight:800;border-radius:18px;color:#fff;cursor:pointer}
+@media(max-width:600px){#ownOv .ap-grid.g3{grid-template-columns:repeat(2,minmax(0,1fr))}#ownOv .ap-t{min-height:120px;font-size:1.05rem}}
+.own-hubnote{text-align:center;font-weight:700;font-size:.95rem;color:#1e40af;margin:8px 0 0}
+[data-theme="dark"] .own-hubnote{color:#bfdbfe}
+.own-up{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px}
+.own-tag{display:inline-block;margin-top:6px;background:#1d4ed8;color:#fff;font-weight:800;font-size:.9rem;border-radius:999px;padding:2px 12px;border:2px solid #fde047}
+.own-bio{margin:8px 0 0;font-size:.92rem;font-weight:600;line-height:1.35;text-align:left;color:#1e3a8a;white-space:pre-line;overflow-wrap:anywhere}
+[data-theme="dark"] .own-bio{color:#e0f2fe}
+.own-bio.none{text-align:center;font-style:italic;font-weight:700;color:#1d4ed8}
+[data-theme="dark"] .own-bio.none{color:#bfdbfe}
 .own-tip{text-align:center;font-weight:800;font-size:.92rem;color:#1e40af;margin:0 0 6px}
 [data-theme="dark"] .own-tip{color:#bfdbfe}
 .own-bar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
@@ -22841,14 +22853,16 @@ window.addEventListener('load', stfBoot_);
  * Full-screen page #ownOv (tip-ov tk-cover + Back to Dashboard bar, palm sides like Stellar Staff!). Server: owner_staff.gs (ownGet / ownSave).
  * WHO SEES IT: owners + co-owners and admin (ownOk_) - not guests, not Office, not signed-out (button + tile hidden for them).
  *   Computer: last button of the Home Support postcard (DK_BTNS 'owners', p_desk). Phone: last Explore tile (aphTiles_, p_app_home). Blue owner lock (akHtml_('own')).
- * WHAT: the same people + sections + order as Stellar Staff! (staff.gs + La Palapa staff), each with their real photo, full name and bio
+ * HUB (user, Dec 1): the page opens as a hub of tiles like Explore (OWN_.view 'hub'); more owner sections get added as tiles later (OWN_TILES_).
+ *   First tile = Stellar Staff! (same art as the Explore tile, blue owner lock) -> OWN_.view 'staff' (phone Back returns to the hub).
+ * WHAT (staff view): the same people + sections + order as Stellar Staff! (staff.gs + La Palapa staff), each with their real photo, full name and bio
  *   (OWN_.real[id]; falls back to the Stellar Staff name/picture). Tap a picture = palBioShow_ postcard (p_palapa_staff).
  * EDITING (user, Dec 1): admin + Office. Office edits ONLY from the La Palapa page (Staff tab button -> ownEdOpen_); admin also from here.
  *   The editor #ownEdOv lists everyone; ✏️ opens one person: full name, photo (Take / Photo via palPhoto), bio EN/ES (+ Fill via palTr), Save = ownSave.
  * Background load (user rule): ownSoon_ from page load + nbAfterAuth_ (p_nb_signin). Language: p_tipping watcher -> ownLang_.
  * DEVICE COPY (speed rule, Dec 1): ownGet is in the shared KEEP list (deploy/gh_shim.js) - the answer, small photos included
  *   (real[id].thumb), is kept on the device, shows at once, and only a quick version check goes to the server after that. */
-var OWN_ = { v: '', open: false, ed: false, d: null, pal: [], real: {}, can: false, at: 0, key: '', loading: false, err: '', msg: '', eid: '', w: null, busy: false, vis: null };
+var OWN_ = { view: 'hub', v: '', open: false, ed: false, d: null, pal: [], real: {}, can: false, at: 0, key: '', loading: false, err: '', msg: '', eid: '', w: null, busy: false, vis: null };
 function ownTok_() { return (typeof NB !== 'undefined' && NB.token) || ''; }
 function ownOk_() { // owners, co-owners, admin (and admin Standard view) - never guests or Office
   if (typeof NB === 'undefined' || !NB.token || NB.preview) return false;
@@ -22881,18 +22895,44 @@ function ownPicCss_(u) { return u ? ' style="background-image:url(\'' + u + '\')
 function ownHtml_() {
   var E = escapeHtml_, L = L_, D = OWN_.d;
   var h = tkBackHtml_('ownClose_()', 'ownBack') + '<div class="own-hero"><div class="cr">👑</div><h2>' + L('Owner\'s Page', 'Página de propietarios') +
-    '</h2><div class="sb">' + L('Our Paraiso II team, by name', 'Nuestro equipo de Paraiso II, por nombre') + (typeof akHtml_ === 'function' ? ' ' + akHtml_('own') : '') + '</div></div>';
+    '</h2><div class="sb">' + L('Just for Paraiso II owners', 'Solo para propietarios de Paraiso II') + (typeof akHtml_ === 'function' ? ' ' + akHtml_('own') : '') + '</div></div>';
   if (!ownOk_()) return h + '<div class="pal-note big">' + L('This page is for Paraiso II owners.', 'Esta página es para propietarios de Paraiso II.') + '</div>';
+  if (OWN_.view !== 'staff') return h + ownHubHtml_();
+  h = tkBackHtml_('ownClose_()', 'ownBack') + '<button type="button" class="pal-b own-up" data-a="hub">‹ ' + L('Owner\'s Page', 'Página de propietarios') + '</button>' +
+    '<div class="stf-hero"><span class="st" style="left:6%;top:14%">★</span><span class="st" style="right:8%;top:20%;animation-delay:.8s">✦</span><span class="st" style="left:18%;bottom:12%;animation-delay:1.5s">✦</span><span class="st" style="right:20%;bottom:14%;animation-delay:2s">★</span>' +
+    '<h2>' + L('Stellar Staff!', '¡Personal estelar!') + '</h2><div class="sb">' + L('The people who make Paraiso II shine', 'Las personas que hacen brillar Paraiso II') + '</div>' +
+    '<span class="own-tag">👑 ' + L('Owners', 'Propietarios') + '</span></div>';
   if (!D) return h + '<div class="pal-note big">' + (OWN_.err ? E(OWN_.err) : L('Loading…', 'Cargando…')) + '</div>';
   if (OWN_.msg) h += '<div class="pal-note" style="border-color:' + (OWN_.msgErr ? '#dc2626' : '#16a34a') + '">' + E(OWN_.msg) + '</div>';
-  h += '<p class="own-tip">' + L('Tap a picture to meet them!', '¡Toca una foto para conocerlos!') + '</p>';
+  h += '<p class="own-tip">' + L('Tap a picture for their card', 'Toca una foto para ver su tarjeta') + '</p>';
   if (OWN_.can && typeof cfgIsAdmin_ === 'function' && cfgIsAdmin_()) h += '<div class="own-bar"><button type="button" class="pal-b solid" data-a="ed">✏️ ' + L('Edit photos, names & bios', 'Editar fotos, nombres y biografías') + '</button></div>';
   D.sections.forEach(function (s) {
     var list = ownList_(s);
     h += '<section class="stf-sec"><div class="stf-sh" style="--sc:' + (STF_SC_[s.id] || '#7c3aed') + '"><span>' + (STF_IC_[s.id] || '⭐') + '</span><span>' + E(stfNm_(s)) + '</span><span class="n">' + list.length + '</span></div>' +
-      '<div class="pal-staff' + (s.pal ? ' pal' : '') + '">' + (list.length ? list.map(function (p) { return palStaffCard_(ownP_(p)); }).join('') : '<div class="stf-empty">' + L('Coming soon', 'Próximamente') + '</div>') + '</div></section>';
+      '<div class="pal-staff' + (s.pal ? ' pal' : '') + '">' + (list.length ? list.map(function (p) { return ownCard_(ownP_(p)); }).join('') : '<div class="stf-empty">' + L('Coming soon', 'Próximamente') + '</div>') + '</div></section>';
   });
   return h;
+}
+// Owner sections as tiles (add new owner sections here; each needs a k, art key, labels and an open function).
+var OWN_TILES_ = [
+  { k: 'staff', art: 'staff', ico: '⭐', en: 'Stellar Staff!', es: '¡Personal estelar!', js: "ownView_('staff')" }
+];
+function ownHubHtml_() {
+  var L = L_;
+  return '<div class="own-hub">' + appGridHtml_(OWN_TILES_.map(function (t) {
+    return { k: 'own-' + t.k, lk: 'own', ico: t.ico, label: L(t.en, t.es), color: typeof aphArt_ === 'function' ? aphArt_(t.art) : '#7c3aed', js: t.js };
+  }), 'art g3') + '<p class="own-hubnote">' + L('More owner sections coming soon.', 'Pronto más secciones para propietarios.') + '</p></div>';
+}
+// Everything visible for owners: real photo, full name, nickname, job and the whole bio right on the card.
+function ownCard_(q) {
+  var c = palStaffCard_(q).replace(/<div class="pal-bal"[\s\S]*$/, '</div>'), bio = typeof palBioTxt_ === 'function' ? palBioTxt_(q) : '';
+  return c.slice(0, -6) + (bio ? '<p class="own-bio">' + escapeHtml_(bio) + '</p>' : '<p class="own-bio none">' + L_('Bio coming soon', 'Biografía próximamente') + '</p>') + '</div>';
+}
+function ownView_(v) {
+  if (v === OWN_.view) return;
+  OWN_.view = v;
+  if (v === 'staff') tkBackOpen_('ownStf', function () { ownView_('hub'); }); else tkBackDone_('ownStf');
+  ownRender_(); var ov = document.getElementById('ownOv'); if (ov) ov.scrollTop = 0;
 }
 function ownRender_() {
   var ov = document.getElementById('ownOv'); if (!ov) return;
@@ -22905,8 +22945,9 @@ function ownFlash_(t, err) {
 }
 function ownOpen_() {
   if (OWN_.open || !ownOk_()) return;
-  OWN_.open = true;
+  OWN_.open = true; OWN_.view = 'hub';
   if (typeof dkFonts_ === 'function') dkFonts_();
+  if (typeof appFonts_ === 'function') appFonts_();
   if (window.matchMedia && window.matchMedia('(max-width: 600px)').matches) window.scrollTo(0, 0);
   var ov = document.createElement('div'); ov.id = 'ownOv'; ov.className = 'tip-ov tk-cover'; ov.setAttribute('data-nt', '1');
   document.body.appendChild(ov); document.body.classList.add('tip-lock');
@@ -22923,7 +22964,8 @@ function ownUnlock_() {
 function ownClose_() {
   if (!OWN_.open) return;
   if (OWN_.ed) ownEdClose_();
-  OWN_.open = false; OWN_.msg = ''; tkBackDone_('own');
+  if (OWN_.view === 'staff') tkBackDone_('ownStf');
+  OWN_.open = false; OWN_.msg = ''; OWN_.view = 'hub'; tkBackDone_('own');
   if (typeof palBioClose_ === 'function') palBioClose_();
   var ov = document.getElementById('ownOv'); if (ov) ov.remove();
   ownUnlock_();
@@ -22933,6 +22975,7 @@ function ownClick_(e) {
   var a = b.getAttribute('data-a'), v = b.getAttribute('data-v');
   if (a === 'bio') { var p = ownFind_(v); if (p) { var s = ownSecOf_(p); palBioShow_(ownP_(p), '— ' + (s ? stfNm_(s) + ' · ' : '') + 'Paraiso II'); } }
   else if (a === 'ed') ownEdOpen_();
+  else if (a === 'hub') ownView_('hub');
 }
 
 /* ---------- load (background at sign-in + page load) ---------- */
