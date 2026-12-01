@@ -166,8 +166,8 @@ referrerpolicy="no-referrer"></iframe></div>
 </script>
 <script>
 /* SIGN-IN CARRY-OVER (Dec 1, 2026): the dashboard used to run on Google's site, where this device saved its sign-in and
-   settings. Once per device, a tiny hidden Google page (?handoff=1) sends them here; anything not already saved here is
-   copied in, and the dashboard reopens signed in. */
+   settings. Once per device, a tiny hidden Google page (?handoff=1) sends them here; they are copied in (the old site's
+   values win, e.g. its device ID), and the dashboard reopens signed in. */
 (function () {
   try { if (localStorage.getItem('mpHandoff') === 'done' || localStorage.getItem('mzToken')) return; } catch (e) { return; }
   var f = document.createElement('iframe'); f.style.display = 'none'; f.setAttribute('aria-hidden', 'true');
@@ -179,7 +179,7 @@ referrerpolicy="no-referrer"></iframe></div>
     clearTimeout(t); if (f.parentNode) f.parentNode.removeChild(f);
     var n = 0;
     try {
-      Object.keys(d.ls || {}).forEach(function (k) { if (localStorage.getItem(k) === null) { localStorage.setItem(k, d.ls[k]); n++; } });
+      Object.keys(d.ls || {}).forEach(function (k) { if (localStorage.getItem(k) !== d.ls[k]) { localStorage.setItem(k, d.ls[k]); n++; } }); // the old site's copy wins (it is the device's real sign-in)
       localStorage.setItem('mpHandoff', 'done');
     } catch (x) {}
     if (n) { var fr = document.getElementById('mpFrame'); if (fr) fr.src = fr.src; } // reopen signed in
