@@ -11332,6 +11332,8 @@ function cfgOpen_() {
 }
 function cfgClose_() {
   var ov = cfgEl_('cfgOv'); if (ov) ov.remove();
+  // Dec 1, 2026: closing Configure goes back to the Home screen (phone app: Home tab; computer: top of the page); next open starts on this device's tab
+  setTimeout(function () { try { if (typeof APP_ !== 'undefined' && APP_.on && typeof appTab_ === 'function') appTab_('home'); window.scrollTo(0, 0); } catch (e) {} }, 0);
   var had = !!CFG.draft, pend = Object.keys(CFG.dirty).length > 0;
   if (pend) cfgFlush_(function () { cfgApply_(cfgLayout(), true); }); // save what's waiting, then show it
   CFG.draft = null; CFG.tab = null; CFG.dirty = {};
@@ -11412,13 +11414,13 @@ function cfgRender_(msg, ok) {
   var lk = function (k) { return typeof lookRowHtml_ === 'function' ? lookRowHtml_(k) : ''; };
   var top = '<div class="hlp-cfg">' + lk('lang') +
       rowsIn('top').replace(/<span class="cfg-name">[^<]*<\/span>/, '<span class="cfg-name">🔠 ' + L_('Text size', 'Tamaño de letra') + ' (' + devName(dev).toLowerCase() + ')</span>') +
-      unitsCfgHtml_(true) + lk('theme') + lk('bg') +
-      rowsIn('conv').replace(/<span class="cfg-name">/, '<span class="cfg-name">💱 ') + '</div>' +
+      unitsCfgHtml_(true) + lk('theme') + (dev === 'computer' ? lk('bg') : '') + // Dec 1, 2026: each tab shows only what works on that device
+      (dev === 'phone' ? rowsIn('conv') : '').replace(/<span class="cfg-name">/, '<span class="cfg-name">💱 ') + '</div>' +
     (dev === 'phone' ? '<div class="hlp-cfg"><strong>🏠 ' + L_('Home picture (phone)', 'Foto de Inicio (teléfono)') + '</strong>' + rowsIn('homepic') +
       '<p class="cfg-sub" style="margin:4px 0 0">' + L_('Events show flyers or cards of what is on today, changing every 5 seconds (swipe for more). With none, the normal photos show.',
         'Los eventos muestran volantes o tarjetas de lo que hay hoy, cambiando cada 5 segundos (desliza para ver más). Si no hay, se ven las fotos normales.') + '</p></div>' : '');
   var adminH = call('cwCfgHtml_') + call('helpCfgHtml_') + call('mapsCfgHtml_') + call('funCfgHtml_') + call('lvCfgHtml_');
-  var groups = CFG_GROUPS.filter(function (g) { return adm || CFG_USER_HIDE.indexOf(g.key) < 0; }).map(function (g) {
+  var groups = CFG_GROUPS.filter(function (g) { return (adm || CFG_USER_HIDE.indexOf(g.key) < 0) && !(g.key === 'sections' && dev === 'phone'); /* Sections shown: computers only (Dec 1, 2026) */ }).map(function (g) {
     var body = '';
     if (g.key === 'tickers') body = call('tkCfgHtml_') + rowsIn('tickers');
     else if (g.key === 'news') body = noTitle(call('nsCfgHtml_'));
@@ -13917,8 +13919,8 @@ var FT_USER = [
            'English o Español', 'La primera vez que inicias sesión, una pantalla de elecciones rápidas te pide idioma, qué convertidor quieres (US $, CAN $ o ambos) y tamaño de letra - cada una se guarda al tocarla. Cámbialo cuando quieras en ⚙️ Configurar (en la computadora también con 🌐 English | Español bajo ✨ Funciones arriba). El inglés es el predeterminado hasta que elijas; tu elección se guarda sola.'],
     ['🌙', 'Dark or Light', 'Dark is the default; switch colors in ⚙️ Configure (saves by itself).',
            'Oscuro o Claro', 'Oscuro es el predeterminado; cambia los colores en ⚙️ Configurar (se guarda solo).'],
-    ['⚙️', 'Configure', 'Configure my screen (Me menu), with Computer and Phone tabs: Language, Text size, Distances (miles or km), Light / Dark mode, Weather background, Currency converter (US $, CAN $ or both), Home picture (phone), then groups that start closed (Alert tickers, News sources, Messaging & flyers, Sections shown, and on a computer Buttons), with Cancel changes and Reset layout to default. Everything saves by itself the moment you tap it. Text size picked in Configure applies to all your phones (or computers); the size picked at first sign-in applies only to that device.',
-           'Configurar', 'Configurar mi pantalla (menú Yo), con pestañas Computadora y Teléfono: Idioma, Tamaño de letra, Distancias (millas o km), Modo claro / oscuro, Fondo del clima, Convertidor de moneda (US $, CAN $ o ambos), Foto de Inicio (teléfono), luego grupos que empiezan cerrados (Barras de alertas, Fuentes de noticias, Mensajes y volantes, Secciones visibles y en la computadora Botones), con Cancelar cambios y Restablecer diseño. Todo se guarda solo al tocarlo. El tamaño de letra elegido en Configurar aplica a todos tus teléfonos (o computadoras); el que eliges al iniciar sesión por primera vez aplica solo a ese equipo.'],
+    ['⚙️', 'Configure', 'Configure my screen (Me menu), with Computer and Phone tabs: Language, Text size, Distances (miles or km), Light / Dark mode, Weather background, Currency converter (US $, CAN $ or both), Home picture (phone), then groups that start closed (Alert tickers, News sources, Messaging & flyers, and on a computer Sections shown and Buttons), with Cancel changes and Reset layout to default. Each tab shows only what works on that kind of device (Weather background on Computer; Currency converter and Home picture on Phone), it opens on the tab for the device you are on, and closing it takes you back to Home. Everything saves by itself the moment you tap it. Text size picked in Configure applies to all your phones (or computers); the size picked at first sign-in applies only to that device.',
+           'Configurar', 'Configurar mi pantalla (menú Yo), con pestañas Computadora y Teléfono: Idioma, Tamaño de letra, Distancias (millas o km), Modo claro / oscuro, Fondo del clima, Convertidor de moneda (US $, CAN $ o ambos), Foto de Inicio (teléfono), luego grupos que empiezan cerrados (Barras de alertas, Fuentes de noticias, Mensajes y volantes, y en la computadora Secciones visibles y Botones), con Cancelar cambios y Restablecer diseño. Cada pestaña muestra solo lo que funciona en ese tipo de equipo (Fondo del clima en Computadora; Convertidor y Foto de Inicio en Teléfono), se abre en la pestaña del equipo que usas, y al cerrarla vuelves a Inicio. Todo se guarda solo al tocarlo. El tamaño de letra elegido en Configurar aplica a todos tus teléfonos (o computadoras); el que eliges al iniciar sesión por primera vez aplica solo a ese equipo.'],
     ['🔄', 'Reset layout to default', 'In ⚙️ Configure, pick Phone, Computer or Both, then confirm. It puts back which sections and buttons show, open/closed, Tipping view and phone order. Your text size, language, colors, distances, tickers, news sources, events, favorites and messages stay as they are.',
            'Restablecer diseño', 'En ⚙️ Configurar, elige Teléfono, Computadora o Ambos y confirma. Regresa qué secciones y botones se ven, abiertas/cerradas, la vista de propinas y el orden del teléfono. Tu tamaño de letra, idioma, colores, distancias, barras, fuentes de noticias, eventos, favoritos y mensajes no cambian.'],
     ['↕️', 'Your phone order', 'On the phone, put sections in the order you like: drag the ≡ grip or use ▲▼ in ⚙️ Configure > Phone.',
