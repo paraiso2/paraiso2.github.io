@@ -2974,9 +2974,37 @@ function nbApplyAccountLook_(p) {
       nbRerenderDining_();
     }
   }
+  // Dec 1, 2026: an account that never picked a language is asked once, right after signing in (nbLangAsk_)
+  if (!(p.lang === 'es' || p.lang === 'en') && NB.token && !NB.test && !NB.preview && !NB.std) nbLangAsk_();
   if (typeof cautionAccountSync_ === 'function') cautionAccountSync_();
   if (p.ui && typeof uiSetFrom_ === 'function') try { uiSetFrom_(p.ui); } catch (e) {} // tickers hidden, background (p_settings_saved)
   if (typeof evFavFromAccount_ === 'function') try { evFavFromAccount_(p); } catch (e) {} // events "Favorites only" (p_events_favorites)
+}
+
+/* First sign-in language pick (Dec 1, 2026; the 🌐 English | Español switch left the phone header). Shown once per
+ * account: nbLangPick_ saves the choice to the account (prefs.lang via nbSaveLook_), so it never asks again.
+ * Changing later = ⚙️ Configure > Language. Each name is in its own language (data-nt keeps the translator off). */
+function nbLangAsk_() {
+  if (document.getElementById('langAsk') || !document.body) return;
+  if (!document.getElementById('langAskCss')) {
+    var st = document.createElement('style'); st.id = 'langAskCss';
+    st.textContent = '.lang-ask{position:fixed;inset:0;z-index:99990;background:rgba(6,18,30,.72);display:flex;align-items:center;justify-content:center;padding:20px}' +
+      '.lang-ask .la-box{background:#FFF8EC;color:#0C2D6B;border-radius:22px;padding:22px 20px 16px;max-width:340px;width:100%;text-align:center;box-shadow:0 18px 50px rgba(0,0,0,.45);font-family:"Nunito Sans",system-ui,sans-serif}' +
+      '.lang-ask .la-h{font-family:"Baloo 2","Nunito Sans",sans-serif;font-size:22px;font-weight:800;line-height:1.2;margin:0 0 14px}.lang-ask .la-h span{font-size:20px;color:#0B6FA4}' +
+      '.lang-ask .la-b{display:block;width:100%;margin:0 0 10px;padding:14px;border-radius:16px;border:0;background:#0B6FA4;color:#fff;font:800 19px "Nunito Sans",system-ui,sans-serif;cursor:pointer}' +
+      '.lang-ask .la-b.es{background:#E0742E}.lang-ask p{margin:6px 0 0;font-size:13.5px;font-weight:700;line-height:1.4;color:#0C2D6B}';
+    document.head.appendChild(st);
+  }
+  var d = document.createElement('div'); d.id = 'langAsk'; d.className = 'lang-ask'; d.setAttribute('data-nt', '1');
+  d.innerHTML = '<div class="la-box" role="dialog" aria-modal="true" aria-label="Language / Idioma"><div class="la-h">🌐 Choose your language<br><span>Elige tu idioma</span></div>' +
+    '<button type="button" class="la-b" lang="en" onclick="nbLangPick_(\'en\')">English</button>' +
+    '<button type="button" class="la-b es" lang="es" onclick="nbLangPick_(\'es\')">Español</button>' +
+    '<p>You can change it anytime in ⚙️ Configure.<br>Puedes cambiarlo cuando quieras en ⚙️ Configurar.</p></div>';
+  document.body.appendChild(d);
+}
+function nbLangPick_(v) {
+  var d = document.getElementById('langAsk'); if (d) d.remove();
+  if (NB.lang === v) nbSaveLook_(); else lookSet_('lang', v, true); // lookSet_ saves too (nbSaveLook_)
 }
 
 var NB_ES = {
@@ -10797,6 +10825,7 @@ var CFG_MASTER = [
   { key: 'textsize', grp: 'top',   en: 'Text size',                    es: 'Tamaño de letra',               kind: 'textsize', hide: [] },
   { key: 'paradise', grp: 'tickers',   en: 'Paradise ticker',              es: 'Barra Paraiso',                 kind: 'section', hide: ['#goodBar'], c: ['hidden', 'expanded'], p: ['hidden', 'expanded'] },
   { key: 'homePic', grp: 'homepic', en: 'Picture', es: 'Foto', kind: 'homepic', hide: [] }, // Nov 25, 2026: phone app Home picture (p_app_evpic)
+  { key: 'heroSize', grp: 'homepic', en: 'Size', es: 'Tamaño', kind: 'herosize', hide: [] }, // Dec 1, 2026: big, or a thumbnail in the header (👁 on the photo, aphMini_ in p_app_home)
   { key: 'futureEv', grp: 'tickers',   en: 'Future events in Paradise ticker', es: 'Eventos futuros en la barra Paraiso', kind: 'button', hide: [] }, // Nov 18, 2026: your favorited (and admin-shown) upcoming events
   { key: 'calendar', grp: 'sections',   en: 'Calendar',                     es: 'Calendario',                    kind: 'section', hide: ['#calDrop', '#calBtn', '#mTab_calendar'], admin: true, p: ['hidden', 'expanded'] },
   { key: 'weather', grp: 'sections',    en: 'Weather',                      es: 'Clima',                         kind: 'section', hide: ['#wxDrop', '#wxBtn', '#mTab_weather'] },
@@ -10825,7 +10854,8 @@ var CFG_STATES = {
   button:  ['show', 'hide'],
   tipping: ['hidden', 'info', 'calc', 'full'],
   textsize: ['normal', 'large', 'larger', 'largest'],
-  homepic: ['scenery', 'today', 'favs']
+  homepic: ['scenery', 'today', 'favs'],
+  herosize: ['big', 'small']
 };
 // Text size (Nov 13, 2026): today's size is the smallest; capped at 130%. Dashboard only, never the device.
 var CFG_TZ = { normal: 1, large: 1.1, larger: 1.2, largest: 1.3 };
@@ -10860,6 +10890,7 @@ function cfgDefaultOf_(item, dev) {
   if (item.kind === 'tipping') return 'full';
   if (item.kind === 'textsize') return 'normal';
   if (item.kind === 'homepic') return 'scenery';
+  if (item.kind === 'herosize') return 'big';
   return 'expanded';
 }
 
@@ -11034,6 +11065,7 @@ function cfgApply_(lay, collapse) {
     if (typeof gnTick_ === 'function') { try { gnTick_(true); } catch (e) {} }
   }
   if (typeof evpCfg_ === 'function') evpCfg_(lay); // phone Home picture choice (p_app_evpic)
+  if (b.classList.contains('ap-mini') !== (lay.heroSize === 'small')) { b.classList.toggle('ap-mini', lay.heroSize === 'small'); if (typeof appTopRender_ === 'function') appTopRender_(); } // Home picture size (p_app_home)
   var tz = CFG_TZ[lay.textsize] || 1;
   if (b.style.getPropertyValue('--mz-tz') !== String(tz)) { b.style.setProperty('--mz-tz', String(tz)); if (typeof appTopFit_ === 'function') appTopFit_(); } // phone header row fit (p_app_shell)
   if (b.classList.contains('cfg-tip-info') !== (lay.tipping === 'info')) b.classList.toggle('cfg-tip-info', lay.tipping === 'info');
@@ -11197,6 +11229,7 @@ var CFG_LBL = {
   hidden: ['Hide', 'Ocultar'], collapsed: ['Collapsed', 'Cerrado'], partial: ['Partial', 'Parcial'], expanded: ['Expanded', 'Abierto'],
   show: ['Show', 'Mostrar'], hide: ['Hide', 'Ocultar'],
   normal: ['Normal', 'Normal'], large: ['Large', 'Grande'], larger: ['Larger', 'Más grande'], largest: ['Largest', 'Máxima'], info: ['Info only', 'Solo info'], calc: ['Calculator only', 'Solo calculadora'], full: ['Whole guide', 'Guía completa'],
+  big: ['Big', 'Grande'], small: ['Small, in the header', 'Pequeña, arriba'],
   scenery: ['Scenery', 'Paisaje'], today: ["Today's events", 'Eventos de hoy'], favs: ['Favorites live today', 'Favoritos de hoy']
 };
 function cfgStateLbl_(item, st, dev) {
@@ -11467,7 +11500,7 @@ function cfgDoSave_() {
 }
 // Reset layout (Nov 21, 2026: asked first via cfgResetAsk_). Layout only: sections, buttons, Tipping, phone order.
 // Kept: text size and the future-events switch (CFG_KEEP) and everything stored outside the layout.
-var CFG_KEEP = ['futureEv', 'textsize', 'homePic'];
+var CFG_KEEP = ['futureEv', 'textsize', 'homePic', 'heroSize'];
 function cfgReset_(devs) {
   if (!devs || !devs.length) return;
   CFG.resetAsk = null;
@@ -13751,6 +13784,8 @@ var FT_USER = [
            'Diseño tipo app en el teléfono', 'En el teléfono el tablero se abre como una app: un saludo "Hola, [tu nombre]" arriba a la derecha al iniciar sesión, Inicio con una foto de nuestras palmeras que cambia con la hora del día (colores del atardecer al amanecer y al anochecer, cielo azul de día y de noche la fase real de la luna cuando está sobre Mazatlán, o un cielo estrellado sin luna; con lluvia o tormenta se ve llover de forma realista con viento y relámpagos, las tormentas fuertes y huracanes cambian a fotos tormentosas de las mismas palmeras, y en días de cruceros los barcos en el puerto encienden algunos cuartos con lluvia fuerte; sin textos encima) y debajo una fila con el atardecer, la marea (toca para ver las pleamares y bajamares de hoy) y la luna (toca para ver detalles), el clima, un convertidor de pesos, botones Explorar y Esta semana en Mazatlán, más una barra abajo (Inicio, Noticias, Eventos, Lugares, Yo). La foto de Inicio es la única imagen: colores suaves de la foto tiñen la parte de arriba (sin fondo animado detrás de las pantallas de la app). Lugares y Eventos tienen sus propias pantallas de app (ver abajo). Yo > Diseño clásico regresa al anterior en ese teléfono.'],
     ['🖼️', "Today's Events Home picture (phone app)", 'In ⚙️ Configure > Home picture, choose Scenery (our palm photos), Today\'s events or Favorites live today. Events show each flyer straight and whole in a fun frame, or a dressed-up card when there is no flyer, with surroundings themed to the event (every major US, Canadian and Mexican holiday has its own; otherwise music, market, nature, food, culture, sports, Paraiso II or a beach theme). Only events live today (multi-day ones every day they run; not Daily Markets or Music Venues). It slides to the next event every 5 seconds; swipe for more, dots show where you are, tap one to open it. Heavy rain puts a warning banner across it, a hurricane brings back our hurricane photo with a warning strip, and with no events today the normal photos show. Every Home picture change now fades softly.',
            'Foto de Inicio con eventos de hoy (app del teléfono)', 'En ⚙️ Configurar > Foto de Inicio elige Paisaje (nuestras palmeras), Eventos de hoy o Favoritos de hoy. Los eventos muestran cada volante derecho y completo en un marco divertido, o una tarjeta vistosa cuando no hay volante, con un fondo según el evento (cada día festivo importante de EE. UU., Canadá y México tiene el suyo; si no, música, mercado, naturaleza, comida, cultura, deportes, Paraiso II o playa). Solo eventos de hoy (los de varios días, cada día que duran; no Mercados diarios ni Lugares con música). Pasa al siguiente cada 5 segundos; desliza para ver más, los puntos muestran dónde vas y al tocar uno se abre. Con lluvia fuerte aparece un aviso encima, con huracán vuelve nuestra foto de huracán con una franja de alerta, y sin eventos hoy se ven las fotos normales. Todo cambio de la foto de Inicio ahora se desvanece suavemente.'],
+    ['👁', 'Make room (phone app)', 'Tap the 👁 in the top-right corner of the Home picture to shrink it into a small picture at the top, next to the title, so there is more room and less scrolling. Tap the small picture to bring the big one back. It remembers your choice for next time (also in ⚙️ Configure > Home picture > Size).',
+           'Hacer espacio (app del teléfono)', 'Toca el 👁 en la esquina superior derecha de la foto de Inicio para hacerla pequeña arriba, junto al título, y tener más espacio sin tanto desplazarte. Toca la foto pequeña para volver a la grande. Recuerda tu elección para la próxima vez (también en ⚙️ Configurar > Foto de Inicio > Tamaño).'],
     ['📍', 'Places (phone app)', 'The Places tab: search, distance buttons (0.5 / 1 / 2 / 5), category bubbles with counts (♥ Mine and ♥ Neighbors first), a header heart that cycles All → ♥ Mine → ♥ Neighbors (neighbor counts on each place, most-loved first, never names) and the list (Closest / Name / Top rated, with open now and walk/drive minutes). Tap a place for its page: Directions from where you are, Call, Website and Reviews buttons, Walk and Drive boxes that open the route from Paraiso II, today\'s hours (Week for all), neighbor notes and Rate & add a note. Starts at 0.5 mi and all categories every visit.',
            'Lugares (app del teléfono)', 'La pestaña Lugares: buscador, botones de distancia (0.5 / 1 / 2 / 5), burbujas de categorías con conteo (♥ Míos y ♥ Vecinos primero), un corazón arriba que cambia Todo → ♥ Míos → ♥ Vecinos (conteo de vecinos en cada lugar, los más queridos primero, nunca nombres) y la lista (Más cerca / Nombre / Mejor calificados, con abierto ahora y minutos a pie/en auto). Toca un lugar para su página: botones Cómo llegar desde donde estás, Llamar, Sitio web y Reseñas, cuadros A pie y En auto que abren la ruta desde Paraiso II, el horario de hoy (Semana para todos), notas de vecinos y Califica y agrega una nota. Cada visita empieza en 0.5 mi y todas las categorías.'],
     ['🔢', 'Events tile count (phone app Home)', 'The number on the Events tile counts only today\'s events that are not over yet, rechecked every hour. An event ends at its end time; with only a start time it ends at 8 PM if it starts at 5 PM or earlier, or at midnight if it starts later; events with no time count all day. When none are left, the tile shows no number.',
@@ -13807,8 +13842,8 @@ var FT_USER = [
            'Sugerencias/Ayuda', 'Envía una idea o pide ayuda desde el tablero; el admin la recibe al momento.']
   ]},
   { i: '⚙️', c: '#c2860f', en: 'Settings & help', es: 'Ajustes y ayuda', items: [
-    ['🌐', 'English or Español', 'Switch the whole dashboard with 🌐 English | Español right under ✨ Features at the top (every device), or in ⚙️ Configure. English is the default until you choose; your choice saves by itself.',
-           'English o Español', 'Cambia todo el tablero con 🌐 English | Español justo bajo ✨ Funciones arriba (en todos los dispositivos), o en ⚙️ Configurar. El inglés es el predeterminado hasta que elijas; tu elección se guarda sola.'],
+    ['🌐', 'English or Español', 'The first time you sign in, you pick English or Español. Change it any time in ⚙️ Configure (on a computer also with 🌐 English | Español under ✨ Features at the top). English is the default until you choose; your choice saves by itself.',
+           'English o Español', 'La primera vez que inicias sesión eliges English o Español. Cámbialo cuando quieras en ⚙️ Configurar (en la computadora también con 🌐 English | Español bajo ✨ Funciones arriba). El inglés es el predeterminado hasta que elijas; tu elección se guarda sola.'],
     ['🌙', 'Dark or Light', 'Dark is the default; switch colors in ⚙️ Configure (saves by itself).',
            'Oscuro o Claro', 'Oscuro es el predeterminado; cambia los colores en ⚙️ Configurar (se guarda solo).'],
     ['⚙️', 'Configure', 'Choose which sections show and whether they start open, with separate phone and computer layouts. Also: language, dark/light, weather background on/off, safety ticker Show/Hide, Tipping Guide view, future events in the ticker, miles or km, text size, news sources and messaging. Everyday settings (language & look, text size, distances) sit at the top; the rest are in groups that start closed (Alert tickers, News sources, Messaging & flyers, Sections shown, Buttons & guides, Section order). Saves by itself, with Cancel changes.',
@@ -14911,10 +14946,10 @@ body.app-on #appTop{display:flex}body.app-on #appHome{display:block}body.app-on 
    MAZATLÁN / Features / Español. appTopFit_ adds .ap-tight only when the left side would overflow: the bell + pill move to
    their own row under the links, right-aligned. Normal text size keeps the one-row header. */
 #appTop .ap-brand b{white-space:nowrap}
-#appTop.ap-tight .ap-bcol{flex:1 1 100%}
 #appTop.ap-tight .ap-rbtns{flex:1 1 100%;justify-content:flex-end;align-items:flex-end;margin-top:8px}
 #appTop .ap-ftl{display:flex;flex-direction:column;align-items:flex-start;gap:3px;margin-top:5px}
 #appTop .ap-ftl .ft-link{font-size:13px;font-weight:800;color:var(--ap-ac)}
+#appTop .ap-ftl .ft-link.fl-big{font-size:17px;padding:2px 0}
 body.app-on[data-theme="dark"] #appTop .ap-ftl .ft-adm{color:#fbbf24}body.app-on:not([data-theme="dark"]) #appTop .ap-ftl .ft-adm{color:#c2410c}
 .ap-rbtns{display:flex;gap:10px;align-items:center}
 .ap-hiw{display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:0}
@@ -15086,11 +15121,13 @@ function appTopRender_() {
   var chat = typeof CH !== 'undefined' && CH.show;
   var badge = document.getElementById('chatBadge'), n = badge && badge.style.display !== 'none' ? badge.textContent : '';
   // Brand + small ✨ Features / 🛡️ Admin features links tucked under MAZATLÁN (Nov 23, 2026; also still in the Me tab)
+  // Dec 1, 2026: ✨ Features (still in the Me tab) and 🌐 English | Español (now asked at first sign-in, nbLangAsk_ in p_nb_lang;
+  // changed in ⚙️ Configure) left the header to give the page more room; 📝 Lists is bigger (.ap-ftl .fl-big).
   t.innerHTML = '<div class="ap-bcol"><button type="button" class="ap-brand" onclick="appTab_(\'home\')" aria-label="Mi Paraiso home"><b>Mi Paraiso</b><span>MAZATLÁN</span></button>' +
-    '<div class="ap-ftl"><button type="button" class="ft-link" onclick="ftOpen_(\'user\')">✨ ' + escapeHtml_(L_('Features', 'Funciones')) + '</button>' +
-    (typeof langPickHtml_ === 'function' ? langPickHtml_() : '') + // 🌐 English | Español right under Features (p_nb_lang)
-    (typeof flLinkHtml_ === 'function' ? flLinkHtml_() : '') + // 📝 Lists, 103A admin + Standard view only (p_lists)
+    '<div class="ap-ftl">' +
+    (typeof flLinkHtml_ === 'function' ? flLinkHtml_().replace('class="ft-link"', 'class="ft-link fl-big"') : '') + // 📝 Lists (p_lists)
     '<button type="button" class="ft-link ft-adm" onclick="ftOpen_(\'admin\')">🛡️ ' + escapeHtml_(L_('Admin features', 'Funciones de admin')) + '</button></div></div>' +
+    (typeof aphThumbHtml_ === 'function' ? aphThumbHtml_() : '') + // Home picture shrunk into the header (👁 on the photo, p_app_home)
     '<div class="ap-rbtns">' + (chat ? '<button type="button" class="ap-circ" id="apBell" onclick="chatOpen_()" aria-label="' + escapeHtml_(L_('Chat and notifications', 'Chat y avisos')) + '">' +
       appIco_('bell', 22) + (n ? '<span class="ap-dot">' + escapeHtml_(n) + '</span>' : '') + '</button>' : '') +
     // "Welcome, <name>" (Nov 22, 2026; replaces the unit pill). Admin: tapping switches Admin <-> Standard view and the
@@ -15107,11 +15144,13 @@ function appTopFit_(t) {
   var c = t.querySelector('.ap-bcol'), r = t.querySelector('.ap-rbtns');
   var wasTight = t.classList.contains('ap-tight');
   t.classList.remove('ap-tight');
+  t.style.flexWrap = 'nowrap'; // measure as one row (otherwise the right side quietly wraps and the check never sees the squeeze)
   var tight = false;
   if (c && r && r.offsetWidth) {
     tight = c.scrollWidth > c.clientWidth + 1;
     c.querySelectorAll('.ap-ftl>*,.lang-pick').forEach(function (el) { if (el.scrollWidth > c.clientWidth + 1) tight = true; });
   }
+  t.style.flexWrap = '';
   if (tight) t.classList.add('ap-tight');
   if (!APP_.topRo && window.ResizeObserver) {
     var lastW = 0;
@@ -15121,8 +15160,8 @@ function appTopFit_(t) {
   }
   return wasTight !== tight;
 }
-// Admin only (admin or Standard view): deployed version right above the greeting; tap shows its change description (Nov 22, 2026)
-function appVerOn_() { return typeof VER_INFO_ !== 'undefined' && VER_INFO_ && (NB.std || (NB.role === 'admin' && !NB.test)); }
+// Admin view only (Dec 1, 2026; was also Standard view): deployed version right above the greeting; tap shows its change description (Nov 22, 2026)
+function appVerOn_() { return typeof VER_INFO_ !== 'undefined' && VER_INFO_ && NB.role === 'admin' && !NB.std && !NB.test; } // Dec 1, 2026: Admin view only (not Standard view / drgnlvrs)
 function appVerHtml_() {
   if (!appVerOn_()) return '';
   return '<button type="button" class="ap-ver" aria-expanded="' + !!APP_.verOpen + '" onclick="APP_.verOpen=!APP_.verOpen;appTopRender_()">' +
@@ -15348,6 +15387,14 @@ body.app-on .ap-hero{width:100vw;margin:0 0 0 calc(50% - 50vw);border-radius:0;b
 .ap-flash{position:absolute;inset:0;pointer-events:none;background:#EEF4FF;opacity:0;animation:apFlash 9s linear infinite}
 @keyframes apFlash{0%,61%,63.5%,65%,100%{opacity:0}62%{opacity:.75}64.2%{opacity:.5}}
 @media (prefers-reduced-motion:reduce){.ap-rain,.ap-flash{animation:none}}
+/* Dec 1, 2026: 👁 on the Home picture shrinks it into a thumbnail in the header (#appTop .ap-thumb, aphThumbHtml_); tapping the
+   thumbnail puts it back. Saved per person as Configure heroSize big/small (phone), so the next launch opens the same way. */
+#apHeroW{position:relative}
+.ap-eye{position:absolute;top:10px;right:10px;z-index:4;width:42px;height:42px;border-radius:21px;background:rgba(10,24,38,.78);border:1.5px solid rgba(255,255,255,.7);color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+body.app-on.ap-mini #apHeroW{display:none}
+#appTop .ap-thumb{position:relative;flex:0 0 auto;width:76px;height:64px;border-radius:14px;overflow:hidden;border:2px solid var(--ap-bd);padding:0;background:#145C78;cursor:pointer;align-self:center}
+#appTop .ap-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#appTop .ap-thumb .te{position:absolute;right:3px;top:3px;width:24px;height:24px;border-radius:12px;background:rgba(10,24,38,.8);color:#fff;display:flex;align-items:center;justify-content:center}
 .ap-hero .hc{position:absolute;z-index:1;background:#0E2233;color:#EAF4FA;padding:6px 12px;border-radius:16px;font-size:12px;font-weight:700;border:0;font-family:inherit}
 /* Sunset / tide / moon row just under the photo (Nov 22, 2026: photo kept clean, greeting moved to the header) */
 .ap-info{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0 0}
@@ -15391,7 +15438,7 @@ function appHomeSoon_() { if (!APP_.on) { if (typeof dkPhotoSoon_ === 'function'
 function appHomeRender_() {
   var h = document.getElementById('appHome'); if (!h || !APP_.on) { if (!APP_.on && typeof dkPhotoSoon_ === 'function') dkPhotoSoon_(); return; } // computers: the same picture in the weather panel (p_desk_wx)
   if (!document.getElementById('apHero')) {
-    h.innerHTML = '<div id="apHero"></div><div id="apInfo"></div><div id="apTide"></div><div class="ap-two"><div id="apWxBox"></div><div id="apPxBox"></div></div>' +
+    h.innerHTML = '<div id="apHeroW"><div id="apHero"></div>' + aphEyeHtml_() + '</div><div id="apInfo"></div><div id="apTide"></div><div class="ap-two"><div id="apWxBox"></div><div id="apPxBox"></div></div>' +
       '<div class="ap-sec"><h2 data-nt="1" id="apExH"></h2><button type="button" class="ap-lk" id="apCust" onclick="cfgOpen_()"></button></div><div id="apGrid"></div>' +
       '<div class="ap-sec"><h2 id="apWkH"></h2><button type="button" class="ap-lk" id="apWkAll" onclick="appOpen_(\'events\')"></button></div><div id="apWeek"></div>';
   }
@@ -15402,6 +15449,7 @@ function appHomeRender_() {
   if (he && he._apV !== hh) { if (he._apV && typeof evpFade_ === 'function') evpFade_(he, hh); else he.innerHTML = hh; he._apV = hh; } // v484: soft crossfade between Home pictures (p_app_evpic)
   if (typeof rnSync_ === 'function') rnSync_(); // admin realistic rain canvas (p_app_rain)
   if (typeof evpSync_ === 'function') evpSync_(); // Today's Events pictures: slide timer + swipe (p_app_evpic)
+  aphThumbSync_(); // header thumbnail follows the picture while it is shrunk
   set('apInfo', aphInfoHtml_());
   set('apTide', aphTideHtml_());
   set('apWxBox', aphWxHtml_());
@@ -15416,6 +15464,29 @@ function appHomeRender_() {
   if (typeof wxaRedraw_ === 'function') wxaRedraw_(); // app-feel Weather screen open: show the new forecast (p_app_wx)
 }
 var APH_WAVE_ = "<svg class='ap-wave' viewBox='0 0 32 32' aria-hidden='true'><path d='M1 31C1 21 6 11 16 7.5C23 5 29.5 8 30.5 13.5C31.2 17.5 28 19.5 25.6 18.2C23.4 17 24.6 13.6 21.8 13C17 12 13.6 18.5 14.6 24.5C15.2 28 17.5 30 19 31Z' fill='#2E8FDA'/><path d='M4 31C4 23.5 8 16 14.5 12.5C11.5 17 10.8 24.5 14 31Z' fill='#1B5FA6'/><path d='M7.5 31C8 25 10 20 12.6 17' fill='none' stroke='#8ED3F7' stroke-width='1.1' stroke-linecap='round'/><path d='M3.5 27C4.5 21 7.5 15.5 12 12' fill='none' stroke='#8ED3F7' stroke-width='1' stroke-linecap='round'/><path d='M16 7.5C23 5 29.5 8 30.5 13.5C31.2 17.5 28 19.5 25.6 18.2C27.6 17.6 28.4 15.2 27 13C25 10 20.5 9.6 17 11.5C14.8 12.6 12.6 14.6 11 16.8C12 12.6 13.6 9 16 7.5Z' fill='#fff'/><circle cx='19' cy='7.2' r='1.6' fill='#fff'/><circle cx='22.6' cy='6' r='1.8' fill='#fff'/><circle cx='26.4' cy='6.6' r='1.7' fill='#fff'/><circle cx='29.2' cy='9' r='1.5' fill='#fff'/><path d='M25.6 18.2C25 19.6 24.6 21 25 22.4' fill='none' stroke='#fff' stroke-width='1.2' stroke-linecap='round'/><circle cx='25.2' cy='24.4' r='0.9' fill='#fff'/><circle cx='28.4' cy='21' r='0.8' fill='#fff'/><path d='M17 31C18.5 27 22 25.6 25.5 26.8C28 27.6 29.6 29.4 30.5 31Z' fill='#5BB6EC'/><path d='M18.6 28.6C20.6 26.6 23.6 26.2 26.2 27.2C27.6 27.8 28.8 28.8 29.6 30' fill='none' stroke='#fff' stroke-width='1.2' stroke-linecap='round'/></svg>"; // detailed curling wave (Nov 22, 2026)
+/* ---- 👁 Home picture <-> header thumbnail (Dec 1, 2026) ---- */
+var APH_EYE_ = '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
+function aphEyeHtml_() {
+  return '<button type="button" class="ap-eye" onclick="aphMini_(true)" aria-label="' + escapeHtml_(L_('Shrink the picture into the header', 'Hacer la foto pequeña arriba')) + '" title="' + escapeHtml_(L_('Make room', 'Hacer espacio')) + '">' + APH_EYE_ + '</button>';
+}
+function aphMiniOn_() { return document.body.classList.contains('ap-mini'); }
+function aphThumbSrc_() { var i = document.querySelector('#apHero img'); return (i && i.getAttribute('src')) || APP_PHOTO_; }
+function aphThumbHtml_() {
+  if (!aphMiniOn_()) return '';
+  return '<button type="button" class="ap-thumb" onclick="aphMini_(false)" aria-label="' + escapeHtml_(L_('Show the big picture again', 'Ver la foto grande otra vez')) + '">' +
+    '<img src="' + escapeHtml_(aphThumbSrc_()) + '" alt=""><span class="te">' + APH_EYE_.replace(/width="22" height="22"/, 'width="15" height="15"') + '</span></button>';
+}
+function aphThumbSync_() { var i = document.querySelector('#appTop .ap-thumb img'), s = aphThumbSrc_(); if (i && i.getAttribute('src') !== s) i.setAttribute('src', s); }
+// Tap 👁 (on=true) or the thumbnail (on=false). Applies now and saves to the person's phone layout (account, or this browser when signed out).
+function aphMini_(on) {
+  document.body.classList.toggle('ap-mini', !!on);
+  if (typeof appTopRender_ === 'function') appTopRender_();
+  try {
+    var own = JSON.parse(JSON.stringify((cfgSaved_() || {}).phone || {}));
+    own.heroSize = on ? 'small' : 'big';
+    cfgSave({ phone: own }, null, true);
+  } catch (e) {}
+}
 function aphHeroHtml_() { // photo only (plus the cruise ship-day label/ring from p_cruise)
   var ev = typeof evpHero_ === 'function' ? evpHero_() : null; // v484 Today's Events pictures (p_app_evpic): win over cruise ships; hurricane = hurricane photo + warning strip
   if (ev && ev.html) return ev.html;
