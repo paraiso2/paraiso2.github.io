@@ -18,6 +18,19 @@ self.addEventListener('activate', function (e) {
 self.addEventListener('fetch', function (e) {
   var r = e.request;
   if (r.method !== 'GET' || new URL(r.url).origin !== self.location.origin) return; // the dashboard itself (Google) is always live
+  // TEST (Dec 1, 2026): the dashboard page (app.html) opens from the copy saved on this device right away; a fresh copy is
+  // fetched in the background for next time. First visit (nothing saved yet) waits for the internet as usual.
+  if (r.mode === 'navigate' && /\/app\.html(\?|#|$)/.test(r.url)) {
+    var key = r.url.split(/[?#]/)[0];
+    e.respondWith(caches.open(MP_CACHE).then(function (c) {
+      return c.match(key).then(function (hit) {
+        var net = fetch(key, { cache: 'no-cache' }).then(function (res) { if (res && res.ok) c.put(key, res.clone()); return res; });
+        if (hit) { e.waitUntil(net.catch(function () {})); return hit; }
+        return net.catch(function () { return caches.match('../offline.html', { ignoreSearch: true }); });
+      });
+    }));
+    return;
+  }
   if (r.mode === 'navigate') {
     e.respondWith(fetch(r, { cache: 'no-cache' }).catch(function () {
       return caches.match('../offline.html', { ignoreSearch: true });
