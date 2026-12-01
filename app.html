@@ -2911,6 +2911,19 @@ function nbSaveLook_(btn) {
 /* ---------- ⚙️ Configure: Language, Dark/Light, Weather background (Nov 19, 2026) ----------
  * Moved out of the header. Each choice applies and saves right away (account, or this browser
  * when signed out) through nbSaveLook_ / uiSave_. Cancel changes puts them back (cfgOpen_/cfgUndo_). */
+// One Configure row: 'lang' | 'theme' | 'bg' (Dec 1, 2026: Configure lists them separately, in the user's order - cfgRender_).
+function lookRowHtml_(k) {
+  var dark = document.body.getAttribute('data-theme') === 'dark', bg = (typeof UI_ !== 'undefined') ? !!UI_.bg : true;
+  var row = function (name, opts) {
+    return '<div class="cfg-row"><span class="cfg-name">' + name + '</span><span class="cfg-seg">' + opts.map(function (o) {
+      return '<button type="button" class="' + (o[0] ? 'on' : '') + '" onclick="' + o[1] + '">' + o[2] + '</button>';
+    }).join('') + '</span></div>';
+  };
+  if (k === 'lang') return row('🌐 ' + L_('Language', 'Idioma'), [[NB.lang !== 'es', "lookSet_('lang','en')", 'English'], [NB.lang === 'es', "lookSet_('lang','es')", 'Español']]);
+  if (k === 'theme') return row('🌙 ' + L_('Light / Dark mode', 'Modo claro / oscuro'), [[!dark, "lookSet_('theme','light')", L_('Light', 'Claro')], [dark, "lookSet_('theme','dark')", L_('Dark', 'Oscuro')]]);
+  if (k === 'bg') return row('🌤️ ' + L_('Weather background', 'Fondo del clima'), [[bg, "lookSet_('bg',true)", L_('On', 'Sí')], [!bg, "lookSet_('bg',false)", L_('Off', 'No')]]);
+  return '';
+}
 function lookCfgHtml_() {
   var dark = document.body.getAttribute('data-theme') === 'dark', bg = (typeof UI_ !== 'undefined') ? !!UI_.bg : true;
   var row = function (name, opts) {
@@ -2983,7 +2996,7 @@ function nbApplyAccountLook_(p) {
 
 /* First sign-in quick choices (Dec 1, 2026; approved mockup): language, currency converter, text size. Shown once per account
  * (no prefs.lang yet). Every tap applies and saves right away - language via lookSet_/nbSaveLook_, converter + text size into the
- * person's Configure layout (cfgSave; converter on phone + computer, text size on this device). "Let's go!" just closes it.
+ * person's Configure layout (cfgSave; converter on phone + computer); text size is kept on this device only (cfgTzLocal_). "Let's go!" just closes it.
  * Changing later = ⚙️ Configure. */
 var NBQ_SZ_ = [['normal', 'Normal', 'Normal', 1], ['large', 'Large', 'Grande', 1.1], ['larger', 'Larger', 'Más grande', 1.2], ['largest', 'Largest', 'Máxima', 1.3]];
 function nbLangAsk_() {
@@ -3010,7 +3023,7 @@ function nbLangAsk_() {
 function nbQuickLay_() { try { return cfgLayout(cfgDevice_()); } catch (e) { return {}; } }
 function nbQuickRender_(saved) {
   var d = document.getElementById('langAsk'); if (!d) return;
-  var lay = nbQuickLay_(), conv = lay.conv || 'both', tz = lay.textsize || 'normal';
+  var lay = nbQuickLay_(), conv = lay.conv || 'both', tz = cfgTzLocal_() || lay.textsize || 'normal';
   var btn = function (on, js, inner, lang) { return '<button type="button" class="' + (on ? 'on' : '') + '"' + (lang ? ' lang="' + lang + '"' : '') + ' onclick="' + js + '">' + inner + '</button>'; };
   d.innerHTML = '<div class="la-box" role="dialog" aria-modal="true" aria-label="' + escapeHtml_(L_('Quick choices', 'Elecciones rápidas')) + '">' +
     '<h2>' + escapeHtml_(L_('Welcome to Mi Paraiso!', '¡Bienvenido a Mi Paraiso!')) + '</h2>' +
@@ -3028,6 +3041,7 @@ function nbLangPick_(v) {
   nbQuickRender_(true);
 }
 function nbQuickSet_(k, v) {
+  if (k === 'textsize') { cfgTzLocal_(v); try { cfgApply_(cfgLayout(), false); } catch (e) {} nbQuickRender_(true); return; } // this device only (Dec 1, 2026)
   try {
     var saved = cfgSaved_() || {}, out = {}, dev = cfgDevice_();
     (k === 'conv' ? ['phone', 'computer'] : [dev]).forEach(function (d) { var own = JSON.parse(JSON.stringify(saved[d] || {})); own[k] = v; out[d] = own; });
@@ -10859,9 +10873,9 @@ var CFG_MASTER = [
   { key: 'textsize', grp: 'top',   en: 'Text size',                    es: 'Tamaño de letra',               kind: 'textsize', hide: [] },
   { key: 'paradise', grp: 'tickers',   en: 'Paradise ticker',              es: 'Barra Paraiso',                 kind: 'section', hide: ['#goodBar'], c: ['hidden', 'expanded'], p: ['hidden', 'expanded'] },
   { key: 'homePic', grp: 'homepic', en: 'Picture', es: 'Foto', kind: 'homepic', hide: [] }, // Nov 25, 2026: phone app Home picture (p_app_evpic)
-  { key: 'heroSize', grp: 'homepic', en: 'Picture size', es: 'Tamaño de la foto', kind: 'herosize', hide: [] },
-  { key: 'todaySize', grp: 'homepic', en: 'Today panel', es: 'Panel de Hoy', kind: 'herosize', hide: [] }, // Dec 1, 2026: weather/converter/sunset/tide/moon panel; small = tile in the header (p_app_home)
-  { key: 'conv', grp: 'homepic', en: 'Currency converter', es: 'Convertidor de moneda', kind: 'conv', hide: [] }, // Dec 1, 2026: US $ / CAN $ / both -> pesos (aphPxHtml_) // Dec 1, 2026: big, or a thumbnail in the header (👁 on the photo, aphMini_ in p_app_home)
+  { key: 'heroSize', grp: 'eyes', en: 'Picture size', es: 'Tamaño de la foto', kind: 'herosize', hide: [] },
+  { key: 'todaySize', grp: 'eyes', en: 'Today panel', es: 'Panel de Hoy', kind: 'herosize', hide: [] }, // Dec 1, 2026: weather/converter/sunset/tide/moon panel; small = tile in the header (p_app_home)
+  { key: 'conv', grp: 'conv', en: 'Currency converter', es: 'Convertidor de moneda', kind: 'conv', hide: [] }, // Dec 1, 2026: US $ / CAN $ / both -> pesos (aphPxHtml_) // Dec 1, 2026: big, or a thumbnail in the header (👁 on the photo, aphMini_ in p_app_home)
   { key: 'futureEv', grp: 'tickers',   en: 'Future events in Paradise ticker', es: 'Eventos futuros en la barra Paraiso', kind: 'button', hide: [] }, // Nov 18, 2026: your favorited (and admin-shown) upcoming events
   { key: 'calendar', grp: 'sections',   en: 'Calendar',                     es: 'Calendario',                    kind: 'section', hide: ['#calDrop', '#calBtn', '#mTab_calendar'], admin: true, p: ['hidden', 'expanded'] },
   { key: 'weather', grp: 'sections',    en: 'Weather',                      es: 'Clima',                         kind: 'section', hide: ['#wxDrop', '#wxBtn', '#mTab_weather'] },
@@ -10899,6 +10913,14 @@ var CFG_TZ = { normal: 1, large: 1.1, larger: 1.2, largest: 1.3 };
 
 var CFG = { open: {}, resetAsk: null, siteDefault: null, session: null, sig: null, draft: null, tab: null, dirty: {}, timer: null, wantCollapse: false, newsDone: false };
 
+// Text size set on this device only (first sign-in quick choices, Dec 1, 2026). '' clears it. Configure sets the account's phone/computer size.
+function cfgTzLocal_(v) {
+  try {
+    if (v === undefined) { var x = localStorage.getItem('mzTzLocal') || ''; return CFG_TZ[x] ? x : ''; }
+    if (v) localStorage.setItem('mzTzLocal', v); else localStorage.removeItem('mzTzLocal');
+  } catch (e) {}
+  return v || '';
+}
 function cfgDevice_() { // a tablet counts as a computer
   var w = Math.min(screen.width || 9999, window.innerWidth || 9999);
   return w <= 600 ? 'phone' : 'computer';
@@ -11106,7 +11128,7 @@ function cfgApply_(lay, collapse) {
   if (b.classList.contains('ap-tmini') !== (lay.todaySize === 'small')) { b.classList.toggle('ap-tmini', lay.todaySize === 'small'); if (typeof appTopRender_ === 'function') appTopRender_(); } // Today panel size (p_app_home)
   if (b.getAttribute('data-conv') !== lay.conv) { b.setAttribute('data-conv', lay.conv); if (typeof appHomeSoon_ === 'function') appHomeSoon_(); } // converter rows (p_app_home)
   if (b.classList.contains('ap-mini') !== (lay.heroSize === 'small')) { b.classList.toggle('ap-mini', lay.heroSize === 'small'); if (typeof appTopRender_ === 'function') appTopRender_(); } // Home picture size (p_app_home)
-  var tz = CFG_TZ[lay.textsize] || 1;
+  var tz = CFG_TZ[cfgTzLocal_()] || CFG_TZ[lay.textsize] || 1; // this device's own choice (first sign-in) wins; Configure clears it (cfgPick_)
   if (b.style.getPropertyValue('--mz-tz') !== String(tz)) { b.style.setProperty('--mz-tz', String(tz)); }
   if (b.classList.contains('cfg-tip-info') !== (lay.tipping === 'info')) b.classList.toggle('cfg-tip-info', lay.tipping === 'info');
   if (b.classList.contains('cfg-tip-calc') !== (lay.tipping === 'calc')) b.classList.toggle('cfg-tip-calc', lay.tipping === 'calc');
@@ -11375,23 +11397,27 @@ function cfgRender_(msg, ok) {
   }
   var rowOf = function (i) {
     var seg = cfgStates_(i, dev).map(function (st) {
-      return '<button type="button" class="' + (lay[i.key] === st ? 'on' : '') + '" onclick="cfgPick_(\'' + i.key + '\',\'' + st + '\')">' + escapeHtml_(cfgStateLbl_(i, st, dev)) + '</button>';
+      var curV = (i.key === 'textsize' && dev === here && cfgTzLocal_()) || lay[i.key]; // this device's own text size wins on this device (Dec 1, 2026)
+      return '<button type="button" class="' + (curV === st ? 'on' : '') + '" onclick="cfgPick_(\'' + i.key + '\',\'' + st + '\')">' + escapeHtml_(cfgStateLbl_(i, st, dev)) + '</button>';
     }).join('');
     return '<div class="cfg-row"><span class="cfg-name">' + escapeHtml_(L_(i.en, i.es)) + (i.admin ? '<span class="cfg-adm">' + L_('admin', 'admin') + '</span>' : '') + '</span><span class="cfg-seg">' + seg + '</span></div>';
   };
   var rowsIn = function (g) { return cfgItems_().filter(function (i) { return (i.grp || 'sections') === g && !(i.dk && dev === 'computer' && typeof DK_ON !== 'undefined' && DK_ON); }).map(rowOf).join(''); };
   var call = function (fn) { return (typeof window[fn] === 'function') ? (window[fn]() || '') : ''; };
   var noTitle = function (h) { return String(h || '').replace(/<strong>[\s\S]*?<\/strong>/, '').replace(/<h3>[\s\S]*?<\/h3>/, ''); };
-  // Top (always open): everyday settings. Below: categories that start collapsed each time Configure opens.
-  var top = call('lookCfgHtml_') +
-    (dev === 'phone' ? '<div class="hlp-cfg"><strong>🏠 ' + L_('Home (phone)', 'Inicio (teléfono)') + '</strong>' + rowsIn('homepic') +
+  // Top (always open), Dec 1, 2026 order: Language, Text size, Distances, Colors, Weather background, Currency converter
+  // (+ Home picture choice, admin only). Picture size / Today panel are set only by the 👁 on the Home screen.
+  var adm = cfgIsAdmin_();
+  var lk = function (k) { return typeof lookRowHtml_ === 'function' ? lookRowHtml_(k) : ''; };
+  var top = '<div class="hlp-cfg">' + lk('lang') +
+      rowsIn('top').replace(/<span class="cfg-name">[^<]*<\/span>/, '<span class="cfg-name">🔠 ' + L_('Text size', 'Tamaño de letra') + ' (' + devName(dev).toLowerCase() + ')</span>') +
+      unitsCfgHtml_(true) + lk('theme') + lk('bg') +
+      rowsIn('conv').replace(/<span class="cfg-name">/, '<span class="cfg-name">💱 ') + '</div>' +
+    (adm && dev === 'phone' ? '<div class="hlp-cfg"><strong>🏠 ' + L_('Home picture (phone)', 'Foto de Inicio (teléfono)') + '</strong>' + rowsIn('homepic') +
       '<p class="cfg-sub" style="margin:4px 0 0">' + L_('Events show flyers or cards of what is on today, changing every 5 seconds (swipe for more). With none, the normal photos show.',
-        'Los eventos muestran volantes o tarjetas de lo que hay hoy, cambiando cada 5 segundos (desliza para ver más). Si no hay, se ven las fotos normales.') + '</p></div>' : '') +
-    '<div class="hlp-cfg"><strong>🔠 ' + L_('Text size', 'Tamaño de letra') + '</strong>' +
-      rowsIn('top').replace(/<span class="cfg-name">[^<]*<\/span>/, '<span class="cfg-name">' + L_('Dashboard text', 'Texto del tablero') + ' (' + devName(dev).toLowerCase() + ')</span>') + '</div>' +
-    unitsCfgHtml_();
+        'Los eventos muestran volantes o tarjetas de lo que hay hoy, cambiando cada 5 segundos (desliza para ver más). Si no hay, se ven las fotos normales.') + '</p></div>' : '');
   var adminH = call('cwCfgHtml_') + call('helpCfgHtml_') + call('mapsCfgHtml_') + call('funCfgHtml_') + call('lvCfgHtml_');
-  var groups = CFG_GROUPS.map(function (g) {
+  var groups = CFG_GROUPS.filter(function (g) { return adm || CFG_USER_GROUPS.indexOf(g.key) >= 0; }).map(function (g) {
     var body = '';
     if (g.key === 'tickers') body = call('tkCfgHtml_') + rowsIn('tickers');
     else if (g.key === 'news') body = noTitle(call('nsCfgHtml_'));
@@ -11441,10 +11467,10 @@ function cfgRender_(msg, ok) {
     (dev !== here ? '<p class="cfg-sub">' + L_('Changes here show the next time you use a ', 'Estos cambios se verán la próxima vez que uses un(a) ') + devName(dev).toLowerCase() + '.</p>'
                   : '<p class="cfg-sub">' + L_('Changes preview live behind this box.', 'Los cambios se ven al momento detrás de este cuadro.') + '</p>') +
     top + '<p class="cfg-top-h">' + L_('More settings — tap a group to open', 'Más ajustes — toca un grupo para abrirlo') + '</p>' + groups +
-    '<div class="cfg-acts">' +
+    '<div class="cfg-acts">' + (adm ? // Dec 1, 2026: everyday users get only Reset (everything saves by itself); admins keep the full set
       '<button type="button" class="cfg-save" onclick="cfgClose_()">' + L_('Done', 'Listo') + '</button>' +
       '<button type="button" onclick="cfgUndo_()"' + (dirtyAny || CFG.changed || CFG.unitsChanged || CFG.shChanged || CFG.lookChanged ? '' : ' disabled') + ' title="' + escapeHtml_(L_('Put back how it was when you opened Configure', 'Volver a como estaba al abrir Configurar')) + '">↩ ' + L_('Cancel changes', 'Cancelar cambios') + '</button>' +
-      '<button type="button" onclick="cfgCopy_()">' + L_('Copy layout to ', 'Copiar diseño a ') + devName(other).toLowerCase() + '</button>' +
+      '<button type="button" onclick="cfgCopy_()">' + L_('Copy layout to ', 'Copiar diseño a ') + devName(other).toLowerCase() + '</button>' : '') +
       '<button type="button" onclick="cfgResetAsk_(\'pick\')">🔄 ' + L_('Reset layout to default…', 'Restablecer diseño…') + '</button>' +
       (cfgIsAdmin_() ? '<button type="button" onclick="cfgSiteDefault_()">' + L_('Make this the default for everyone', 'Hacer esto el estándar para todos') + '</button>' : '') +
     '</div>' + resetH +
@@ -11452,6 +11478,7 @@ function cfgRender_(msg, ok) {
 }
 // Configure categories (Nov 21, 2026): shown in this order under the always-open top settings; each starts
 // collapsed every time Configure opens. dev = depends on the Computer/Phone tab. Empty groups don't show.
+var CFG_USER_GROUPS = ['tickers', 'news', 'messaging']; // Dec 1, 2026: groups everyday (non-admin) users see
 var CFG_GROUPS = [
   { key: 'tickers',   icon: '🚨', en: 'Alert tickers',        es: 'Barras de alertas' },
   { key: 'news',      icon: '📰', en: 'News sources',         es: 'Fuentes de noticias' },
@@ -11475,14 +11502,14 @@ function cfgResetAsk_(v) { CFG.resetAsk = v; cfgRender_(); }
 function unitsRaw_() {
   try { return (NB && NB.token) ? ((NB.prefs && NB.prefs.units) || '') : (localStorage.getItem('mzUnits') || ''); } catch (e) { return ''; }
 }
-function unitsCfgHtml_() {
+function unitsCfgHtml_(rowOnly) {
   var cur = distUnit_(), b = function (u, label) {
     return '<button type="button" class="' + (cur === u ? 'on' : '') + '" onclick="unitsSet_(\'' + u + '\')">' + label + '</button>';
   };
-  return '<div class="hlp-cfg"><strong>📏 ' + L_('Distances', 'Distancias') + '</strong>' +
-    '<div class="cfg-row"><span class="cfg-name">' + L_('Show distances in', 'Mostrar distancias en') +
+  return (rowOnly ? '' : '<div class="hlp-cfg"><strong>📏 ' + L_('Distances', 'Distancias') + '</strong>') +
+    '<div class="cfg-row"><span class="cfg-name">' + (rowOnly ? '📏 ' + L_('Distances', 'Distancias') : L_('Show distances in', 'Mostrar distancias en')) +
       (unitsRaw_() ? '' : '<span class="cfg-adm">' + L_('follows your language until you pick', 'sigue tu idioma hasta que elijas') + '</span>') +
-    '</span><span class="cfg-seg">' + b('mi', L_('Miles', 'Millas')) + b('km', L_('Kilometers', 'Kilómetros')) + '</span></div></div>';
+    '</span><span class="cfg-seg">' + b('mi', L_('Miles', 'Millas')) + b('km', L_('Kilometers', 'Kilómetros')) + '</span></div>' + (rowOnly ? '' : '</div>');
 }
 function unitsStore_(u) {
   var signed = false; try { signed = !!(NB && NB.token); } catch (e) {}
@@ -11513,6 +11540,7 @@ function unitsRefresh_() {
 function cfgPreview_() { if (CFG.draft && CFG.tab === cfgDevice_()) cfgApply_(CFG.draft[CFG.tab], true); }
 function cfgPick_(key, st) {
   if (!CFG.draft) return;
+  if (key === 'textsize' && CFG.tab === cfgDevice_()) cfgTzLocal_(''); // Configure choice replaces this device's own text size
   CFG.draft[CFG.tab][key] = st; CFG.dirty[CFG.tab] = true;
   cfgPreview_(); cfgRender_(); cfgAutoSave_();
 }
@@ -13887,8 +13915,8 @@ var FT_USER = [
            'English o Español', 'La primera vez que inicias sesión, una pantalla de elecciones rápidas te pide idioma, qué convertidor quieres (US $, CAN $ o ambos) y tamaño de letra - cada una se guarda al tocarla. Cámbialo cuando quieras en ⚙️ Configurar (en la computadora también con 🌐 English | Español bajo ✨ Funciones arriba). El inglés es el predeterminado hasta que elijas; tu elección se guarda sola.'],
     ['🌙', 'Dark or Light', 'Dark is the default; switch colors in ⚙️ Configure (saves by itself).',
            'Oscuro o Claro', 'Oscuro es el predeterminado; cambia los colores en ⚙️ Configurar (se guarda solo).'],
-    ['⚙️', 'Configure', 'Choose which sections show and whether they start open, with separate phone and computer layouts. Also: language, dark/light, weather background on/off, safety ticker Show/Hide, Tipping Guide view, future events in the ticker, miles or km, text size, news sources and messaging. Everyday settings (language & look, text size, distances) sit at the top; the rest are in groups that start closed (Alert tickers, News sources, Messaging & flyers, Sections shown, Buttons & guides, Section order). Saves by itself, with Cancel changes.',
-           'Configurar', 'Elige qué secciones se ven y si abren expandidas, con diseños aparte para teléfono y computadora. También: idioma, oscuro/claro, fondo del clima sí/no, mostrar/ocultar la barra de seguridad, vista de la Guía de propinas, eventos futuros en la barra, millas o km, tamaño de letra, fuentes de noticias y mensajes. Lo de diario (idioma y apariencia, tamaño de letra, distancias) va arriba; lo demás está en grupos que empiezan cerrados (Barras de alertas, Fuentes de noticias, Mensajes y volantes, Secciones visibles, Botones y guías, Orden de secciones). Se guarda solo, con Cancelar cambios.'],
+    ['⚙️', 'Configure', 'Configure my screen (Me menu), with Computer and Phone tabs: Language, Text size, Distances (miles or km), Light / Dark mode, Weather background, Currency converter (US $, CAN $ or both), then Alert tickers, News sources and Messaging & flyers in groups that start closed, and Reset layout to default. Everything saves by itself the moment you tap it. Text size picked in Configure applies to all your phones (or computers); the size picked at first sign-in applies only to that device.',
+           'Configurar', 'Configurar mi pantalla (menú Yo), con pestañas Computadora y Teléfono: Idioma, Tamaño de letra, Distancias (millas o km), Modo claro / oscuro, Fondo del clima, Convertidor de moneda (US $, CAN $ o ambos), luego Barras de alertas, Fuentes de noticias y Mensajes y volantes en grupos que empiezan cerrados, y Restablecer diseño. Todo se guarda solo al tocarlo. El tamaño de letra elegido en Configurar aplica a todos tus teléfonos (o computadoras); el que eliges al iniciar sesión por primera vez aplica solo a ese equipo.'],
     ['🔄', 'Reset layout to default', 'In ⚙️ Configure, pick Phone, Computer or Both, then confirm. It puts back which sections and buttons show, open/closed, Tipping view and phone order. Your text size, language, colors, distances, tickers, news sources, events, favorites and messages stay as they are.',
            'Restablecer diseño', 'En ⚙️ Configurar, elige Teléfono, Computadora o Ambos y confirma. Regresa qué secciones y botones se ven, abiertas/cerradas, la vista de propinas y el orden del teléfono. Tu tamaño de letra, idioma, colores, distancias, barras, fuentes de noticias, eventos, favoritos y mensajes no cambian.'],
     ['↕️', 'Your phone order', 'On the phone, put sections in the order you like: drag the ≡ grip or use ▲▼ in ⚙️ Configure > Phone.',
