@@ -16,7 +16,10 @@
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
   <link rel="manifest" href="manifest.webmanifest">
 <style>
-html, body { margin: 0; padding: 0; height: 100%; background: #0f172a; overflow: hidden; }
+html, body { margin: 0; padding: 0; height: 100%; background: #0f172a; overflow: hidden; overscroll-behavior: none; }
+/* Dec 1, 2026: invisible probe that reads the phone's real edges (clock bar, home bar); sent to the dashboard, which can't see them inside Google's frame */
+#mpEdge { position: fixed; left: 0; top: 0; width: 0; height: 0; visibility: hidden; pointer-events: none;
+  padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
 /* Nov 28, 2026: keep the dashboard out from under the iPhone clock/battery bar (installed app). The home bar is NOT handled here -
    the dashboard's own tab bar already pads for it; lifting the frame too doubled the gap.
    The dashboard runs in Google's frame, which can't see these phone edges itself. 0 on Android and computers. */
@@ -36,6 +39,7 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0f172a; overflow:
 </style>
 </head>
 <body>
+<div id="mpEdge"></div>
 <div id="mpBox"><iframe id="mpFrame"
 src="https://script.google.com/macros/s/AKfycby_J_LoIlEipfRHj1Gcq2OFgjLhZLZg3b-wUCPukDhOA_hLUPUNntW1WHeYYO0GMocpOw/exec"
 title="Mi Paraiso"
@@ -94,7 +98,17 @@ referrerpolicy="no-referrer"></iframe></div>
   if (standalone()) mark(true);
   /* Nov 20, 2026: the phone's own answer wins, so removing the app clears a stale "App installed" */
   if (navigator.getInstalledRelatedApps && !standalone()) navigator.getInstalledRelatedApps().then(function (a) { mark(!!(a && a.length)); appInfo(); }).catch(function () {});
-  function appInfo() { send({ mp: 'app', standalone: standalone(), canPrompt: !!MP.bip, ios: ios(), installed: MP.installed }); }
+  /* Dec 1, 2026: real screen edges for the dashboard (home-bar space, clock-bar space) + sizes for the admin usage log */
+  function edges() {
+    var e = { t: 0, b: 0, vh: window.innerHeight || 0, sw: screen.width || 0, sh: screen.height || 0 };
+    try { var c = getComputedStyle(document.getElementById('mpEdge')); e.t = Math.round(parseFloat(c.paddingTop) || 0); e.b = Math.round(parseFloat(c.paddingBottom) || 0); } catch (x) {}
+    return e;
+  }
+  function appInfo() { send({ mp: 'app', standalone: standalone(), canPrompt: !!MP.bip, ios: ios(), installed: MP.installed, edges: edges() }); }
+  var edgeT = 0;
+  function edgesAgain() { clearTimeout(edgeT); edgeT = setTimeout(function () { if (MP.src) appInfo(); }, 300); }
+  window.addEventListener('resize', edgesAgain);
+  window.addEventListener('orientationchange', edgesAgain);
   window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); MP.bip = e; mark(false); appInfo(); });
   window.addEventListener('appinstalled', function () { MP.bip = null; mark(true); appInfo(); });
   function install() {
