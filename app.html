@@ -2643,6 +2643,8 @@ function nbRenderAdmin_(d) {
   if (typeof rnmLoad_ === 'function') rnmLoad_(d); // admin-only real names (p_realnames)
   var es = NB.lang === 'es';
   var sg = d.suggestions || { open: [], closed: [], closedTotal: 0 };
+  sg.hold = sg.hold || []; sg.report = sg.report || [];
+  if (typeof sugCss_ === 'function') sugCss_();
   var sysL = (d.help || []).filter(function (x) { return x.topic === 'system'; }); // System alerts = their own bucket (Nov 28, 2026)
   var helpN = (d.help || []).length - sysL.length;
   var title = document.querySelector('#nbAdminCard h2');
@@ -2650,6 +2652,7 @@ function nbRenderAdmin_(d) {
     title.querySelectorAll('.nb-badge').forEach(function (x) { x.remove(); });
     var addBadge = function (txt) { var bd = document.createElement('span'); bd.className = 'nb-badge'; bd.setAttribute('data-nt', '1'); bd.textContent = txt; title.appendChild(bd); };
     if (sg.open.length) addBadge(sg.open.length + (es ? (sg.open.length === 1 ? ' sugerencia nueva' : ' sugerencias nuevas') : (sg.open.length === 1 ? ' new suggestion' : ' new suggestions')));
+    if (sg.hold.length) { addBadge(sg.hold.length + (es ? ' en espera' : ' on hold')); title.lastChild.classList.add('nb-badge-hold'); }
     if (helpN) addBadge(helpN + (es ? (helpN === 1 ? ' solicitud de ayuda' : ' solicitudes de ayuda') : (helpN === 1 ? ' help request' : ' help requests')));
 var dcN = (d.decoys && d.decoys.recent) || 0;
 if (dcN) addBadge('⚠️ ' + dcN + (es ? (dcN === 1 ? ' acceso señuelo' : ' accesos señuelo') : (dcN === 1 ? ' decoy sign-in' : ' decoy sign-ins')));
@@ -2658,12 +2661,15 @@ if (dcN) addBadge('⚠️ ' + dcN + (es ? (dcN === 1 ? ' acceso señuelo' : ' ac
     var shown = es ? x.es : x.en;
     var who = (x.kind === 'Guest' ? (es ? 'Invitado de la unidad ' : 'Guest of unit ') : (es ? 'Unidad ' : 'Unit ')) + x.unit + (x.name ? ' · ' + (typeof rnmTxt_ === 'function' ? rnmTxt_(x.unit, x.name, x.name) : x.name) : '');
     var langTxt = es ? (x.lang === 'Spanish' ? 'prefiere español' : 'prefiere inglés') : 'prefers ' + x.lang;
-    var s = '<div class="nb-help" data-nt="1"><span class="nb-tag nb-tag-s">' + (es ? 'Sugerencia' : 'Suggestion') + '</span> <strong>' + escapeHtml_(who) + '</strong> · <span class="evsub">' + escapeHtml_(langTxt) + '</span>' +
-      '<br><span class="evsub">' + escapeHtml_(x.date) + (open ? '' : ' · ' + escapeHtml_(es ? (x.status === 'Complete' ? 'Completada' : 'No aceptada') : x.status) + (x.statusDate ? ' ' + escapeHtml_(x.statusDate) : '')) + '</span>' +
+    var s = '<div class="nb-help' + (open === 'hold' ? ' nb-sug-held' : '') + '" data-nt="1">' + (open === 'hold' ? '<span class="nb-tag nb-tag-hold">⏸ ' + (es ? 'En espera' : 'On hold') + '</span>' : '<span class="nb-tag nb-tag-s">' + (es ? 'Sugerencia' : 'Suggestion') + '</span>') + ' <strong>' + escapeHtml_(who) + '</strong> · <span class="evsub">' + escapeHtml_(langTxt) + '</span>' +
+      '<br><span class="evsub">' + escapeHtml_(x.date) + (open === true ? '' : ' · ' + escapeHtml_(sugStLbl_(x.status)) + (x.statusDate ? ' ' + escapeHtml_(x.statusDate) : '')) + '</span>' +
       '<div class="nb-sug-text">' + escapeHtml_(shown) + '</div>';
     if (x.original && x.original.trim() !== shown.trim()) s += '<details class="nb-sug-orig"><summary>' + (es ? 'Ver original' : 'Show original') + '</summary><div class="nb-sug-text">' + escapeHtml_(x.original) + '</div></details>';
     if (open) {
-      s += '<button class="btn" type="button" data-sug="' + escapeHtml_(x.id) + '" data-st="Complete" onclick="nbAdminSug_(this)">' + (es ? 'Completada' : 'Complete') + '</button>' +
+      s += (open === 'hold'
+          ? '<button class="btn" type="button" data-sug="' + escapeHtml_(x.id) + '" data-st="New" onclick="nbAdminSug_(this)">' + (es ? 'Reanudar' : 'Resume') + '</button>'
+          : '<button class="btn nb-btn-hold" type="button" data-sug="' + escapeHtml_(x.id) + '" data-st="On hold" onclick="nbAdminSug_(this)">⏸ ' + (es ? 'En espera' : 'On hold') + '</button>') +
+        '<button class="btn" type="button" data-sug="' + escapeHtml_(x.id) + '" data-st="Complete" onclick="nbAdminSug_(this)">' + (es ? 'Completada' : 'Complete') + '</button>' +
         '<button class="btn" type="button" data-sug="' + escapeHtml_(x.id) + '" data-st="Not accepted" onclick="nbAdminSug_(this)">' + (es ? 'No aceptada' : 'Not accepted') + '</button>';
     } else {
       s += '<button class="btn" type="button" data-sug="' + escapeHtml_(x.id) + '" data-st="New" onclick="nbAdminSug_(this)">' + (es ? 'Volver a abrir' : 'Reopen') + '</button>';
@@ -2713,12 +2719,19 @@ if (dcN) addBadge('⚠️ ' + dcN + (es ? (dcN === 1 ? ' acceso señuelo' : ' ac
   h += '<p data-nt="1" style="margin-top:10px"><strong>' + (es ? 'Sugerencias' : 'Suggestions') + '</strong>' + (sg.open.length ? ' <span class="nb-badge">' + sg.open.length + ' ' + (es ? 'nuevas' : 'new') + '</span>' : '') + '</p>';
   if (!sg.open.length) h += '<p class="evsub" data-nt="1">' + (es ? 'No hay sugerencias nuevas.' : 'No new suggestions.') + '</p>';
   sg.open.forEach(function (x) { h += sugHtml_(x, true); });
+  // On hold (Dec 1, 2026): orange group, collapsed; counted but no chime / pop-to-top / red banner
+  if (sg.hold.length) {
+    h += '<details class="nb-sug-holdgrp"><summary data-nt="1">⏸ ' + (es ? 'En espera' : 'On hold') + ' <span class="nb-badge nb-badge-hold">' + sg.hold.length + '</span></summary>';
+    sg.hold.forEach(function (x) { h += sugHtml_(x, 'hold'); });
+    h += '</details>';
+  }
   if (sg.closedTotal) {
     h += '<details><summary data-nt="1">' + (es ? 'Sugerencias cerradas' : 'Closed suggestions') + ' (' + sg.closedTotal + ')</summary>';
     sg.closed.forEach(function (x) { h += sugHtml_(x, false); });
     if (sg.closedTotal > sg.closed.length) h += '<p class="evsub" data-nt="1">' + (es ? 'Las más antiguas están en la hoja Suggestions.' : 'Older ones are in the Suggestions tab of the sheet.') + '</p>';
     h += '</details>';
   }
+  if (sg.report.length && typeof sugReportHtml_ === 'function') h += sugReportHtml_(sg.report);
   var sugH = h; h = '';
   if (d.pending && d.pending.length) {
     h += '<p style="margin-top:10px"><strong><span>Sign-ups waiting for approval</span></strong></p>';
@@ -2738,7 +2751,7 @@ if (dcN) addBadge('⚠️ ' + dcN + (es ? (dcN === 1 ? ' acceso señuelo' : ' ac
   var reqH = sysH + helpH + sugH;
   var bkt = { sys: { n: sysL.length, h: sysH, top: sysL[0] && sysL[0].note },
     help: { n: helpN + (d.pending || []).length, h: helpH, top: (d.help || []).filter(function (x) { return x.topic !== 'system'; }).map(function (x) { return (x.unit ? (es ? 'Unidad ' : 'Unit ') + x.unit + ': ' : '') + (x.note || x.topic || ''); })[0] || ((d.pending || [])[0] ? (es ? 'Registro esperando: unidad ' : 'Sign-up waiting: unit ') + d.pending[0].unit : '') },
-    sug: { n: sg.open.length, h: sugH, top: sg.open[0] && (es ? sg.open[0].es : sg.open[0].en) } };
+    sug: { n: sg.open.length, hold: sg.hold.length, h: sugH, top: sg.open[0] && (es ? sg.open[0].es : sg.open[0].en) } };
   if (typeof dkAdminData_ === 'function') dkAdminData_(bkt, d); // computer Admin HQ: Requests & Help / Suggestions / Who's Who pages + counts (p_desk)
   h = (typeof evAccountsHtml_ === 'function') ? evAccountsHtml_(d) : '';
   if (typeof usgBtnHtml_ === 'function') h += usgBtnHtml_(); // 📊 Usage panel (p_usage)
@@ -2798,6 +2811,58 @@ var rb = document.getElementById('nbReqBody');
 if (rb) { rb.innerHTML = (typeof nbReqBarsHtml_ === 'function' && rb.closest('#nbReqTop') && !(typeof mOn_ !== 'undefined' && mOn_)) ? nbReqBarsHtml_(bkt) : reqH; b.innerHTML = h; } else b.innerHTML = reqH + h;
 if (typeof mAccBadges_ === 'function') mAccBadges_(d, sysL.length + helpN + sg.open.length + ((d.pending || []).length) + ((typeof flyerReqCount_ === 'function') ? flyerReqCount_(d) : 0));
 }
+
+/* Suggestions On hold + Report (Dec 1, 2026). sugStLbl_ = status in the viewer's language.
+ * sugReportHtml_ = collapsible report of every suggestion: counts, filter chips, and per item when it came in,
+ * from whom, current status + when, and its full status history (History column, neighbors_admin.gs). */
+var SUGR_ = { f: 'all', open: false };
+var SUG_ST_ = { 'New': ['Nueva', '#2563eb'], 'On hold': ['En espera', '#c2410c'], 'Complete': ['Completada', '#15803d'], 'Not accepted': ['No aceptada', '#475569'] };
+function sugStLbl_(st) { var e = SUG_ST_[st]; return NB.lang === 'es' && e ? e[0] : st; }
+function sugCss_() {
+  if (document.getElementById('sugCss')) return;
+  var st = document.createElement('style'); st.id = 'sugCss';
+  st.textContent = '.nb-tag-hold{background:#c2410c;color:#fff;font-weight:800}.nb-badge-hold{background:#c2410c!important;color:#fff!important}' +
+    '.nb-sug-held{border-left:4px solid #ea580c}.nb-btn-hold{background:#c2410c!important;color:#fff!important;border-color:#c2410c!important;font-weight:800}' +
+    '.nb-sug-holdgrp>summary{color:#fb923c;font-weight:800;cursor:pointer;margin:8px 0 4px}body:not([data-theme="dark"]) .nb-sug-holdgrp>summary{color:#c2410c}' +
+    '.sugr>summary{font-weight:800;cursor:pointer;margin:10px 0 4px;color:#93c5fd}body:not([data-theme="dark"]) .sugr>summary{color:#1e3a8a}' +
+    '.sugr-ct{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.sugr-ch{border:2px solid var(--sc);background:none;color:inherit;border-radius:999px;padding:3px 10px;font:inherit;font-weight:700;cursor:pointer}' +
+    '.sugr-ch.on{background:var(--sc);color:#fff}' +
+    '.sugr-it{border-top:1px solid rgba(148,163,184,.35);padding:7px 0}.sugr-st{display:inline-block;background:var(--sc);color:#fff;font-weight:800;border-radius:999px;padding:1px 9px;font-size:.85em}' +
+    '.sugr-who{font-weight:700}.sugr-tx{margin:3px 0}.sugr-meta{font-size:.9em;font-weight:600;color:#e2e8f0}body:not([data-theme="dark"]) .sugr-meta{color:#1e3a8a}';
+  document.head.appendChild(st);
+}
+function sugReportHtml_(rows) {
+  var es = NB.lang === 'es', cnt = { all: rows.length };
+  rows.forEach(function (x) { cnt[x.status] = (cnt[x.status] || 0) + 1; });
+  var h = '<details class="sugr"' + (SUGR_.open ? ' open' : '') + ' ontoggle="SUGR_.open=this.open"><summary data-nt="1">\u{1F4CA} ' + (es ? 'Informe de sugerencias' : 'Suggestions report') + ' (' + rows.length + ')</summary>';
+  h += '<div class="sugr-ct" data-nt="1">';
+  [['all', es ? 'Todas' : 'All', '#1d4ed8']].concat(Object.keys(SUG_ST_).map(function (k) { return [k, sugStLbl_(k), SUG_ST_[k][1]]; })).forEach(function (c) {
+    h += '<button type="button" class="sugr-ch' + (SUGR_.f === c[0] ? ' on' : '') + '" style="--sc:' + c[2] + '" onclick="sugRepF_(\'' + c[0] + '\')">' + escapeHtml_(c[1]) + ' ' + (cnt[c[0]] || 0) + '</button>';
+  });
+  h += '</div>';
+  rows.forEach(function (x) {
+    if (SUGR_.f !== 'all' && x.status !== SUGR_.f) return;
+    var who = (x.kind === 'Guest' ? (es ? 'Invitado de ' : 'Guest of ') : (es ? 'Unidad ' : 'Unit ')) + x.unit + (x.name ? ' · ' + (typeof rnmTxt_ === 'function' ? rnmTxt_(x.unit, x.name, x.name) : x.name) : '');
+    var c = (SUG_ST_[x.status] || ['', '#475569'])[1];
+    var hist = String(x.hist || '').split(' | ').filter(Boolean).map(function (p) {
+      return es ? p.replace(/^Reopened/, 'Reabierta').replace(/^On hold/, 'En espera').replace(/^Complete/, 'Completada').replace(/^Not accepted/, 'No aceptada') : p;
+    });
+    h += '<div class="sugr-it" data-nt="1"><span class="sugr-st" style="--sc:' + c + '">' + escapeHtml_(sugStLbl_(x.status)) + '</span> <span class="sugr-who">' + escapeHtml_(who) + '</span>' +
+      '<div class="sugr-tx">' + escapeHtml_(es ? x.es : x.en) + '</div>' +
+      '<div class="sugr-meta">' + escapeHtml_((es ? 'Enviada ' : 'Sent ') + x.date) +
+      (x.status !== 'New' && x.statusDate ? ' · ' + escapeHtml_(sugStLbl_(x.status) + ' ' + x.statusDate) : '') +
+      (x.status === 'New' || x.status === 'On hold' ? ' · ' + escapeHtml_(sugAge_(x.ms)) : '') + '</div>' +
+      (hist.length ? '<div class="sugr-meta">' + escapeHtml_((es ? 'Historial: ' : 'History: ') + hist.join(' → ')) + '</div>' : '') + '</div>';
+  });
+  if (SUGR_.f !== 'all' && !cnt[SUGR_.f]) h += '<p class="sugr-meta" data-nt="1">' + (es ? 'Nada en este estado.' : 'Nothing with this status.') + '</p>';
+  return h + '</details>';
+}
+function sugAge_(ms) {
+  if (!ms) return '';
+  var d = Math.floor((Date.now() - ms) / 86400000);
+  return L_(d < 1 ? 'waiting less than a day' : 'waiting ' + d + (d === 1 ? ' day' : ' days'), d < 1 ? 'esperando menos de un día' : 'esperando ' + d + (d === 1 ? ' día' : ' días'));
+}
+function sugRepF_(f) { SUGR_.f = f; SUGR_.open = true; if (NB.lastAdmin) nbRenderAdmin_(NB.lastAdmin); }
 
 // Two taps (no pop-up): the first tap arms the button for 5 seconds.
 function nbArm_(btn, armedText) {
@@ -14423,14 +14488,14 @@ Oculta cualquier línea que no necesites; Mostrar todo en su sección las regres
           'Secciones: Oficina, La Palapa, Seguridad, Jardines, Mantenimiento y Limpieza. Toca una foto para ver su postal con biografía completa (en la computadora, pasa el mouse para una biografía corta). Solo vecinos con sesión; a los demás se les pide iniciar sesión.'] },
     { i: '🌴', t: ['La Palapa', 'La Palapa'], go: 'palapa',
       s: ['The Paraiso II pool bar: menus, hours with an Open now badge, Palapa events and staff.', 'El bar de la alberca de Paraiso II: menús, horario con aviso Abierto ahora, eventos y personal.'],
-      d: [`• Breakfast, Lunch, Dinner and Drinks menus, with an English/Español switch.
+      d: [`• Breakfast, Lunch, Dinner and Drinks menus, with an English/Español switch. It opens on the menu being served right now, or the next one coming up.
 • NEW: Dinner, Tuesday to Saturday, 4:30–6:30 PM: up to six dishes a night by Manuel, counter service, no take-out.
 • Snacks 3:30–7:30 PM (see the Drinks menu).
 • Palapa events: Flip Night every Monday and Thursday, 5–6 PM, for everyone (all the rules on the Events tab), and Charcoal Grill Nights.
 • "Meet your miracle workers!!!" staff cards (tap a picture for their bio).
 
 Prices are in pesos. La Palapa is cashless, with tabs tied to your unit. The page is still being finished, so a Coming Soon banner shows first; tap anywhere to take a look.`,
-          `• Menús de Desayuno, Comida, Cena y Bebidas, con selector English/Español.
+          `• Menús de Desayuno, Comida, Cena y Bebidas, con selector English/Español. Se abre en el menú que se sirve ahora, o en el siguiente.
 • NUEVO: Cena de martes a sábado, 4:30–6:30 PM: hasta seis platillos por noche de Manuel, servicio en barra, sin servicio para llevar.
 • Snacks de 3:30 a 7:30 PM (ver el menú de Bebidas).
 • Eventos de la Palapa: Flip Night todos los lunes y jueves, 5–6 PM, para todos (todas las reglas en la pestaña Eventos), y Noches de asador de carbón.
@@ -21436,7 +21501,8 @@ function palOpen_() {
   ov.addEventListener('click', palClick_); ov.addEventListener('input', palInput_); ov.addEventListener('change', palInput_);
   ov.addEventListener('pointerdown', palDragStart_);
   if (PAL_.d && PAL_.key !== NB.token) PAL_.d = null;      // someone else signed in since the background load
-  if (PAL_.d) palPickTab_();
+  if (PAL_.d) palPickTab_(!PAL_.pin); // Dec 1, 2026: every open starts on the menu served now (or the next one coming)
+  PAL_.pin = false;
   palRender_(); tkCoverPlace_(); palSyncBtns_();
   tkBackOpen_('pal', palClose_);
   if (!PAL_.d || Date.now() - PAL_.at > 5 * 60000) palFetch_(false); // already loaded at sign-in: opens instantly, refreshes if old
@@ -21444,11 +21510,23 @@ function palOpen_() {
 /* Background load (user rule, Nov 29, 2026: anything that pulls data loads after sign-in, not on open):
  * palSoon_ from nbAfterAuth_ (p_nb_signin) + page load -> palFetch_(true) for admin/Office; also warms the photos. */
 function palSoon_(ms) { clearTimeout(PAL_.st); PAL_.st = setTimeout(function () { palFetch_(true); }, ms || 3000); }
-function palPickTab_() {
-  if (PAL_.tab || !PAL_.d) return;
-  var now = palNow_(), on = PAL_.d.menus.filter(function (m) { return palIsOpen_(m, now); })[0];
-  PAL_.tab = on ? on.id : (PAL_.d.menus[0] || {}).id || 'events';
+/* Starting tab (Dec 1, 2026, user): the menu being served right now; if none, the next one coming up today;
+ * after today's last menu, the first one served on the next day it runs (days, start date and hours respected).
+ * force = pick again even if a tab was left open last time (palOpen_ passes it unless a ticker/banner chose the tab). */
+function palPickTab_(force) {
+  if (!PAL_.d || (PAL_.tab && !force)) return;
+  var ms = PAL_.d.menus || [], now = palNow_();
+  var on = ms.filter(function (m) { return palIsOpen_(m, now); })[0], pick = on;
+  for (var k = 0; !pick && k < 8; k++) {
+    var wd = (now.wd + k) % 7, day = { ymd: k ? palAddDays_(now.ymd, k) : now.ymd, wd: wd };
+    pick = ms.filter(function (m) {
+      var f = palMin_(m.from);
+      return f !== null && palMin_(m.to) !== null && palStarted_(m, day) && palWdOn_(m, day) && (k > 0 || f > now.min);
+    }).sort(function (a, b) { return palMin_(a.from) - palMin_(b.from); })[0];
+  }
+  PAL_.tab = pick ? pick.id : (ms[0] || {}).id || 'events';
 }
+function palAddDays_(ymd, n) { var d = new Date(ymd + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 function palFetch_(bg) {
   if (!palOk_()) { if (!PAL_.open) { PAL_.d = null; PAL_.key = ''; } return; }
   if (bg && (PAL_.open || (PAL_.d && PAL_.key === NB.token && Date.now() - PAL_.at < 5 * 60000))) return;
@@ -21482,7 +21560,7 @@ function palClose_() {
   palSyncBtns_();
 }
 function palToggle_() { if (PAL_.open) palClose_(); else palOpen_(); }
-function palOpenTab_(id) { PAL_.tab = String(id || ''); PAL_.hist = null; if (PAL_.open) palRender_(); else palOpen_(); return false; } // ticker / banner: straight to a menu tab
+function palOpenTab_(id) { PAL_.tab = String(id || ''); PAL_.pin = true; PAL_.hist = null; if (PAL_.open) palRender_(); else palOpen_(); return false; } // ticker / banner: straight to a menu tab
 /* Paradise ticker item while a menu is spotlighted as NEW (Dec 1, 2026: the new Dinner, until menu.hot). Called by gnList_ (p_paradise_ticker).
  * Uses the copy loaded in the background (palSoon_) - no extra server call. */
 function palTickerItem_() {
@@ -23923,7 +24001,7 @@ var DK_BTNS = [
   { k: 'homesvc', g: 'support', g0: 'home', ic: 'house', en: 'Home Services', es: 'Servicios del hogar', d: function () { return L_('Water, power, gas, internet', 'Agua, luz, gas, internet'); }, go: function () { dkPage_('dkHs'); } },
   { k: 'tv', g: 'support', g0: 'home', ic: 'tv', en: 'TV & Internet', es: 'TV e internet', d: function () { return L_('Streaming & VPN help', 'Streaming y VPN'); }, go: function () { dkPage_('tv'); } },
   { k: 'req', g: 'admin', ic: 'help', en: 'Requests & Help', es: 'Solicitudes y ayuda', d: function () { var b = DK_.bkt, n = b ? (b.sys.n || 0) + (b.help.n || 0) : 0; return n ? [L_(n + ' open', n + ' abiertas'), true] : L_('All handled', 'Todo atendido'); }, go: function () { dkPage_('dkReq'); } },
-  { k: 'sug', g: 'admin', ic: 'bulb', en: 'Suggestions', es: 'Sugerencias', d: function () { var n = DK_.bkt ? DK_.bkt.sug.n || 0 : 0; return n ? [L_(n + ' new', n + ' nuevas'), true] : L_('Nothing new', 'Nada nuevo'); }, go: function () { dkPage_('dkSug'); } },
+  { k: 'sug', g: 'admin', ic: 'bulb', en: 'Suggestions', es: 'Sugerencias', d: function () { var n = DK_.bkt ? DK_.bkt.sug.n || 0 : 0, oh = DK_.bkt ? DK_.bkt.sug.hold || 0 : 0, hl = oh ? L_(' · ' + oh + ' on hold', ' · ' + oh + ' en espera') : ''; return n ? [L_(n + ' new', n + ' nuevas') + hl, true] : (oh ? L_(oh + ' on hold', oh + ' en espera') : L_('Nothing new', 'Nada nuevo')); }, go: function () { dkPage_('dkSug'); } },
   { k: 'access', g: 'admin', ic: 'users', en: 'Neighbor Access', es: 'Acceso de vecinos', d: function () { var d = typeof NB !== 'undefined' && NB.lastAdmin, n = d && d.pending ? d.pending.length : 0; return n ? [L_(n + ' waiting for approval', n + ' esperan aprobación'), true] : L_('Accounts & sign-ups', 'Cuentas y registros'); }, go: function () { dkPage_('access'); } },
   { k: 'usage', g: 'admin', ic: 'chart', en: 'Usage Reports', es: 'Reportes de uso', d: function () { var a = typeof USG_ !== 'undefined' && USG_.admin; return a && a.data && a.data.ok ? L_('Ready', 'Listo') : L_('Loading…', 'Cargando…'); }, go: function () { dkCall_('usgOpen_'); } },
   { k: 'google', g: 'admin', ic: 'gauge', en: 'Google Usage', es: 'Uso de Google', d: function () { return L_('This month vs. free amounts', 'Este mes contra lo gratis'); }, go: function () { dkPage_('dkGoogle'); } },
