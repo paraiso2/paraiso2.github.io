@@ -164,5 +164,28 @@ referrerpolicy="no-referrer"></iframe></div>
   });
 })();
 </script>
+<script>
+/* SIGN-IN CARRY-OVER (Dec 1, 2026): the dashboard used to run on Google's site, where this device saved its sign-in and
+   settings. Once per device, a tiny hidden Google page (?handoff=1) sends them here; anything not already saved here is
+   copied in, and the dashboard reopens signed in. */
+(function () {
+  try { if (localStorage.getItem('mpHandoff') === 'done' || localStorage.getItem('mzToken')) return; } catch (e) { return; }
+  var f = document.createElement('iframe'); f.style.display = 'none'; f.setAttribute('aria-hidden', 'true');
+  f.src = 'https://script.google.com/macros/s/AKfycby_J_LoIlEipfRHj1Gcq2OFgjLhZLZg3b-wUCPukDhOA_hLUPUNntW1WHeYYO0GMocpOw/exec?handoff=1';
+  var t = setTimeout(function () { if (f.parentNode) f.parentNode.removeChild(f); }, 30000); // no answer: try again next open
+  window.addEventListener('message', function (e) {
+    var d = e.data;
+    if (!d || d.mp !== 'handoff' || !/\.googleusercontent\.com$/.test(e.origin)) return;
+    clearTimeout(t); if (f.parentNode) f.parentNode.removeChild(f);
+    var n = 0;
+    try {
+      Object.keys(d.ls || {}).forEach(function (k) { if (localStorage.getItem(k) === null) { localStorage.setItem(k, d.ls[k]); n++; } });
+      localStorage.setItem('mpHandoff', 'done');
+    } catch (x) {}
+    if (n) { var fr = document.getElementById('mpFrame'); if (fr) fr.src = fr.src; } // reopen signed in
+  });
+  (document.body || document.documentElement).appendChild(f);
+})();
+</script>
 </body>
 </html>

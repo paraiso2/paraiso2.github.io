@@ -5,6 +5,9 @@
    Each call is posted to the dashboard's web app (doPost -> gsr.gs) and answered with {ok, r}. Same handlers as before. */
 (function () {
   var EXEC = 'https://script.google.com/macros/s/AKfycby_J_LoIlEipfRHj1Gcq2OFgjLhZLZg3b-wUCPukDhOA_hLUPUNntW1WHeYYO0GMocpOw/exec';
+  // Startup data shown from this device's last copy while Google answers (hours it may be old). Safety alerts carry their
+  // own "last checked" time, so an older copy is clearly marked; kept to 6 hours.
+  var SAVED = { getSafetyAlerts: 6, getLiveInfo: 24, getRates: 24, getLocalEvents: 24, getNewsFeedData: 24 };
   var LOG = window.__gsrLog = []; // [fn, start ms, took ms] - for timing checks
   function call(fn, args) {
     var t0 = Date.now(), row = [fn, Math.round(performance.now()), 0]; LOG.push(row);
@@ -20,8 +23,14 @@
       if (k === 'withUserObject') return function (o) { return runner(ok, bad, o); };
       if (typeof k !== 'string' || k === 'then') return undefined;
       return function () {
-        var args = Array.prototype.slice.call(arguments);
-        call(k, args).then(function (r) { if (ok) setTimeout(function () { ok(r, user); }, 0); },
+        var args = Array.prototype.slice.call(arguments), hrs = !args.length && SAVED[k], fresh = false;
+        // Instant start: show the copy saved on this device (if recent enough) right away; the fresh answer replaces it.
+        if (hrs && ok) { try { var c = JSON.parse(localStorage.getItem('gsrc_' + k) || 'null');
+          if (c && Date.now() - c.t < hrs * 3600000) setTimeout(function () { if (!fresh) ok(c.r, user); }, 0); } catch (e) {} }
+        call(k, args).then(function (r) {
+          fresh = true;
+          if (hrs) { try { var j = JSON.stringify({ t: Date.now(), r: r }); if (j.length < 1500000) localStorage.setItem('gsrc_' + k, j); } catch (e) {} }
+          if (ok) setTimeout(function () { ok(r, user); }, 0); },
           function (e) { if (bad) setTimeout(function () { bad(e, user); }, 0); });
       };
     } });
