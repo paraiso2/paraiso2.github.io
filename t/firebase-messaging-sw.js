@@ -3,11 +3,14 @@
       the saved copies are used only when there is no connection) and the "No connection" screen.
    2) Push notifications (neighbor chat). The Firebase settings come in the registration address (?c=...),
       sent by the dashboard, so nothing is hard-coded here. Without ?c= no push is set up. */
-var MP_CACHE = 'mp-test-v1';
+var MP_CACHE = 'mp-test-v2';
 var MP_KEEP = ['../offline.html', '../icon-192.png', '../manifest.webmanifest']; // TEST copy (/t/)
 
 self.addEventListener('install', function (e) {
-  e.waitUntil(caches.open(MP_CACHE).then(function (c) { return c.addAll(MP_KEEP.map(function (u) { return new Request(u, { cache: 'reload' }); })); })
+  e.waitUntil(caches.open(MP_CACHE).then(function (c) {
+      // TEST (Dec 1, 2026): save the dashboard page during the FIRST visit, so the second open is already instant
+      var page = c.add(new Request(new URL('app.html', self.location.href).href, { cache: 'reload' })).catch(function () {});
+      return Promise.all([page, c.addAll(MP_KEEP.map(function (u) { return new Request(u, { cache: 'reload' }); }))]); })
     .catch(function () {}).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
