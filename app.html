@@ -2013,6 +2013,7 @@ function nbAfterAuth_() {
   try { if (typeof evAccessLoad_ === 'function') evAccessLoad_(true); } catch (e) {}
   if (typeof palSoon_ === 'function') palSoon_(3500); // La Palapa: load in the background after sign-in (p_palapa)
   if (typeof stfSoon_ === 'function') stfSoon_(4500); // Stellar Staff! (admin): same (p_staff)
+  if (typeof ownSoon_ === 'function') ownSoon_(5000); // Owner's page (owners/admin; Office for the La Palapa editor): same (p_owners)
   if (typeof flSoon_ === 'function') flSoon_(3000); // Lists: load in the background after sign-in / sign-out (p_lists)
 }
 
@@ -10233,7 +10234,7 @@ function tipBoot_() {
   setTimeout(function () { tipInit_(0); }, 0);
   // Re-label and re-render when the dashboard language changes.
   try {
-    new MutationObserver(function () { tipSyncBtns_(); if (TIP_.open) tipRender_(); if (typeof busLang_ === 'function') busLang_(); if (typeof crLang_ === 'function') crLang_(); if (typeof funLang_ === 'function') funLang_(); if (typeof gaLang_ === 'function') gaLang_(); if (typeof skyLang_ === 'function') skyLang_(); if (typeof palLang_ === 'function') palLang_(); if (typeof stfLang_ === 'function') stfLang_(); })
+    new MutationObserver(function () { tipSyncBtns_(); if (TIP_.open) tipRender_(); if (typeof busLang_ === 'function') busLang_(); if (typeof crLang_ === 'function') crLang_(); if (typeof funLang_ === 'function') funLang_(); if (typeof gaLang_ === 'function') gaLang_(); if (typeof skyLang_ === 'function') skyLang_(); if (typeof palLang_ === 'function') palLang_(); if (typeof stfLang_ === 'function') stfLang_(); if (typeof ownLang_ === 'function') ownLang_(); })
       .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   } catch (e) {}
   // Staying just below the tickers is handled by tkCoverPlace_ (p_shared).
@@ -14094,7 +14095,7 @@ var FT_GO_ = {
   places: function () { if (ftApp_()) appOpen_('places'); else ftDk_('near') || ftFn_('lfOpen_'); },
   placeAdd: function () { ftScr_('placeAdd'); },
   fav: function () { if (ftApp_()) appOpen_('fav'); else ftDk_('nfav') || ftFn_('nfOpen_'); },
-  fun: function () { ftFn_('funOpen_'); }, staff: function () { ftFn_('stfOpen_'); }, palapa: function () { ftFn_('palOpen_'); },
+  fun: function () { ftFn_('funOpen_'); }, staff: function () { ftFn_('stfOpen_'); }, owners: function () { ftFn_('ownOpen_'); }, palapa: function () { ftFn_('palOpen_'); },
   tip: function () { ftFn_('tipOpen_'); }, bus: function () { ftFn_('busOpen_'); }, ga: function () { ftFn_('gaOpen_'); },
   cruise: function () { ftFn_('crBtn_') || ftFn_('crOpen_'); }, stone: function () { ftScr_('stone'); }, lists: function () { ftFn_('flOpen_'); },
   tv: function () { if (ftApp_()) appOpen_('tv'); else ftDk_('tv'); },
@@ -14566,6 +14567,10 @@ Oculta cualquier línea que no necesites; Mostrar todo en su sección las regres
       s: ['Meet the people who make Paraiso II shine, by section, with a picture, nickname and job.', 'Conoce a quienes hacen brillar a Paraiso II, por sección, con foto, apodo y puesto.'],
       d: ['Sections: Office, La Palapa, Security, Grounds, Maintenance and Housekeeping. Tap a picture for their full bio postcard (on a computer, hover a card for a short bio). Signed-in neighbors only; signed-out visitors are asked to sign in.',
           'Secciones: Oficina, La Palapa, Seguridad, Jardines, Mantenimiento y Limpieza. Toca una foto para ver su postal con biografía completa (en la computadora, pasa el mouse para una biografía corta). Solo vecinos con sesión; a los demás se les pide iniciar sesión.'] },
+    { i: '👑', t: ['Owner\'s Page', 'Página de propietarios'], lk: 'own', go: 'owners',
+      s: ['Owners only: the Paraiso II staff with their real photos and full names.', 'Solo propietarios: el personal de Paraiso II con sus fotos reales y nombres completos.'],
+      d: ['The same people and sections as Stellar Staff!, but with each person\'s real photo, full name and a bio (tap a picture for their card). On a computer it\'s the last button in Home Support; on a phone, the last box in Explore. Only owners and co-owners see it.',
+          'Las mismas personas y secciones que ¡Personal estelar!, pero con la foto real, el nombre completo y una biografía de cada quien (toca una foto para ver su tarjeta). En la computadora es el último botón de Apoyo del hogar; en el teléfono, el último cuadro de Explorar. Solo propietarios y copropietarios lo ven.'] },
     { i: '🌴', t: ['La Palapa', 'La Palapa'], go: 'palapa',
       s: ['The Paraiso II pool bar: menus, hours with an Open now badge, Palapa events and staff.', 'El bar de la alberca de Paraiso II: menús, horario con aviso Abierto ahora, eventos y personal.'],
       d: [`• Breakfast, Lunch, Dinner and Drinks menus, with an English/Español switch. It opens on the menu being served right now, or the next one coming up.
@@ -16631,7 +16636,8 @@ function aphTiles_() {
      { k: 'bus', ico: 'bus', label: L_('Bus Routes', 'Camiones'), color: A('bus'), js: 'busOpen_()' }],
     [{ k: 'contractors', ico: 'tools', label: L_('Contractors', 'Contratistas'), color: A('contractors'), js: "appOpen_('contractors')" },
      { k: 'contacts', ico: 'phone', label: L_('Contacts', 'Contactos'), color: A('contacts'), js: "appOpen_('contacts')" },
-     { k: 'tv', ico: 'tv', label: L_('TV & Internet', 'TV e internet'), color: A('tv'), js: "appOpen_('tv')" }]
+     { k: 'tv', ico: 'tv', label: L_('TV & Internet', 'TV e internet'), color: A('tv'), js: "appOpen_('tv')" },
+     (typeof ownOk_ === 'function' && ownOk_()) ? { k: 'owners', lk: 'own', ico: '👑', label: L_('Owner\'s Page', 'Propietarios'), color: A('owners'), js: 'ownOpen_()' } : null] // Dec 1, 2026: owners + admin only (p_owners)
   ];
   return rows;
 }
@@ -16643,6 +16649,7 @@ var APH_ART_ = {
   fav: ['#E0558E', '#93184A', "<g fill='#fff'><path d='M92 30c-4-8-17-6-17 4 0 9 17 19 17 19s17-10 17-19c0-10-13-12-17-4z' fill-opacity='.4'/><path d='M22 14c-2-4-9-3-9 2 0 5 9 10 9 10s9-5 9-10c0-5-7-6-9-2z' fill-opacity='.3'/><path d='M104 64c-2-4-8-3-8 2 0 4 8 9 8 9s8-5 8-9c0-5-6-6-8-2z' fill-opacity='.3'/></g>"],
   fun: ['#F0773A', '#A3300B', "<g fill='none' stroke='#fff' stroke-opacity='.5' stroke-width='2.5'><circle cx='90' cy='36' r='24'/><path d='M90 12v48M66 36h48M73 19l34 34M107 19L73 53M90 60l-12 26M90 60l12 26'/></g><g fill='#FFD34D' fill-opacity='.85'><circle cx='90' cy='12' r='4'/><circle cx='66' cy='36' r='4'/><circle cx='114' cy='36' r='4'/><circle cx='73' cy='19' r='4'/><circle cx='107' cy='19' r='4'/></g>"],
   palapa: ['#F6A04D', '#0F766E', "<circle cx='30' cy='30' r='14' fill='#FFE08A' fill-opacity='.85'/><path d='M58 40l30-22 30 22z' fill='#C98A3C'/><path d='M60 40l28-20 28 20' fill='none' stroke='#8A5A22' stroke-width='2'/><path d='M66 40v34M110 40v34' stroke='#8A5A22' stroke-width='4'/><path d='M0 74q30-6 60 0t60 0v16H0z' fill='#0B4F4A' fill-opacity='.6'/>"],
+  owners: ['#3B82F6', '#1E3A8A', "<path d='M70 62l-4-30 14 11 12-20 12 20 14-11-4 30z' fill='#FFD34D' fill-opacity='.9'/><rect x='70' y='64' width='44' height='7' rx='2' fill='#FFD34D' fill-opacity='.9'/><g fill='#fff' fill-opacity='.85'><circle cx='80' cy='43' r='2.5'/><circle cx='92' cy='25' r='2.5'/><circle cx='104' cy='43' r='2.5'/></g><g fill='#fff' fill-opacity='.35'><circle cx='22' cy='24' r='9'/><path d='M8 52a14 14 0 0128 0z'/><circle cx='44' cy='30' r='7'/><path d='M33 54a11 11 0 0122 0z'/></g>"],
   staff: ['#9061F0', '#4C1D95', "<g fill='#FFD34D'><path d='M92 12l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z' fill-opacity='.9'/><path d='M24 18l2.5 5.5 6 .5-4.5 4 1.5 6-5.5-3-5.5 3 1.5-6-4.5-4 6-.5z' fill-opacity='.6'/><path d='M108 56l2 4.5 5 .5-3.5 3 1 5-4.5-2.5-4.5 2.5 1-5-3.5-3 5-.5z' fill-opacity='.7'/></g><circle cx='66' cy='22' r='2' fill='#fff'/><circle cx='50' cy='58' r='1.6' fill='#fff'/>"],
   sky: ['#25427E', '#0B1633', "<g fill='#fff'><circle cx='14' cy='14' r='1.3'/><circle cx='40' cy='26' r='1'/><circle cx='60' cy='10' r='1.5'/><circle cx='28' cy='50' r='1'/><circle cx='70' cy='40' r='1.2'/><circle cx='52' cy='66' r='1'/></g><circle cx='94' cy='28' r='16' fill='#FFE7A8'/><circle cx='101' cy='22' r='14' fill='#1B2F5E'/>"],
   tip: ['#43B26B', '#1D6B3A', "<g fill='#FFD34D' stroke='#B8860B' stroke-width='1.5'><ellipse cx='92' cy='70' rx='18' ry='6'/><ellipse cx='92' cy='62' rx='18' ry='6'/><ellipse cx='92' cy='54' rx='18' ry='6'/><ellipse cx='92' cy='46' rx='18' ry='6'/></g><circle cx='30' cy='22' r='10' fill='#FFD34D' fill-opacity='.55'/><path d='M27 22h6M30 17v10' stroke='#1D6B3A' stroke-width='2'/>"],
@@ -21474,6 +21481,7 @@ function palStaffHtml_() {
   if (!PAL_.edit) {
     if (!d.staff.length) return h + '<div class="pal-note big">' + L('Coming soon', 'Próximamente') + '</div>';
     return h + '<div class="pal-sub">' + L('Tap a picture to meet them!', '¡Toca una foto para conocerlos!') + '</div><div class="pal-staff">' + d.staff.map(palStaffCard_).join('') + '</div><div class="pal-bar" style="justify-content:center">' +
+      (PAL_.can && typeof ownEdOpen_ === 'function' ? '<button type="button" class="pal-b solid" data-a="ownEd">👑 ' + L('Owner\'s page: real photos, names & bios', 'Página de propietarios: fotos reales, nombres y biografías') + '</button>' : '') +
       (typeof tipOpen_ === 'function' ? '<button type="button" class="pal-b" data-a="tips">' + L('How much to tip? See the Tipping Guide', '¿Cuánto dar de propina? Ve la Guía de propinas') + '</button>' : '') + '</div>';
   }
   d.staff.forEach(function (p, i) {
@@ -21742,6 +21750,7 @@ function palClick_(e) {
     case 'save': palSave_(); return;
     case 'hist': palHist_(); return;
     case 'hday': PAL_.hist.open[v] = !PAL_.hist.open[v]; break;
+    case 'ownEd': if (typeof ownEdOpen_ === 'function') ownEdOpen_(); return; // Dec 1, 2026: Office + admin edit the Owner's page here (p_owners)
     case 'tips': palClose_(); if (typeof tipOpen_ === 'function') tipOpen_(); return;
     case 'it': PAL_.it = PAL_.it === v ? '' : v; break;
     case 'hrs': PAL_.hrs = !PAL_.hrs; break;
@@ -22750,6 +22759,287 @@ function stfBoot_() {
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', stfBoot_); else stfBoot_();
 window.addEventListener('load', stfBoot_);
+</script>
+
+<style>
+/* ============ Owner's page (Dec 1, 2026) - Stellar Staff with real photos, full names, bios; owners + admin only ============ */
+#ownOv,#ownEdOv{padding:0;background:var(--bg-color)}
+#ownOv .pal-sd,#ownEdOv .pal-sd{position:fixed;top:0;bottom:0;width:max(0px,calc(50vw - 490px));background-size:cover;pointer-events:none;z-index:0}
+#ownOv .pal-sd.l,#ownEdOv .pal-sd.l{left:0;background-position:left top;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent);mask-image:linear-gradient(90deg,#000 55%,transparent)}
+#ownOv .pal-sd.r,#ownEdOv .pal-sd.r{right:0;background-position:right top;-webkit-mask-image:linear-gradient(270deg,#000 55%,transparent);mask-image:linear-gradient(270deg,#000 55%,transparent)}
+@media(max-width:1020px){#ownOv .pal-sd,#ownEdOv .pal-sd{width:22px;opacity:.95}}
+@media(max-width:600px){#ownOv .pal-sd,#ownEdOv .pal-sd{width:8px}#ownOv .pal-staff{grid-template-columns:repeat(2,minmax(0,1fr))}.own-hero h2{font-size:1.75rem}}
+.own-hero{position:relative;border-radius:16px;overflow:hidden;margin:8px 0 12px;padding:20px 16px 16px;text-align:center;color:#fff;
+  background:radial-gradient(circle at 12% 20%,rgba(253,224,71,.35),transparent 40%),radial-gradient(circle at 88% 80%,rgba(253,224,71,.3),transparent 45%),linear-gradient(160deg,#1e3a8a,#1d4ed8 55%,#0e7490)}
+.own-hero .cr{font-size:2rem;line-height:1}
+.own-hero h2{margin:2px 0 0;font-family:'Pacifico',cursive;font-weight:400;font-size:2.2rem;line-height:1.25;color:#fde047;text-shadow:0 3px 0 #1e3a8a,0 6px 14px rgba(0,0,0,.35)}
+.own-hero .sb{font-weight:800;font-size:1.02rem;margin-top:4px;color:#fff}
+.own-hero .ak{vertical-align:middle;margin-left:4px}
+.own-tip{text-align:center;font-weight:800;font-size:.92rem;color:#1e40af;margin:0 0 6px}
+[data-theme="dark"] .own-tip{color:#bfdbfe}
+.own-bar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
+/* editor (La Palapa for Office + admin; Owner's page for admin) */
+.own-row{display:flex;align-items:center;gap:10px;background:var(--card-bg);border:1px solid var(--border-color);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+.own-row .ph{width:56px;height:56px;border-radius:50%;flex:0 0 auto;background:#0369a1 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:1.6rem}
+.own-row .ph.stand{opacity:.55;outline:2px dashed #93c5fd;outline-offset:2px}
+.own-row .tx{flex:1;min-width:0;font-weight:800;font-size:1rem;color:#1e3a8a;overflow-wrap:anywhere}
+[data-theme="dark"] .own-row .tx{color:#e0f2fe}
+.own-row .tx small{display:block;font-weight:700;font-size:.88rem;color:#1d4ed8}
+[data-theme="dark"] .own-row .tx small{color:#bfdbfe}
+.own-row .tx em{display:block;font-style:normal;font-weight:700;font-size:.82rem;color:#b45309}
+[data-theme="dark"] .own-row .tx em{color:#fcd34d}
+.own-form{background:var(--card-bg);border:2px solid #2563eb;border-radius:12px;padding:10px;margin:-4px 0 10px}
+.own-form .top{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.own-form .big{width:110px;height:110px;border-radius:50%;background:#0369a1 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:2.4rem;margin:0 auto 6px}
+#ownEdOv .own-form .pal-pbtns{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;justify-content:center}#ownEdOv .own-form .pal-pbtns .pal-b{width:auto;flex:0 1 auto;margin:0}
+@media(max-width:600px){.own-form .top>div:first-child{flex:1 1 100%}}
+.own-note{font-weight:700;font-size:.9rem;color:#1e3a8a;background:#dbeafe;border-radius:10px;padding:8px 10px;margin:0 0 10px}
+[data-theme="dark"] .own-note{color:#e0f2fe;background:#1e3a8a}
+</style>
+<script>
+/* ============ Owner's page / Página de propietarios (Dec 1, 2026) ============
+ * Full-screen page #ownOv (tip-ov tk-cover + Back to Dashboard bar, palm sides like Stellar Staff!). Server: owner_staff.gs (ownGet / ownSave).
+ * WHO SEES IT: owners + co-owners and admin (ownOk_) - not guests, not Office, not signed-out (button + tile hidden for them).
+ *   Computer: last button of the Home Support postcard (DK_BTNS 'owners', p_desk). Phone: last Explore tile (aphTiles_, p_app_home). Blue owner lock (akHtml_('own')).
+ * WHAT: the same people + sections + order as Stellar Staff! (staff.gs + La Palapa staff), each with their real photo, full name and bio
+ *   (OWN_.real[id]; falls back to the Stellar Staff name/picture). Tap a picture = palBioShow_ postcard (p_palapa_staff).
+ * EDITING (user, Dec 1): admin + Office. Office edits ONLY from the La Palapa page (Staff tab button -> ownEdOpen_); admin also from here.
+ *   The editor #ownEdOv lists everyone; ✏️ opens one person: full name, photo (Take / Photo via palPhoto), bio EN/ES (+ Fill via palTr), Save = ownSave.
+ * Background load (user rule): ownSoon_ from page load + nbAfterAuth_ (p_nb_signin). Language: p_tipping watcher -> ownLang_. */
+var OWN_ = { open: false, ed: false, d: null, pal: [], real: {}, can: false, at: 0, key: '', loading: false, err: '', msg: '', eid: '', w: null, busy: false, vis: null };
+function ownTok_() { return (typeof NB !== 'undefined' && NB.token) || ''; }
+function ownOk_() { // owners, co-owners, admin (and admin Standard view) - never guests or Office
+  if (typeof NB === 'undefined' || !NB.token || NB.preview) return false;
+  return NB.role === 'admin' || !!NB.std || (NB.kind !== 'guest' && NB.unit !== 'OFFICE');
+}
+function ownEdOk_() { return typeof NB !== 'undefined' && !!NB.token && !NB.preview && (NB.role === 'admin' || NB.unit === 'OFFICE'); }
+function ownList_(sec) { // same order logic as Stellar Staff! (stfList_)
+  var D = OWN_.d, src = sec.pal ? OWN_.pal : D.people.filter(function (p) { return p.sec === sec.id; }), ord = (D.order && D.order[sec.id]) || [];
+  return src.map(function (p, n) { return { p: p, n: n, o: ord.indexOf(p.id) }; }).sort(function (a, b) { return (a.o < 0 ? 1e4 + a.n : a.o) - (b.o < 0 ? 1e4 + b.n : b.o); }).map(function (x) { return x.p; });
+}
+function ownFind_(id) {
+  var D = OWN_.d, i; if (!D) return null;
+  for (i = 0; i < D.people.length; i++) if (D.people[i].id === id) return D.people[i];
+  for (i = 0; i < OWN_.pal.length; i++) if (OWN_.pal[i].id === id) return OWN_.pal[i];
+  return null;
+}
+function ownSecOf_(p) { if (OWN_.pal.indexOf(p) >= 0) return { en: 'La Palapa', es: 'La Palapa', pal: true }; var s = (OWN_.d.sections || []).filter(function (x) { return x.id === p.sec; })[0]; return s || null; }
+// The person as owners see them: full name, real photo, owner bio (Stellar Staff name/picture until those are added).
+function ownP_(p) { var r = OWN_.real[p.id] || {}, o = {}; for (var k in p) o[k] = p[k]; o.name = r.full || p.name; o.photo = r.photo || p.photo; o.bioEn = r.bioEn || ''; o.bioEs = r.bioEs || ''; return o; }
+function ownCount_() { var d = OWN_.d; return d ? d.people.length + (d.sections.some(function (s) { return s.pal; }) ? OWN_.pal.length : 0) : 0; }
+function ownSides_(ov) {
+  ov.innerHTML = '<div class="pal-sd l"></div><div class="pal-sd r"></div><div class="pal-col"></div>';
+  var sd = (typeof PAL_IMG_ !== 'undefined' ? PAL_IMG_ : 'https://paraiso2.github.io/palapa/') + (typeof PAL_ !== 'undefined' && PAL_.d && typeof palSunset_ === 'function' && palSunset_() ? 'sunset' : 'day');
+  ov.querySelector('.pal-sd.l').style.backgroundImage = 'url(' + sd + '-left.jpg?v=617)';
+  ov.querySelector('.pal-sd.r').style.backgroundImage = 'url(' + sd + '-right.jpg?v=617)';
+}
+function ownPicCss_(u) { return u ? ' style="background-image:url(\'' + u + '\')"' : ''; }
+
+/* ---------- the Owner's page ---------- */
+function ownHtml_() {
+  var E = escapeHtml_, L = L_, D = OWN_.d;
+  var h = tkBackHtml_('ownClose_()', 'ownBack') + '<div class="own-hero"><div class="cr">👑</div><h2>' + L('Owner\'s Page', 'Página de propietarios') +
+    '</h2><div class="sb">' + L('Our Paraiso II team, by name', 'Nuestro equipo de Paraiso II, por nombre') + (typeof akHtml_ === 'function' ? ' ' + akHtml_('own') : '') + '</div></div>';
+  if (!ownOk_()) return h + '<div class="pal-note big">' + L('This page is for Paraiso II owners.', 'Esta página es para propietarios de Paraiso II.') + '</div>';
+  if (!D) return h + '<div class="pal-note big">' + (OWN_.err ? E(OWN_.err) : L('Loading…', 'Cargando…')) + '</div>';
+  if (OWN_.msg) h += '<div class="pal-note" style="border-color:' + (OWN_.msgErr ? '#dc2626' : '#16a34a') + '">' + E(OWN_.msg) + '</div>';
+  h += '<p class="own-tip">' + L('Tap a picture to meet them!', '¡Toca una foto para conocerlos!') + '</p>';
+  if (OWN_.can && typeof cfgIsAdmin_ === 'function' && cfgIsAdmin_()) h += '<div class="own-bar"><button type="button" class="pal-b solid" data-a="ed">✏️ ' + L('Edit photos, names & bios', 'Editar fotos, nombres y biografías') + '</button></div>';
+  D.sections.forEach(function (s) {
+    var list = ownList_(s);
+    h += '<section class="stf-sec"><div class="stf-sh" style="--sc:' + (STF_SC_[s.id] || '#7c3aed') + '"><span>' + (STF_IC_[s.id] || '⭐') + '</span><span>' + E(stfNm_(s)) + '</span><span class="n">' + list.length + '</span></div>' +
+      '<div class="pal-staff' + (s.pal ? ' pal' : '') + '">' + (list.length ? list.map(function (p) { return palStaffCard_(ownP_(p)); }).join('') : '<div class="stf-empty">' + L('Coming soon', 'Próximamente') + '</div>') + '</div></section>';
+  });
+  return h;
+}
+function ownRender_() {
+  var ov = document.getElementById('ownOv'); if (!ov) return;
+  var y = ov.scrollTop; if (!ov.querySelector('.pal-col')) ownSides_(ov);
+  ov.querySelector('.pal-col').innerHTML = ownHtml_(); ov.scrollTop = y;
+}
+function ownFlash_(t, err) {
+  OWN_.msg = t; OWN_.msgErr = !!err; ownRender_(); ownEdRender_();
+  clearTimeout(OWN_.mt); OWN_.mt = setTimeout(function () { OWN_.msg = ''; ownRender_(); ownEdRender_(); }, 6000);
+}
+function ownOpen_() {
+  if (OWN_.open || !ownOk_()) return;
+  OWN_.open = true;
+  if (typeof dkFonts_ === 'function') dkFonts_();
+  if (window.matchMedia && window.matchMedia('(max-width: 600px)').matches) window.scrollTo(0, 0);
+  var ov = document.createElement('div'); ov.id = 'ownOv'; ov.className = 'tip-ov tk-cover'; ov.setAttribute('data-nt', '1');
+  document.body.appendChild(ov); document.body.classList.add('tip-lock');
+  ov.addEventListener('click', ownClick_);
+  if (OWN_.d && OWN_.key !== ownTok_()) OWN_.d = null;
+  ownRender_(); if (typeof tkCoverPlace_ === 'function') tkCoverPlace_();
+  tkBackOpen_('own', ownClose_);
+  if (!OWN_.d || Date.now() - OWN_.at > 5 * 60000) ownFetch_(false);
+}
+function ownUnlock_() {
+  if ((typeof TIP_ !== 'undefined' && TIP_.open) || (typeof BUS_ !== 'undefined' && BUS_.open) || (typeof PAL_ !== 'undefined' && PAL_.open) || (typeof STF_ !== 'undefined' && STF_.open) || OWN_.open || OWN_.ed) return;
+  document.body.classList.remove('tip-lock');
+}
+function ownClose_() {
+  if (!OWN_.open) return;
+  if (OWN_.ed) ownEdClose_();
+  OWN_.open = false; OWN_.msg = ''; tkBackDone_('own');
+  if (typeof palBioClose_ === 'function') palBioClose_();
+  var ov = document.getElementById('ownOv'); if (ov) ov.remove();
+  ownUnlock_();
+}
+function ownClick_(e) {
+  var b = e.target.closest && e.target.closest('[data-a]'); if (!b) return;
+  var a = b.getAttribute('data-a'), v = b.getAttribute('data-v');
+  if (a === 'bio') { var p = ownFind_(v); if (p) { var s = ownSecOf_(p); palBioShow_(ownP_(p), '— ' + (s ? stfNm_(s) + ' · ' : '') + 'Paraiso II'); } }
+  else if (a === 'ed') ownEdOpen_();
+}
+
+/* ---------- load (background at sign-in + page load) ---------- */
+function ownSoon_(ms) { ownAuthSync_(); clearTimeout(OWN_.st); OWN_.st = setTimeout(function () { ownFetch_(true); }, ms || 3000); }
+// Sign-in changes: redraw the computer buttons / phone tiles when the Owner's page appears or disappears.
+function ownAuthSync_() {
+  var vis = ownOk_();
+  if (OWN_.key && OWN_.key !== ownTok_()) { OWN_.d = null; OWN_.real = {}; OWN_.key = ''; }
+  if (vis === OWN_.vis) return;
+  OWN_.vis = vis;
+  try { if (typeof dkRender_ === 'function') dkRender_(); } catch (e) {}
+  try { if (typeof appHomeSoon_ === 'function') appHomeSoon_(); } catch (e) {}
+}
+function ownFetch_(bg) {
+  if (!ownOk_() && !ownEdOk_()) { OWN_.d = null; OWN_.real = {}; OWN_.key = ''; if (OWN_.open) ownRender_(); return; }
+  if (bg && OWN_.d && OWN_.key === ownTok_() && Date.now() - OWN_.at < 5 * 60000) return;
+  if (OWN_.loading) return;
+  OWN_.loading = true;
+  var key = ownTok_(), fail = function () { OWN_.loading = false; if (!bg && !OWN_.d) { OWN_.err = L_('Could not load. Please try again.', 'No se pudo cargar. Intenta de nuevo.'); ownRender_(); ownEdRender_(); } };
+  google.script.run.withSuccessHandler(function (r) { // quiet call
+    OWN_.loading = false;
+    if (!r || !r.ok) { fail(); return; }
+    if (key !== ownTok_()) return;
+    OWN_.d = r.data; OWN_.pal = r.pal || []; OWN_.real = r.real || {}; OWN_.can = !!r.edit; OWN_.err = ''; OWN_.at = Date.now(); OWN_.key = key;
+    ownRender_(); if (!OWN_.eid) ownEdRender_();
+    if (typeof dkDescSoon_ === 'function') dkDescSoon_();
+  }).withFailureHandler(fail).ownGet(key, NB.dev);
+}
+function ownLang_() { ownRender_(); ownEdRender_(); } // from the Tipping Guide's language watcher (p_tipping)
+
+/* ---------- editor: real photos, full names, bios (Office on La Palapa; admin) ---------- */
+function ownEdOpen_() {
+  if (OWN_.ed || !ownEdOk_()) return;
+  OWN_.ed = true; OWN_.eid = ''; OWN_.w = null;
+  var ov = document.createElement('div'); ov.id = 'ownEdOv'; ov.className = 'tip-ov tk-cover'; ov.setAttribute('data-nt', '1');
+  document.body.appendChild(ov); document.body.classList.add('tip-lock');
+  ov.addEventListener('click', ownEdClick_); ov.addEventListener('input', ownEdInput_);
+  ownSides_(ov); ownEdRender_();
+  if (typeof tkCoverPlace_ === 'function') tkCoverPlace_();
+  tkBackOpen_('ownEd', ownEdClose_);
+  if (!OWN_.d || OWN_.key !== ownTok_() || Date.now() - OWN_.at > 60000) { OWN_.at = 0; ownFetch_(false); }
+}
+function ownEdDirty_() { if (!OWN_.eid || !OWN_.w) return false; var r = OWN_.real[OWN_.eid] || {}; return ['full', 'photo', 'bioEn', 'bioEs'].some(function (k) { return (OWN_.w[k] || '') !== (r[k] || ''); }); }
+function ownEdClose_() {
+  if (!OWN_.ed) return;
+  if (ownEdDirty_() && !confirm(L_('Leave without saving your changes?', '¿Salir sin guardar tus cambios?'))) return;
+  OWN_.ed = false; OWN_.eid = ''; OWN_.w = null; tkBackDone_('ownEd');
+  var ov = document.getElementById('ownEdOv'); if (ov) ov.remove();
+  ownRender_(); ownUnlock_();
+}
+function ownEdHtml_() {
+  var E = escapeHtml_, L = L_, D = OWN_.d;
+  var h = tkBackHtml_('ownEdClose_()', 'ownEdBack').split(escapeHtml_(L('Back to Dashboard', 'Volver al panel'))).join(L('Back', 'Volver')) + '<div class="own-hero"><div class="cr">👑</div><h2>' + L('Owner\'s Page', 'Página de propietarios') + '</h2><div class="sb">' +
+    L('Real photos, full names & bios', 'Fotos reales, nombres completos y biografías') + '</div></div>' +
+    '<p class="own-note">🔒 ' + L('Owners see these on their Owner\'s page. Here, only the Office and admins can see them. Please ask each person before posting their photo.',
+      'Los propietarios ven esto en su Página de propietarios. Aquí solo la Oficina y los administradores lo ven. Por favor pide permiso a cada persona antes de subir su foto.') + '</p>';
+  if (!D) return h + '<div class="pal-note big">' + (OWN_.err ? E(OWN_.err) : L('Loading…', 'Cargando…')) + '</div>';
+  if (OWN_.msg) h += '<div class="pal-note" style="border-color:' + (OWN_.msgErr ? '#dc2626' : '#16a34a') + '">' + E(OWN_.msg) + '</div>';
+  D.sections.forEach(function (s) {
+    var list = ownList_(s); if (!list.length) return;
+    h += '<section class="stf-sec"><div class="stf-sh" style="--sc:' + (STF_SC_[s.id] || '#7c3aed') + '"><span>' + (STF_IC_[s.id] || '⭐') + '</span><span>' + E(stfNm_(s)) + '</span><span class="n">' + list.length + '</span></div>';
+    list.forEach(function (p) { h += ownEdRowHtml_(p); });
+    h += '</section>';
+  });
+  return h;
+}
+function ownEdRowHtml_(p) {
+  var E = escapeHtml_, L = L_, r = OWN_.real[p.id] || {}, real = !!r.photo, u = palStaffPic_(real ? { photo: r.photo } : p, 160);
+  var h = '<div class="own-row"><span class="ph' + (real ? '' : ' stand') + '"' + ownPicCss_(u) + '>' + (u ? '' : '🌴') + '</span><div class="tx">' + E(r.full || p.name) +
+    '<small>' + E(palRoleTxt_(p)) + '</small>' + (!real || !r.full ? '<em>' + (!real && !r.full ? L('No real photo or full name yet', 'Aún sin foto real ni nombre completo') : !real ? L('No real photo yet', 'Aún sin foto real') : L('No full name yet', 'Aún sin nombre completo')) + '</em>' : '') +
+    '</div>' + (OWN_.eid === p.id ? '' : '<button type="button" class="pal-b" data-a="edit" data-v="' + E(p.id) + '"' + (OWN_.eid ? ' disabled' : '') + '>✏️ ' + L('Edit', 'Editar') + '</button>') + '</div>';
+  if (OWN_.eid !== p.id || !OWN_.w) return h;
+  var w = OWN_.w, wu = w.photo ? palDrive_(w.photo, 300) : '';
+  return h + '<div class="own-form"><div class="top"><div><div class="big"' + ownPicCss_(wu) + '>' + (wu ? '' : '📷') + '</div><div class="pal-pbtns">' +
+    '<button type="button" class="pal-b" data-a="photo" data-cam="1">📷 ' + L('Take', 'Tomar') + '</button><button type="button" class="pal-b" data-a="photo">🖼️ ' + L('Photo', 'Foto') + '</button>' +
+    (w.photo ? '<button type="button" class="pal-b" data-a="noPhoto">' + L('Remove photo', 'Quitar foto') + '</button>' : '') + '</div></div>' +
+    '<div class="pal-form" style="flex:1;min-width:220px;margin-top:0"><label>' + L('Full name', 'Nombre completo') + '<input class="pal-in" data-k="full" maxlength="80" value="' + E(w.full) + '" placeholder="' + E(p.name) + '"></label>' +
+    '<label>' + L('Bio (English)', 'Biografía (inglés)') + '<textarea class="pal-in" rows="4" maxlength="600" data-k="bioEn">' + E(w.bioEn) + '</textarea>' +
+      '<button type="button" class="pal-b" style="margin-top:4px" data-a="tr" data-to="en">' + L('Fill from Spanish', 'Llenar desde español') + '</button></label>' +
+    '<label>' + L('Bio (Spanish)', 'Biografía (español)') + '<textarea class="pal-in" rows="4" maxlength="600" data-k="bioEs">' + E(w.bioEs) + '</textarea>' +
+      '<button type="button" class="pal-b" style="margin-top:4px" data-a="tr" data-to="es">' + L('Fill from English', 'Llenar desde inglés') + '</button></label></div></div>' +
+    '<div class="pal-bar"><button type="button" class="pal-b solid" data-a="save"' + (OWN_.busy ? ' disabled' : '') + '>' + L('Save', 'Guardar') + '</button>' +
+    '<button type="button" class="pal-b" data-a="cancel">' + L('Cancel', 'Cancelar') + '</button></div></div>';
+}
+function ownEdRender_() {
+  var ov = document.getElementById('ownEdOv'); if (!ov) return;
+  var col = ov.querySelector('.pal-col'), y = ov.scrollTop; if (!col) return;
+  col.innerHTML = ownEdHtml_(); ov.scrollTop = y;
+}
+function ownEdInput_(e) { var k = e.target && e.target.getAttribute && e.target.getAttribute('data-k'); if (k && OWN_.w) OWN_.w[k] = e.target.value; }
+function ownEdClick_(e) {
+  var b = e.target.closest && e.target.closest('[data-a]'); if (!b) return;
+  var a = b.getAttribute('data-a'), v = b.getAttribute('data-v'), L = L_;
+  switch (a) {
+    case 'edit': if (OWN_.eid) return; var r = OWN_.real[v] || {}; OWN_.eid = v; OWN_.w = { full: r.full || '', photo: r.photo || '', bioEn: r.bioEn || '', bioEs: r.bioEs || '' }; break;
+    case 'cancel': if (ownEdDirty_() && !confirm(L('Drop your changes?', '¿Descartar tus cambios?'))) return; OWN_.eid = ''; OWN_.w = null; break;
+    case 'noPhoto': if (OWN_.w) OWN_.w.photo = ''; break;
+    case 'photo': ownEdPhoto_(b.getAttribute('data-cam') === '1'); return;
+    case 'tr': ownEdTr_(b.getAttribute('data-to')); return;
+    case 'save': ownEdSave_(); return;
+    default: return;
+  }
+  ownEdRender_();
+}
+function ownEdPhoto_(cam) {
+  var id = OWN_.eid, fail = function () { ownFlash_(L_('Photo upload failed. Please try again.', 'No se pudo subir la foto. Intenta de nuevo.'), true); };
+  palFile_(cam, function (f) {
+    ownFlash_(L_('Uploading photo…', 'Subiendo foto…'));
+    flyerShrink_(f, function (b64) {
+      nbRun_('palPhoto', [NB.token, NB.dev, b64, 'owner'], function (r) {
+        if (!r || !r.ok || OWN_.eid !== id || !OWN_.w) { fail(); return; }
+        OWN_.w.photo = r.id; ownFlash_(L_('Photo added — remember to Save.', 'Foto agregada — recuerda Guardar.'));
+      }, fail);
+    }, function () { ownFlash_(L_('That photo could not be read.', 'No se pudo leer esa foto.'), true); }, 900);
+  });
+}
+function ownEdTr_(to) {
+  var w = OWN_.w, id = OWN_.eid; if (!w) return;
+  var src = to === 'es' ? w.bioEn : w.bioEs;
+  if (!src) { ownFlash_(L_('Write the bio in the other language first.', 'Primero escribe la biografía en el otro idioma.'), true); return; }
+  ownFlash_(L_('Translating…', 'Traduciendo…'));
+  nbRun_('palTr', [NB.token, NB.dev, src, to], function (r) {
+    if (!r || !r.ok || OWN_.eid !== id || !OWN_.w) { ownFlash_(L_('Could not translate right now.', 'No se pudo traducir ahora.'), true); return; }
+    OWN_.w[to === 'es' ? 'bioEs' : 'bioEn'] = r.text; ownFlash_(L_('Filled in — remember to Save.', 'Listo — recuerda Guardar.'));
+  }, function () { ownFlash_(L_('Could not translate right now.', 'No se pudo traducir ahora.'), true); });
+}
+function ownEdSave_() {
+  if (!OWN_.w || OWN_.busy) return;
+  if (!ownEdDirty_()) { OWN_.eid = ''; OWN_.w = null; ownEdRender_(); return; }
+  OWN_.busy = true; ownEdRender_();
+  var fail = function () { OWN_.busy = false; ownFlash_(L_('Could not save. Please try again.', 'No se pudo guardar. Intenta de nuevo.'), true); };
+  nbRun_('ownSave', [NB.token, NB.dev, OWN_.eid, OWN_.w], function (r) {
+    OWN_.busy = false;
+    if (!r || !r.ok) { fail(); return; }
+    OWN_.real = r.real || OWN_.real; OWN_.eid = ''; OWN_.w = null;
+    ownFlash_(L_('Saved.', 'Guardado.')); ownRender_();
+  }, fail);
+}
+
+function ownBoot_() {
+  if (window.__ownBooted) return; window.__ownBooted = true;
+  ownSoon_(8000); // already signed in from an earlier visit: load in the background
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || document.getElementById('palBioOv')) return;
+    if (OWN_.ed) ownEdClose_(); else if (OWN_.open) ownClose_();
+  }, true);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ownBoot_); else ownBoot_();
+window.addEventListener('load', ownBoot_);
 </script>
 
 <style>
@@ -24069,6 +24359,7 @@ var DK_IC = {
   help: 'M12 21a9 9 0 100-18 9 9 0 000 18zM9.1 9a3 3 0 015.8 1c0 2-3 2.5-3 4M12 17h.01',
   bulb: 'M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z',
   users: 'M16 19v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M9.5 10a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM21 19v-1a4 4 0 00-3-3.9M16 3.1a3.5 3.5 0 010 6.8',
+  crown: 'M3 19h18M4 16L3 7l5 4 4-7 4 7 5-4-1 9z',
   staff: 'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 20v-1a5 5 0 015-5h4a5 5 0 015 5v1M19 3l.9 2.1L22 6l-2.1.9L19 9l-.9-2.1L16 6l2.1-.9z',
   buoy: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6',
   chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2', gauge: 'M4 15a8 8 0 1116 0M12 15l4-5', id: 'M3 5h18v14H3zM8 11a2 2 0 100-4 2 2 0 000 4zM5 16c.5-2 5.5-2 6 0M14 9h4M14 13h4'
@@ -24109,6 +24400,7 @@ var DK_BTNS = [
   { k: 'emerg', g: 'support', g0: 'home', ic: 'plus', en: 'Emergency & Essential Contacts', es: 'Emergencias y contactos', d: function () { return L_('911, Red Cross, consulates', '911, Cruz Roja, consulados'); }, go: function () { dkPage_('dkEm'); } },
   { k: 'homesvc', g: 'support', g0: 'home', ic: 'house', en: 'Home Services', es: 'Servicios del hogar', d: function () { return L_('Water, power, gas, internet', 'Agua, luz, gas, internet'); }, go: function () { dkPage_('dkHs'); } },
   { k: 'tv', g: 'support', g0: 'home', ic: 'tv', en: 'TV & Internet', es: 'TV e internet', d: function () { return L_('Streaming & VPN help', 'Streaming y VPN'); }, go: function () { dkPage_('tv'); } },
+  { k: 'owners', lk: 'own', g: 'support', ic: 'crown', en: 'Owner\'s Page', es: 'Página de propietarios', ok: function () { return typeof ownOk_ === 'function' && ownOk_(); }, d: function () { return L_('Staff by full name, with photos', 'Personal con nombre completo y fotos'); }, go: function () { dkCall_('ownOpen_'); } }, // Dec 1, 2026: owners + admin only (p_owners)
   { k: 'req', g: 'admin', ic: 'help', en: 'Requests & Help', es: 'Solicitudes y ayuda', d: function () { var b = DK_.bkt, n = b ? (b.sys.n || 0) + (b.help.n || 0) : 0; return n ? [L_(n + ' open', n + ' abiertas'), true] : L_('All handled', 'Todo atendido'); }, go: function () { dkPage_('dkReq'); } },
   { k: 'sug', g: 'admin', ic: 'bulb', en: 'Suggestions', es: 'Sugerencias', d: function () { var n = DK_.bkt ? DK_.bkt.sug.n || 0 : 0, oh = DK_.bkt ? DK_.bkt.sug.hold || 0 : 0, hl = oh ? L_(' · ' + oh + ' on hold', ' · ' + oh + ' en espera') : ''; return n ? [L_(n + ' new', n + ' nuevas') + hl, true] : (oh ? L_(oh + ' on hold', oh + ' en espera') : L_('Nothing new', 'Nada nuevo')); }, go: function () { dkPage_('dkSug'); } },
   { k: 'access', g: 'admin', ic: 'users', en: 'Neighbor Access', es: 'Acceso de vecinos', d: function () { var d = typeof NB !== 'undefined' && NB.lastAdmin, n = d && d.pending ? d.pending.length : 0; return n ? [L_(n + ' waiting for approval', n + ' esperan aprobación'), true] : L_('Accounts & sign-ups', 'Cuentas y registros'); }, go: function () { dkPage_('access'); } },
