@@ -14865,7 +14865,11 @@ var USG_NAMES = {
 };
 function usgName_(k) { var n = USG_NAMES[k]; return n ? L_(n[0], n[1]) : k; }
 
-function usgOff_() { return typeof NB === 'undefined' || NB.test || NB.preview; }
+function usgOff_() { // never counted: Test mode, previews, the GitHub test copy (/t/) and automated browsers (speed / safety checks) - Dec 1, 2026
+  if (typeof NB === 'undefined' || NB.test || NB.preview) return true;
+  try { if (navigator.webdriver || /^\/t\//.test(location.pathname)) return true; } catch (e) {}
+  return false;
+}
 function usgOs_() {
   var u = navigator.userAgent || '';
   if (navigator.webdriver || /bot|crawl|spider|preview|facebookexternalhit|WhatsApp|Headless|Lighthouse|Google-Read-Aloud/i.test(u)) return 'Bot'; // v537 automatic openers
