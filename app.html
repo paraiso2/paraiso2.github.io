@@ -14759,11 +14759,11 @@ Cada botón muestra una línea en vivo (cruceros en el puerto, eventos de hoy, a
       d: ['Your order saves by itself. "Reset order" above the postcards puts the default back. Hide any button, or a whole postcard, in ⚙️ Configure > Computer > Buttons.', 'Tu orden se guarda solo. "Restablecer orden" arriba de las postales regresa el original. Oculta cualquier botón, o una postal completa, en ⚙️ Configurar > Computadora > Botones.'] },
     { i: '🌅', t: ['Computer weather panel', 'Panel del clima en la computadora'],
       s: ['At the top: the same Home picture as the phone app, plus the blue Now card and forecasts.', 'Arriba: la misma foto de Inicio que la app, más la tarjeta azul de Ahora y los pronósticos.'],
-      d: [`• Left: the picture by time of day, with rain, storm and cruise ship pictures, and a Sunset · Tide · Moon strip.
+      d: [`• Left: the picture by time of day, with rain, storm and cruise ship pictures, and a Sunrise · Sunset · Tide · Moon line (after sunset it shows tomorrow's sunrise).
 • Right: the Now card with "feels like" and the Sky Calendar link, then UV, Air, Humidity and Water stickers, the next hours and 7 days.
 
 The ☀️ Weather button in the header hides or shows the panel, and a small weather line next to the title keeps the temperature in view. Your browser remembers whether you left it showing.`,
-          `• Izquierda: la foto según la hora, con lluvia, tormenta y cruceros, y una franja Atardecer · Marea · Luna.
+          `• Izquierda: la foto según la hora, con lluvia, tormenta y cruceros, y una línea Amanecer · Atardecer · Marea · Luna (después del atardecer muestra el amanecer de mañana).
 • Derecha: la tarjeta Ahora con "sensación" y el enlace al Calendario del cielo, luego calcomanías de UV, Aire, Humedad y Agua, las próximas horas y 7 días.
 
 El botón ☀️ Clima del encabezado oculta o muestra el panel, y una línea pequeña junto al título deja ver la temperatura. Tu navegador recuerda si lo dejaste visible.`] },
@@ -16521,20 +16521,28 @@ function aphRainImg_(b) { // one tile of rain streaks (made once per layer, then
   }
   return (APH_.rain[b] = "url('data:image/svg+xml," + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='120' height='160'>" + ln + "</svg>").replace(/'/g, '%27') + "')"); // no quotes inside: it sits in a style="..." attribute
 }
-function aphInfoHtml_() { // Sunset · Tide (tap: today's highs/lows) · Moon (tap: details) in one row under the photo
+function aphInfoHtml_(dk) { // Sunset · Tide (tap: today's highs/lows) · Moon (tap: details) in one row under the photo
+  // dk (computer photo strip, Dec 1, 2026): Sunrise | Sunset | Tide | Moon as plain text on the picture (.dk-txt, no blocks); after sunset = tomorrow's sunrise
   var w = typeof lastWx_ !== 'undefined' ? lastWx_ : null;
   var ss = (w && w.sunset && typeof wxClock_ === 'function') ? wxClock_(w.sunset) : '';
+  var sr = '';
+  if (dk && w && w.sunrise && typeof wxClock_ === 'function') {
+    var srI = w.sunrise; try { if (w.sunriseNext && typeof wxNowMin_ === 'function' && wxNowMin_() > wxMin_(w.sunset)) srI = w.sunriseNext; } catch (e) {}
+    sr = wxClock_(srI);
+  }
   var b = null; try { b = (typeof wxMar_ === 'function') ? wxMar_() : null; } catch (e) {}
   var t = b && b.tide, moon = (typeof wxMoonInfo_ === 'function') ? wxMoonInfo_().split(' · ') : [];
   if (!ss && !t && !moon[0]) return '';
-  return '<div class="ap-info">' +
-    '<div class="sun"><span class="k">🌅 ' + escapeHtml_(L_('Sunset', 'Atardecer')) + '</span><span class="v">' + escapeHtml_(ss || '—') + '</span></div>' +
+  var out = '<div class="ap-info' + (dk ? ' dk-txt' : '') + '">' +
+    (dk ? '<div class="sun"><span class="k"><span class="ic">🌄</span> ' + escapeHtml_(L_('Sunrise', 'Amanecer')) + '</span><span class="v">' + escapeHtml_(sr || '—') + '</span></div>' : '') +
+    '<div class="sun"><span class="k"><span class="ic">🌅</span> ' + escapeHtml_(L_('Sunset', 'Atardecer')) + '</span><span class="v">' + escapeHtml_(ss || '—') + '</span></div>' +
     (t ? '<button type="button" class="tide" aria-expanded="' + APH_.tide + '" onclick="APH_.tide=!APH_.tide;APH_.moon=false;APH_.cr=false;appHomeRender_()"><span class="k">' + APH_WAVE_ + escapeHtml_(t.rising ? L_('Rising', 'Subiendo') : L_('Falling', 'Bajando')) + '</span>' +
       (t.ev ? '<span class="v">' + escapeHtml_((t.ev.hi ? L_('High', 'Pleamar') : L_('Low', 'Bajamar')) + ' ' + wxClock_(t.ev.t)) + '</span>' : '') + '</button>'
       : '<div class="tide"><span class="k">' + APH_WAVE_ + escapeHtml_(L_('Tide', 'Marea')) + '</span><span class="v">—</span></div>') +
     (moon[0] ? '<button type="button" class="moon" aria-expanded="' + APH_.moon + '" onclick="APH_.moon=!APH_.moon;APH_.tide=false;APH_.cr=false;appHomeRender_()"><span class="k">' + escapeHtml_(moon[0]) + '</span>' +
       (moon[1] ? '<span class="v">' + escapeHtml_(moon[1]) + '</span>' : '') + '</button>' : '<div class="moon"><span class="k">🌙</span><span class="v">—</span></div>') +
     '</div>';
+  return dk ? out.replace(/ (AM|PM)\b/g, '&nbsp;$1') : out; // computer strip: a time never splits from its AM/PM
 }
 function aphTideHtml_() {
   if (APH_.cr && typeof crTomHtml_ === 'function') { var ct = crTomHtml_('ap-card'); if (ct) return ct; } // tomorrow's cruise ships (p_cruise)
@@ -23696,6 +23704,16 @@ body.dk-on #wxCard>h2.wx-h{color:#fff;border-bottom-color:rgba(255,255,255,.35)}
 .dkw-ph #dkStrip{position:absolute;left:12px;right:12px;bottom:12px;z-index:3}
 .dkw-ph #dkStrip .ap-info{margin:0}
 .dkw-ph #dkStrip .ap-info>*{color:#0b3a6b}
+/* Dec 1, 2026: strip is plain text on the picture (no blocks) - 4 columns with thin white dividers; the photo's bottom shade (.ap-hero::before) keeps it readable */
+.dkw-ph #dkStrip .ap-info.dk-txt{grid-template-columns:repeat(4,minmax(0,1fr));gap:0}
+.dkw-ph #dkStrip .ap-info.dk-txt>*{background:none;border:0;border-radius:10px;min-height:0;padding:4px 6px;color:#fff;font-size:15px;text-shadow:0 1px 3px rgba(0,20,50,.95),0 0 8px rgba(0,20,50,.7)}
+.dkw-ph #dkStrip .ap-info.dk-txt>*+*{border-left:1.5px solid rgba(255,255,255,.6);border-radius:0}
+.dkw-ph #dkStrip .ap-info.dk-txt .k{font-size:16px;font-weight:800}.dkw-ph #dkStrip .ap-info.dk-txt .v{font-size:15px;font-weight:700}
+.dkw-ph #dkStrip .ap-info.dk-txt .tide .k{color:#7dd3fc}
+.dkw-ph #dkStrip{container-type:inline-size}
+@container (max-width:480px){.dkw-ph #dkStrip .ap-info.dk-txt .ic,.dkw-ph #dkStrip .ap-info.dk-txt .ap-wave{display:none}.dkw-ph #dkStrip .ap-info.dk-txt>*{padding:3px 3px}.dkw-ph #dkStrip .ap-info.dk-txt .k{font-size:14px}.dkw-ph #dkStrip .ap-info.dk-txt .v{font-size:13.5px}}
+.dkw-ph #dkStrip .ap-info.dk-txt button:hover .k,.dkw-ph #dkStrip .ap-info.dk-txt button[aria-expanded="true"] .k{text-decoration:underline;text-underline-offset:3px}
+.dkw-ph .ap-hero::before{height:55%;background:linear-gradient(180deg,rgba(5,30,60,0),rgba(5,30,60,.72))}
 .dkw-ph #dkPop{position:absolute;left:12px;right:12px;bottom:78px;z-index:3}
 .dkw-ph #dkPop .ap-card{background:#fff;color:#0b3a6b;border:3px solid #38bdf8;border-radius:16px;padding:10px 12px;box-shadow:0 12px 26px rgba(0,0,0,.45)}
 .dkw-ph #dkPop .ap-card a{color:#0369a1}
@@ -23849,7 +23867,7 @@ function dkPhotoDraw_() {
   var set = function (id, v) { var e = document.getElementById(id); if (e && e._dkV !== v) { e._dkV = v; e.innerHTML = v; } };
   set('dkTitle', dkWxTitleHtml_(true));
   var wc = document.getElementById('wxCard'); if (wc) wc.classList.toggle('dk-ships', /class="crp"/.test(hh));
-  set('dkStrip', typeof aphInfoHtml_ === 'function' ? aphInfoHtml_() : '');
+  set('dkStrip', typeof aphInfoHtml_ === 'function' ? aphInfoHtml_(true) : ''); // Dec 1, 2026: text-only Sunrise | Sunset | Tide | Moon
   set('dkPop', typeof aphTideHtml_ === 'function' ? aphTideHtml_() : '');
 }
 // The title in sunny letters, each letter its own color with a little bounce (same colors every time). two = two lines (on the picture).
