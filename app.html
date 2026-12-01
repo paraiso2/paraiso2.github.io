@@ -14569,8 +14569,8 @@ Oculta cualquier línea que no necesites; Mostrar todo en su sección las regres
           'Secciones: Oficina, La Palapa, Seguridad, Jardines, Mantenimiento y Limpieza. Toca una foto para ver su postal con biografía completa (en la computadora, pasa el mouse para una biografía corta). Solo vecinos con sesión; a los demás se les pide iniciar sesión.'] },
     { i: '👑', t: ['Owner\'s Page', 'Página de propietarios'], lk: 'own', go: 'owners',
       s: ['Owners only: the Paraiso II staff with their real photos and full names.', 'Solo propietarios: el personal de Paraiso II con sus fotos reales y nombres completos.'],
-      d: ['The same people and sections as Stellar Staff!, but with each person\'s real photo, full name and a bio (tap a picture for their card). On a computer it\'s the last button in Home Support; on a phone, the last box in Explore. Only owners and co-owners see it.',
-          'Las mismas personas y secciones que ¡Personal estelar!, pero con la foto real, el nombre completo y una biografía de cada quien (toca una foto para ver su tarjeta). En la computadora es el último botón de Apoyo del hogar; en el teléfono, el último cuadro de Explorar. Solo propietarios y copropietarios lo ven.'] },
+      d: ['The same people and sections as Stellar Staff!, but with each person\'s real photo, full name and a bio (tap a picture for their card). On a computer it\'s the last button in Home Support; on a phone, the last box in Explore. Only owners and co-owners see it. It loads in the background after you sign in and is saved on your device, so it opens instantly.',
+          'Las mismas personas y secciones que ¡Personal estelar!, pero con la foto real, el nombre completo y una biografía de cada quien (toca una foto para ver su tarjeta). En la computadora es el último botón de Apoyo del hogar; en el teléfono, el último cuadro de Explorar. Solo propietarios y copropietarios lo ven. Se carga en segundo plano al iniciar sesión y se guarda en tu dispositivo, así que abre al instante.'] },
     { i: '🌴', t: ['La Palapa', 'La Palapa'], go: 'palapa',
       s: ['The Paraiso II pool bar: menus, hours with an Open now badge, Palapa events and staff.', 'El bar de la alberca de Paraiso II: menús, horario con aviso Abierto ahora, eventos y personal.'],
       d: [`• Breakfast, Lunch, Dinner and Drinks menus, with an English/Español switch. It opens on the menu being served right now, or the next one coming up.
@@ -22076,7 +22076,7 @@ function palStockKey_(p) {
   for (var i = 0; i < PAL_STOCK_.length; i++) if (PAL_STOCK_[i][3].test(job)) return PAL_STOCK_[i][0];
   return 'server'; // everyone gets a friendly stand-in until a real photo is added
 }
-function palStaffPic_(p, w) { return p.photo ? palDrive_(p.photo, w || 400) : palStockUrl_(palStockKey_(p), palFigOf_(p)); }
+function palStaffPic_(p, w) { if (p.pic) return p.pic; return p.photo ? palDrive_(p.photo, w || 400) : palStockUrl_(palStockKey_(p), palFigOf_(p)); }
 // Edit: the three picture buttons under the staff picture (La Palapa + Stellar Staff!). data-a photo/pick handled by each page's click delegate.
 function palPicBtnsHtml_(p) {
   var E = escapeHtml_, L = L_, v = E(p.id);
@@ -22805,8 +22805,10 @@ window.addEventListener('load', stfBoot_);
  *   (OWN_.real[id]; falls back to the Stellar Staff name/picture). Tap a picture = palBioShow_ postcard (p_palapa_staff).
  * EDITING (user, Dec 1): admin + Office. Office edits ONLY from the La Palapa page (Staff tab button -> ownEdOpen_); admin also from here.
  *   The editor #ownEdOv lists everyone; ✏️ opens one person: full name, photo (Take / Photo via palPhoto), bio EN/ES (+ Fill via palTr), Save = ownSave.
- * Background load (user rule): ownSoon_ from page load + nbAfterAuth_ (p_nb_signin). Language: p_tipping watcher -> ownLang_. */
-var OWN_ = { open: false, ed: false, d: null, pal: [], real: {}, can: false, at: 0, key: '', loading: false, err: '', msg: '', eid: '', w: null, busy: false, vis: null };
+ * Background load (user rule): ownSoon_ from page load + nbAfterAuth_ (p_nb_signin). Language: p_tipping watcher -> ownLang_.
+ * DEVICE COPY (user rule, Dec 1): the whole answer incl. small photos (real[id].thumb) is kept in localStorage mzOwn (ownKeep_/ownLocal_);
+ *   it shows at once with no download, and the background check sends its version (OWN_.v) - the server answers {same} when nothing changed. */
+var OWN_ = { v: '', open: false, ed: false, d: null, pal: [], real: {}, can: false, at: 0, key: '', loading: false, err: '', msg: '', eid: '', w: null, busy: false, vis: null };
 function ownTok_() { return (typeof NB !== 'undefined' && NB.token) || ''; }
 function ownOk_() { // owners, co-owners, admin (and admin Standard view) - never guests or Office
   if (typeof NB === 'undefined' || !NB.token || NB.preview) return false;
@@ -22825,7 +22827,7 @@ function ownFind_(id) {
 }
 function ownSecOf_(p) { if (OWN_.pal.indexOf(p) >= 0) return { en: 'La Palapa', es: 'La Palapa', pal: true }; var s = (OWN_.d.sections || []).filter(function (x) { return x.id === p.sec; })[0]; return s || null; }
 // The person as owners see them: full name, real photo, owner bio (Stellar Staff name/picture until those are added).
-function ownP_(p) { var r = OWN_.real[p.id] || {}, o = {}; for (var k in p) o[k] = p[k]; o.name = r.full || p.name; o.photo = r.photo || p.photo; o.bioEn = r.bioEn || ''; o.bioEs = r.bioEs || ''; return o; }
+function ownP_(p) { var r = OWN_.real[p.id] || {}, o = {}; for (var k in p) o[k] = p[k]; o.name = r.full || p.name; o.photo = r.photo || p.photo; if (r.thumb) o.pic = 'data:image/jpeg;base64,' + r.thumb; o.bioEn = r.bioEn || ''; o.bioEs = r.bioEs || ''; return o; }
 function ownCount_() { var d = OWN_.d; return d ? d.people.length + (d.sections.some(function (s) { return s.pal; }) ? OWN_.pal.length : 0) : 0; }
 function ownSides_(ov) {
   ov.innerHTML = '<div class="pal-sd l"></div><div class="pal-sd r"></div><div class="pal-col"></div>';
@@ -22898,12 +22900,25 @@ function ownSoon_(ms) { ownAuthSync_(); clearTimeout(OWN_.st); OWN_.st = setTime
 // Sign-in changes: redraw the computer buttons / phone tiles when the Owner's page appears or disappears.
 function ownAuthSync_() {
   var vis = ownOk_();
-  if (OWN_.key && OWN_.key !== ownTok_()) { OWN_.d = null; OWN_.real = {}; OWN_.key = ''; }
+  if (OWN_.key && OWN_.key !== ownTok_()) { OWN_.d = null; OWN_.real = {}; OWN_.key = ''; OWN_.v = ''; }
+  if (!ownTok_()) { try { localStorage.removeItem('mzOwn'); } catch (e) {} }
+  else if (!OWN_.d && (vis || ownEdOk_())) ownLocal_();
   if (vis === OWN_.vis) return;
   OWN_.vis = vis;
   try { if (typeof dkRender_ === 'function') dkRender_(); } catch (e) {}
   try { if (typeof appHomeSoon_ === 'function') appHomeSoon_(); } catch (e) {}
 }
+// The copy saved on this device (same sign-in only): shown at once, no download.
+function ownLocal_() {
+  try {
+    var c = JSON.parse(localStorage.getItem('mzOwn') || 'null');
+    if (!c || c.k !== ownTok_() || !c.r || !c.r.data) return false;
+    ownTake_(c.r, c.k); OWN_.at = 0; // still checked in the background (tiny answer when nothing changed)
+    return true;
+  } catch (e) { return false; }
+}
+function ownKeep_(r, k) { try { localStorage.setItem('mzOwn', JSON.stringify({ k: k, t: Date.now(), r: r })); } catch (e) {} }
+function ownTake_(r, key) { OWN_.d = r.data; OWN_.pal = r.pal || []; OWN_.real = r.real || {}; OWN_.can = !!r.edit; OWN_.v = r.v || ''; OWN_.err = ''; OWN_.at = Date.now(); OWN_.key = key; }
 function ownFetch_(bg) {
   if (!ownOk_() && !ownEdOk_()) { OWN_.d = null; OWN_.real = {}; OWN_.key = ''; if (OWN_.open) ownRender_(); return; }
   if (bg && OWN_.d && OWN_.key === ownTok_() && Date.now() - OWN_.at < 5 * 60000) return;
@@ -22914,10 +22929,12 @@ function ownFetch_(bg) {
     OWN_.loading = false;
     if (!r || !r.ok) { fail(); return; }
     if (key !== ownTok_()) return;
-    OWN_.d = r.data; OWN_.pal = r.pal || []; OWN_.real = r.real || {}; OWN_.can = !!r.edit; OWN_.err = ''; OWN_.at = Date.now(); OWN_.key = key;
+    if (r.same && OWN_.d && OWN_.key === key) { OWN_.at = Date.now(); return; } // device copy is current
+    if (r.same) { OWN_.v = ''; OWN_.loading = false; ownFetch_(bg); return; } // (copy vanished meanwhile) - get it whole
+    ownTake_(r, key); ownKeep_(r, key);
     ownRender_(); if (!OWN_.eid) ownEdRender_();
     if (typeof dkDescSoon_ === 'function') dkDescSoon_();
-  }).withFailureHandler(fail).ownGet(key, NB.dev);
+  }).withFailureHandler(fail).ownGet(key, NB.dev, OWN_.key === key && OWN_.d ? OWN_.v : '');
 }
 function ownLang_() { ownRender_(); ownEdRender_(); } // from the Tipping Guide's language watcher (p_tipping)
 
@@ -22958,7 +22975,7 @@ function ownEdHtml_() {
   return h;
 }
 function ownEdRowHtml_(p) {
-  var E = escapeHtml_, L = L_, r = OWN_.real[p.id] || {}, real = !!r.photo, u = palStaffPic_(real ? { photo: r.photo } : p, 160);
+  var E = escapeHtml_, L = L_, r = OWN_.real[p.id] || {}, real = !!r.photo, u = palStaffPic_(real ? (r.thumb ? { pic: 'data:image/jpeg;base64,' + r.thumb } : { photo: r.photo }) : p, 160);
   var h = '<div class="own-row"><span class="ph' + (real ? '' : ' stand') + '"' + ownPicCss_(u) + '>' + (u ? '' : '🌴') + '</span><div class="tx">' + E(r.full || p.name) +
     '<small>' + E(palRoleTxt_(p)) + '</small>' + (!real || !r.full ? '<em>' + (!real && !r.full ? L('No real photo or full name yet', 'Aún sin foto real ni nombre completo') : !real ? L('No real photo yet', 'Aún sin foto real') : L('No full name yet', 'Aún sin nombre completo')) + '</em>' : '') +
     '</div>' + (OWN_.eid === p.id ? '' : '<button type="button" class="pal-b" data-a="edit" data-v="' + E(p.id) + '"' + (OWN_.eid ? ' disabled' : '') + '>✏️ ' + L('Edit', 'Editar') + '</button>') + '</div>';
@@ -22985,9 +23002,9 @@ function ownEdClick_(e) {
   var b = e.target.closest && e.target.closest('[data-a]'); if (!b) return;
   var a = b.getAttribute('data-a'), v = b.getAttribute('data-v'), L = L_;
   switch (a) {
-    case 'edit': if (OWN_.eid) return; var r = OWN_.real[v] || {}; OWN_.eid = v; OWN_.w = { full: r.full || '', photo: r.photo || '', bioEn: r.bioEn || '', bioEs: r.bioEs || '' }; break;
+    case 'edit': if (OWN_.eid) return; var r = OWN_.real[v] || {}; OWN_.eid = v; OWN_.w = { full: r.full || '', photo: r.photo || '', bioEn: r.bioEn || '', bioEs: r.bioEs || '', thumb: r.thumb || '' }; break;
     case 'cancel': if (ownEdDirty_() && !confirm(L('Drop your changes?', '¿Descartar tus cambios?'))) return; OWN_.eid = ''; OWN_.w = null; break;
-    case 'noPhoto': if (OWN_.w) OWN_.w.photo = ''; break;
+    case 'noPhoto': if (OWN_.w) { OWN_.w.photo = ''; OWN_.w.thumb = ''; } break;
     case 'photo': ownEdPhoto_(b.getAttribute('data-cam') === '1'); return;
     case 'tr': ownEdTr_(b.getAttribute('data-to')); return;
     case 'save': ownEdSave_(); return;
@@ -23003,6 +23020,7 @@ function ownEdPhoto_(cam) {
       nbRun_('palPhoto', [NB.token, NB.dev, b64, 'owner'], function (r) {
         if (!r || !r.ok || OWN_.eid !== id || !OWN_.w) { fail(); return; }
         OWN_.w.photo = r.id; ownFlash_(L_('Photo added — remember to Save.', 'Foto agregada — recuerda Guardar.'));
+        flyerShrink_(f, function (t) { if (OWN_.eid === id && OWN_.w) OWN_.w.thumb = t; }, function () {}, 240); // small copy kept on owners' devices
       }, fail);
     }, function () { ownFlash_(L_('That photo could not be read.', 'No se pudo leer esa foto.'), true); }, 900);
   });
@@ -23025,7 +23043,7 @@ function ownEdSave_() {
   nbRun_('ownSave', [NB.token, NB.dev, OWN_.eid, OWN_.w], function (r) {
     OWN_.busy = false;
     if (!r || !r.ok) { fail(); return; }
-    OWN_.real = r.real || OWN_.real; OWN_.eid = ''; OWN_.w = null;
+    OWN_.real = r.real || OWN_.real; OWN_.eid = ''; OWN_.w = null; OWN_.v = ''; OWN_.at = 0; ownFetch_(true); // new version saved on this device too
     ownFlash_(L_('Saved.', 'Guardado.')); ownRender_();
   }, fail);
 }
