@@ -7254,6 +7254,7 @@ function gnList_() {
   var o = gnListBase_();
   try { if (typeof skyTickerItems_ === 'function') skyTickerItems_().reverse().forEach(function (x) { o.unshift(x); }); } catch (e) {} // full moons, eclipses, meteor showers... tonight/tomorrow (p_sky)
   try { var cr = (typeof crTickerItem_ === 'function') ? crTickerItem_() : null; if (cr) o.unshift(cr); } catch (e) {} // ship day: cruise ships in port (p_cruise)
+  try { var pl = (typeof palTickerItem_ === 'function') ? palTickerItem_() : null; if (pl) o.unshift(pl); } catch (e) {} // a NEW La Palapa menu (Dinner, Dec 2026) while spotlighted (p_palapa)
   try { var b = (typeof wxMar_ === 'function') ? wxMar_() : null; if (b && b.good) { var up = wxUpd_(b.at); o.unshift({ ico: '🏄', html: '<a href="' + SURFLINE_BRUJAS_ + '" target="_blank" rel="noopener" title="Surfline: Playa Bruja surf report">' + escapeHtml_(L_('Good surf at Playa Brujas today', 'Buenas olas en Playa Brujas hoy') + (b.lvl === 'red' ? L_(' — experienced surfers only', ' — solo surfistas con experiencia') : '')) + '</a>' + (up ? ' <span style="opacity:.8;font-weight:normal;font-size:.9em">\u00B7 ' + escapeHtml_(up) + '</span>' : '') }); } } catch (e) {}
   return o;
 }
@@ -9235,9 +9236,10 @@ function flyerTopHtml_() {
   return '<button type="button" class="btn" id="flyBtn" onclick="flyerPick_()">📷 ' + L_('Scan flyer', 'Escanear volante') + '</button>' +
     '<span class="fly-pick" id="flyPick" style="display:none">' +
     '<button type="button" class="btn" onclick="flyerOpen_(\'flyCam\')">📷 ' + L_('Take photo', 'Tomar foto') + '</button>' +
-    '<button type="button" class="btn" onclick="flyerOpen_(\'flyIn\')">🖼️ ' + L_('Choose photo', 'Elegir foto') + '</button></span>' +
+    '<button type="button" class="btn" onclick="flyerOpen_(\'flyIn\')">🖼️ ' + L_('Choose photo', 'Elegir foto') + '</button>' +
+    '<button type="button" class="btn" onclick="flyerPair_()">📷📷 ' + L_('English + Spanish flyers', 'Volantes en inglés + español') + '</button></span>' +
     '<input type="file" id="flyCam" accept="image/*" capture="environment" style="display:none" onchange="flyerGo_(this)">' +
-    '<input type="file" id="flyIn" accept="image/*" style="display:none" onchange="flyerGo_(this)">' +
+    '<input type="file" id="flyIn" accept="image/*" multiple style="display:none" onchange="flyerGo_(this)">' +
     (sc.admin || !sc.cap ? '' : ' <span class="evsub" id="flyLeft">' + flyerLeftTxt_(sc) + '</span>') +
     '<div class="fly-msg" id="flyMsg" role="status"></div>';
 }
@@ -9283,17 +9285,42 @@ function flyerShrink_(file, done, fail, max) {
   img.onerror = function () { try { URL.revokeObjectURL(url); } catch (e) {} fail('Photo format not readable (' + (file.type || 'unknown type') + ')'); };
   img.src = url;
 }
+/* Dec 1, 2026: the same flyer printed separately in English and Spanish is read in ONE scan (both photos together),
+ * so each language is copied from its own flyer and nothing is translated. Choose photo takes 2 photos at once;
+ * on the camera, "English + Spanish flyers" takes one, then asks for the other (FLY_.pair holds the first). */
+function flyerPair_() {
+  var p = document.getElementById('flyPick'); if (p) p.style.display = 'none';
+  FLY_.pair = null; FLY_.pairOn = true;
+  flyerPairMsg_(L_('Take the first flyer (either language).', 'Toma el primer volante (cualquier idioma).'), L_('📷 Take first flyer', '📷 Tomar primer volante'));
+}
+function flyerPairMsg_(t, btn) {
+  var m = document.getElementById('flyMsg'); if (!m) return;
+  m.className = 'fly-msg';
+  m.innerHTML = escapeHtml_(t) + ' <button type="button" class="btn" onclick="flyerOpen_(\'flyCam\')">' + escapeHtml_(btn) + '</button> ' +
+    '<button type="button" class="btn" onclick="flyerPairX_()">' + escapeHtml_(L_('Cancel', 'Cancelar')) + '</button>';
+}
+function flyerPairX_() { FLY_.pair = null; FLY_.pairOn = false; flyerMsg_(''); }
 function flyerGo_(input) {
-  var file = input && input.files && input.files[0];
+  var files = input && input.files ? Array.prototype.slice.call(input.files, 0, 2) : [], file = files[0];
   if (!file || FLY_.busy) return;
+  if (FLY_.pairOn && !FLY_.pair) { // first of the two flyers: keep it, ask for the other one
+    flyerShrink_(file, function (b64) {
+      FLY_.pair = b64;
+      flyerPairMsg_(L_('Got it. Now take the same flyer in the other language.', 'Listo. Ahora toma el mismo volante en el otro idioma.'), L_('📷 Take second flyer', '📷 Tomar segundo volante'));
+    }, function (why) { flyerPairX_(); flyerReport_(why); flyerMsg_(L_('That photo could not be read.', 'No se pudo leer esa foto.'), 'err'); });
+    return;
+  }
+  var first = FLY_.pairOn ? FLY_.pair : null;
+  FLY_.pair = null; FLY_.pairOn = false;
   FLY_.busy = true;
   var btn = document.getElementById('flyBtn');
   if (btn) btn.disabled = true;
   var end = function () { FLY_.busy = false; if (btn) btn.disabled = false; };
   var broke = function (why) { end(); flyerReport_(why); flyerMsg_(L_('Sorry, something went wrong reading that photo. It has been reported. You can still type the event in with ＋ Add event.', 'Lo sentimos, algo falló al leer esa foto. Ya se reportó. Aún puedes escribir el evento con ＋ Agregar evento.'), 'err'); };
-  flyerMsg_(L_('Reading the flyer… (this can take up to 30 seconds)', 'Leyendo el volante… (puede tardar hasta 30 segundos)'));
-  flyerShrink_(file, function (b64) {
-    nbRun_('flyerScan', [NB.token, b64, NB.dev, flyerInfo_()], function (r) {
+  flyerMsg_(first || files.length > 1 ? L_('Reading both flyers… (this can take up to a minute)', 'Leyendo ambos volantes… (puede tardar hasta un minuto)') :
+    L_('Reading the flyer… (this can take up to 30 seconds)', 'Leyendo el volante… (puede tardar hasta 30 segundos)'));
+  var send = function (b64, b64b) {
+    nbRun_('flyerScan', [NB.token, b64, NB.dev, flyerInfo_(), b64b || ''], function (r) {
       end();
       if (r && r.ok) { flyerFill_(r); return; }
       var e = r && r.error;
@@ -9305,6 +9332,11 @@ function flyerGo_(input) {
       if (e === 'NOACCESS') { flyerMsg_(L_('Flyer scanning is not turned on for your account.', 'El escaneo de volantes no está activado para tu cuenta.'), 'err'); return; }
       flyerMsg_(L_('Sorry, the flyer couldn\'t be read. It has been reported. You can still type the event in with ＋ Add event.', 'Lo sentimos, no se pudo leer el volante. Ya se reportó. Aún puedes escribir el evento con ＋ Agregar evento.'), 'err');
     }, function (r) { broke('Server call failed: ' + ((r && r.error) || 'unknown')); });
+  };
+  flyerShrink_(file, function (b64) {
+    if (first) { send(first, b64); return; }
+    if (files.length > 1) flyerShrink_(files[1], function (b64b) { send(b64, b64b); }, broke);
+    else send(b64);
   }, broke);
 }
 // Opens Add event with everything filled in (in the viewer's language) for checking before Save.
@@ -14294,10 +14326,12 @@ Quien publicó el evento puede cambiar su imagen: subir una foto, pegar un enlac
     { i: '📷', t: ['Scan a flyer', 'Escanear un volante'], go: 'evAdd',
       s: ['Take or choose a photo of a flyer and the event form fills itself in for you to check.', 'Toma o elige una foto de un volante y el formulario se llena solo para que lo revises.'],
       d: [`• A flyer with several events lists them first so you pick which to post. It counts as one scan (up to 3 a day).
+• Same flyer printed separately in English and Spanish? Tap 📷📷 English + Spanish flyers (or choose both photos at once). Both are read in one scan and each language is copied from its own flyer.
 • Anyone can open 🖼️ View flyer, translated when it's in the other language.
 • Flyers that mention Paraiso II get titles starting with "Paraiso II".
 • From October to December, a flyer with no year whose date falls in next year asks which year you mean.`,
           `• Un volante con varios eventos los muestra primero para que elijas cuáles publicar. Cuenta como un escaneo (hasta 3 al día).
+• ¿El mismo volante impreso por separado en inglés y español? Toca 📷📷 Volantes en inglés + español (o elige ambas fotos a la vez). Se leen en un solo escaneo y cada idioma se copia de su propio volante.
 • Cualquiera puede abrir 🖼️ Ver volante, traducido cuando está en el otro idioma.
 • Los volantes que mencionan Paraiso II llevan títulos que empiezan con "Paraiso II".
 • De octubre a diciembre, un volante sin año cuya fecha cae el año siguiente pregunta a qué año te refieres.`] },
@@ -14390,12 +14424,16 @@ Oculta cualquier línea que no necesites; Mostrar todo en su sección las regres
     { i: '🌴', t: ['La Palapa', 'La Palapa'], go: 'palapa',
       s: ['The Paraiso II pool bar: menus, hours with an Open now badge, Palapa events and staff.', 'El bar de la alberca de Paraiso II: menús, horario con aviso Abierto ahora, eventos y personal.'],
       d: [`• Breakfast, Lunch, Dinner and Drinks menus, with an English/Español switch.
-• Palapa events like Flip Night.
+• NEW: Dinner, Tuesday to Saturday, 4:30–6:30 PM: up to six dishes a night by Manuel, counter service, no take-out.
+• Snacks 3:30–7:30 PM (see the Drinks menu).
+• Palapa events: Flip Night every Monday and Thursday, 5–6 PM, for everyone (all the rules on the Events tab), and Charcoal Grill Nights.
 • "Meet your miracle workers!!!" staff cards (tap a picture for their bio).
 
 Prices are in pesos. La Palapa is cashless, with tabs tied to your unit. The page is still being finished, so a Coming Soon banner shows first; tap anywhere to take a look.`,
           `• Menús de Desayuno, Comida, Cena y Bebidas, con selector English/Español.
-• Eventos de la Palapa como Flip Night.
+• NUEVO: Cena de martes a sábado, 4:30–6:30 PM: hasta seis platillos por noche de Manuel, servicio en barra, sin servicio para llevar.
+• Snacks de 3:30 a 7:30 PM (ver el menú de Bebidas).
+• Eventos de la Palapa: Flip Night todos los lunes y jueves, 5–6 PM, para todos (todas las reglas en la pestaña Eventos), y Noches de asador de carbón.
 • Tarjetas "Conoce a quienes hacen milagros!!!" (toca una foto para su biografía).
 
 Los precios están en pesos. La Palapa no maneja efectivo; las cuentas van a tu unidad. La página aún se está terminando, así que primero sale un aviso Próximamente; toca en cualquier parte para verla.`] },
@@ -20969,6 +21007,23 @@ textarea.pal-in{min-height:52px;resize:vertical}
 .pal-ev .wh{font-weight:800;color:#fef3c7}
 .pal-ev .own{display:inline-block;background:#fde68a;color:#0c2d6b;font-size:.75rem;font-weight:800;padding:3px 9px;border-radius:999px}
 .pal-card{background:var(--card-bg);border:1px solid var(--border-color);border-radius:12px;padding:12px;margin-bottom:10px}
+.pal-ev .ds,.pal-mnote{white-space:pre-line;line-height:1.45}
+/* Dec 1, 2026: a brand-new menu (menu.hot = spotlight until) - NEW pills, banner under the photo, highlighted note, Paradise ticker item */
+.pal-nw{display:inline-block;margin-left:6px;background:#dc2626;color:#fff;font-size:.7rem;font-weight:800;padding:2px 7px;border-radius:999px;vertical-align:middle;letter-spacing:.3px}
+.pal-hot{display:flex;align-items:center;gap:12px;width:100%;margin:10px 0 2px;padding:12px 14px;border:0;border-radius:14px;cursor:pointer;text-align:left;font:inherit;
+  background:linear-gradient(110deg,#f59e0b,#fbbf24 55%,#fde68a);color:#0c2d6b;box-shadow:0 3px 12px rgba(245,158,11,.35)}
+.pal-hot .ic{font-size:2rem;line-height:1}
+.pal-hot .tx{flex:1;min-width:0}
+.pal-hot b{display:block;font-size:1.15rem;font-weight:900}
+.pal-hot span.sm{display:block;font-weight:700;font-size:.92rem}
+.pal-hot .go{font-weight:900;white-space:nowrap}
+@media(max-width:600px){.pal-hot{gap:8px;padding:10px}.pal-hot .ic{font-size:1.5rem}.pal-hot b{font-size:1rem}.pal-hot .go{display:none}}
+.pal-mnote{background:var(--card-bg);border:1px solid var(--border-color);border-radius:12px;padding:12px 14px;margin:8px 0;font-weight:600}
+.pal-mnote.hot{border:2px solid #f59e0b;background:linear-gradient(160deg,rgba(245,158,11,.16),rgba(245,158,11,.04))}
+.pal-mnote.hot::before{content:attr(data-nw);display:table;margin-bottom:6px;background:#dc2626;color:#fff;font-size:.75rem;font-weight:900;padding:3px 9px;border-radius:999px}
+.pal-wds{display:flex;flex-wrap:wrap;gap:4px}
+.pal-wds label{flex-direction:row;align-items:center;gap:3px;border:1px solid var(--border-color);border-radius:8px;padding:4px 7px;font-size:.85rem}
+#palBtnD.pal-hotbtn::after,#palBtnM.pal-hotbtn::after{content:attr(data-nw);margin-left:5px;background:#dc2626;color:#fff;font:800 .62rem/1 system-ui,sans-serif;padding:2px 5px;border-radius:999px;vertical-align:middle;letter-spacing:0}
 /* scan */
 .pal-scan{border:2px solid var(--primary);border-radius:14px;padding:12px;margin:8px 0 12px;background:var(--card-bg)}
 .pal-scan h3{margin:0 0 6px;font-size:1.1rem;border:0;padding:0}
@@ -21027,19 +21082,37 @@ function palNow_() {
     new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mazatlan', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
       .formatToParts(new Date()).forEach(function (p) { o[p.type] = p.value; });
   } catch (e) { var n = new Date(); o = { year: n.getFullYear(), month: ('0' + (n.getMonth() + 1)).slice(-2), day: ('0' + n.getDate()).slice(-2), hour: n.getHours(), minute: n.getMinutes() }; }
-  return { ymd: o.year + '-' + o.month + '-' + o.day, min: Number(o.hour) % 24 * 60 + Number(o.minute) };
+  var ymd = o.year + '-' + o.month + '-' + o.day;
+  return { ymd: ymd, min: Number(o.hour) % 24 * 60 + Number(o.minute), wd: new Date(ymd + 'T12:00:00Z').getUTCDay() };
 }
+/* Weekdays (Dec 1, 2026): menus and events can list the days they run, '0'..'6' = Sun..Sat, e.g. dinner '2,3,4,5,6', Flip Night '1,4'.
+ * Empty = every day (menus) / days text (events). Shown in the reader's language - nothing is translated. */
+function palWdList_(wd) { return String(wd || '').split(',').filter(function (x) { return /^[0-6]$/.test(x); }).map(Number); }
+function palWdOn_(x, now) { var l = palWdList_(x.wd); return !l.length || l.indexOf(now.wd) >= 0; }
+function palWdTxt_(wd, lg, every) {
+  var l = palWdList_(wd), es = (lg || palDL_()) === 'es'; if (!l.length) return '';
+  var S = es ? ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb'] : ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+  var F = es ? ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'] : ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
+  if (l.length === 7) return es ? 'Todos los días' : 'Every day';
+  var run = l.length >= 3 && l[l.length - 1] - l[0] === l.length - 1;
+  if (run) return S[l[0]] + '–' + S[l[l.length - 1]];
+  var nm = l.map(function (x) { return every ? F[x] + (es && !/s$/.test(F[x]) ? 's' : '') : S[x]; }); // es: lunes, sábados
+  var j = nm.length > 1 ? nm.slice(0, -1).join(', ') + (es ? ' y ' : ' & ') + nm[nm.length - 1] : nm[0];
+  return every ? (es ? 'Todos los ' : 'Every ') + j : j;
+}
+function palHot_(m) { return !!(m && m.hot && palNow_().ymd <= m.hot); } // spotlight on a new menu until this date
+function palHotMenu_(d) { d = d || PAL_.d; return d && d.menus ? d.menus.filter(palHot_)[0] || null : null; }
 function palMin_(hm) { var m = /^(\d{2}):(\d{2})$/.exec(hm || ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }
 function palTm_(hm) { var n = palMin_(hm); if (n === null) return ''; var h = Math.floor(n / 60), m = n % 60; return (h % 12 || 12) + ':' + ('0' + m).slice(-2) + (h < 12 ? ' AM' : ' PM'); }
 function palDay_(ymd, short, lg) {
   try { return new Date(ymd + 'T12:00:00').toLocaleDateString((lg ? lg === 'es' : palDL_() === 'es') ? 'es-MX' : 'en-US', { weekday: short ? 'short' : 'long', month: 'short', day: 'numeric' }); } catch (e) { return ymd; }
 }
 function palStarted_(m, now) { return !m.start || m.start <= now.ymd; }
-function palIsOpen_(m, now) { var f = palMin_(m.from), t = palMin_(m.to); return palStarted_(m, now) && f !== null && t !== null && now.min >= f && now.min < t; }
+function palIsOpen_(m, now) { var f = palMin_(m.from), t = palMin_(m.to); return palStarted_(m, now) && palWdOn_(m, now) && f !== null && t !== null && now.min >= f && now.min < t; }
 function palStatus_() {
   var d = palD_(), now = palNow_(), on = d.menus.filter(function (m) { return palIsOpen_(m, now); });
   if (on.length) return { open: true, txt: L_('Open now', 'Abierto') + ' · ' + on.map(function (m) { return palT_(m, '', palDL_()) + ' ' + L_('until', 'hasta') + ' ' + palTm_(m.to); }).join(' · ') };
-  var next = d.menus.filter(function (m) { return palStarted_(m, now) && palMin_(m.from) !== null && palMin_(m.from) > now.min; })
+  var next = d.menus.filter(function (m) { return palStarted_(m, now) && palWdOn_(m, now) && palMin_(m.from) !== null && palMin_(m.from) > now.min; })
     .sort(function (a, b) { return palMin_(a.from) - palMin_(b.from); })[0];
   return { open: false, txt: L_('Closed', 'Cerrado') + (next ? ' · ' + palT_(next, '', palDL_()) + ' ' + L_('opens', 'abre') + ' ' + palTm_(next.from) : '') };
 }
@@ -21056,8 +21129,10 @@ function palHtml_() {
   h += '<div class="pal-hero"><img src="' + E(ban) + '" alt="' + L('La Palapa at Paraiso II', 'La Palapa de Paraiso II') + '"><div class="ph-ov"><div><h2>La Palapa</h2><div class="ph-sub">' +
     L('Paraiso II pool bar & restaurant', 'Bar y restaurante de la alberca de Paraiso II') + '</div></div><span class="pal-badge' + (st.open ? '' : ' shut') + '">' + (st.open ? '● ' : '') + E(st.txt) + '</span></div></div>';
   h += PAL_.edit ? palEdBarHtml_() : '';
+  var hot = !PAL_.edit && !PAL_.hist ? palHotMenu_(d) : null;
+  if (hot && PAL_.tab !== hot.id) h += palHotHtml_(hot);
   h += PAL_.edit && PAL_.hrs ? palHoursEdHtml_() : palHoursHtml_();
-  var tabs = d.menus.map(function (m) { return [m.id, palT_(m, '', palDL_())]; }).concat([['events', L('Events', 'Eventos')], ['staff', L('Staff', 'Personal')]]);
+  var tabs = d.menus.map(function (m) { return [m.id, palT_(m, '', palDL_()), palHot_(m)]; }).concat([['events', L('Events', 'Eventos')], ['staff', L('Staff', 'Personal')]]);
   if (!tabs.some(function (t) { return t[0] === PAL_.tab; })) PAL_.tab = tabs[0][0];
   var onMenu = !PAL_.hist && d.menus.some(function (m) { return m.id === PAL_.tab; });
   // menu language (menu tabs only) + edit + history
@@ -21069,7 +21144,7 @@ function palHtml_() {
   if (PAL_.edit && PAL_.scan) h += palScanHtml_();
   if (PAL_.hist) return h + palHistHtml_();
   h += '<div class="pal-tabs" role="tablist">' + tabs.map(function (t) {
-    return '<button type="button" role="tab" class="pal-tab' + (PAL_.tab === t[0] ? ' on' : '') + '" aria-selected="' + (PAL_.tab === t[0]) + '" data-a="tab" data-v="' + E(t[0]) + '">' + E(t[1]) + '</button>';
+    return '<button type="button" role="tab" class="pal-tab' + (PAL_.tab === t[0] ? ' on' : '') + '" aria-selected="' + (PAL_.tab === t[0]) + '" data-a="tab" data-v="' + E(t[0]) + '">' + E(t[1]) + (t[2] ? '<span class="pal-nw">' + L('NEW', 'NUEVO') + '</span>' : '') + '</button>';
   }).join('') + '</div>';
   if (PAL_.tab === 'events') h += palEventsHtml_();
   else if (PAL_.tab === 'staff') h += palStaffHtml_();
@@ -21080,9 +21155,19 @@ function palHoursHtml_() {
   var d = palD_(), now = palNow_();
   return '<div class="pal-hours">' + d.menus.map(function (m) {
     var wh = m.from && m.to ? palTm_(m.from) + ' – ' + palTm_(m.to) : L_('Hours coming soon', 'Horario pronto');
-    var pre = palStarted_(m, now) ? '' : ' · ' + L_('from', 'desde') + ' ' + palDay_(m.start, true);
-    return '<div class="pal-hr' + (palIsOpen_(m, now) ? ' on' : '') + '"><b>' + escapeHtml_(palT_(m, '', palDL_()) + pre) + '</b><span>' + escapeHtml_(wh) + '</span></div>';
+    var pre = palStarted_(m, now) ? '' : ' · ' + L_('from', 'desde') + ' ' + palDay_(m.start, true), dy = palWdTxt_(m.wd);
+    return '<div class="pal-hr' + (palIsOpen_(m, now) ? ' on' : '') + '"><b>' + escapeHtml_(palT_(m, '', palDL_()) + pre) + (palHot_(m) ? '<span class="pal-nw">' + L_('NEW', 'NUEVO') + '</span>' : '') + '</b><span>' + escapeHtml_(wh) + '</span>' +
+      (dy ? '<span style="display:block;font-size:.85rem">' + escapeHtml_(dy) + '</span>' : '') + '</div>';
   }).join('') + '</div>';
+}
+// Big "NEW!" banner under the photo while a menu is spotlighted (tap = its tab). Dashboard language.
+function palHotHtml_(m) {
+  var E = escapeHtml_, L = L_, now = palNow_(), nm = palT_(m, '', palDL_()), dy = palWdTxt_(m.wd), tm = m.from && m.to ? (palTm_(m.from) + '–' + palTm_(m.to)).replace(/ /g, '\u00a0') : ''; // times never split
+  var when = [dy, tm].filter(String).join(' · ');
+  var sub = !palStarted_(m, now) ? L('Starts ', 'Empieza el ') + palDay_(m.start) + (when ? ' · ' + when : '') :
+    palWdOn_(m, now) && palMin_(m.to) > now.min ? L('Tonight', 'Hoy') + (tm ? ' ' + tm : '') + (dy ? ' · ' + dy : '') : when;
+  return '<button type="button" class="pal-hot" data-a="tab" data-v="' + E(m.id) + '"><span class="ic">🍽️</span><span class="tx"><b>' + E(L('NEW! ' + nm + ' at La Palapa', '¡NUEVO! ' + nm + ' en La Palapa')) + '</b>' +
+    (sub ? '<span class="sm">' + E(sub) + '</span>' : '') + '</span><span class="go">' + L('See it', 'Ver') + ' ›</span></button>';
 }
 function palMenuHtml_(m) {
   var E = escapeHtml_, L = L_, d = palD_(), now = palNow_();
@@ -21090,12 +21175,13 @@ function palMenuHtml_(m) {
   var h = '';
   if (!palStarted_(m, now)) h += '<div class="pal-note big"><b>' + E(palML_(palT_(m) + ' starts ' + palDay_(m.start, false, PAL_.lang), palT_(m) + ' empieza el ' + palDay_(m.start, false, PAL_.lang))) + '</b>' +
     (m.from && m.to ? E(palTm_(m.from) + ' – ' + palTm_(m.to)) : '') + '</div>';
-  var secs = d.sections.filter(function (s) { return s.menu === m.id; });
+  var secs = d.sections.filter(function (s) { return s.menu === m.id; }), note = palT_(m, 'note');
+  if (!PAL_.edit && note) h += '<div class="pal-mnote' + (palHot_(m) ? ' hot" data-nw="' + palML_('NEW!', '¡NUEVO!') : '') + '">' + E(note) + '</div>';
   var ph = m[PAL_.lang === 'es' ? 'photoEs' : 'photoEn'];
   if (secs.length) h += '<div class="pal-bar"><button type="button" class="pal-b" data-a="all" data-v="1">' + L('Expand all', 'Abrir todo') + '</button><button type="button" class="pal-b" data-a="all" data-v="0">' +
     L('Collapse all', 'Cerrar todo') + '</button>' + (PAL_.can && !PAL_.edit && typeof palFlyOpen_ === 'function' ? '<button type="button" class="pal-b" data-a="flyer">🖨️ ' + L('Generate flyer', 'Crear volante') + '</button>' : '') +
     '<span class="sp"></span>' + (ph ? '<a class="pal-b" href="https://drive.google.com/file/d/' + encodeURIComponent(ph) + '/view" target="_blank" rel="noopener">' + palML_('View original menu', 'Ver menú original') + ' ›</a>' : '') + '</div>';
-  else if (!PAL_.edit) h += '<div class="pal-note big">' + palML_('Menu coming soon', 'Menú próximamente') + '</div>';
+  else if (!PAL_.edit && !note) h += '<div class="pal-note big">' + palML_('Menu coming soon', 'Menú próximamente') + '</div>';
   h += '<div class="' + (PAL_.edit ? 'pal-ed' : '') + '">';
   secs.forEach(function (s, si) {
     var items = d.items.filter(function (it) { return it.sec === s.id && (PAL_.edit || !it.hide); }), shut = !!PAL_.shut[s.id];
@@ -21140,11 +21226,21 @@ function palHoursEdHtml_() {
       '<label>' + L('Opens', 'Abre') + '<input class="pal-in" type="time" data-k="' + k + 'from" value="' + E(m.from) + '"></label>' +
       '<label>' + L('Closes', 'Cierra') + '<input class="pal-in" type="time" data-k="' + k + 'to" value="' + E(m.to) + '"></label>' +
       '<label>' + L('Starts on (leave empty if already serving)', 'Empieza el (vacío si ya se sirve)') + '<input class="pal-in" type="date" data-k="' + k + 'start" value="' + E(m.start) + '"></label>' +
+      '<label>' + L('Spotlight as NEW until (empty = no spotlight)', 'Destacar como NUEVO hasta (vacío = no)') + '<input class="pal-in" type="date" data-k="' + k + 'hot" value="' + E(m.hot || '') + '"></label>' +
+      '<div class="full"><b>' + L('Days served (none ticked = every day)', 'Días que se sirve (ninguno = todos)') + '</b>' + palWdEdHtml_(k, m.wd) + '</div>' +
+      '<label>' + L('Note at the top of the menu (English)', 'Nota arriba del menú (inglés)') + '<textarea class="pal-in" rows="4" data-k="' + k + 'noteEn">' + E(m.noteEn || '') + '</textarea></label>' +
+      '<label>' + L('Note at the top of the menu (Spanish)', 'Nota arriba del menú (español)') + '<textarea class="pal-in" rows="4" data-k="' + k + 'noteEs">' + E(m.noteEs || '') + '</textarea></label>' +
       '<label class="chk"><button type="button" class="pal-mini" data-a="mvMenu" data-v="' + E(m.id) + '" data-d="-1" aria-label="' + L('Move up', 'Subir') + '"' + (i ? '' : ' disabled') + '>↑</button>' +
       '<button type="button" class="pal-mini" data-a="mvMenu" data-v="' + E(m.id) + '" data-d="1" aria-label="' + L('Move down', 'Bajar') + '"' + (i < d.menus.length - 1 ? '' : ' disabled') + '>↓</button>' +
       (d.sections.some(function (s) { return s.menu === m.id; }) ? '' : '<button type="button" class="pal-b warn" data-a="delMenu" data-v="' + E(m.id) + '">' + L('Remove menu', 'Quitar menú') + '</button>') + '</label></div>';
   }).join('<hr style="border:0;border-top:1px solid var(--border-color);margin:10px 0">') +
     '<div class="pal-bar"><button type="button" class="pal-b" data-a="addMenu">+ ' + L('Add a menu', 'Agregar un menú') + '</button></div></div>';
+}
+function palWdEdHtml_(k, wd) {
+  var l = palWdList_(wd), N = L_(['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], ['dom', 'lun', 'mar', 'mié', 'jue', 'vie', 'sáb']);
+  return '<div class="pal-wds">' + [1, 2, 3, 4, 5, 6, 0].map(function (x) {
+    return '<label><input type="checkbox" data-k="' + k + 'wd:' + x + '"' + (l.indexOf(x) >= 0 ? ' checked' : '') + '>' + N[x] + '</label>';
+  }).join('') + '</div>';
 }
 function palSecEdHtml_(s, si, n, cnt) {
   var E = escapeHtml_, L = L_, k = 's:' + s.id + ':';
@@ -21184,9 +21280,10 @@ function palEventsHtml_() {
   if (!PAL_.edit) {
     if (!d.events.length) return '<div class="pal-note big">' + L('No Palapa events right now', 'No hay eventos en La Palapa por ahora') + '</div>';
     return d.events.map(function (e) {
-      var wh = [e.days || L('Days coming soon', 'Días próximamente'), palTm_(e.time)].filter(String).join(' · ');
+      var dy = palWdTxt_(e.wd, '', true) || (palDL_() === 'es' ? e.daysEs || e.days : e.days || e.daysEs) || L('Days coming soon', 'Días próximamente');
+      var wh = [dy, palTm_(e.time) + (e.time && e.to ? ' – ' + palTm_(e.to) : '')].filter(String).join(' · ');
       return '<div class="pal-ev">' + (e.owners ? '<span class="own">' + L('OWNERS ONLY', 'SOLO PROPIETARIOS') + '</span>' : '') + '<h3>' + E(palT_(e, '', palDL_())) + '</h3>' +
-        (wh ? '<div class="wh">' + E(wh) + '</div>' : '<div class="wh">' + L('Days and time coming soon', 'Días y hora próximamente') + '</div>') + (palT_(e, 'd', palDL_()) ? '<div>' + E(palT_(e, 'd', palDL_())) + '</div>' : '') + '</div>';
+        (wh ? '<div class="wh">' + E(wh) + '</div>' : '<div class="wh">' + L('Days and time coming soon', 'Días y hora próximamente') + '</div>') + (palT_(e, 'd', palDL_()) ? '<div class="ds">' + E(palT_(e, 'd', palDL_())) + '</div>' : '') + '</div>';
     }).join('');
   }
   d.events.forEach(function (e) {
@@ -21195,8 +21292,11 @@ function palEventsHtml_() {
       '<label>' + L('Name (Spanish)', 'Nombre (español)') + '<input class="pal-in" data-k="' + k + 'es" value="' + E(e.es) + '"></label>' +
       '<label>' + L('Details (English)', 'Detalles (inglés)') + '<textarea class="pal-in" data-k="' + k + 'dEn">' + E(e.dEn) + '</textarea></label>' +
       '<label>' + L('Details (Spanish)', 'Detalles (español)') + '<textarea class="pal-in" data-k="' + k + 'dEs">' + E(e.dEs) + '</textarea></label>' +
-      '<label>' + L('Days (e.g. Tuesdays & Fridays)', 'Días (ej. martes y viernes)') + '<input class="pal-in" data-k="' + k + 'days" value="' + E(e.days) + '"></label>' +
-      '<label>' + L('Time', 'Hora') + '<input class="pal-in" type="time" data-k="' + k + 'time" value="' + E(e.time) + '"></label>' +
+      '<div class="full"><b>' + L('Every week on', 'Cada semana los') + '</b>' + palWdEdHtml_(k, e.wd) + '</div>' +
+      '<label>' + L('Or days in words (English, e.g. Dates to be announced)', 'O días en palabras (inglés)') + '<input class="pal-in" data-k="' + k + 'days" value="' + E(e.days) + '"></label>' +
+      '<label>' + L('Days in words (Spanish)', 'Días en palabras (español)') + '<input class="pal-in" data-k="' + k + 'daysEs" value="' + E(e.daysEs || '') + '"></label>' +
+      '<label>' + L('Starts', 'Empieza') + '<input class="pal-in" type="time" data-k="' + k + 'time" value="' + E(e.time) + '"></label>' +
+      '<label>' + L('Ends', 'Termina') + '<input class="pal-in" type="time" data-k="' + k + 'to" value="' + E(e.to || '') + '"></label>' +
       '<label class="chk"><input type="checkbox" data-k="' + k + 'owners"' + (e.owners ? ' checked' : '') + '>' + L('Owners only', 'Solo propietarios') + '</label>' +
       '<div><button type="button" class="pal-b warn" data-a="delEv" data-v="' + E(e.id) + '">' + L('Remove event', 'Quitar evento') + '</button></div></div></div>';
   });
@@ -21255,15 +21355,21 @@ function palScanHtml_() {
   if (S.step === 'pick') h += '<p>' + L('Take a clear, straight-on photo of ONE side of the printed menu.', 'Toma una foto clara y de frente de UN lado del menú impreso.') + '</p><div class="pal-bar">' +
     '<button type="button" class="pal-b solid" data-a="scanPick" data-cam="1">' + L('Take photo', 'Tomar foto') + '</button><button type="button" class="pal-b solid" data-a="scanPick">' + L('Choose photo', 'Elegir foto') + '</button>' +
     '<button type="button" class="pal-b" data-a="scanX">' + L('Cancel', 'Cancelar') + '</button></div>';
+  else if (S.step === 'more') h += '<p><b>' + L('Photo ready.', 'Foto lista.') + '</b> ' + L('Is the same menu also printed in the other language (another side or another card)? Add it and both are read together — nothing has to be translated.',
+      '¿El mismo menú también está impreso en el otro idioma (otro lado u otra tarjeta)? Agrégalo y se leen juntos — no hay que traducir nada.') + '</p><div class="pal-bar">' +
+    '<button type="button" class="pal-b" data-a="scanPick" data-cam="1">📷 ' + L('Take the other language', 'Tomar el otro idioma') + '</button><button type="button" class="pal-b" data-a="scanPick">🖼️ ' + L('Choose the other language', 'Elegir el otro idioma') + '</button>' +
+    '<button type="button" class="pal-b solid" data-a="scanRead">' + L('No — read it now', 'No — leerlo ya') + '</button><button type="button" class="pal-b" data-a="scanX">' + L('Cancel', 'Cancelar') + '</button></div>';
   else if (S.step === 'busy') h += '<p class="pal-msg">' + E(S.note) + '</p>';
   else if (S.step === 'choose') {
     var n = S.r.sections.reduce(function (a, s) { return a + s.items.length; }, 0);
-    h += '<p><b>' + L('This menu is in ' + lgN(S.r.lang), 'Este menú está en ' + lgN(S.r.lang)) + '</b> · ' + L('found ' + n + ' items in ' + S.r.sections.length + ' sections', n + ' platillos en ' + S.r.sections.length + ' secciones') + '</p>' +
-      '<p>' + L('Replace one of the ' + lgN(S.r.lang) + ' menus with it?', '¿Reemplazar uno de los menús en ' + lgN(S.r.lang) + '?') + '</p>' +
+    h += '<p><b>' + (S.r.lang === 'both' ? L('Printed in English and Spanish — both copied from the menu, nothing translated', 'Impreso en inglés y español — ambos copiados del menú, nada traducido') :
+      L('This menu is in ' + lgN(S.r.lang), 'Este menú está en ' + lgN(S.r.lang))) + '</b> · ' + L('found ' + n + ' items in ' + S.r.sections.length + ' sections', n + ' platillos en ' + S.r.sections.length + ' secciones') + '</p>' +
+      '<p>' + (S.r.lang === 'both' ? L('Replace one of the menus (both languages) with it?', '¿Reemplazar uno de los menús (ambos idiomas)?') :
+        L('Replace one of the ' + lgN(S.r.lang) + ' menus with it?', '¿Reemplazar uno de los menús en ' + lgN(S.r.lang) + '?')) + '</p>' +
       d.menus.map(function (m) {
         var cnt = d.items.filter(function (it) { return d.sections.some(function (s) { return s.id === it.sec && s.menu === m.id; }); }).length;
         return '<label class="pal-opt"><input type="radio" name="palRep" value="' + E(m.id) + '"' + (S.pick === m.id ? ' checked' : '') + ' data-a="scanSel"><span style="flex:1">' +
-          E((S.r.lang === 'es' ? m.es || m.en : m.en || m.es) + ' — ' + lgN(S.r.lang)) + '</span><span>' + (cnt ? cnt + ' ' + L('items', 'platillos') : L('none yet', 'vacío')) + '</span></label>';
+          E((S.r.lang === 'es' ? m.es || m.en : m.en || m.es) + ' — ' + (S.r.lang === 'both' ? L('English + Spanish', 'inglés + español') : lgN(S.r.lang))) + '</span><span>' + (cnt ? cnt + ' ' + L('items', 'platillos') : L('none yet', 'vacío')) + '</span></label>';
       }).join('') +
       '<label class="pal-opt"><input type="radio" name="palRep" value="new"' + (S.pick === 'new' ? ' checked' : '') + ' data-a="scanSel"><span>' + L('No — add it as a new menu', 'No — agregarlo como menú nuevo') + '</span></label>' +
       (S.pick === 'new' ? '<div class="pal-form"><label>' + L('New menu name (English)', 'Nombre del menú (inglés)') + '<input class="pal-in" id="palNmEn" value="' + E(S.nmEn || S.r.title || '') + '"></label><label>' +
@@ -21283,7 +21389,8 @@ function palScanHtml_() {
       }).join('<br>') || L('nothing', 'nada')) + '</div>' +
       '<div class="pal-diff"><b>' + L('New items', 'Platillos nuevos') + ' (' + P.added.length + ')</b><br>' + (P.added.map(function (a) { return '• ' + E(a.item.name + ' ' + palPrice_(a.item.p)) + ' <span>(' + E(a.other) + ')</span>'; }).join('<br>') || L('none', 'ninguno')) + '</div>' +
       '<div class="pal-diff"><b>' + L('Removed items', 'Platillos quitados') + ' (' + P.removed.length + ')</b><br>' + (P.removed.map(function (a) { return '• ' + E(a.name + ' ' + palPrice_(a.p)); }).join('<br>') || L('none', 'ninguno')) + '</div>' +
-      '<p style="font-weight:600">' + L('New items get a translated name in the other language — check them in Edit afterwards.', 'Los platillos nuevos reciben un nombre traducido al otro idioma — revísalos después en Editar.') + '</p>' +
+      '<p style="font-weight:600">' + (P.lang === 'both' ? L('Both languages come straight from the printed menu — nothing was translated.', 'Ambos idiomas vienen directo del menú impreso — no se tradujo nada.') :
+        L('New items get a translated name in the other language — check them in Edit afterwards.', 'Los platillos nuevos reciben un nombre traducido al otro idioma — revísalos después en Editar.')) + '</p>' +
       '<div class="pal-bar"><button type="button" class="pal-b solid" data-a="scanApply">' + (P.menuId === 'new' ? L('Add menu', 'Agregar menú') : L('Replace menu', 'Reemplazar menú')) + '</button><button type="button" class="pal-b" data-a="scanX">' + L('Cancel', 'Cancelar') + '</button></div>';
   }
   if (S.err) h += '<p class="pal-msg err">' + E(S.err) + '</p>';
@@ -21357,6 +21464,7 @@ function palFetch_(bg) {
     if (key !== NB.token) return;                       // signed out/in meanwhile
     PAL_.d = r.data; PAL_.can = !!r.edit; PAL_.scanOk = !!r.scan; PAL_.err = ''; PAL_.at = Date.now(); PAL_.key = key;
     if (bg) palWarm_();
+    palSyncBtns_(); try { if (typeof gnTick_ === 'function') gnTick_(true); } catch (e) {} // NEW pill + Paradise ticker item (palTickerItem_)
     if (PAL_.open && !PAL_.edit) { palPickTab_(); palRender_(); }
   }).withFailureHandler(fail).palGet(NB.token, NB.dev);
 }
@@ -21374,11 +21482,23 @@ function palClose_() {
   palSyncBtns_();
 }
 function palToggle_() { if (PAL_.open) palClose_(); else palOpen_(); }
+function palOpenTab_(id) { PAL_.tab = String(id || ''); PAL_.hist = null; if (PAL_.open) palRender_(); else palOpen_(); return false; } // ticker / banner: straight to a menu tab
+/* Paradise ticker item while a menu is spotlighted as NEW (Dec 1, 2026: the new Dinner, until menu.hot). Called by gnList_ (p_paradise_ticker).
+ * Uses the copy loaded in the background (palSoon_) - no extra server call. */
+function palTickerItem_() {
+  var m = palHotMenu_(); if (!m) return null;
+  var E = escapeHtml_, now = palNow_(), nm = palT_(m, '', palDL_()), dy = palWdTxt_(m.wd), tm = m.from && m.to ? palTm_(m.from) + '–' + palTm_(m.to) : '', t, sub;
+  if (!palStarted_(m, now)) { t = L_('NEW at La Palapa: ' + nm + ' starts ' + palDay_(m.start), '¡NUEVO en La Palapa! ' + nm + ' desde el ' + palDay_(m.start)); sub = [dy, tm].filter(String).join(' · '); }
+  else if (palWdOn_(m, now) && palMin_(m.to) > now.min) { t = L_('NEW! ' + nm + ' at La Palapa tonight', '¡NUEVO! ' + nm + ' hoy en La Palapa'); sub = tm; }
+  else { t = L_('NEW! ' + nm + ' at La Palapa', '¡NUEVO! ' + nm + ' en La Palapa'); sub = [dy, tm].filter(String).join(' · '); }
+  return { ico: '🍽️', pal: 1, html: '<a href="#" data-nt="1" onclick="return palOpenTab_(\'' + E(m.id) + '\')" title="' + E(L_('See the menu', 'Ver el menú')) + '"><b>' + E(t) + '</b></a>' + (sub ? ' · ' + E(sub) : '') };
+}
 function palSyncBtns_() {
   ['palBtnD', 'palBtnM'].forEach(function (id) {
     var b = document.getElementById(id); if (!b) return;
     b.textContent = id === 'palBtnD' ? '[' + palLabel_() + ']' : palLabel_();
     b.classList.toggle('tip-on', PAL_.open); b.setAttribute('aria-expanded', PAL_.open ? 'true' : 'false');
+    var hm = palHotMenu_(); b.classList.toggle('pal-hotbtn', !!hm); if (hm) b.setAttribute('data-nw', L_('NEW', 'NUEVO')); // a new menu: NEW pill on the button
   });
 }
 function palLang_() { palSyncBtns_(); if (PAL_.open) palRender_(); } // from the Tipping Guide's language watcher (p_tipping)
@@ -21392,6 +21512,7 @@ function palInput_(e) {
   if (!o) return;
   var v = t.type === 'checkbox' ? t.checked : t.value;
   if (p[2] === 'p' || p[2] === 'p2') v = String(v).replace(/[^0-9.]/g, '');
+  if (p[2] === 'wd') { var l = palWdList_(o.wd).filter(function (x) { return x !== Number(p[3]); }); if (v) l.push(Number(p[3])); o.wd = l.sort().join(','); return; }
   o[p[2]] = v;
   if (e.type === 'change' && (t.type === 'checkbox' || t.tagName === 'SELECT')) palRender_(); // tags / section moves show at once
 }
@@ -21460,7 +21581,7 @@ function palClick_(e) {
     case 'mvMenu': palMove_(w.menus, v, dir); break;
     case 'delMenu': w.menus = w.menus.filter(function (m) { return m.id !== v; }); break;
     case 'addMenu': var nm = { id: palUid_('m'), en: 'New menu', es: 'Menú nuevo', from: '', to: '', start: '' }; w.menus.push(nm); PAL_.tab = nm.id; break;
-    case 'addEv': w.events.push({ id: palUid_('e'), en: '', es: '', dEn: '', dEs: '', days: '', time: '', owners: false }); break;
+    case 'addEv': w.events.push({ id: palUid_('e'), en: '', es: '', dEn: '', dEs: '', days: '', daysEs: '', wd: '', time: '', to: '', owners: false }); break;
     case 'delEv': w.events = w.events.filter(function (x) { return x.id !== v; }); break;
     case 'addSt': w.staff.push({ id: palUid_('p'), name: '', nick: '', roleEn: '', roleEs: '', photo: '', bioEn: '', bioEs: '', stock: '', fig: '' }); break;
     case 'delSt': if (!confirm(L('Remove this person?', '¿Quitar a esta persona?'))) return; w.staff = w.staff.filter(function (x) { return x.id !== v; }); break;
@@ -21474,6 +21595,7 @@ function palClick_(e) {
     case 'scan': if (palDirty_()) { palFlash_(L('Save or cancel your changes before scanning.', 'Guarda o cancela tus cambios antes de escanear.'), true); return; } PAL_.scan = { step: 'pick' }; break;
     case 'scanX': PAL_.scan = null; break;
     case 'scanPick': palScanPick_(b.getAttribute('data-cam') === '1'); return;
+    case 'scanRead': palScanRead_(PAL_.scan && PAL_.scan.b64, ''); return;
     case 'scanPlan': palScanKeep_(); palScanPlan_(); return;
     case 'scanApply': palScanApply_(); return;
     default: return;
@@ -21550,17 +21672,36 @@ function palPhotoPick_(cam, set, kind) {
   });
 }
 function palScanKeep_() { var a = document.getElementById('palNmEn'), b = document.getElementById('palNmEs'); if (PAL_.scan) { if (a) PAL_.scan.nmEn = a.value; if (b) PAL_.scan.nmEs = b.value; } }
+/* Dec 1, 2026: a menu printed in the other language too (back side / second card) can be added as a second photo; both are read in ONE
+ * scan and each language is copied from its own side (no paid translation). Choose photo accepts 2 photos at once. */
 function palScanPick_(cam) {
-  palFile_(cam, function (f) {
-    PAL_.scan = { step: 'busy', note: L_('Reading the menu… this can take up to a minute.', 'Leyendo el menú… puede tardar hasta un minuto.') }; palRender_();
-    flyerShrink_(f, function (b64) {
-      nbRun_('palScan', [NB.token, NB.dev, b64], function (r) {
+  var first = PAL_.scan && PAL_.scan.step === 'more' ? PAL_.scan.b64 : '';
+  palFiles_(cam, function (fs) {
+    var bad = function () { PAL_.scan = { step: 'pick', err: L_('That photo could not be read.', 'No se pudo leer esa foto.') }; palRender_(); };
+    flyerShrink_(fs[0], function (b64) {
+      if (first) { palScanRead_(first, b64); return; }
+      if (fs[1]) { flyerShrink_(fs[1], function (b64b) { palScanRead_(b64, b64b); }, bad, 2400); return; }
+      PAL_.scan = { step: 'more', b64: b64 }; palRender_();
+    }, bad, 2400);
+  });
+}
+function palFiles_(cam, done) { // like palFile_, but Choose photo may pick 2
+  var i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; if (cam) i.setAttribute('capture', 'environment'); else i.multiple = true;
+  i.style.display = 'none'; document.body.appendChild(i);
+  i.onchange = function () { var f = i.files ? Array.prototype.slice.call(i.files, 0, 2) : []; i.remove(); if (f.length) done(f); };
+  i.click();
+}
+function palScanRead_(b64, b64b) {
+  if (!b64) return;
+  PAL_.scan = { step: 'busy', note: b64b ? L_('Reading both languages of the menu… this can take up to a minute.', 'Leyendo el menú en ambos idiomas… puede tardar hasta un minuto.') :
+    L_('Reading the menu… this can take up to a minute.', 'Leyendo el menú… puede tardar hasta un minuto.') }; palRender_();
+  (function () {
+      nbRun_('palScan', [NB.token, NB.dev, b64, b64b || ''], function (r) {
         if (!PAL_.scan) return;
         if (!r || !r.ok) { PAL_.scan = { step: 'pick', err: palScanErr_(r) }; palRender_(); return; }
         PAL_.scan = { step: 'choose', r: r, pick: '' }; palRender_();
       }, function () { if (PAL_.scan) { PAL_.scan = { step: 'pick', err: palScanErr_() }; palRender_(); } });
-    }, function () { PAL_.scan = { step: 'pick', err: L_('That photo could not be read.', 'No se pudo leer esa foto.') }; palRender_(); }, 2400);
-  });
+  })();
 }
 function palScanPlan_() {
   var S = PAL_.scan; if (!S || !S.pick) return;
@@ -21574,11 +21715,12 @@ function palScanPlan_() {
 function palScanApply_() {
   var S = PAL_.scan; if (!S || !S.plan) return;
   S.step = 'busy'; S.note = L_('Saving the menu…', 'Guardando el menú…'); palRender_();
-  nbRun_('palApply', [NB.token, NB.dev, S.plan, { fileId: S.r.fileId, title: S.r.title }, { en: S.nmEn || '', es: S.nmEs || '' }], function (r) {
+  nbRun_('palApply', [NB.token, NB.dev, S.plan, { fileId: S.r.fileId, fileId2: S.r.fileId2 || '', photoLangs: S.r.photoLangs || '', title: S.r.title, titleEs: S.r.titleEs || '' }, { en: S.nmEn || '', es: S.nmEs || '' }], function (r) {
     if (!r || !r.ok) { S.step = 'review'; S.err = palScanErr_(r); palRender_(); return; }
-    PAL_.d = r.data; PAL_.at = Date.now(); PAL_.w = JSON.parse(JSON.stringify(r.data)); PAL_.scan = null; PAL_.lang = S.r.lang;
+    PAL_.d = r.data; PAL_.at = Date.now(); PAL_.w = JSON.parse(JSON.stringify(r.data)); PAL_.scan = null; if (S.r.lang !== 'both') PAL_.lang = S.r.lang;
     if (S.pick !== 'new') PAL_.tab = S.pick; else { var last = r.data.menus[r.data.menus.length - 1]; if (last) PAL_.tab = last.id; }
-    palFlash_(L_('Menu updated (' + r.changes + ' changes). Check new items\' translations, then Save or leave Edit.', 'Menú actualizado (' + r.changes + ' cambios). Revisa las traducciones de los platillos nuevos.'));
+    palFlash_(S.r.lang === 'both' ? L_('Menu updated (' + r.changes + ' changes), both languages from the printed menu.', 'Menú actualizado (' + r.changes + ' cambios), ambos idiomas del menú impreso.') :
+      L_('Menu updated (' + r.changes + ' changes). Check new items\' translations, then Save or leave Edit.', 'Menú actualizado (' + r.changes + ' cambios). Revisa las traducciones de los platillos nuevos.'));
   }, function () { S.step = 'review'; S.err = palScanErr_(); palRender_(); });
 }
 /* ---------- buttons ---------- */
