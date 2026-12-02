@@ -1678,7 +1678,7 @@ var whoLine = '<p class="nb-note"><span>Unit</span> <b data-nt="1">' + escapeHtm
       '<button class="btn nb-go" type="button" onclick="nbDoHelp_()">Send help request</button>' +
       (NB.role ? nbLink_("nbGo_('sughelp')", 'Back') : nbLink_("nbGo_('signin2')", 'Back to sign in'));
   } else if (m === 'signin2') {
-    h += '<h3><span data-nt="1">' + (nbIsOffice_() ? L_('Office sign-in', 'Acceso de la oficina') : (nbSI_.kind === 'guest' ? 'Guest sign-in' : 'Owner sign-in')) + '</span>' + close + '</h3>' +
+    h += '<h3><span data-nt="1">' + (nbIsOffice_() ? L_('Office sign-in', 'Acceso de la oficina') : (nbSI_.kind === 'guest' ? L_('Guest sign-in', 'Acceso de invitado') : L_('Owner sign-in', 'Acceso de propietario'))) + '</span>' + close + '</h3>' +
       nbField_('nbUnit', nbSI_.kind === 'guest' && !nbIsOffice_() ? 'Unit you are staying in' : 'Unit number', 'text', 'autocapitalize="characters" value="' + escapeHtml_(nbSI_.unit) + '"') +
       nbField_('nbUid', 'User ID', 'text', 'autocomplete="username" autocapitalize="off" value="' + escapeHtml_(nbSI_.id) + '" onkeydown="if(event.key===\'Enter\')nbDoCheck_()"') +
       '<p class="nb-note">Any name or nickname you like (no real name needed). New here? Pick one now.</p>' +
@@ -3234,6 +3234,20 @@ function nbQuickDone_() {
 }
 
 var NB_ES = {
+  // Dec 2, 2026: sign-up + My unit phrases that still showed in English in Spanish mode (found while making the Spanish guide pictures)
+  'New accounts are approved by the site admin, or by the unit’s original owner for a second owner, before they can be used.': 'Las cuentas nuevas las aprueba el administrador, o el propietario original del departamento si es un segundo propietario, antes de poder usarse.',
+  'New guest accounts are approved by the unit’s owner (or the site admin) before they can be used.': 'Las cuentas nuevas de invitado las aprueba el propietario del departamento (o el administrador) antes de poder usarse.',
+  'Try it first (Test, this device only)': 'Pruébala primero (prueba, solo este dispositivo)', 'Try it first (Test)': 'Pruébala primero (prueba)',
+  'Create a real account': 'Crear una cuenta real',
+  'Thanks! The unit’s owner (or the site admin) needs to approve your account.': '¡Gracias! El propietario del departamento (o el administrador) debe aprobar tu cuenta.',
+  'Thanks! The unit’s original owner (or the site admin) needs to approve your account.': '¡Gracias! El propietario original del departamento (o el administrador) debe aprobar tu cuenta.',
+  'Thanks! The site admin needs to approve your account.': '¡Gracias! El administrador debe aprobar tu cuenta.',
+  'My unit': 'Mi departamento', 'You are the co-owner': 'Eres el copropietario', 'You are the original owner': 'Eres el propietario original',
+  'Co-owner': 'Copropietario', 'Original owner': 'Propietario original', 'Approve': 'Aprobar', 'Reject': 'Rechazar',
+  'Turn off access': 'Desactivar acceso', 'Turn access back on': 'Reactivar acceso', 'Unit info is unavailable right now.': 'La información del departamento no está disponible ahora.',
+  'No other accounts in your unit yet. A second owner and guests can sign up; you approve them here.': 'Aún no hay otras cuentas en tu departamento. Un segundo propietario y los invitados pueden registrarse; tú los apruebas aquí.',
+  'Turned-off accounts keep their favorites, ratings and comments.': 'Las cuentas desactivadas conservan sus favoritos, calificaciones y comentarios.',
+  'Tap again to turn off': 'Toca otra vez para desactivar', 'Tap again to reject': 'Toca otra vez para rechazar',
   'Make this look and language my default': 'Usar este aspecto e idioma como predeterminados',
   'Thanks! Your unit number needs a quick check by the owner before it can be used.': '¡Gracias! El dueño debe revisar su número de unidad antes de poder usarlo.',
   'Once approved, come back and use Sign in with the same unit number and code.': 'Cuando sea aprobado, regrese y use Iniciar sesión con el mismo número de unidad y código.',
@@ -24165,7 +24179,7 @@ APH_ART_.guide = ['#0EA5A4', '#1E3A8A', "<g fill='#fff' fill-opacity='.18'><path
 OWN_TILES_.push({ k: 'guide', art: 'guide', ico: '📖', en: 'Owner\'s Guide', es: 'Guía para propietarios', js: 'ogTry_()' });
 
 function gdE_(t) { return escapeHtml_(t); }
-function gdPic_(f, alt) { return '<figure class="gd-pic"><img loading="lazy" src="' + GD_IMG_ + f + '?v=1" alt="' + gdE_(alt || '') + '"></figure>'; }
+function gdPic_(f, alt) { return '<figure class="gd-pic"><img loading="lazy" src="' + GD_IMG_ + (typeof NB !== 'undefined' && NB.lang === 'es' ? 'es/' : '') + f + '?v=1" alt="' + gdE_(alt || '') + '"></figure>'; }
 function gdGoOk_(k) { if (k === 'unit') return !!(typeof NB !== 'undefined' && NB.token && NB.kind === 'owner'); return typeof ftGoOk_ === 'function' && ftGoOk_(k); }
 function gdGoBtn_(k, en, es, big) {
   if (!gdGoOk_(k)) return '';
@@ -24228,40 +24242,40 @@ function agHtml_() {
     '<div class="gd-hero ag"><div class="cr">📘</div><h2>' + L('Create Your Account', 'Crea tu cuenta') + '</h2><div class="sb">' +
     L('About two minutes, and it works on all your devices', 'Toma unos dos minutos y funciona en todos tus dispositivos') + '</div></div>' +
     '<div class="gd-chips"><button type="button" class="gd-chip" data-jump="agOwn">🏠 ' + L('Owners & Office', 'Propietarios y Oficina') + '</button>' +
-    '<button type="button" class="gd-chip" data-jump="agGst">👤 ' + L('Guests', 'Huéspedes') + '</button>' +
+    '<button type="button" class="gd-chip" data-jump="agGst">👤 ' + L('Guests', 'Invitados') + '</button>' +
     '<button type="button" class="gd-chip" data-jump="agTips">💡 ' + L('Tips', 'Consejos') + '</button></div>';
   // Start here
   h += '<div class="gd-sec"><h3>🚀 ' + L('Start here (everyone)', 'Empieza aquí (todos)') + '</h3><div class="gd-row">' + gdPic_('a_me.jpg', L('The Me screen with the Sign in button', 'La pantalla Yo con el botón Entrar')) + '<div class="gd-steps" style="grid-template-columns:1fr">' +
     gdStep_(1, L('Open the app', 'Abre la app'), L('Go to <b>paraiso2.github.io</b> on your phone, tablet or computer.', 'Entra a <b>paraiso2.github.io</b> en tu teléfono, tableta o computadora.')) +
     gdStep_(2, L('Tap Me, then Sign in', 'Toca Yo y luego Entrar'), L('On a phone, tap <b>Me</b> in the bottom bar, then <b>Sign in</b>. On a computer, click <b>Sign in</b> at the top.',
       'En el teléfono, toca <b>Yo</b> en la barra de abajo y luego <b>Entrar</b>. En la computadora, haz clic en <b>Entrar</b> arriba.')) +
-    gdStep_(3, L('Pick who you are', 'Elige quién eres'), L('Choose <b>Owner</b>, <b>Guest</b> or <b>Office</b> and follow your section below.', 'Elige <b>Propietario</b>, <b>Huésped</b> u <b>Oficina</b> y sigue tu sección abajo.')) +
+    gdStep_(3, L('Pick who you are', 'Elige quién eres'), L('Choose <b>Owner</b>, <b>Guest</b> or <b>Office</b> and follow your section below.', 'Elige <b>Propietario</b>, <b>Invitado</b> u <b>Oficina</b> y sigue tu sección abajo.')) +
     '</div></div></div>';
   // Owners & Office
   h += '<div class="gd-sec" id="agOwn"><h3>🏠 ' + L('Owners & Office', 'Propietarios y Oficina') + ' <span class="tg">' + L('Section 1', 'Sección 1') + '</span></h3>' +
     '<p class="gd-lead">' + L('For unit owners, co-owners and condo office staff.', 'Para propietarios, copropietarios y personal de la oficina del condominio.') + '</p><div class="gd-steps">' +
     gdStep_(1, L('Choose Owner', 'Elige Propietario'), L('Tap <b>Owner</b>. Office staff tap <b>Office</b> (see below).', 'Toca <b>Propietario</b>. El personal de la oficina toca <b>Oficina</b> (ver abajo).'), gdPic_('a_pick.jpg', 'Owner / Guest / Office')) +
     gdStep_(2, L('Unit and user ID', 'Unidad e ID de usuario'), L('Type your unit (101A, 205B or PH1A; the dash is optional) and make up a <b>User ID</b>, any name or nickname. Tap <b>Continue</b>.',
-      'Escribe tu unidad (101A, 205B o PH1A; el guion es opcional) e inventa un <b>ID de usuario</b>, cualquier nombre o apodo. Toca <b>Continuar</b>.'), gdPic_('a_owner.jpg', L('Owner sign-in', 'Acceso de propietario'))) +
+      'Escribe tu departamento (101A, 205B o PH1A; el guion es opcional) e inventa un <b>ID de usuario</b>, cualquier nombre o apodo. Toca <b>Continuar</b>.'), gdPic_('a_owner.jpg', L('Owner sign-in', 'Acceso de propietario'))) +
     gdStep_(3, L('Create a password', 'Crea una contraseña'), L('Type a password (4+ characters) twice, choose whether to join neighbor messaging, then tap <b>Create account</b>.',
       'Escribe una contraseña (4+ caracteres) dos veces, elige si quieres los mensajes entre vecinos y toca <b>Crear cuenta</b>.'), gdPic_('a_owner_pw.jpg', L('Create a password', 'Crea una contraseña'))) +
     '</div>' +
     gdNote_('b', L('Who approves owners?', '¿Quién aprueba a los propietarios?'), L('The <b>site admin</b>. A <b>second owner</b> can also be approved by the unit\'s original owner. Each unit can have up to <b>2 owner accounts</b>.',
       'El <b>administrador</b>. Un <b>segundo propietario</b> también puede ser aprobado por el propietario original de la unidad. Cada unidad puede tener hasta <b>2 cuentas de propietario</b>.')) +
     '<h3 style="margin:16px 0 4px;font-size:1.15rem;color:var(--text-main)">🏢 ' + L('Office staff', 'Personal de la oficina') + '</h3><div class="gd-steps">' +
-    gdStep_(1, L('Tap Office', 'Toca Oficina'), L('The unit is filled in as <b>Office</b> for you. Make up a User ID and tap <b>Continue</b>.', 'La unidad se llena como <b>Oficina</b>. Inventa un ID de usuario y toca <b>Continuar</b>.'), gdPic_('a_office.jpg', L('Office sign-in', 'Acceso de la oficina'))) +
+    gdStep_(1, L('Tap Office', 'Toca Oficina'), L('The unit is filled in as <b>Office</b> for you. Make up a User ID and tap <b>Continue</b>.', 'El departamento se llena como <b>Oficina</b>. Inventa un ID de usuario y toca <b>Continuar</b>.'), gdPic_('a_office.jpg', L('Office sign-in', 'Acceso de la oficina'))) +
     gdStep_(2, L('Password and job', 'Contraseña y puesto'), L('Create your password and enter your <b>job function</b> (front desk, maintenance, manager…).', 'Crea tu contraseña y escribe tu <b>puesto</b> (recepción, mantenimiento, gerente…).'), gdPic_('a_office_pw.jpg', L('Office password and job', 'Contraseña y puesto'))) +
     gdStep_(3, L('Admin approval', 'Aprobación del admin'), L('Office accounts are always approved by the <b>site admin</b>.', 'Las cuentas de la oficina siempre las aprueba el <b>administrador</b>.')) +
     '</div>' + gdTop_() + '</div>';
   // Guests
-  h += '<div class="gd-sec" id="agGst"><h3>👤 ' + L('Guests', 'Huéspedes') + ' <span class="tg g">' + L('Section 2', 'Sección 2') + '</span></h3>' +
+  h += '<div class="gd-sec" id="agGst"><h3>👤 ' + L('Guests', 'Invitados') + ' <span class="tg g">' + L('Section 2', 'Sección 2') + '</span></h3>' +
     '<p class="gd-lead">' + L('For renters, family and visitors staying in a unit.', 'Para inquilinos, familiares y visitas que se quedan en una unidad.') + '</p><div class="gd-steps">' +
-    gdStep_(1, L('Choose Guest', 'Elige Huésped'), L('Tap <b>Guest</b>.', 'Toca <b>Huésped</b>.'), gdPic_('a_pick.jpg', 'Owner / Guest / Office')) +
-    gdStep_(2, L('Unit and user ID', 'Unidad e ID de usuario'), L('Enter the <b>unit you\'re staying in</b> and make up a <b>User ID</b>. Tap <b>Continue</b>.', 'Escribe la <b>unidad donde te hospedas</b> e inventa un <b>ID de usuario</b>. Toca <b>Continuar</b>.'), gdPic_('a_guest.jpg', L('Guest sign-in', 'Acceso de huésped'))) +
-    gdStep_(3, L('Create a password', 'Crea una contraseña'), L('Type a password twice and tap <b>Create account</b>. A green message confirms your request was sent.', 'Escribe una contraseña dos veces y toca <b>Crear cuenta</b>. Un mensaje verde confirma que se envió tu solicitud.'), gdPic_('a_guest_pw.jpg', L('Guest password', 'Contraseña de huésped'))) +
+    gdStep_(1, L('Choose Guest', 'Elige Invitado'), L('Tap <b>Guest</b>.', 'Toca <b>Invitado</b>.'), gdPic_('a_pick.jpg', 'Owner / Guest / Office')) +
+    gdStep_(2, L('Unit and user ID', 'Unidad e ID de usuario'), L('Enter the <b>unit you\'re staying in</b> and make up a <b>User ID</b>. Tap <b>Continue</b>.', 'Escribe el <b>departamento donde te hospedas</b> e inventa un <b>ID de usuario</b>. Toca <b>Continuar</b>.'), gdPic_('a_guest.jpg', L('Guest sign-in', 'Acceso de invitado'))) +
+    gdStep_(3, L('Create a password', 'Crea una contraseña'), L('Type a password twice and tap <b>Create account</b>. A green message confirms your request was sent.', 'Escribe una contraseña dos veces y toca <b>Crear cuenta</b>. Un mensaje verde confirma que se envió tu solicitud.'), gdPic_('a_guest_pw.jpg', L('Guest password', 'Contraseña de invitado'))) +
     '</div>' +
-    gdNote_('t', L('Who approves guests?', '¿Quién aprueba a los huéspedes?'), L('The <b>owner of the unit</b> you\'re staying in (or the site admin). Let your host know you signed up.',
-      'El <b>propietario de la unidad</b> donde te hospedas (o el administrador). Avísale a tu anfitrión que ya te registraste.')) + gdTop_() + '</div>';
+    gdNote_('t', L('Who approves guests?', '¿Quién aprueba a los invitados?'), L('The <b>owner of the unit</b> you\'re staying in (or the site admin). Let your host know you signed up.',
+      'El <b>propietario del departamento</b> donde te hospedas (o el administrador). Avísale a tu anfitrión que ya te registraste.')) + gdTop_() + '</div>';
   // Approved
   h += '<div class="gd-sec"><h3>🎉 ' + L('You\'re approved!', '¡Tu cuenta fue aprobada!') + '</h3><div class="gd-row">' + gdPic_('a_approved.jpg', L('You\'re approved pop-up', 'Aviso de cuenta aprobada')) +
     '<p class="gd-lead">' + L('Keep using the app while you wait. When your account is approved, this pop-up appears the next time you open the app (or within a couple of minutes if it\'s open). Tap <b>Sign in</b> and use the same password. You\'ll stay signed in on that device.',
@@ -24290,34 +24304,34 @@ function ogHtml_() {
     ['locks', '🔒', L('Locks: what\'s just for owners', 'Candados: lo que es solo para propietarios'),
       L('Small locks on buttons tell you who can use them. Blue is owner level, yellow is for anyone signed in.', 'Los candados en los botones indican quién puede usarlos. Azul es nivel propietario; amarillo es para cualquiera con sesión.'),
       [gdPic_('o_locks.jpg', L('Yellow and blue locks on buttons', 'Candados amarillo y azul'))],
-      [L('<b>Yellow</b> = anyone signed in (owners, co-owners, Office and guests).', '<b>Amarillo</b> = cualquiera con sesión (propietarios, copropietarios, Oficina y huéspedes).'),
-       L('<b>Blue</b> = owner level: owners, co-owners and Office staff. Guests can\'t open these.', '<b>Azul</b> = nivel propietario: propietarios, copropietarios y la Oficina. Los huéspedes no pueden abrirlos.'),
+      [L('<b>Yellow</b> = anyone signed in (owners, co-owners, Office and guests).', '<b>Amarillo</b> = cualquiera con sesión (propietarios, copropietarios, Oficina y invitados).'),
+       L('<b>Blue</b> = owner level: owners, co-owners and Office staff. Guests can\'t open these.', '<b>Azul</b> = nivel propietario: propietarios, copropietarios y la Oficina. Los invitados no pueden abrirlos.'),
        L('<b>Solid</b> lock = locked for you. <b>Outline</b> lock = open for you. The color never changes, so you always know the item isn\'t open to everyone.', 'Candado <b>sólido</b> = cerrado para ti. Candado <b>de contorno</b> = abierto para ti. El color no cambia, así siempre sabes que no está abierto para todos.'),
        L('Tap or hover over a lock for a short note in your language. Buttons with no lock are open to everyone.', 'Toca o pasa el cursor sobre un candado para ver una nota en tu idioma. Los botones sin candado están abiertos para todos.')],
       [['home', 'Go to Home', 'Ir a Inicio']]],
-    ['unit', '🏠', L('My unit: approving people', 'Mi unidad: aprobar personas'),
-      L('Under <b>Me › Your account</b>, the <b>My unit</b> list shows everyone in your unit. Approve or reject new sign-ups and turn access off or back on.', 'En <b>Yo › Tu cuenta</b>, la lista <b>Mi unidad</b> muestra a todos en tu unidad. Aprueba o rechaza registros nuevos y desactiva o reactiva el acceso.'),
-      [gdPic_('o_account.jpg', L('My unit list with Approve and Turn off buttons', 'Lista Mi unidad con botones Aprobar y Desactivar'))],
+    ['unit', '🏠', L('My unit: approving people', 'Mi departamento: aprobar personas'),
+      L('Under <b>Me › Your account</b>, the <b>My unit</b> list shows everyone in your unit. Approve or reject new sign-ups and turn access off or back on.', 'En <b>Yo › Tu cuenta</b>, la lista <b>Mi departamento</b> muestra a todos en tu unidad. Aprueba o rechaza registros nuevos y desactiva o reactiva el acceso.'),
+      [gdPic_('o_account.jpg', L('My unit list with Approve and Turn off buttons', 'Lista Mi departamento con botones Aprobar y Desactivar'))],
       [L('A new sign-up for your unit waits as <b>Waiting for approval</b> until someone decides. You\'ll see a count on your account.', 'Un registro nuevo en tu unidad queda <b>Esperando aprobación</b> hasta que alguien decida. Verás un contador en tu cuenta.'),
-       L('<b>Guests:</b> either owner of the unit (or the site admin) can approve them.', '<b>Huéspedes:</b> cualquiera de los propietarios de la unidad (o el administrador) puede aprobarlos.'),
+       L('<b>Guests:</b> either owner of the unit (or the site admin) can approve them.', '<b>Invitados:</b> cualquiera de los propietarios de la unidad (o el administrador) puede aprobarlos.'),
        L('<b>Second owner (co-owner):</b> approved by the <b>original owner</b> or the site admin. A unit can have up to 2 owners.', '<b>Segundo propietario (copropietario):</b> lo aprueba el <b>propietario original</b> o el administrador. Una unidad puede tener hasta 2 propietarios.'),
-       L('Both owners can turn a guest off or back on. Only the original owner can turn the co-owner off.', 'Ambos propietarios pueden desactivar o reactivar a un huésped. Solo el propietario original puede desactivar al copropietario.'),
+       L('Both owners can turn a guest off or back on. Only the original owner can turn the co-owner off.', 'Ambos propietarios pueden desactivar o reactivar a un invitado. Solo el propietario original puede desactivar al copropietario.'),
        L('<b>Turning off never deletes anything.</b> Favorites, ratings and comments are kept. Only an admin can delete data.', '<b>Desactivar nunca borra nada.</b> Favoritos, calificaciones y comentarios se conservan. Solo un administrador puede borrar datos.'),
        L('If a turned-off person asks to come back, you\'re asked: <b>same person</b> (turn back on) or <b>new person</b> (they must sign up with a new User ID). Account history never changes.', 'Si alguien desactivado pide volver, se te pregunta: <b>misma persona</b> (reactivar) o <b>persona nueva</b> (debe registrarse con otro ID). El historial de la cuenta nunca cambia.'),
        L('Reject, Turn off and Reset password ask you to tap twice, so nothing happens by accident.', 'Rechazar, Desactivar y Restablecer contraseña piden tocar dos veces, para que nada pase por accidente.')],
-      [['unit', 'Open My unit', 'Abrir Mi unidad']]],
+      [['unit', 'Open My unit', 'Abrir Mi departamento']]],
     ['devices', '📲', L('Devices and passwords', 'Dispositivos y contraseñas'),
       L('Sign in a new phone with a code instead of a password, see every device on your account, and help people in your unit who forgot their password.', 'Entra en un teléfono nuevo con un código en vez de contraseña, ve todos los dispositivos de tu cuenta y ayuda a quien olvidó su contraseña en tu unidad.'),
       [gdPic_('o_devcode.jpg', L('Sign in another device code', 'Código para otro dispositivo')), gdPic_('o_devices.jpg', L('My devices list', 'Lista Mis dispositivos'))],
       [L('<b>Sign in another device:</b> you get a <b>6-digit code</b> that works for <b>10 minutes</b> on <b>one device</b>. On the new device, enter your unit and User ID and tap "Use a code from my other device".', '<b>Entrar en otro dispositivo:</b> recibes un <b>código de 6 dígitos</b> que sirve <b>10 minutos</b> en <b>un solo dispositivo</b>. En el nuevo, escribe tu unidad e ID y toca "Usar un código de mi otro dispositivo".'),
        L('<b>My devices</b> lists every phone and computer signed in to your account. Sign out any you no longer use. The one you\'re holding is marked <b>This device</b>.', '<b>Mis dispositivos</b> muestra cada teléfono y computadora con tu cuenta. Cierra la sesión de los que ya no uses. El que tienes en la mano dice <b>Este dispositivo</b>.'),
-       L('<b>Reset password</b> (in My unit): that person chooses a new password the next time they sign in. Their data and signed-in devices are kept.', '<b>Restablecer contraseña</b> (en Mi unidad): esa persona elige una nueva la próxima vez que entre. Sus datos y dispositivos se conservan.'),
+       L('<b>Reset password</b> (in My unit): that person chooses a new password the next time they sign in. Their data and signed-in devices are kept.', '<b>Restablecer contraseña</b> (en Mi departamento): esa persona elige una nueva la próxima vez que entre. Sus datos y dispositivos se conservan.'),
        L('<b>Forgot password?</b> On a device that signed in to that account before, a new password can be set right away. Anywhere else it becomes a Help request for the admin.', '<b>¿Olvidaste tu contraseña?</b> En un dispositivo que ya entró a esa cuenta, se puede crear una nueva al instante. En otro, se envía una solicitud de ayuda al administrador.')],
       [['devcode', 'Sign in another device', 'Entrar en otro dispositivo'], ['devices', 'My devices', 'Mis dispositivos']]],
     ['owners', '👑', L('Owner\'s Page', 'Página de propietarios'),
       L('Your owner-only home base. Start with <b>Stellar Staff!</b>, where you can see the real photos, full names and bios of the Paraiso II staff.', 'Tu espacio solo para propietarios. Empieza con <b>¡Personal estelar!</b>: fotos reales, nombres completos y biografías del personal de Paraiso II.'),
       [gdPic_('o_ownhub.jpg', L('The Owner\'s Page', 'La Página de propietarios'))],
-      [L('Only <b>owners and co-owners</b> see it. Guests and Office accounts don\'t.', 'Solo la ven <b>propietarios y copropietarios</b>. Los huéspedes y la Oficina no.'),
+      [L('Only <b>owners and co-owners</b> see it. Guests and Office accounts don\'t.', 'Solo la ven <b>propietarios y copropietarios</b>. Los invitados y la Oficina no.'),
        L('Staff details stay private to owners. Everyone else sees the regular Stellar Staff page.', 'Los datos del personal son privados para propietarios. Los demás ven la página normal de Personal estelar.'),
        L('The condo <b>Office</b> and the admin keep names, photos and bios up to date.', 'La <b>Oficina</b> del condominio y el administrador mantienen al día nombres, fotos y biografías.'),
        L('New owner sections get added to this page as tiles, like this guide.', 'Las nuevas secciones para propietarios se agregan aquí como mosaicos, igual que esta guía.')],
@@ -24325,7 +24339,7 @@ function ogHtml_() {
     ['lists', '📝', L('Lists', 'Listas'),
       L('Shopping lists, to-dos and more, right inside the app. Find <b>Lists</b> at the top of the Home screen.', 'Listas de compras, pendientes y más, dentro de la app. Busca <b>Listas</b> arriba en la pantalla de Inicio.'),
       [],
-      [L('Owner level (blue lock): owners, co-owners and Office staff. Guests don\'t have Lists yet.', 'Nivel propietario (candado azul): propietarios, copropietarios y la Oficina. Los huéspedes aún no tienen Listas.'),
+      [L('Owner level (blue lock): owners, co-owners and Office staff. Guests don\'t have Lists yet.', 'Nivel propietario (candado azul): propietarios, copropietarios y la Oficina. Los invitados aún no tienen Listas.'),
        L('Lists load in the background after you sign in, so they open quickly.', 'Las listas se cargan en segundo plano al entrar, para que abran rápido.')],
       [['lists', 'Open Lists', 'Abrir Listas']]],
     ['events', '🎉', L('Events and flyer scanning', 'Eventos y escaneo de volantes'),
@@ -24340,7 +24354,7 @@ function ogHtml_() {
       L('Language, text size, miles or km, light or dark mode, currency converter and more.', 'Idioma, tamaño de letra, millas o km, modo claro u oscuro, convertidor de moneda y más.'),
       [gdPic_('o_cfg.jpg', L('Configure my screen', 'Configurar mi pantalla'))],
       [L('Changes save to your account <b>automatically</b>, with separate settings for <b>computer</b> and <b>phone</b>.', 'Los cambios se guardan en tu cuenta <b>automáticamente</b>, con ajustes separados para <b>computadora</b> y <b>teléfono</b>.'),
-       L('Your co-owner and guests each have their own settings, favorites, ratings and comments.', 'Tu copropietario y tus huéspedes tienen sus propios ajustes, favoritos, calificaciones y comentarios.'),
+       L('Your co-owner and guests each have their own settings, favorites, ratings and comments.', 'Tu copropietario y tus invitados tienen sus propios ajustes, favoritos, calificaciones y comentarios.'),
        L('<b>Reset layout to default</b> puts everything back the way it started.', '<b>Restablecer diseño</b> deja todo como estaba al principio.')],
       [['cfg', 'Open Configure', 'Abrir Configurar']]]
   ];
