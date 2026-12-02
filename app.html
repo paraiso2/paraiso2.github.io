@@ -24148,6 +24148,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .gd-gos{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
 .gd-go{background:#1d4ed8;border:2px solid #1d4ed8;color:#fff;border-radius:16px;padding:7px 14px;font:inherit;font-size:.92rem;font-weight:800;cursor:pointer}
 .gd-go.big{display:block;margin:6px auto 0;font-size:1.05rem;padding:11px 24px;border-radius:22px;background:#E0742E;border-color:#E0742E}
+.gd-top{display:block;margin:12px 0 0 auto;background:var(--card-bg);border:2px solid var(--primary);color:var(--text-main);border-radius:999px;padding:6px 14px;font:inherit;font-size:.92rem;font-weight:800;cursor:pointer}
 .gd-tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .gd-tips .gd-note{margin:0}
 .gd-nblink{display:inline-block;margin-top:6px;font-weight:800;color:var(--primary)}
@@ -24178,6 +24179,7 @@ function gdGos_(list) { var h = list.map(function (g) { return gdGoBtn_(g[0], g[
 function gdStep_(n, t, p, pic) { return '<div class="gd-step"><b class="t"><i>' + n + '</i>' + gdE_(t) + '</b><p>' + p + '</p>' + (pic || '') + '</div>'; }
 function gdNote_(cls, h, p) { return '<div class="gd-note ' + (cls || '') + '">' + (h ? '<b class="h">' + gdE_(h) + '</b>' : '') + p + '</div>'; }
 function gdHow_(items) { return '<details class="gd-how"><summary>' + gdE_(L_('⚙️ How it works', '⚙️ Cómo funciona')) + '</summary><ul>' + items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></details>'; }
+function gdTop_() { return '<button type="button" class="gd-top" data-top="1">↑ ' + gdE_(L_('Back to top', 'Volver arriba')) + '</button>'; }
 function gdB_(t) { return '<b>' + gdE_(t) + '</b>'; }
 
 /* ---------- open / close (shared) ---------- */
@@ -24205,7 +24207,8 @@ function gdShut_(id) {
   if (!document.querySelector('.tip-ov')) document.body.classList.remove('tip-lock');
 }
 function gdClick_(e) {
-  var b = e.target.closest && e.target.closest('[data-go],[data-jump]'); if (!b) return;
+  var b = e.target.closest && e.target.closest('[data-go],[data-jump],[data-top]'); if (!b) return;
+  if (b.hasAttribute('data-top')) { var ov = b.closest('.tip-ov'); if (ov) ov.scrollTo({ top: 0, behavior: 'smooth' }); return; }
   if (b.hasAttribute('data-jump')) { var t = document.getElementById(b.getAttribute('data-jump')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
   gdGo_(b.getAttribute('data-go'));
 }
@@ -24253,7 +24256,7 @@ function agHtml_() {
     gdStep_(1, L('Tap Office', 'Toca Oficina'), L('The unit is filled in as <b>Office</b> for you. Make up a User ID and tap <b>Continue</b>.', 'La unidad se llena como <b>Oficina</b>. Inventa un ID de usuario y toca <b>Continuar</b>.'), gdPic_('a_office.jpg', L('Office sign-in', 'Acceso de la oficina'))) +
     gdStep_(2, L('Password and job', 'Contraseña y puesto'), L('Create your password and enter your <b>job function</b> (front desk, maintenance, manager…).', 'Crea tu contraseña y escribe tu <b>puesto</b> (recepción, mantenimiento, gerente…).'), gdPic_('a_office_pw.jpg', L('Office password and job', 'Contraseña y puesto'))) +
     gdStep_(3, L('Admin approval', 'Aprobación del admin'), L('Office accounts are always approved by the <b>site admin</b>.', 'Las cuentas de la oficina siempre las aprueba el <b>administrador</b>.')) +
-    '</div></div>';
+    '</div>' + gdTop_() + '</div>';
   // Guests
   h += '<div class="gd-sec" id="agGst"><h3>👤 ' + L('Guests', 'Huéspedes') + ' <span class="tg g">' + L('Section 2', 'Sección 2') + '</span></h3>' +
     '<p class="gd-lead">' + L('For renters, family and visitors staying in a unit.', 'Para inquilinos, familiares y visitas que se quedan en una unidad.') + '</p><div class="gd-steps">' +
@@ -24262,7 +24265,7 @@ function agHtml_() {
     gdStep_(3, L('Create a password', 'Crea una contraseña'), L('Type a password twice and tap <b>Create account</b>. A green message confirms your request was sent.', 'Escribe una contraseña dos veces y toca <b>Crear cuenta</b>. Un mensaje verde confirma que se envió tu solicitud.'), gdPic_('a_guest_pw.jpg', L('Guest password', 'Contraseña de huésped'))) +
     '</div>' +
     gdNote_('t', L('Who approves guests?', '¿Quién aprueba a los huéspedes?'), L('The <b>owner of the unit</b> you\'re staying in (or the site admin). Let your host know you signed up.',
-      'El <b>propietario de la unidad</b> donde te hospedas (o el administrador). Avísale a tu anfitrión que ya te registraste.')) + '</div>';
+      'El <b>propietario de la unidad</b> donde te hospedas (o el administrador). Avísale a tu anfitrión que ya te registraste.')) + gdTop_() + '</div>';
   // Approved
   h += '<div class="gd-sec"><h3>🎉 ' + L('You\'re approved!', '¡Tu cuenta fue aprobada!') + '</h3><div class="gd-row">' + gdPic_('a_approved.jpg', L('You\'re approved pop-up', 'Aviso de cuenta aprobada')) +
     '<p class="gd-lead">' + L('Keep using the app while you wait. When your account is approved, this pop-up appears the next time you open the app (or within a couple of minutes if it\'s open). Tap <b>Sign in</b> and use the same password. You\'ll stay signed in on that device.',
@@ -24273,7 +24276,7 @@ function agHtml_() {
     gdNote_('b', L('Same account, every device', 'Una cuenta, todos tus dispositivos'), L('Use the same unit, User ID and password on your phone, tablet and computer. Your favorites follow you.', 'Usa la misma unidad, ID y contraseña en tu teléfono, tableta y computadora. Tus favoritos te siguen.')) +
     gdNote_('', L('User ID already taken?', '¿ID de usuario ocupado?'), L('If the app asks for a password you never made, that User ID is in use. Tap <b>Choose a different ID</b>.', 'Si la app te pide una contraseña que nunca creaste, ese ID ya está en uso. Toca <b>Elegir otro ID</b>.')) +
     gdNote_('t', L('Forgot your password?', '¿Olvidaste tu contraseña?'), L('Tap <b>Forgot password?</b> on the sign-in screen. On a device you\'ve used before, you can set a new one right away. Your data is kept.', 'Toca <b>¿Olvidaste tu contraseña?</b> en la pantalla de acceso. En un dispositivo que ya usaste, puedes crear una nueva al instante. Tus datos se conservan.')) +
-    '</div></div>' + (signed ? '' : gdGoBtn_('signin', 'Sign in now', 'Entrar ahora', true));
+    '</div>' + gdTop_() + '</div>' + (signed ? '' : gdGoBtn_('signin', 'Sign in now', 'Entrar ahora', true));
   return h;
 }
 
@@ -24300,7 +24303,7 @@ function ogOpen_() { if (typeof ownOk_ === 'function' && !ownOk_()) return; GD_.
 function ogClose_() { if (!GD_.og) return; GD_.og = false; gdShut_('ogOv'); }
 function ogSec_(id, ico, t, lead, pics, how, gos) {
   return '<div class="gd-sec" id="og-' + id + '"><h3>' + ico + ' ' + gdE_(t) + '</h3><p class="gd-lead">' + lead + '</p>' +
-    (pics.length > 1 ? '<div class="gd-pics">' + pics.join('') + '</div>' : pics.join('')) + gdHow_(how) + gdGos_(gos || []) + '</div>';
+    (pics.length > 1 ? '<div class="gd-pics">' + pics.join('') + '</div>' : pics.join('')) + gdHow_(how) + gdGos_(gos || []) + gdTop_() + '</div>';
 }
 function ogHtml_() {
   var L = L_;
