@@ -15760,8 +15760,10 @@ function authLogHtml_(d) {
  * screen, no install button inside the dashboard). Every signed-in owner, co-owner and Office user (flCan_); not guests yet. */
 var FL_URL = 'https://drgnlvrs.github.io/family-lists/';
 function flOfficeUnit_() { return /^(office|oficina)$/i.test(String(NB.unit || '').replace(/[^A-Za-z]/g, '')); }
+var FL_GUESTS_ = ['103A|lionne']; // Dec 2, 2026: guests allowed in Lists (same list as FL_GUESTS in lists_auth.gs)
+function flGuestOk_() { return FL_GUESTS_.indexOf(String(NB.unit || '').toUpperCase() + '|' + String(NB.name || '').trim().toLowerCase()) !== -1; }
 function flCan_() { // Nov 29, 2026: every signed-in owner, co-owner and Office user (+ admin and Standard view); guests not yet (the Lists app has no guest lists)
-  return typeof NB !== 'undefined' && !!NB.token && !NB.test && !NB.local && (NB.std || NB.role === 'admin' || NB.kind !== 'guest' || flOfficeUnit_());
+  return typeof NB !== 'undefined' && !!NB.token && !NB.test && !NB.local && (NB.std || NB.role === 'admin' || NB.kind !== 'guest' || flOfficeUnit_() || flGuestOk_());
 }
 function flBtnHtml_() { // computer header + classic phone header (nbRenderHeader_ in p_nb_core)
   if (!flCan_()) return '';
