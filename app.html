@@ -11272,7 +11272,7 @@ function cfgCss_() {
   '\nbody.cfg-tip-calc #tipOv .tp-two>*:not(.tp-calc){display:none !important}' +
   '\nbody.cfg-tip-calc #tipOv .tp-two{display:block !important}' +
   '\n.container,.tip-ov>*,#appLf>*,.nf-card,.nb-overlay>*,.rate-hist-card{zoom:var(--mz-tz,1)}' +
-  '\n.ft-ov>*,.cfg-ov>*,.ch-ov>*,.fly-ov>*,.np-ov>*,.cr-ov>*,.appi-ov>*,.pal-pop>*,.og-uc-ov>*,#qaOv>*,#evhAbOv>*,#palBioOv>*,#palPickOv>*,.nb-paused{zoom:var(--mz-tz,1)}' + // Dec 1, 2026: every pop-up follows text size too (Features, Configure, Chat, flyers, Cruise, install, Q&A, Palapa)
+  '\n.ft-ov>*,.cfg-ov>*,.ch-ov>*,.fly-ov>*,.np-ov>*,.cr-ov>*,.appi-ov>*,.pal-pop>*,#qaOv>*,#evhAbOv>*,#palBioOv>*,#palPickOv>*,.nb-paused{zoom:var(--mz-tz,1)}' + // Dec 1, 2026: every pop-up follows text size too (Features, Configure, Chat, flyers, Cruise, install, Q&A, Palapa)
   '\nbody .ch-box{height:min(calc(88vh / var(--mz-tz,1)),820px)}body .appi-box{max-height:calc(92vh / var(--mz-tz,1));box-sizing:border-box}body .np-box{max-height:calc(85vh / var(--mz-tz,1))}body .cr-ov .cr-sh{max-height:calc(86vh / var(--mz-tz,1))}body.app-on #nbOverlay .nb-card{max-height:calc(94vh / var(--mz-tz,1))}' + // zoomed boxes: screen-height limits divided by the text size so they still fit the screen
   '\n#hlpPop{font-size:calc(14px * var(--mz-tz,1));width:min(calc(280px * var(--mz-tz,1)),92vw)}' + // help balloons: bigger text, same placement // Nov 22, 2026: every full-screen panel (app screens, Bus, Getting Around, Cruise, Fun) + app Places, not just Tipping
   '\n.cfg-empty{display:none !important}' +
@@ -14134,7 +14134,7 @@ var FT_GO_ = {
   places: function () { if (ftApp_()) appOpen_('places'); else ftDk_('near') || ftFn_('lfOpen_'); },
   placeAdd: function () { ftScr_('placeAdd'); },
   fav: function () { if (ftApp_()) appOpen_('fav'); else ftDk_('nfav') || ftFn_('nfOpen_'); },
-  fun: function () { ftFn_('funOpen_'); }, staff: function () { ftFn_('stfOpen_'); }, owners: function () { ftFn_('ownOpen_'); }, palapa: function () { ftFn_('palOpen_'); },
+  fun: function () { ftFn_('funOpen_'); }, staff: function () { ftFn_('stfOpen_'); }, owners: function () { ftFn_('ownOpen_'); }, ownerGuide: function () { ftFn_('ogOpen_'); }, palapa: function () { ftFn_('palOpen_'); },
   tip: function () { ftFn_('tipOpen_'); }, bus: function () { ftFn_('busOpen_'); }, ga: function () { ftFn_('gaOpen_'); }, drivers: function () { ftFn_('gaOpen_', 'ways'); },
   cruise: function () { ftFn_('crBtn_') || ftFn_('crOpen_'); }, stone: function () { ftScr_('stone'); }, lists: function () { ftFn_('flOpen_'); },
   tv: function () { if (ftApp_()) appOpen_('tv'); else ftDk_('tv'); },
@@ -14668,6 +14668,10 @@ Lo que de verdad pagaron los vecinos: toca + Yo pagué… para agregar lo tuyo. 
 Formas de moverse: cada tipo de transporte con su propina típica y cómo pedirlo, de camiones y apps a pulmonías, aurigas, taxis acuáticos y autos de renta.
 
 Aeropuerto: quién puede recogerte, empresas de traslado con Llamar / WhatsApp / Sitio y calificaciones de vecinos, y consejos al llegar. Fuera de la ciudad: líneas de camión, el ferry a Baja y consejos para manejar.`] },
+    { i: '📖', t: ['Owner\'s Guide', 'Guía para propietarios'], lk: 'own', go: 'ownerGuide',
+      s: ['Owners only: a picture guide to everything owners can do, with a How it works box for each part.', 'Solo propietarios: una guía con imágenes de todo lo que pueden hacer los propietarios, con un cuadro Cómo funciona en cada parte.'],
+      d: ['Open it from the Owner\'s Guide tile on the Owner\'s Page. Sections: locks, My unit (approving people), devices and passwords, the Owner\'s Page, Lists, events and flyer scanning, and Configure. Each has real pictures, a short explanation, How it works (who decides what), Take me there buttons and Back to top.',
+          'Ábrela desde el cuadro Guía para propietarios en la Página de propietarios. Secciones: candados, Mi unidad (aprobar personas), dispositivos y contraseñas, la Página de propietarios, Listas, eventos y escaneo de volantes, y Configurar. Cada una tiene imágenes reales, una explicación corta, Cómo funciona (quién decide qué), botones Llévame ahí y Volver arriba.'] },
     { i: '⭐', t: ['My drivers', 'Mis choferes'], lk: 'own', go: 'drivers',
       s: ['Save your favorite Uber, DiDi, InDrive, ECO taxi, pulmonía and auriga drivers, and see what other owners know about them.', 'Guarda tus choferes favoritos de Uber, DiDi, InDrive, Eco taxi, pulmonía y auriga, y ve lo que saben de ellos otros propietarios.'],
       d: [`In Getting Around > Ways to get around, open Uber · DiDi · InDrive, ECO taxi, Pulmonía or Auriga and tap + Add a driver (or ⭐ My drivers at the top for all of them).
@@ -15113,7 +15117,7 @@ var USG_GAP = 30 * 60000;
 // Extra places on top of the Configure sections (checked first: more specific).
 var USG_SECS = [
   ['tipping', '#tipOv,#tipBtnD,#tipBtnM,.tip-wrap-m'], ['bus', '#busOv,#busBtnD,#busBtnM,.bus-wrap-m'], ['cruise', '#crOv,#crUp,#crBtnD,#crBtnM,#crHz,#crTomPop,.ap-t[data-k="cruise"]'], ['fun', '#funOv,#funBtnD,#funBtnM,.ap-t[data-k="fun"]'], ['sky', '#skyOv,#skyBtnD,#skyBtnM,.ap-t[data-k="sky"]'], ['ga', '#gaOv,#gaBtnD,#gaBtnM,.ap-t[data-k="ga"]'], ['drivers', '#drvOv'],
-  ['acctGuide', '#agOv'], ['ownerGuide', '#ogOv,#ogUcOv'], ['favorites', '#nfOv,#nfBtn'], ['configure', '#cfgOv,#cfgBtn'], ['chat', '#chatOv,#chatBtn'],
+  ['acctGuide', '#agOv'], ['ownerGuide', '#ogOv'], ['favorites', '#nfOv,#nfBtn'], ['configure', '#cfgOv,#cfgBtn'], ['chat', '#chatOv,#chatBtn'],
   ['contractors', '#appScr[data-scr="contractors"],#appScr[data-scr="ct"],#appScr[data-scr="ctAdd"]'], ['addPlace', '#appScr[data-scr="placeAdd"]'],
   ['guides', '#appScr[data-scr="stone"],#appScr[data-scr="tv"]'], ['appPlaces', '#appScr[data-scr="places"],#appScr[data-scr="place"]'],
   ['appEvents', '#appScr[data-scr="events"],#appScr[data-scr="evd"],#appScr[data-scr="evAdd"],#appScr[data-scr="evList"]'], ['appNews', '#appScr[data-scr="news"],#appScr[data-scr="newsClassic"]'], ['appWeather', '#appScr[data-scr="weather"],#appScr[data-scr="wxClassic"]'],
@@ -24104,7 +24108,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
    Two full-screen guide pages with real screenshots (pictures in site/guide/ -> paraiso2.github.io/guide/, copied by deploy/publish_gh.py):
    #agOv = How to create an account (link in the Sign in panel, gdNbLink_ in p_nb_signin), sections Owners & Office / Guests.
    #ogOv = Owner's Guide (tile on the Owner's page hub, OWN_TILES_ in p_owners): sections with a short explanation + "How it works".
-   Non-admins get an "Under construction" pop-up (#ogUcOv) the first time they open the Owner's Guide each app launch (GD_.ucOk, memory only).
+   Owner's Guide is for owners only (ogOpen_ checks ownOk_); released Dec 2, 2026 (the Under construction pop-up was removed).
    "Take me there" buttons (gdGo_) close the guide (and the Owner's page) and use FT_GO_ keys from p_features (+ 'unit' = Your account). */
 #agOv .pal-sd,#ogOv .pal-sd{position:fixed;top:0;bottom:0;width:max(0px,calc(50vw - 490px));background-size:cover;pointer-events:none;z-index:0}
 #agOv .pal-sd.l,#ogOv .pal-sd.l{left:0;background-position:left top;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent);mask-image:linear-gradient(90deg,#000 55%,transparent)}
@@ -24152,19 +24156,11 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .gd-tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .gd-tips .gd-note{margin:0}
 .gd-nblink{display:inline-block;margin-top:6px;font-weight:800;color:var(--primary)}
-.og-uc-ov{position:fixed;inset:0;z-index:260;background:rgba(5,15,35,.65);display:flex;align-items:center;justify-content:center;padding:16px}
-.og-uc{width:min(420px,100%);background:var(--card-bg);border:3px solid #f59e0b;border-radius:18px;padding:18px 16px 14px;text-align:center;color:var(--text-main);box-shadow:0 14px 40px rgba(0,0,0,.45)}
-.og-uc .i{font-size:2.6rem;line-height:1}
-.og-uc h3{margin:6px 0 6px;font-size:1.4rem;color:var(--text-main)}
-.og-uc .tape{height:12px;border-radius:6px;margin:0 0 12px;background:repeating-linear-gradient(135deg,#f59e0b 0 14px,#1e3a8a 14px 28px)}
-.og-uc p{margin:0 0 14px;font-size:1rem;font-weight:600;line-height:1.5}
-.og-uc .gd-go{margin:0 4px}
-.og-uc .gd-go.n{background:var(--card-bg);color:var(--text-main);border-color:var(--border-color)}
 @media(max-width:600px){.gd-steps,.gd-tips{grid-template-columns:1fr}.gd-row{grid-template-columns:1fr}.gd-pics{grid-template-columns:1fr}.gd-hero h2{font-size:1.75rem}.gd-sec{padding:12px 10px}}
 </style>
 <script>
 var GD_IMG_ = 'https://paraiso2.github.io/guide/';
-var GD_ = { ag: false, og: false, ucOk: false };
+var GD_ = { ag: false, og: false };
 APH_ART_.guide = ['#0EA5A4', '#1E3A8A', "<g fill='#fff' fill-opacity='.18'><path d='M62 20h40a6 6 0 0 1 6 6v50H68a6 6 0 0 0-6 6z'/><path d='M58 20H18a6 6 0 0 0-6 6v50h40a6 6 0 0 1 6 6z'/></g><path d='M60 22v60' stroke='#fff' stroke-opacity='.35' stroke-width='3'/>"];
 OWN_TILES_.push({ k: 'guide', art: 'guide', ico: '📖', en: 'Owner\'s Guide', es: 'Guía para propietarios', js: 'ogTry_()' });
 
@@ -24281,24 +24277,7 @@ function agHtml_() {
 }
 
 /* ---------- Owner's Guide ---------- */
-function ogTry_() { // non-admins: "Under construction" pop-up once per app launch, then the guide. OWNERS ONLY (user, Dec 2): same check as the Owner's Page (ownOk_ = owners, co-owners, admin/Standard view; never guests or Office)
-  if (typeof ownOk_ === 'function' && !ownOk_()) return;
-  var adm = typeof NB !== 'undefined' && NB.role === 'admin' && !NB.std;
-  if (adm || GD_.ucOk) { ogOpen_(); return; }
-  if (document.getElementById('ogUcOv')) return;
-  var o = document.createElement('div'); o.id = 'ogUcOv'; o.className = 'og-uc-ov'; o.setAttribute('data-nt', '1');
-  o.innerHTML = '<div class="og-uc" role="dialog" aria-modal="true"><div class="tape"></div><div class="i">🚧</div><h3>' + gdE_(L_('Under construction', 'En construcción')) + '</h3><p>' +
-    gdE_(L_('The Owner\'s Guide is still being written. Some sections may be missing or change soon.', 'La Guía para propietarios aún se está escribiendo. Algunas secciones pueden faltar o cambiar pronto.')) + '</p>' +
-    '<button type="button" class="gd-go" onclick="ogUcGo_(true)">' + gdE_(L_('Continue to the guide', 'Continuar a la guía')) + '</button>' +
-    '<button type="button" class="gd-go n" onclick="ogUcGo_(false)">' + gdE_(L_('Not now', 'Ahora no')) + '</button></div>';
-  o.addEventListener('click', function (e) { if (e.target === o) ogUcGo_(false); });
-  document.body.appendChild(o);
-  tkBackOpen_('ogUc', function () { ogUcGo_(false); });
-}
-function ogUcGo_(go) {
-  var o = document.getElementById('ogUcOv'); if (o) o.remove(); tkBackDone_('ogUc');
-  if (go) { GD_.ucOk = true; ogOpen_(); }
-}
+function ogTry_() { ogOpen_(); } // Dec 2, 2026: released to owners - the Under construction pop-up is gone (owners only via ownOk_ in ogOpen_)
 function ogOpen_() { if (typeof ownOk_ === 'function' && !ownOk_()) return; GD_.og = true; gdOpen_('ogOv', ogHtml_(), ogClose_); }
 function ogClose_() { if (!GD_.og) return; GD_.og = false; gdShut_('ogOv'); }
 function ogSec_(id, ico, t, lead, pics, how, gos) {
