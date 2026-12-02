@@ -22680,7 +22680,8 @@ function stfSecHtml_(s, i, D) {
 function stfGrip_(p, s) { return '<button type="button" class="stf-grip" data-sdrag="' + escapeHtml_(p.id) + '" aria-label="' + escapeHtml_(L_('Drag to reorder ', 'Arrastra para mover ') + p.name) + '" title="' + escapeHtml_(L_('Drag to reorder', 'Arrastra para mover')) + '">⠿</button>'; }
 function stfItHtml_(p, s, n, len) {
   var E = escapeHtml_, L = L_, a = ' data-id="' + E(p.id) + '" data-sec="' + E(s.id) + '"';
-  if (!stfSecEd_(s)) return '<div class="stf-it"' + a + '>' + palStaffCard_(p) + (stfCan_() ? stfGrip_(p, s) : '') + '</div>';
+  if (!stfSecEd_(s)) { var cd = palStaffCard_(p); if (typeof engStaffHtml_ === 'function') cd = cd.replace(/<\/div>$/, engStaffHtml_(p) + '</div>'); // Dec 2, 2026: English level (p_english, admin preview)
+    return '<div class="stf-it"' + a + '>' + cd + (stfCan_() ? stfGrip_(p, s) : '') + '</div>'; }
   if (s.pal) {
     var u = palStaffPic_(p, 120);
     return '<div class="stf-it"' + a + '><div class="stf-chip"><span class="ph"' + (u ? ' style="background-image:url(\'' + u + '\')"' : '') + '>' + (u ? '' : '🌴') + '</span><span>' + E(p.name) +
@@ -22788,6 +22789,7 @@ function stfClick_(e) {
   var b = e.target.closest && e.target.closest('[data-a]'); if (!b) return;
   var a = b.getAttribute('data-a'), v = b.getAttribute('data-v'), dir = Number(b.getAttribute('data-d')) || 0, L = L_, w = STF_.w;
   switch (a) {
+    case 'engSet': if (typeof engStaffSet_ === 'function') engStaffSet_(v, Number(b.getAttribute('data-d')) || 0); return;
     case 'bio': var bp = stfFindP_(v); if (bp) { var bs = stfSecOf_(bp.sec) || (STF_.pal.indexOf(bp) >= 0 ? { en: 'La Palapa', es: 'La Palapa' } : null); palBioShow_(bp, '— ' + (bs ? stfNm_(bs) + ' · ' : '') + 'Paraiso II'); } return;
     case 'edit': if (!stfCan_() || STF_.edit) return; STF_.w = stfCopy_(STF_.d); STF_.edit = true; STF_.esec = v; break;
     case 'palEdit': stfClose_(); if (!STF_.open && typeof palOpen_ === 'function') palOpen_(); return; // La Palapa staff are edited on the La Palapa page
@@ -23793,9 +23795,11 @@ function drvWaLink_(d, pick) {
 }
 
 /* ---------- inside Getting Around > Ways (p_getting_around gaWaysHtml_) ---------- */
-function drvBadge_(svc) { if (DRV_SVCS_.indexOf(svc) < 0 || !drvOk_()) return ''; var n = drvMine_(svc).length; return n ? '<span class="drv-cnt" title="' + escapeHtml_(L_('My drivers', 'Mis choferes')) + '">⭐ ' + n + '</span>' : ''; }
+function drvBadge_(svc) { if (DRV_SVCS_.indexOf(svc) < 0 || !drvOk_() || (typeof engUc_ === 'function' && engUc_())) return ''; var n = drvMine_(svc).length; return n ? '<span class="drv-cnt" title="' + escapeHtml_(L_('My drivers', 'Mis choferes')) + '">⭐ ' + n + '</span>' : ''; }
 function drvTopHtml_() { // bar at the top of the Ways tab
   var L = L_;
+  if (typeof engUc_ === 'function' && engUc_()) return engUcHtml_(); // Dec 2, 2026: under construction for everyone but admins
+  if (typeof engGuest_ === 'function' && engGuest_()) return engGuestTopHtml_();
   if (!drvOk_()) return '<div class="drv-box"><div class="drv-hd">⭐ ' + escapeHtml_(L('My drivers', 'Mis choferes')) + ' ' + akHtml_('own') + '</div><div class="drv-msg">' +
     escapeHtml_(L('Owners can save their favorite drivers here — name, photo, number, prices and notes — and see the ones other owners use.',
       'Los propietarios pueden guardar aquí sus choferes favoritos — nombre, foto, número, precios y notas — y ver los que usan otros propietarios.')) + '</div></div>';
@@ -23806,18 +23810,23 @@ function drvTopHtml_() { // bar at the top of the Ways tab
 function drvWayHtml_(svc) { // box at the top of an open Uber / ECO / Pulmonía / Auriga card
   if (DRV_SVCS_.indexOf(svc) < 0) return '';
   var L = L_;
+  if (typeof engUc_ === 'function' && engUc_()) return engUcHtml_();
+  if (typeof engGuest_ === 'function' && engGuest_()) return engGuestWayHtml_(svc);
+  var beta = typeof engBeta_ === 'function' && engBeta_();
   if (!drvOk_()) return '<div class="drv-box"><div class="drv-hd">⭐ ' + escapeHtml_(L('My drivers', 'Mis choferes')) + ' ' + akHtml_('own') + '</div></div>';
   if (!DRV_.list) { drvFetch_(true); return '<div class="drv-box"><div class="drv-msg">' + escapeHtml_(L('Loading your drivers…', 'Cargando tus choferes…')) + '</div></div>'; }
   var mine = drvMine_(svc), pool = DRV_.pool.filter(function (p) { return p.svc === svc; });
   var h = '<div class="drv-box"><div class="drv-hd">⭐ ' + escapeHtml_(L('My drivers', 'Mis choferes')) + ' ' + akHtml_('own') + '</div>';
   mine.forEach(function (d) { h += drvRowHtml_(d); });
-  if (pool.length) h += '<div class="drv-msg">' + escapeHtml_(L('Neighbors\' drivers — tap to add:', 'Choferes de vecinos — toca para agregar:')) + '</div><div class="drv-pool">' +
+  if (beta) h += engPoolRowsHtml_(pool);
+  else if (pool.length) h += '<div class="drv-msg">' + escapeHtml_(L('Neighbors\' drivers — tap to add:', 'Choferes de vecinos — toca para agregar:')) + '</div><div class="drv-pool">' +
     pool.map(function (p) { return '<button type="button" onclick="drvClaim_(\'' + p.id + '\')">+ ' + escapeHtml_(p.name) + (p.unitNo ? ' · ' + escapeHtml_(p.unitNo) : '') + '</button>'; }).join('') + '</div>';
-  return h + '<div class="ga-btns"><button type="button" class="ga-btn" onclick="drvNew_(\'' + svc + '\')">+ ' + escapeHtml_(L('Add a driver', 'Agregar chofer')) + '</button></div></div>';
+  return h + '<div class="ga-btns"><button type="button" class="ga-btn" onclick="drvNew_(\'' + svc + '\')">+ ' + escapeHtml_(beta ? L('Add a new driver', 'Agregar un chofer nuevo') : L('Add a driver', 'Agregar chofer')) + '</button></div></div>';
 }
 function drvRowHtml_(d) {
   return '<div class="drv-row" role="button" tabindex="0" onclick="drvOpen_(\'' + d.id + '\')">' + drvAv_(d) + '<span class="drv-tx"><b>' + (d.me.fav ? '❤️ ' : '') + escapeHtml_(d.me.nick ? d.me.nick + ' (' + d.name + ')' : d.name) + '</b>' +
-    '<span>' + escapeHtml_(drvSub_(d)) + ' ' + drvStars_(d.me.rating) + '</span></span>' + drvCallIcons_(d) + '</div>';
+    '<span>' + escapeHtml_(drvSub_(d)) + ' ' + drvStars_(d.me.rating) + '</span>' + (typeof engRowTally_ === 'function' ? engRowTally_(d) : '') + '</span>' + drvCallIcons_(d) + '</div>' +
+    (typeof engRowBal_ === 'function' ? engRowBal_(d) : '');
 }
 
 /* ---------- full-screen page ---------- */
@@ -23837,7 +23846,7 @@ function drvGo_(view, id, w) { // move to a view; the Back bar returns to the on
   drvRender_();
   if (!DRV_.list || DRV_.key !== drvTok_()) drvFetch_(false);
 }
-function drvOpen_(id) { if (drvOk_()) drvGo_(id ? 'card' : 'list', id); }
+function drvOpen_(id) { if (drvOk_() && !(typeof engUc_ === 'function' && engUc_())) drvGo_(id ? 'card' : 'list', id); }
 function drvNew_(svc) { if (drvOk_()) drvGo_('edit', '', drvBlank_(svc)); }
 function drvBlank_(svc) { return { svc: svc || 'apps', name: '', unitNo: '', plate: '', me: {}, thumb: '', basics: true }; }
 function drvBack_(sure) { // the Back bar (and Cancel): one step back, then close
@@ -23861,11 +23870,13 @@ function drvRender_() {
 function drvLang_() { if (DRV_.open) { DRV_.keepY = true; drvRender_(); } }
 function drvHtml_() {
   var L = L_, E = escapeHtml_;
-  var h = tkBackHtml_('drvBack_()', 'drvBackBtn') + '<div class="tip-sec" role="dialog" aria-label="' + E(L('My drivers', 'Mis choferes')) + '"><div class="tip-hdr" style="display:block"><h2>⭐ ' + E(L('My drivers', 'Mis choferes')) + ' ' + akHtml_('own') + '</h2>' +
-    '<div class="ga-sub">' + E(L('Your favorite drivers, and what other owners know about them', 'Tus choferes favoritos y lo que saben de ellos otros propietarios')) + '</div></div><div class="tip-body">';
+  var h = tkBackHtml_('drvBack_()', 'drvBackBtn') + '<div class="tip-sec" role="dialog" aria-label="' + E(L('My drivers', 'Mis choferes')) + '"><div class="tip-hdr" style="display:block"><h2>⭐ ' + (DRV_.asGuest ? E(L('Neighbors\' drivers', 'Choferes de vecinos')) : E(L('My drivers', 'Mis choferes')) + ' ' + akHtml_('own')) + '</h2>' +
+    '<div class="ga-sub">' + E(DRV_.asGuest ? L('Drivers owners here use. Tap the heart to save one to your favorites.', 'Choferes que usan los propietarios. Toca el corazón para guardarlo en tus favoritos.') : L('Your favorite drivers, and what other owners know about them', 'Tus choferes favoritos y lo que saben de ellos otros propietarios')) + '</div></div><div class="tip-body">';
   if (DRV_.msg) h += '<div class="drv-msg' + (DRV_.err ? ' err' : '') + '" role="status">' + E(DRV_.msg) + '</div>';
+  if (typeof engPrevBar_ === 'function') h += engPrevBar_();
+  if (typeof engGuest_ === 'function' && engGuest_()) return h + (DRV_.view === 'gcard' ? engGuestCardHtml_() : engGuestListHtml_()) + '</div></div>';
   if (!DRV_.list) return h + '<div class="drv-msg">' + E(DRV_.err ? '' : L('Loading…', 'Cargando…')) + '</div></div></div>';
-  h += DRV_.view === 'edit' ? drvEditHtml_() : DRV_.view === 'card' ? drvCardHtml_() : drvListHtml_();
+  h += DRV_.view === 'edit' ? drvEditHtml_() : DRV_.view === 'card' ? drvCardHtml_() : DRV_.view === 'pcard' && typeof engPoolCardHtml_ === 'function' ? engPoolCardHtml_() : drvListHtml_();
   return h + '</div></div>';
 }
 function drvListHtml_() {
@@ -23875,7 +23886,8 @@ function drvListHtml_() {
     h += '<div class="drv-sec"><div class="drv-hd">' + drvSvcIco_(k) + ' ' + E(drvSvcN_(k)) + '<span class="sp"></span><button type="button" class="ga-btn" onclick="drvNew_(\'' + k + '\')">+ ' + E(L('Add', 'Agregar')) + '</button></div>';
     mine.forEach(function (d) { h += drvRowHtml_(d); });
     if (!mine.length) h += '<div class="drv-msg">' + E(L('No drivers saved yet.', 'Aún no hay choferes guardados.')) + '</div>';
-    if (pool.length) h += '<div class="drv-msg">' + E(L('Neighbors\' drivers — tap to add:', 'Choferes de vecinos — toca para agregar:')) + '</div><div class="drv-pool">' +
+    if (typeof engBeta_ === 'function' && engBeta_()) h += engPoolRowsHtml_(pool);
+    else if (pool.length) h += '<div class="drv-msg">' + E(L('Neighbors\' drivers — tap to add:', 'Choferes de vecinos — toca para agregar:')) + '</div><div class="drv-pool">' +
       pool.map(function (p) { return '<button type="button" onclick="drvClaim_(\'' + p.id + '\')">+ ' + E(p.name) + (p.unitNo ? ' · ' + E(p.unitNo) : '') + '</button>'; }).join('') + '</div>';
     h += '</div>';
   });
@@ -23895,6 +23907,7 @@ function drvDate_(ymd) { var p = String(ymd).split('-'); if (p.length !== 3) ret
 function drvCardHtml_() {
   var L = L_, E = escapeHtml_, d = drvFind_(DRV_.id);
   if (!d) return '<div class="drv-msg">' + E(L('That driver is no longer in your list.', 'Ese chofer ya no está en tu lista.')) + '</div><div class="ga-btns"><button type="button" class="ga-btn" onclick="drvOpen_()">' + E(L('My drivers', 'Mis choferes')) + '</button></div>';
+  if (typeof engBeta_ === 'function' && engBeta_()) return engMyCardHtml_(d);
   var p = drvPhone_(d), wa = drvWaNum_(p);
   var h = '<div class="drv-sec"><div class="drv-top">' + drvAv_(d, true) + '<div class="drv-tx"><b style="font-size:1.2rem">' + E(d.name) + '</b><span>' + E(drvSub_(d)) + '</span>' +
     '<span><span class="drv-svc ga-c-' + drvSvcC_(d.svc) + '">' + drvSvcIco_(d.svc) + ' ' + E(drvSvcN_(d.svc)) + '</span></span></div>' +
@@ -23934,6 +23947,7 @@ function drvEditHtml_() {
         : '<button type="button" class="ga-btn" onclick="drvAskYes_()">' + E(L('Yes, add them', 'Sí, agregarlo')) + '</button>') +
       '<button type="button" class="ga-btn ol" onclick="drvAskNo_()">' + E(L('No, different person', 'No, es otra persona')) + '</button></div></div>';
   }
+  var beta = typeof engBeta_ === 'function' && engBeta_();
   var m = w.me || {}, f = function (k, lbl, ph, max, area) {
     var v = E(m[k] || '');
     return '<label>' + E(lbl) + (area ? '<textarea class="pal-in" rows="3" data-m="' + k + '" maxlength="' + max + '" placeholder="' + E(ph) + '">' + v + '</textarea>'
@@ -23958,13 +23972,15 @@ function drvEditHtml_() {
     f('phone', L('Phone / WhatsApp', 'Teléfono / WhatsApp'), '669 214 8830', 30) +
     f('nick', L('What you call them', 'Cómo le dices'), 'Juanito', 60) +
     f('vehicle', L('Vehicle (color, model)', 'Vehículo (color, modelo)'), L('Green Nissan, #214', 'Nissan verde, #214'), 80) +
-    '<label>' + E(L('Speaks English', 'Habla inglés')) + '<select class="pal-in" data-m="english"><option value="">—</option>' +
-      [['yes', L('Yes', 'Sí')], ['some', L('Some', 'Algo')], ['no', L('No', 'No')]].map(function (o) { return '<option value="' + o[0] + '"' + (m.english === o[0] ? ' selected' : '') + '>' + E(o[1]) + '</option>'; }).join('') + '</select></label>' +
+    (beta ? engVotePickHtml_(m.eng || 0) : '<label>' + E(L('Speaks English', 'Habla inglés')) + '<select class="pal-in" data-m="english"><option value="">—</option>' +
+      [['yes', L('Yes', 'Sí')], ['some', L('Some', 'Algo')], ['no', L('No', 'No')]].map(function (o) { return '<option value="' + o[0] + '"' + (m.english === o[0] ? ' selected' : '') + '>' + E(o[1]) + '</option>'; }).join('') + '</select></label>') +
     f('where', L('When / where to find them', 'Cuándo / dónde encontrarlo'), L('Mornings · taxi stand by Soriana', 'Mañanas · sitio junto a Soriana'), 160, true) +
     f('prices', L('Prices you paid', 'Precios que pagaste'), L('To Centro $120 · Airport $350', 'Al Centro $120 · Aeropuerto $350'), 200, true) +
     '<label>' + E(L('Your rating', 'Tu calificación')) + '<span class="drv-rate">' + [1, 2, 3, 4, 5].map(function (n) {
       return '<button type="button" class="' + ((m.rating || 0) >= n ? 'on' : '') + '" onclick="drvRate_(' + n + ')" aria-label="' + n + '/5">★</button>'; }).join('') + '</span></label>' +
-    f('notes', L('Notes', 'Notas'), L('Helps with groceries. Text the day before for the airport.', 'Ayuda con el mandado. Escríbele un día antes para el aeropuerto.'), 600, true) +
+    f('notes', beta ? L('Shared notes (everyone who can see this driver)', 'Notas compartidas (todos los que ven a este chofer)') : L('Notes', 'Notas'), L('Helps with groceries. Text the day before for the airport.', 'Ayuda con el mandado. Escríbele un día antes para el aeropuerto.'), 600, true) +
+    (beta ? '</div></div><div class="drv-sec eng-pv"><div class="drv-sh">🔒 ' + E(L('Personal notes', 'Notas personales')) + '</div><div class="eng-pvn">' + E(L('Only you can see this. Never copied to anyone.', 'Solo tú puedes ver esto. Nunca se copia a nadie.')) + '</div><div class="drv-form">' +
+      f('pnotes', L('Personal notes', 'Notas personales'), L('Prefers cash. Text the day before.', 'Prefiere efectivo. Escríbele un día antes.'), 600, true) : '') +
     '</div></div><div class="ga-btns"><button type="button" class="ga-btn" onclick="drvSave_()"' + (DRV_.busy ? ' disabled' : '') + '>' + E(DRV_.busy ? L('Saving…', 'Guardando…') : L('Save', 'Guardar')) + '</button>' +
     '<button type="button" class="ga-btn ol" onclick="drvCancel_()">' + E(L('Cancel', 'Cancelar')) + '</button></div>';
   return h;
@@ -23993,7 +24009,10 @@ function drvErr_(r) {
     : e === 'SIGNIN' ? L('Please sign in again.', 'Por favor inicia sesión de nuevo.')
     : L('Could not save. Please try again.', 'No se pudo guardar. Intenta de nuevo.');
 }
-function drvTake_(r) { DRV_.list = r.list || []; DRV_.pool = r.pool || []; DRV_.key = drvTok_(); DRV_.at = Date.now(); }
+function drvTake_(r) {
+  if (r && r.guest) { if (DRV_.asGuest) DRV_.glist = r.list || []; return; } // guest preview answer (p_english) never replaces my drivers
+  DRV_.list = r.list || []; DRV_.pool = r.pool || []; DRV_.key = drvTok_(); DRV_.at = Date.now();
+}
 function drvSave_(force) {
   var w = DRV_.w; if (!w || DRV_.busy) return;
   if (!w.id && !String(w.name || '').trim()) { DRV_.msg = drvErr_({ error: 'BASICS' }); DRV_.err = true; drvRender_(); return; }
@@ -24056,7 +24075,7 @@ function drvRefreshGa_() { if (typeof GA_ !== 'undefined' && GA_.open && typeof 
 /* ---------- data: background load after sign-in, device copy (KEEP) ---------- */
 function drvFetch_(bg, force) {
   if (!drvOk_()) { DRV_.list = null; DRV_.pool = []; DRV_.key = ''; return; }
-  if (!force && bg && DRV_.list && DRV_.key === drvTok_() && Date.now() - DRV_.at < 5 * 60000) return;
+  if (!force && bg && DRV_.list && DRV_.key === drvTok_() && Date.now() - DRV_.at < 5 * 60000 && !(DRV_.asGuest && !DRV_.glist)) return;
   if (DRV_.loading) return;
   DRV_.loading = true;
   var key = drvTok_(), fail = function () { DRV_.loading = false; if (!bg && !DRV_.list) { DRV_.msg = L_('Could not load. Please try again.', 'No se pudo cargar. Intenta de nuevo.'); DRV_.err = true; drvRender_(); } };
@@ -24067,7 +24086,7 @@ function drvFetch_(bg, force) {
     drvTake_(r);
     if (DRV_.open && !DRV_.w) { DRV_.keepY = true; drvRender_(); }
     drvRefreshGa_();
-  }).withFailureHandler(fail).drvGet(key, NB.dev);
+  }).withFailureHandler(fail).drvGet(key, NB.dev, DRV_.asGuest ? 'guest' : '');
 }
 function drvSoon_(ms) {
   if (DRV_.key && DRV_.key !== drvTok_()) { DRV_.list = null; DRV_.pool = []; DRV_.key = ''; }
@@ -24075,6 +24094,275 @@ function drvSoon_(ms) {
 }
 function drvBoot_() { if (window.__drvBooted) return; window.__drvBooted = true; drvSoon_(9000); }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', drvBoot_); else drvBoot_();
+</script>
+
+<style>
+/* ============ English rating (Dec 2, 2026, ADMIN PREVIEW) - drivers (My drivers) + staff (Stellar Staff / La Palapa staff) ============
+   Speech bubbles: 3 levels (A little English / Chats easily / Speaks well). Drivers: each owner votes; the row/card shows a heart inside
+   each bubble filled to the average + "N votes". Staff: one level set by admins. Tap = yellow balloon (same look as the staff bio balloon).
+   Sizes in em so Text size applies. Colors: no gray-on-gray, no black (dark blue on light). Server: drivers_eng.gs, staff.gs stfEng. */
+.eng-ic{color:#1d4ed8}
+[data-theme="dark"] .eng-ic{color:#93c5fd}
+.eng-ic .hf{fill:#db2777;stroke:none}
+.eng-ic .ho{fill:none;stroke:#db2777}
+[data-theme="dark"] .eng-ic .hf{fill:#f472b6}
+[data-theme="dark"] .eng-ic .ho{stroke:#f472b6}
+.eng-b{display:inline-flex;align-items:center;gap:.15em;flex-wrap:nowrap;background:none;border:0;padding:.1em 0;margin:0;font:inherit;color:var(--text-main);cursor:pointer;text-align:left}
+.eng-b svg{width:1.7em;height:1.7em;flex:0 0 auto}
+.eng-b .off{opacity:.35}
+.eng-b .n{font-size:.86em;font-weight:800;margin-left:.3em;white-space:nowrap;color:var(--text-main)}
+.eng-b.stk{flex-direction:column;align-items:center;gap:.1em;padding:.15em .4em}
+.eng-b.stk .row{display:flex;gap:.15em}
+.eng-b.stk .n{margin-left:0}
+.eng-b:focus-visible{outline:3px solid #38bdf8;outline-offset:2px;border-radius:8px}
+.eng-ft{border-top:1px solid var(--border-color);margin-top:8px;padding-top:6px;display:flex;flex-direction:column;align-items:center}
+.eng-bal{position:relative;margin-top:12px;background:#fef3c7;color:#1e3a8a;border:3px solid #f97316;border-radius:14px;padding:8px 11px;font-size:.92rem;line-height:1.45;text-align:left;font-weight:600;width:100%;box-sizing:border-box;overflow-wrap:anywhere}
+.eng-bal::before{content:"";position:absolute;top:-11px;left:var(--ax,28px);width:14px;height:14px;background:#fef3c7;border-left:3px solid #f97316;border-top:3px solid #f97316;transform:rotate(45deg)}
+.eng-bal.c::before{left:50%;margin-left:-7px}
+.eng-bal b{display:block;font-size:1rem;font-weight:800;margin-bottom:2px;color:#1e3a8a}
+.eng-bal .ln{display:flex;justify-content:space-between;gap:10px}
+.eng-bal a,.eng-bal .lk{color:#0369a1;font-weight:800;text-decoration:underline;background:none;border:0;padding:0;font:inherit;cursor:pointer}
+.eng-bal .set{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.eng-bal .set button{border:2px solid #1e3a8a;background:#fff;color:#1e3a8a;border-radius:999px;padding:4px 10px;font:inherit;font-size:.88rem;font-weight:800;cursor:pointer}
+.eng-bal .set button.on{background:#1e3a8a;color:#fff}
+.eng-hrt{flex:0 0 auto;width:42px;height:42px;border-radius:999px;border:2px solid #db2777;background:transparent;color:#db2777;font-size:1.2rem;display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.eng-hrt.on{background:#db2777;color:#fff}
+[data-theme="dark"] .eng-hrt{border-color:#f472b6;color:#f472b6}
+[data-theme="dark"] .eng-hrt.on{background:#f472b6;color:#1e3a8a}
+.eng-uc{border-color:#f59e0b!important;background:color-mix(in srgb,#f59e0b 14%,var(--card-bg))!important}
+.eng-pv{border:2px dashed #7c3aed!important}
+[data-theme="dark"] .eng-pv{border-color:#a78bfa!important}
+.eng-pvn{font-size:.85rem;font-weight:800;color:#6d28d9}
+[data-theme="dark"] .eng-pvn{color:#c4b5fd}
+.eng-prev{border:2px dashed #f59e0b;border-radius:10px;padding:6px 10px;font-weight:800;font-size:.9rem;color:var(--text-main);display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.drv-row.eng-nb{border:1px dashed var(--primary)}
+</style>
+<script>
+/* ---------------- English rating (Dec 2, 2026) - ADMIN PREVIEW ----------------
+ * engBeta_() = admins (also in Standard view). Everyone else: My drivers shows the under-construction banner (engUc_) and staff cards
+ * show nothing new. Turning it on for others later = change engBeta_ / engUc_ here and DRV_GUESTS in drivers_eng.gs.
+ * Hooks (typeof-guarded) in p_drivers: drvTopHtml_/drvWayHtml_/drvBadge_/drvOpen_ (under construction), drvRowHtml_ (tally),
+ *   drvWayHtml_ + drvListHtml_ (neighbors' drivers as full rows, guest preview), drvHtml_ (views pcard/gcard + admin "Preview as a guest"),
+ *   drvCardHtml_ (engMyCardHtml_), drvEditHtml_ (vote bubbles, shared + personal notes), drvFetch_/drvTake_ (guest answer).
+ * Hooks in p_staff: stfItHtml_ (engStaffHtml_ under each card), stfClick_ (eng / engSet).
+ * ----------------------------------------------------------------------------- */
+var ENG_ = { open: '', n: 0, busy: false };
+function engBeta_() { return typeof NB !== 'undefined' && NB.role === 'admin'; }
+function engUc_() { return !engBeta_(); }
+function engUcHtml_() {
+  return '<div class="drv-box eng-uc"><div class="drv-hd">🚧 ' + escapeHtml_(L_('My drivers', 'Mis choferes')) + '</div><div class="drv-msg">' +
+    escapeHtml_(L_('Under construction — coming soon!', 'En construcción — ¡muy pronto!')) + '</div></div>';
+}
+function engLv_(n) { return [L_('Not rated yet', 'Sin calificar'), L_('A little English', 'Un poco de inglés'), L_('Chats easily', 'Conversa con facilidad'), L_('Speaks well', 'Habla bien inglés')][n] || ''; }
+function engDesc_(n) {
+  return [L_('Nobody has rated this yet.', 'Nadie lo ha calificado todavía.'),
+    L_('Knows some words and phrases. Keep sentences short, or use a translator app.', 'Sabe algunas palabras y frases. Usa frases cortas o una app de traducción.'),
+    L_('Comfortable with everyday talk: directions, prices, small talk. Longer or detailed talks may take a little patience.', 'Se siente cómodo con la conversación diaria: direcciones, precios, plática. Las conversaciones largas o detalladas pueden requerir un poco de paciencia.'),
+    L_('Speaks English easily. Chat away!', 'Habla inglés con facilidad. ¡A platicar!')][n] || '';
+}
+// One speech bubble; f = how full its heart is (0-1), or null = no heart (plain bubble), lit = bubble bright or dim.
+function engBub_(f, lit) {
+  var id = 'engc' + (ENG_.n++), w = (24 * Math.max(0, Math.min(1, f))).toFixed(2);
+  var hp = 'M12 20.5s-7.5-4.6-9.6-9.2C1 8 3.2 4.5 6.7 4.5c2.2 0 3.8 1.3 5.3 3.2 1.5-1.9 3.1-3.2 5.3-3.2 3.5 0 5.7 3.5 4.3 6.8-2.1 4.6-9.6 9.2-9.6 9.2z';
+  return '<svg class="eng-ic' + (lit ? '' : ' off') + '" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20l1.3-3.9c-2.3-3.4-1.4-7.9 2.1-10.4 3.5-2.5 8.6-2.3 11.8.5 3.3 2.8 3.7 7.3 1 10.5-2.7 3.2-7.6 4.2-11.6 2.3L3 20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/>' +
+    (f !== null ? '<g transform="translate(5.6 4.6) scale(.54)"><defs><clipPath id="' + id + '"><rect width="' + w + '" height="24"/></clipPath></defs><path class="hf" d="' + hp + '" clip-path="url(#' + id + ')"/><path class="ho" d="' + hp + '" stroke-width="2.6"/></g>' : '') + '</svg>';
+}
+function engVotes_(n) { return n === 1 ? L_('1 vote', '1 voto') : n + ' ' + L_('votes', 'votos'); }
+// Drivers: hearts filled to the average of the votes. key = which balloon this button opens.
+function engTallyHtml_(t, key) {
+  if (!engBeta_()) return '';
+  t = t || { n: 0, s: 0, c: [0, 0, 0] }; var m = t.n ? t.s / t.n : 0, h = '';
+  for (var i = 1; i <= 3; i++) h += t.n ? engBub_(Math.max(0, Math.min(1, m - (i - 1))), true) : engBub_(null, false);
+  return '<button type="button" class="eng-b" onclick="event.stopPropagation();engTog_(\'' + key + '\')" aria-label="' + escapeHtml_(L_('English, tap for details', 'Inglés, toca para ver detalles')) + '">' + h +
+    (t.n ? '<span class="n">' + escapeHtml_(engVotes_(t.n)) + '</span>' : '') + '</button>';
+}
+function engTallyBal_(t, mine, key, ax) {
+  if (ENG_.open !== key) return '';
+  t = t || { n: 0, c: [0, 0, 0] }; var E = escapeHtml_;
+  if (!t.n) return '<div class="eng-bal" role="note" style="--ax:' + (ax || '70px') + '"><b>' + E(engLv_(0)) + '</b>' + E(L_('No owners have rated this driver\'s English yet.', 'Ningún propietario ha calificado el inglés de este chofer.')) + '</div>';
+  var h = '<div class="eng-bal" role="note" style="--ax:' + (ax || '70px') + '"><b>' + E(L_('English', 'Inglés') + ' · ' + engVotes_(t.n)) + '</b>';
+  [3, 2, 1].forEach(function (k) { if (t.c[k - 1]) h += '<div class="ln"><span>' + E(engLv_(k)) + '</span><span>' + t.c[k - 1] + '</span></div>'; });
+  if (mine !== undefined) h += '<div style="margin-top:4px">' + E(L_('Your vote: ', 'Tu voto: ') + (mine ? engLv_(mine) : L_('none yet', 'aún no'))) + '</div>';
+  return h + '</div>';
+}
+// Plain bubbles for one level (your own vote, staff). stk = stacked + centered (staff cards).
+function engBubsHtml_(lvl, key, stk) {
+  var b = ''; for (var i = 1; i <= 3; i++) b += engBub_(null, i <= lvl);
+  var lbl = '<span class="n">' + escapeHtml_(engLv_(lvl)) + '</span>';
+  return '<button type="button" class="eng-b' + (stk ? ' stk' : '') + '" onclick="event.stopPropagation();engTog_(\'' + key + '\')" aria-label="' + escapeHtml_(L_('English: ', 'Inglés: ') + engLv_(lvl)) + '">' +
+    (stk ? '<span class="row">' + b + '</span>' + lbl : b + lbl) + '</button>';
+}
+function engLvBal_(lvl, key, cls, extra) {
+  if (ENG_.open !== key) return '';
+  return '<div class="eng-bal' + (cls ? ' ' + cls : '') + '" role="note"><b>' + escapeHtml_(engLv_(lvl)) + '</b>' + escapeHtml_(engDesc_(lvl)) +
+    (lvl === 1 ? '<br><a href="https://translate.google.com/?sl=en&tl=es&op=translate" target="_blank" rel="noopener">🌐 ' + escapeHtml_(L_('Open Google Translate', 'Abrir Google Traductor')) + '</a>' : '') + (extra || '') + '</div>';
+}
+function engTog_(key) {
+  ENG_.open = ENG_.open === key ? '' : key;
+  if (typeof DRV_ !== 'undefined' && DRV_.open) { DRV_.keepY = true; drvRender_(); }
+  if (typeof drvRefreshGa_ === 'function') drvRefreshGa_();
+  if (typeof STF_ !== 'undefined' && STF_.open && typeof stfRender_ === 'function') stfRender_();
+}
+
+/* ---------- staff (Stellar Staff + La Palapa section): one level, admins set it from the balloon ---------- */
+function engStaffHtml_(p) {
+  if (!engBeta_() || !p) return '';
+  var lvl = (STF_.d && STF_.d.eng && STF_.d.eng[p.id]) || 0, key = 's' + p.id, set = '';
+  if (typeof stfCan_ === 'function' && stfCan_()) {
+    set = '<div class="set">' + [1, 2, 3, 0].map(function (n) {
+      return '<button type="button" data-a="engSet" data-v="' + escapeHtml_(p.id) + '" data-d="' + n + '"' + (n === lvl ? ' class="on"' : '') + '>' + escapeHtml_(n ? engLv_(n) : L_('Clear', 'Quitar')) + '</button>'; }).join('') + '</div>';
+  }
+  return '<div class="eng-ft">' + engBubsHtml_(lvl, key, true) + engLvBal_(lvl, key, 'c', set) + '</div>';
+}
+function engStaffSet_(id, lvl) {
+  if (ENG_.busy || typeof nbRun_ !== 'function') return;
+  ENG_.busy = true;
+  nbRun_('stfEng', [NB.token, NB.dev, id, lvl], function (r) {
+    ENG_.busy = false;
+    if (r && r.ok && STF_.d) { STF_.d.eng = r.eng || {}; ENG_.open = ''; stfRender_(); }
+  }, function () { ENG_.busy = false; });
+}
+
+/* ---------- drivers ---------- */
+function engGuest_() { return engBeta_() && typeof DRV_ !== 'undefined' && !!DRV_.asGuest; }
+function engRowTally_(d) { return engTallyHtml_(d.eng, 'r' + d.id); }
+function engRowBal_(d) { return engTallyBal_(d.eng, d.me ? d.me.eng || 0 : undefined, 'r' + d.id); }
+function engPoolRowsHtml_(pool) { // neighbors' drivers as full rows (owner view): tap = their card, heart = add to my drivers
+  if (!pool.length) return '';
+  return '<div class="drv-msg">' + escapeHtml_(L_('Neighbors\' drivers — tap to see:', 'Choferes de vecinos — toca para ver:')) + '</div>' + pool.map(function (p) {
+    return '<div class="drv-row eng-nb" role="button" tabindex="0" onclick="drvGo_(\'pcard\',\'' + p.id + '\')">' + drvAv_({ name: p.name, thumb: p.thumb }) +
+      '<span class="drv-tx"><b>' + escapeHtml_(p.name) + '</b><span>' + escapeHtml_(p.unitNo ? L_('Unit ', 'Unidad ') + p.unitNo : drvSvcN_(p.svc)) + '</span>' + engTallyHtml_(p.eng, 'p' + p.id) + '</span>' +
+      '<button type="button" class="eng-hrt" onclick="event.stopPropagation();engHeartAdd_(\'' + p.id + '\')" aria-label="' + escapeHtml_(L_('Add to my drivers', 'Agregar a mis choferes')) + '">♡</button></div>' +
+      engTallyBal_(p.eng, undefined, 'p' + p.id);
+  }).join('');
+}
+function engPool_(id) { return (DRV_.pool || []).filter(function (x) { return x.id === id; })[0] || null; }
+function engCopy_(p) { var o = p.orig || {}, me = {}; ['phone', 'nick', 'vehicle', 'where', 'prices'].forEach(function (k) { if (o[k]) me[k] = o[k]; }); if (!me.phone && p.phone) me.phone = p.phone; return me; }
+function engHeartAdd_(id) { // heart = add as my driver with the original owner's details copied, nothing of my own yet
+  var p = engPool_(id); if (!p || DRV_.busy) return;
+  DRV_.busy = true; DRV_.msg = L_('Adding…', 'Agregando…'); DRV_.err = false; if (DRV_.open) drvRender_();
+  nbRun_('drvSave', [drvTok_(), NB.dev, { id: p.id, me: engCopy_(p), thumb: '' }], function (r) {
+    DRV_.busy = false;
+    if (!r || !r.ok) { DRV_.msg = drvErr_(r); DRV_.err = true; if (DRV_.open) drvRender_(); drvRefreshGa_(); return; }
+    drvTake_(r); DRV_.msg = L_('Added to your drivers. Tap Edit to add your own info.', 'Agregado a tus choferes. Toca Editar para agregar tu información.'); DRV_.err = false;
+    if (DRV_.open) { DRV_.view = 'card'; DRV_.id = p.id; drvRender_(); } else drvGo_('card', p.id);
+    drvRefreshGa_();
+  }, function () { DRV_.busy = false; DRV_.msg = drvErr_(null); DRV_.err = true; if (DRV_.open) drvRender_(); });
+}
+function engAddEdit_(id) { // "Add driver" on a neighbor's driver: edit screen pre-filled with the copy, save as my own
+  var p = engPool_(id); if (!p) return;
+  drvGo_('edit', '', { id: p.id, svc: p.svc, name: p.name, unitNo: p.unitNo, plate: p.plate || '', me: engCopy_(p), thumb: '', basics: false });
+  DRV_.msg = L_('Copied from a neighbor. Change anything, then Save as your own.', 'Copiado de un vecino. Cambia lo que quieras y Guarda como tuyo.'); DRV_.keepY = true; drvRender_();
+}
+function engNotesSec_(mine, others) { // shared notes: mine first, then each other owner's
+  var E = escapeHtml_, rows = [];
+  if (mine) rows.push('<b>' + E(L_('You', 'Tú')) + '</b><span>' + E(mine) + '</span>');
+  (others || []).forEach(function (o) { if (o.d && o.d.notes) rows.push('<b>' + E(o.who) + '</b><span>' + E(o.d.notes) + '</span>'); });
+  return '<div class="drv-sec"><div class="drv-sh">💬 ' + E(L_('Shared notes', 'Notas compartidas')) + '</div>' +
+    (rows.length ? '<div class="drv-kv">' + rows.join('') + '</div>' : '<div class="drv-msg">' + E(L_('No shared notes yet.', 'Aún no hay notas compartidas.')) + '</div>') + '</div>';
+}
+function engStrip_(d) { var o = {}; for (var k in d) if (k !== 'notes' && k !== 'pnotes' && k !== 'english' && k !== 'eng') o[k] = d[k]; return o; }
+function engOthersSec_(others) {
+  var oth = (others || []).filter(function (o) { return drvKv_(engStrip_(o.d || {}), false) || o.thumb; }); if (!oth.length) return '';
+  return '<div class="drv-sec"><div class="drv-sh">👥 ' + escapeHtml_(L_('Other owners\' info', 'Información de otros propietarios')) + '</div>' + oth.map(function (o) {
+    return '<div class="drv-oth"><div class="drv-ow">' + (o.thumb ? '<span class="drv-av" style="background-image:url(\'data:image/jpeg;base64,' + o.thumb + '\')"></span>' : '') + escapeHtml_(o.who) + '</div>' + drvKv_(engStrip_(o.d || {}), false) + '</div>';
+  }).join('') + '</div>';
+}
+function engBasics_(d) {
+  var E = escapeHtml_, b = [[L_('Name', 'Nombre'), d.name], [L_('Service', 'Servicio'), drvSvcN_(d.svc)], [L_('Unit #', 'Unidad #'), d.unitNo], [L_('Plate', 'Placa'), d.plate]].filter(function (r) { return r[1]; });
+  return '<div class="drv-sec"><div class="drv-sh">🪪 ' + E(L_('Driver basics', 'Datos del chofer')) + '</div><div class="drv-kv">' + b.map(function (r) { return '<b>' + E(r[0]) + '</b><span>' + E(r[1]) + '</span>'; }).join('') + '</div></div>';
+}
+function engTop_(d, thumbObj, heart, key, mine) {
+  var E = escapeHtml_;
+  return '<div class="drv-top">' + drvAv_(thumbObj, true) + '<div class="drv-tx"><b style="font-size:1.2rem">' + E(d.name) + '</b><span>' + E(d.unitNo ? L_('Unit ', 'Unidad ') + d.unitNo : '') + '</span>' +
+    engTallyHtml_(d.eng, key) + '<span><span class="drv-svc ga-c-' + drvSvcC_(d.svc) + '">' + drvSvcIco_(d.svc) + ' ' + E(drvSvcN_(d.svc)) + '</span></span></div>' + heart + '</div>' + engTallyBal_(d.eng, mine, key, '110px');
+}
+function engContact_(d, phone, noShare) {
+  var E = escapeHtml_, wa = drvWaNum_(phone); if (!phone) return '';
+  return '<div class="drv-acts">' + (wa ? '<a class="ga-btn wa" href="' + drvWaLink_(d, false) + '" target="_blank" rel="noopener" onclick="drvRide_(\'' + d.id + '\')">💬 WhatsApp</a>' +
+    '<a class="ga-btn wa" href="' + drvWaLink_(d, true) + '" target="_blank" rel="noopener" onclick="drvRide_(\'' + d.id + '\')">📍 ' + E(L_('Pick me up', 'Recógeme')) + '</a>' : '') +
+    '<a class="ga-btn" href="tel:' + E(phone.replace(/[^\d+]/g, '')) + '" onclick="drvRide_(\'' + d.id + '\')">📞 ' + E(L_('Call', 'Llamar')) + '</a>' +
+    (noShare ? '' : '<button type="button" class="ga-btn" onclick="drvShare_()">📤 ' + E(L_('Share', 'Compartir')) + '</button>') + '</div>';
+}
+function engMyCardHtml_(d) { // a driver in MY list
+  var E = escapeHtml_, L = L_, m = d.me || {}, p = drvPhone_(d);
+  var heart = '<button type="button" class="eng-hrt on" onclick="drvRemove_()" aria-label="' + E(L('In your drivers - tap to remove', 'En tus choferes - toca para quitar')) + '">♥</button>';
+  var h = '<div class="drv-sec">' + engTop_(d, d, heart, 'c' + d.id, m.eng || 0) + engContact_(d, p) +
+    (!p ? '<div class="drv-msg">' + E(L('Add a phone number (Edit) to get WhatsApp and Call buttons.', 'Agrega un número (Editar) para tener los botones de WhatsApp y Llamar.')) + '</div>' : '') +
+    '<div class="ga-btns"><button type="button" class="ga-btn" onclick="drvEdit_()">✏️ ' + E(L('Edit', 'Editar')) + '</button></div></div>';
+  h += engBasics_(d) + engNotesSec_(m.notes, d.others);
+  var kv = drvKv_(engStrip_(m), true), er = '<b>' + E(L('English', 'Inglés')) + '</b><span>' + engBubsHtml_(m.eng || 0, 'm' + d.id) + '</span>';
+  h += '<div class="drv-sec me"><div class="drv-sh">👤 ' + E(L('Your info', 'Tu información')) + ' (' + E((typeof NB !== 'undefined' && NB.unit) || '') + ')</div>' +
+    (kv ? kv.replace(/<\/div>$/, er + '</div>') : '<div class="drv-kv">' + er + '</div>') + engLvBal_(m.eng || 0, 'm' + d.id) +
+    (!kv && !m.eng ? '<div class="drv-msg">' + E(L('Nothing added yet — tap Edit.', 'Aún no hay nada — toca Editar.')) + '</div>' : '') + '</div>';
+  h += '<div class="drv-sec eng-pv"><div class="drv-sh">🔒 ' + E(L('Personal notes', 'Notas personales')) + '</div><div class="eng-pvn">' + E(L('Only you can see this', 'Solo tú puedes ver esto')) + '</div>' +
+    '<div class="drv-msg" style="white-space:pre-wrap">' + E(m.pnotes || L('Nothing yet — tap Edit.', 'Nada aún — toca Editar.')) + '</div></div>';
+  h += engOthersSec_(d.others);
+  return h + '<div class="ga-btns"><button type="button" class="ga-btn ol" onclick="drvRemove_()">' + E(L('Remove from my drivers', 'Quitar de mis choferes')) + '</button></div>' +
+    '<div class="ga-btns"><button type="button" class="ga-btn ol" onclick="drvOpen_()">⭐ ' + E(L('All my drivers', 'Todos mis choferes')) + '</button></div>';
+}
+function engPoolCardHtml_() { // a neighbor's driver I haven't added
+  var E = escapeHtml_, L = L_, p = engPool_(DRV_.id);
+  if (!p) return '<div class="drv-msg">' + E(L('That driver is no longer available.', 'Ese chofer ya no está disponible.')) + '</div>';
+  var d = { id: p.id, name: p.name, svc: p.svc, unitNo: p.unitNo, plate: p.plate, eng: p.eng, me: { phone: p.phone }, others: [] };
+  var heart = '<button type="button" class="eng-hrt" onclick="engHeartAdd_(\'' + p.id + '\')" aria-label="' + E(L('Add to my drivers', 'Agregar a mis choferes')) + '">♡</button>';
+  return '<div class="drv-sec">' + engTop_(d, { name: p.name, thumb: p.thumb }, heart, 'k' + p.id) + engContact_(d, p.phone || '', true) +
+    '<div class="ga-btns"><button type="button" class="ga-btn" onclick="engAddEdit_(\'' + p.id + '\')">+ ' + E(L('Add driver', 'Agregar chofer')) + '</button></div></div>' +
+    engBasics_(p) + engNotesSec_('', p.others) + engOthersSec_(p.others);
+}
+
+/* ---------- people staying here (admin preview: "Preview as a guest") ---------- */
+function engPrevBar_() {
+  if (!engBeta_()) return '';
+  var on = !!DRV_.asGuest;
+  return '<div class="eng-prev">👁 ' + escapeHtml_(on ? L_('Guest preview (what people staying here will see)', 'Vista de invitado (lo que verán los huéspedes)') : L_('Admin preview — only admins see these changes', 'Vista previa de admin — solo los admins ven estos cambios')) +
+    '<button type="button" class="ga-btn" onclick="engAsGuest_(' + (on ? 'false' : 'true') + ')">' + escapeHtml_(on ? L_('Back to owner view', 'Volver a vista de propietario') : L_('Preview as a guest', 'Ver como invitado')) + '</button></div>';
+}
+function engAsGuest_(on) { DRV_.asGuest = !!on; DRV_.glist = null; DRV_.stack = []; DRV_.view = 'list'; DRV_.id = ''; DRV_.msg = ''; ENG_.open = ''; drvRender_(); drvRefreshGa_(); drvFetch_(false, true); }
+function engG_(id) { return (DRV_.glist || []).filter(function (x) { return x.id === id; })[0] || null; }
+function engGRowHtml_(g) {
+  return '<div class="drv-row eng-nb" role="button" tabindex="0" onclick="drvGo_(\'gcard\',\'' + g.id + '\')">' + drvAv_({ name: g.name, thumb: g.thumb }) +
+    '<span class="drv-tx"><b>' + escapeHtml_(g.name) + '</b><span>' + escapeHtml_(g.unitNo ? L_('Unit ', 'Unidad ') + g.unitNo : drvSvcN_(g.svc)) + '</span>' + engTallyHtml_(g.eng, 'g' + g.id) + '</span>' +
+    '<button type="button" class="eng-hrt' + (g.gfav ? ' on' : '') + '" onclick="event.stopPropagation();engGFav_(\'' + g.id + '\')" aria-label="' + escapeHtml_(L_('Favorite', 'Favorito')) + '">' + (g.gfav ? '♥' : '♡') + '</button></div>' + engTallyBal_(g.eng, undefined, 'g' + g.id);
+}
+function engGuestTopHtml_() {
+  var n = (DRV_.glist || []).length;
+  return '<div class="drv-box"><div class="drv-hd">⭐ ' + escapeHtml_(L_('Neighbors\' drivers', 'Choferes de vecinos')) + '<span class="sp"></span>' +
+    (n ? '<button type="button" class="ga-btn" onclick="drvGo_(\'list\')">' + escapeHtml_(L_('See all (' + n + ')', 'Ver todos (' + n + ')')) + '</button>' : '') + '</div><div class="drv-msg">👁 ' + escapeHtml_(L_('Guest preview', 'Vista de invitado')) + '</div></div>';
+}
+function engGuestWayHtml_(svc) {
+  if (!DRV_.glist) { drvFetch_(true); return '<div class="drv-box"><div class="drv-msg">' + escapeHtml_(L_('Loading…', 'Cargando…')) + '</div></div>'; }
+  var g = DRV_.glist.filter(function (x) { return x.svc === svc; });
+  return '<div class="drv-box"><div class="drv-hd">⭐ ' + escapeHtml_(L_('Neighbors\' drivers', 'Choferes de vecinos')) + '</div>' +
+    (g.length ? g.map(engGRowHtml_).join('') : '<div class="drv-msg">' + escapeHtml_(L_('No drivers saved by owners yet.', 'Los propietarios aún no han guardado choferes.')) + '</div>') + '</div>';
+}
+function engGuestListHtml_() {
+  if (!DRV_.glist) return '<div class="drv-msg">' + escapeHtml_(L_('Loading…', 'Cargando…')) + '</div>';
+  return DRV_SVCS_.map(function (k) {
+    var g = DRV_.glist.filter(function (x) { return x.svc === k; });
+    return '<div class="drv-sec"><div class="drv-hd">' + drvSvcIco_(k) + ' ' + escapeHtml_(drvSvcN_(k)) + '</div>' +
+      (g.length ? g.map(engGRowHtml_).join('') : '<div class="drv-msg">' + escapeHtml_(L_('No drivers saved yet.', 'Aún no hay choferes guardados.')) + '</div>') + '</div>';
+  }).join('');
+}
+function engGuestCardHtml_() {
+  var E = escapeHtml_, g = engG_(DRV_.id);
+  if (!g) return '<div class="drv-msg">' + E(L_('That driver is no longer available.', 'Ese chofer ya no está disponible.')) + '</div>';
+  var heart = '<button type="button" class="eng-hrt' + (g.gfav ? ' on' : '') + '" onclick="engGFav_(\'' + g.id + '\')" aria-label="' + E(L_('Favorite', 'Favorito')) + '">' + (g.gfav ? '♥' : '♡') + '</button>';
+  return '<div class="drv-sec">' + engTop_(g, { name: g.name, thumb: g.thumb }, heart, 'h' + g.id) + '</div>' + engBasics_(g);
+}
+function engGFav_(id) {
+  var g = engG_(id); if (!g || ENG_.busy) return;
+  g.gfav = !g.gfav; ENG_.busy = true; if (DRV_.open) { DRV_.keepY = true; drvRender_(); } drvRefreshGa_();
+  nbRun_('drvGFav', [drvTok_(), NB.dev, id], function (r) { ENG_.busy = false; if (r && r.ok && r.guest) { DRV_.glist = r.list || []; if (DRV_.open) { DRV_.keepY = true; drvRender_(); } drvRefreshGa_(); } },
+    function () { ENG_.busy = false; });
+}
+/* ---------- edit screen: English vote + personal notes ---------- */
+function engVotePickHtml_(lvl) {
+  var b = ''; for (var i = 1; i <= 3; i++) b += '<button type="button" class="eng-b" onclick="engVote_(' + i + ')" aria-label="' + escapeHtml_(engLv_(i)) + '" style="font-size:1.25em">' + engBub_(null, i <= lvl) + '</button>';
+  return '<label>' + escapeHtml_(L_('Your English vote (tap a bubble)', 'Tu voto de inglés (toca una burbuja)')) + '<span style="display:flex;align-items:center;gap:4px;flex-wrap:wrap">' + b +
+    '<span class="drv-msg">' + escapeHtml_(lvl ? engLv_(lvl) : L_('Not voted yet', 'Sin voto')) + '</span></span></label>';
+}
+function engVote_(n) { if (!DRV_.w) return; DRV_.w.me = DRV_.w.me || {}; DRV_.w.me.eng = DRV_.w.me.eng === n ? 0 : n; DRV_.keepY = true; drvRender_(); }
 </script>
 
 <style>
