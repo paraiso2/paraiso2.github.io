@@ -24278,7 +24278,8 @@ function agHtml_() {
 }
 
 /* ---------- Owner's Guide ---------- */
-function ogTry_() { // non-admins: "Under construction" pop-up once per app launch, then the guide
+function ogTry_() { // non-admins: "Under construction" pop-up once per app launch, then the guide. OWNERS ONLY (user, Dec 2): same check as the Owner's Page (ownOk_ = owners, co-owners, admin/Standard view; never guests or Office)
+  if (typeof ownOk_ === 'function' && !ownOk_()) return;
   var adm = typeof NB !== 'undefined' && NB.role === 'admin' && !NB.std;
   if (adm || GD_.ucOk) { ogOpen_(); return; }
   if (document.getElementById('ogUcOv')) return;
@@ -24295,7 +24296,7 @@ function ogUcGo_(go) {
   var o = document.getElementById('ogUcOv'); if (o) o.remove(); tkBackDone_('ogUc');
   if (go) { GD_.ucOk = true; ogOpen_(); }
 }
-function ogOpen_() { GD_.og = true; gdOpen_('ogOv', ogHtml_(), ogClose_); }
+function ogOpen_() { if (typeof ownOk_ === 'function' && !ownOk_()) return; GD_.og = true; gdOpen_('ogOv', ogHtml_(), ogClose_); }
 function ogClose_() { if (!GD_.og) return; GD_.og = false; gdShut_('ogOv'); }
 function ogSec_(id, ico, t, lead, pics, how, gos) {
   return '<div class="gd-sec" id="og-' + id + '"><h3>' + ico + ' ' + gdE_(t) + '</h3><p class="gd-lead">' + lead + '</p>' +
