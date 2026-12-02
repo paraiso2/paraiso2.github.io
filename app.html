@@ -1683,7 +1683,7 @@ var whoLine = '<p class="nb-note"><span>Unit</span> <b data-nt="1">' + escapeHtm
       nbField_('nbUid', 'User ID', 'text', 'autocomplete="username" autocapitalize="off" value="' + escapeHtml_(nbSI_.id) + '" onkeydown="if(event.key===\'Enter\')nbDoCheck_()"') +
       '<p class="nb-note">Any name or nickname you like (no real name needed). New here? Pick one now.</p>' +
       '<button class="btn nb-go" type="button" onclick="nbDoCheck_()">Continue</button>' +
-      nbLink_("nbGo_('signin')", 'Back') + forgot;
+      nbLink_("nbGo_('signin')", 'Back') + forgot + (typeof gdNbLink_ === 'function' ? gdNbLink_() : '');
   } else if (m === 'approved') {
     h += '<h3><span data-nt="1">' + escapeHtml_(L_('🎉 You\u2019re approved!', '🎉 ¡Tu cuenta fue aprobada!')) + '</span>' + close + '</h3>' + whoLine +
       '<p class="nb-note" data-nt="1">' + escapeHtml_(L_('Your account is ready. Sign in to save your favorites, ratings and comments.',
@@ -1736,7 +1736,7 @@ var whoLine = '<p class="nb-note"><span>Unit</span> <b data-nt="1">' + escapeHtm
       '<div class="nb-choice"><button class="btn" type="button" onclick="nbPickKind_(\'owner\')">\u{1F3E0} <span>Owner</span></button>' +
       '<button class="btn" type="button" onclick="nbPickKind_(\'guest\')">\u{1F464} <span>Guest</span></button>' +
       '<button class="btn" type="button" data-nt="1" onclick="nbPickKind_(\'office\')">\u{1F3E2} <span>' + escapeHtml_(L_('Office', 'Oficina')) + '</span></button></div>' +
-      '<p class="nb-note">Guests: renters and visitors staying in a unit.</p>' + forgot;
+      '<p class="nb-note">Guests: renters and visitors staying in a unit.</p>' + forgot + (typeof gdNbLink_ === 'function' ? gdNbLink_() : '');
   }
   h += '<div class="nb-msg" id="nbMsg" aria-live="polite"></div></div>';
   ov.innerHTML = h;
@@ -11272,7 +11272,7 @@ function cfgCss_() {
   '\nbody.cfg-tip-calc #tipOv .tp-two>*:not(.tp-calc){display:none !important}' +
   '\nbody.cfg-tip-calc #tipOv .tp-two{display:block !important}' +
   '\n.container,.tip-ov>*,#appLf>*,.nf-card,.nb-overlay>*,.rate-hist-card{zoom:var(--mz-tz,1)}' +
-  '\n.ft-ov>*,.cfg-ov>*,.ch-ov>*,.fly-ov>*,.np-ov>*,.cr-ov>*,.appi-ov>*,.pal-pop>*,#qaOv>*,#evhAbOv>*,#palBioOv>*,#palPickOv>*,.nb-paused{zoom:var(--mz-tz,1)}' + // Dec 1, 2026: every pop-up follows text size too (Features, Configure, Chat, flyers, Cruise, install, Q&A, Palapa)
+  '\n.ft-ov>*,.cfg-ov>*,.ch-ov>*,.fly-ov>*,.np-ov>*,.cr-ov>*,.appi-ov>*,.pal-pop>*,.og-uc-ov>*,#qaOv>*,#evhAbOv>*,#palBioOv>*,#palPickOv>*,.nb-paused{zoom:var(--mz-tz,1)}' + // Dec 1, 2026: every pop-up follows text size too (Features, Configure, Chat, flyers, Cruise, install, Q&A, Palapa)
   '\nbody .ch-box{height:min(calc(88vh / var(--mz-tz,1)),820px)}body .appi-box{max-height:calc(92vh / var(--mz-tz,1));box-sizing:border-box}body .np-box{max-height:calc(85vh / var(--mz-tz,1))}body .cr-ov .cr-sh{max-height:calc(86vh / var(--mz-tz,1))}body.app-on #nbOverlay .nb-card{max-height:calc(94vh / var(--mz-tz,1))}' + // zoomed boxes: screen-height limits divided by the text size so they still fit the screen
   '\n#hlpPop{font-size:calc(14px * var(--mz-tz,1));width:min(calc(280px * var(--mz-tz,1)),92vw)}' + // help balloons: bigger text, same placement // Nov 22, 2026: every full-screen panel (app screens, Bus, Getting Around, Cruise, Fun) + app Places, not just Tipping
   '\n.cfg-empty{display:none !important}' +
@@ -14854,7 +14854,7 @@ El botón ☀️ Clima del encabezado oculta o muestra el panel, y una línea pe
       d: ['Tap a lock (or hover on a computer) to see who the feature is for. An open lock stays yellow or blue, so you know the feature is still private to others. Features open to everyone have no lock.', 'Toca un candado (o pasa el mouse en la computadora) para ver para quién es. Un candado abierto sigue amarillo o azul, así sabes que la función sigue siendo privada para otros. Las funciones abiertas a todos no tienen candado.'] },
     { i: '🔑', t: ['Simple sign-up', 'Registro sencillo'], go: 'signin',
       s: ['Unit number, a user ID you choose and a password. Real name optional.', 'Número de unidad, un usuario que tú eliges y una contraseña. Nombre real opcional.'],
-      d: ['The dash in the unit is optional (103A or 103-A). Your unit\'s owner or the admin approves new accounts; you can keep using the app while you wait, and a pop-up tells you when you\'re approved.', 'El guion en la unidad es opcional (103A o 103-A). El dueño de tu unidad o el admin aprueba las cuentas nuevas; puedes seguir usando la app mientras esperas y un aviso te dice cuando te aprueban.'] },
+      d: ['The dash in the unit is optional (103A or 103-A). Your unit\'s owner or the admin approves new accounts; you can keep using the app while you wait, and a pop-up tells you when you\'re approved. For a step-by-step guide with pictures, tap 📘 How to create an account on the Sign in screen.', 'El guion en la unidad es opcional (103A o 103-A). El dueño de tu unidad o el admin aprueba las cuentas nuevas; puedes seguir usando la app mientras esperas y un aviso te dice cuando te aprueban. Para una guía paso a paso con imágenes, toca 📘 Cómo crear una cuenta en la pantalla de acceso.'] },
     { i: '👨‍👩‍👧', t: ['Owners, co-owners & guests', 'Dueños, copropietarios e invitados'],
       s: ['Everyone gets their own account, favorites and settings.', 'Cada quien tiene su propia cuenta, favoritos y ajustes.'],
       d: ['Owners approve their co-owner and guests and can turn guest access off. Returning renters keep their old favorites and comments.', 'Los dueños aprueban a su copropietario e invitados y pueden apagar el acceso de invitados. Los inquilinos que regresan conservan sus favoritos y comentarios.'] },
@@ -15113,7 +15113,7 @@ var USG_GAP = 30 * 60000;
 // Extra places on top of the Configure sections (checked first: more specific).
 var USG_SECS = [
   ['tipping', '#tipOv,#tipBtnD,#tipBtnM,.tip-wrap-m'], ['bus', '#busOv,#busBtnD,#busBtnM,.bus-wrap-m'], ['cruise', '#crOv,#crUp,#crBtnD,#crBtnM,#crHz,#crTomPop,.ap-t[data-k="cruise"]'], ['fun', '#funOv,#funBtnD,#funBtnM,.ap-t[data-k="fun"]'], ['sky', '#skyOv,#skyBtnD,#skyBtnM,.ap-t[data-k="sky"]'], ['ga', '#gaOv,#gaBtnD,#gaBtnM,.ap-t[data-k="ga"]'], ['drivers', '#drvOv'],
-  ['favorites', '#nfOv,#nfBtn'], ['configure', '#cfgOv,#cfgBtn'], ['chat', '#chatOv,#chatBtn'],
+  ['acctGuide', '#agOv'], ['ownerGuide', '#ogOv,#ogUcOv'], ['favorites', '#nfOv,#nfBtn'], ['configure', '#cfgOv,#cfgBtn'], ['chat', '#chatOv,#chatBtn'],
   ['contractors', '#appScr[data-scr="contractors"],#appScr[data-scr="ct"],#appScr[data-scr="ctAdd"]'], ['addPlace', '#appScr[data-scr="placeAdd"]'],
   ['guides', '#appScr[data-scr="stone"],#appScr[data-scr="tv"]'], ['appPlaces', '#appScr[data-scr="places"],#appScr[data-scr="place"]'],
   ['appEvents', '#appScr[data-scr="events"],#appScr[data-scr="evd"],#appScr[data-scr="evAdd"],#appScr[data-scr="evList"]'], ['appNews', '#appScr[data-scr="news"],#appScr[data-scr="newsClassic"]'], ['appWeather', '#appScr[data-scr="weather"],#appScr[data-scr="wxClassic"]'],
@@ -15125,6 +15125,7 @@ var USG_ACT = { ctAdd: 'contractorAdd', apAdd: 'placeAdd', nbSetFavorite: 'favor
   nbSignIn: 'signIn', nbCreateAccount: 'newAccount', nbChatInit: 'chatOpen' };
 var USG_NAMES = {
   contractors: ['Contractors', 'Contratistas'], addPlace: ['Add a place', 'Agregar un lugar'], guides: ['Stone Island / TV guides', 'Guías Isla / TV'], appHome: ['App Home & tabs', 'Inicio y barra (app)'], appPlaces: ['Places (app)', 'Lugares (app)'], appEvents: ['Events (app)', 'Eventos (app)'], appNews: ['News (app)', 'Noticias (app)'], appWeather: ['Weather (app)', 'Clima (app)'], appContacts: ['Contacts (app)', 'Contactos (app)'], appFav: ['Favorites (app)', 'Favoritos (app)'],
+  acctGuide: ['Account guide', 'Guía de cuenta'], ownerGuide: ["Owner's Guide", 'Guía para propietarios'],
   tipping: ['Tipping Guide', 'Guía de propinas'], bus: ['Bus Routes', 'Rutas de camión'], cruise: ['Cruise Ships', 'Cruceros'], fun: ['Fun Places', 'Lugares divertidos'], ga: ['Getting Around', 'Cómo moverse'], drivers: ['My drivers', 'Mis choferes'], sky: ['Sky Calendar', 'Calendario del cielo'], favorites: ['Neighbor Favorites', 'Favoritos de vecinos'],
   configure: ['Configure', 'Configurar'], chat: ['Chat', 'Chat'], features: ['Features', 'Funciones'], eventQa: ['Event Q&A', 'Preguntas de eventos'],
   safety: ['Safety ticker', 'Barra de seguridad'], signIn: ['Sign in / account', 'Cuenta'], paradise: ['Paradise ticker', 'Barra Paraiso'],
@@ -24096,6 +24097,278 @@ function drvSoon_(ms) {
 }
 function drvBoot_() { if (window.__drvBooted) return; window.__drvBooted = true; drvSoon_(9000); }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', drvBoot_); else drvBoot_();
+</script>
+
+<style>
+/* ============ GUIDES (Dec 2, 2026) ============
+   Two full-screen guide pages with real screenshots (pictures in site/guide/ -> paraiso2.github.io/guide/, copied by deploy/publish_gh.py):
+   #agOv = How to create an account (link in the Sign in panel, gdNbLink_ in p_nb_signin), sections Owners & Office / Guests.
+   #ogOv = Owner's Guide (tile on the Owner's page hub, OWN_TILES_ in p_owners): sections with a short explanation + "How it works".
+   Non-admins get an "Under construction" pop-up (#ogUcOv) the first time they open the Owner's Guide each app launch (GD_.ucOk, memory only).
+   "Take me there" buttons (gdGo_) close the guide (and the Owner's page) and use FT_GO_ keys from p_features (+ 'unit' = Your account). */
+#agOv .pal-sd,#ogOv .pal-sd{position:fixed;top:0;bottom:0;width:max(0px,calc(50vw - 490px));background-size:cover;pointer-events:none;z-index:0}
+#agOv .pal-sd.l,#ogOv .pal-sd.l{left:0;background-position:left top;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent);mask-image:linear-gradient(90deg,#000 55%,transparent)}
+#agOv .pal-sd.r,#ogOv .pal-sd.r{right:0;background-position:right top;-webkit-mask-image:linear-gradient(270deg,#000 55%,transparent);mask-image:linear-gradient(270deg,#000 55%,transparent)}
+@media(max-width:1020px){#agOv .pal-sd,#ogOv .pal-sd{width:22px;opacity:.95}}
+@media(max-width:600px){#agOv .pal-sd,#ogOv .pal-sd{width:8px}}
+.gd-hero{position:relative;border-radius:16px;overflow:hidden;margin:8px 0 12px;padding:20px 16px 16px;text-align:center;color:#fff;
+  background:radial-gradient(circle at 12% 20%,rgba(253,224,71,.3),transparent 40%),radial-gradient(circle at 88% 80%,rgba(244,114,182,.3),transparent 45%),linear-gradient(160deg,#1e3a8a,#1d4ed8 55%,#0e7490)}
+.gd-hero.ag{background:radial-gradient(circle at 12% 20%,rgba(253,186,116,.4),transparent 40%),radial-gradient(circle at 88% 80%,rgba(244,114,182,.35),transparent 45%),linear-gradient(160deg,#4c1d95,#7c3aed 50%,#db2777)}
+.gd-hero .cr{font-size:2rem;line-height:1}
+.gd-hero h2{margin:2px 0 0;font-family:'Pacifico',cursive;font-weight:400;font-size:2.1rem;line-height:1.25;color:#fde047;text-shadow:0 3px 0 #1e3a8a,0 6px 14px rgba(0,0,0,.35)}
+.gd-hero .sb{font-weight:800;font-size:1.02rem;margin-top:4px;color:#fff}
+.gd-chips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 12px}
+.gd-chip{border:2px solid var(--primary);background:var(--card-bg);color:var(--text-main);border-radius:999px;padding:7px 14px;font:inherit;font-weight:800;font-size:.95rem;cursor:pointer}
+.gd-sec{background:var(--card-bg);border:1px solid var(--border-color);border-radius:16px;padding:14px;margin:0 0 14px;scroll-margin-top:70px}
+.gd-sec>h3{margin:0 0 4px;font-size:1.35rem;color:var(--text-main);display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gd-sec>h3 .tg{font-size:.8rem;font-weight:800;color:#fff;background:#1d4ed8;border-radius:999px;padding:3px 10px}
+.gd-sec>h3 .tg.g{background:#0f766e}
+.gd-sec .gd-lead{margin:0 0 10px;font-size:1rem;font-weight:600;line-height:1.5;color:var(--text-main)}
+.gd-steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:8px 0}
+.gd-step{display:flex;flex-direction:column;gap:6px;min-width:0}
+.gd-step b.t{display:flex;align-items:center;gap:8px;font-size:1.05rem;color:var(--text-main)}
+.gd-step b.t i{font-style:normal;flex:0 0 28px;height:28px;border-radius:50%;background:#E0742E;color:#fff;display:flex;align-items:center;justify-content:center;font-size:.95rem}
+.gd-step p b,.gd-lead b,.gd-how li b{display:inline!important;font-size:inherit}
+.gd-step p{margin:0;font-size:.95rem;font-weight:600;line-height:1.45;color:var(--text-main)}
+.gd-pic{margin:6px 0 0;text-align:center}
+.gd-pic img{display:block;width:100%;max-width:340px;margin:0 auto;border-radius:14px;border:2px solid #1e4678;box-shadow:0 6px 16px rgba(0,0,0,.25);background:#0f1f33}
+.gd-pics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0}
+.gd-row{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:16px;align-items:start;margin:8px 0}
+.gd-note{border-left:5px solid #E0742E;background:color-mix(in srgb,#E0742E 10%,var(--card-bg));border-radius:10px;padding:10px 12px;margin:10px 0 0;font-size:.97rem;font-weight:600;line-height:1.5;color:var(--text-main)}
+.gd-note.b{border-color:#1d4ed8;background:color-mix(in srgb,#1d4ed8 10%,var(--card-bg))}
+.gd-note.t{border-color:#0f766e;background:color-mix(in srgb,#0f766e 10%,var(--card-bg))}
+.gd-note b.h{display:block;font-size:1.02rem;margin-bottom:2px}
+.gd-how{margin:10px 0 0;border:2px solid #1d4ed8;border-radius:12px;background:color-mix(in srgb,#1d4ed8 7%,var(--card-bg))}
+.gd-how summary{cursor:pointer;padding:9px 12px;font-weight:800;font-size:1.02rem;color:var(--text-main);list-style:none}
+.gd-how summary::-webkit-details-marker{display:none}
+.gd-how summary::before{content:'▸ ';color:#1d4ed8}
+.gd-how[open] summary::before{content:'▾ '}
+.gd-how ul{margin:0;padding:0 14px 10px 32px}
+.gd-how li{margin:0 0 6px;font-size:.96rem;font-weight:600;line-height:1.45;color:var(--text-main)}
+.gd-gos{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.gd-go{background:#1d4ed8;border:2px solid #1d4ed8;color:#fff;border-radius:16px;padding:7px 14px;font:inherit;font-size:.92rem;font-weight:800;cursor:pointer}
+.gd-go.big{display:block;margin:6px auto 0;font-size:1.05rem;padding:11px 24px;border-radius:22px;background:#E0742E;border-color:#E0742E}
+.gd-tips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.gd-tips .gd-note{margin:0}
+.gd-nblink{display:inline-block;margin-top:6px;font-weight:800;color:var(--primary)}
+.og-uc-ov{position:fixed;inset:0;z-index:260;background:rgba(5,15,35,.65);display:flex;align-items:center;justify-content:center;padding:16px}
+.og-uc{width:min(420px,100%);background:var(--card-bg);border:3px solid #f59e0b;border-radius:18px;padding:18px 16px 14px;text-align:center;color:var(--text-main);box-shadow:0 14px 40px rgba(0,0,0,.45)}
+.og-uc .i{font-size:2.6rem;line-height:1}
+.og-uc h3{margin:6px 0 6px;font-size:1.4rem;color:var(--text-main)}
+.og-uc .tape{height:12px;border-radius:6px;margin:0 0 12px;background:repeating-linear-gradient(135deg,#f59e0b 0 14px,#1e3a8a 14px 28px)}
+.og-uc p{margin:0 0 14px;font-size:1rem;font-weight:600;line-height:1.5}
+.og-uc .gd-go{margin:0 4px}
+.og-uc .gd-go.n{background:var(--card-bg);color:var(--text-main);border-color:var(--border-color)}
+@media(max-width:600px){.gd-steps,.gd-tips{grid-template-columns:1fr}.gd-row{grid-template-columns:1fr}.gd-pics{grid-template-columns:1fr}.gd-hero h2{font-size:1.75rem}.gd-sec{padding:12px 10px}}
+</style>
+<script>
+var GD_IMG_ = 'https://paraiso2.github.io/guide/';
+var GD_ = { ag: false, og: false, ucOk: false };
+APH_ART_.guide = ['#0EA5A4', '#1E3A8A', "<g fill='#fff' fill-opacity='.18'><path d='M62 20h40a6 6 0 0 1 6 6v50H68a6 6 0 0 0-6 6z'/><path d='M58 20H18a6 6 0 0 0-6 6v50h40a6 6 0 0 1 6 6z'/></g><path d='M60 22v60' stroke='#fff' stroke-opacity='.35' stroke-width='3'/>"];
+OWN_TILES_.push({ k: 'guide', art: 'guide', ico: '📖', en: 'Owner\'s Guide', es: 'Guía para propietarios', js: 'ogTry_()' });
+
+function gdE_(t) { return escapeHtml_(t); }
+function gdPic_(f, alt) { return '<figure class="gd-pic"><img loading="lazy" src="' + GD_IMG_ + f + '?v=1" alt="' + gdE_(alt || '') + '"></figure>'; }
+function gdGoOk_(k) { if (k === 'unit') return !!(typeof NB !== 'undefined' && NB.token && NB.kind === 'owner'); return typeof ftGoOk_ === 'function' && ftGoOk_(k); }
+function gdGoBtn_(k, en, es, big) {
+  if (!gdGoOk_(k)) return '';
+  return '<button type="button" class="gd-go' + (big ? ' big' : '') + '" data-go="' + k + '">➜ ' + gdE_(en ? L_(en, es) : L_('Take me there', 'Llévame ahí')) + '</button>';
+}
+function gdGos_(list) { var h = list.map(function (g) { return gdGoBtn_(g[0], g[1], g[2]); }).join(''); return h ? '<div class="gd-gos">' + h + '</div>' : ''; }
+function gdStep_(n, t, p, pic) { return '<div class="gd-step"><b class="t"><i>' + n + '</i>' + gdE_(t) + '</b><p>' + p + '</p>' + (pic || '') + '</div>'; }
+function gdNote_(cls, h, p) { return '<div class="gd-note ' + (cls || '') + '">' + (h ? '<b class="h">' + gdE_(h) + '</b>' : '') + p + '</div>'; }
+function gdHow_(items) { return '<details class="gd-how"><summary>' + gdE_(L_('⚙️ How it works', '⚙️ Cómo funciona')) + '</summary><ul>' + items.map(function (x) { return '<li>' + x + '</li>'; }).join('') + '</ul></details>'; }
+function gdB_(t) { return '<b>' + gdE_(t) + '</b>'; }
+
+/* ---------- open / close (shared) ---------- */
+function gdSides_(ov) {
+  ov.innerHTML = '<div class="pal-sd l"></div><div class="pal-sd r"></div><div class="pal-col"></div>';
+  var sd = (typeof PAL_IMG_ !== 'undefined' ? PAL_IMG_ : 'https://paraiso2.github.io/palapa/') + 'day';
+  ov.querySelector('.pal-sd.l').style.backgroundImage = 'url(' + sd + '-left.jpg?v=617)';
+  ov.querySelector('.pal-sd.r').style.backgroundImage = 'url(' + sd + '-right.jpg?v=617)';
+}
+function gdOpen_(id, html, close) {
+  if (document.getElementById(id)) return;
+  if (typeof dkFonts_ === 'function') dkFonts_();
+  if (typeof appFonts_ === 'function') appFonts_();
+  if (window.matchMedia && window.matchMedia('(max-width: 600px)').matches) window.scrollTo(0, 0);
+  var ov = document.createElement('div'); ov.id = id; ov.className = 'tip-ov tk-cover'; ov.setAttribute('data-nt', '1');
+  document.body.appendChild(ov); document.body.classList.add('tip-lock');
+  gdSides_(ov); ov.querySelector('.pal-col').innerHTML = html;
+  ov.addEventListener('click', gdClick_);
+  if (typeof tkCoverPlace_ === 'function') tkCoverPlace_();
+  tkBackOpen_(id, close);
+}
+function gdShut_(id) {
+  tkBackDone_(id);
+  var ov = document.getElementById(id); if (ov) ov.remove();
+  if (!document.querySelector('.tip-ov')) document.body.classList.remove('tip-lock');
+}
+function gdClick_(e) {
+  var b = e.target.closest && e.target.closest('[data-go],[data-jump]'); if (!b) return;
+  if (b.hasAttribute('data-jump')) { var t = document.getElementById(b.getAttribute('data-jump')); if (t) t.scrollIntoView({ behavior: 'smooth', block: 'start' }); return; }
+  gdGo_(b.getAttribute('data-go'));
+}
+function gdGo_(k) { // Take me there: close the guides (and the Owner's page under them), then go
+  agClose_(); ogClose_();
+  if (typeof OWN_ !== 'undefined' && OWN_.open && typeof ownClose_ === 'function') ownClose_();
+  if (typeof nbClosePanel_ === 'function') nbClosePanel_();
+  setTimeout(function () {
+    if (k === 'unit') { nbOpenPanel_('account'); return; }
+    if (typeof ftTake_ === 'function') ftTake_(k);
+  }, 0);
+}
+
+/* ---------- How to create an account ---------- */
+function gdNbLink_() { return '<p class="nb-note"><a href="#" class="gd-nblink" data-nt="1" onclick="agOpen_();return false">' + gdE_(L_('📘 How to create an account (with pictures)', '📘 Cómo crear una cuenta (con imágenes)')) + '</a></p>'; }
+function agOpen_() { if (typeof nbClosePanel_ === 'function') nbClosePanel_(); GD_.ag = true; gdOpen_('agOv', agHtml_(), agClose_); }
+function agClose_() { if (!GD_.ag) return; GD_.ag = false; gdShut_('agOv'); }
+function agHtml_() {
+  var L = L_, signed = typeof NB !== 'undefined' && !!NB.token;
+  var h = tkBackHtml_('agClose_()', 'agBack') +
+    '<div class="gd-hero ag"><div class="cr">📘</div><h2>' + L('Create Your Account', 'Crea tu cuenta') + '</h2><div class="sb">' +
+    L('About two minutes, and it works on all your devices', 'Toma unos dos minutos y funciona en todos tus dispositivos') + '</div></div>' +
+    '<div class="gd-chips"><button type="button" class="gd-chip" data-jump="agOwn">🏠 ' + L('Owners & Office', 'Propietarios y Oficina') + '</button>' +
+    '<button type="button" class="gd-chip" data-jump="agGst">👤 ' + L('Guests', 'Huéspedes') + '</button>' +
+    '<button type="button" class="gd-chip" data-jump="agTips">💡 ' + L('Tips', 'Consejos') + '</button></div>';
+  // Start here
+  h += '<div class="gd-sec"><h3>🚀 ' + L('Start here (everyone)', 'Empieza aquí (todos)') + '</h3><div class="gd-row">' + gdPic_('a_me.jpg', L('The Me screen with the Sign in button', 'La pantalla Yo con el botón Entrar')) + '<div class="gd-steps" style="grid-template-columns:1fr">' +
+    gdStep_(1, L('Open the app', 'Abre la app'), L('Go to <b>paraiso2.github.io</b> on your phone, tablet or computer.', 'Entra a <b>paraiso2.github.io</b> en tu teléfono, tableta o computadora.')) +
+    gdStep_(2, L('Tap Me, then Sign in', 'Toca Yo y luego Entrar'), L('On a phone, tap <b>Me</b> in the bottom bar, then <b>Sign in</b>. On a computer, click <b>Sign in</b> at the top.',
+      'En el teléfono, toca <b>Yo</b> en la barra de abajo y luego <b>Entrar</b>. En la computadora, haz clic en <b>Entrar</b> arriba.')) +
+    gdStep_(3, L('Pick who you are', 'Elige quién eres'), L('Choose <b>Owner</b>, <b>Guest</b> or <b>Office</b> and follow your section below.', 'Elige <b>Propietario</b>, <b>Huésped</b> u <b>Oficina</b> y sigue tu sección abajo.')) +
+    '</div></div></div>';
+  // Owners & Office
+  h += '<div class="gd-sec" id="agOwn"><h3>🏠 ' + L('Owners & Office', 'Propietarios y Oficina') + ' <span class="tg">' + L('Section 1', 'Sección 1') + '</span></h3>' +
+    '<p class="gd-lead">' + L('For unit owners, co-owners and condo office staff.', 'Para propietarios, copropietarios y personal de la oficina del condominio.') + '</p><div class="gd-steps">' +
+    gdStep_(1, L('Choose Owner', 'Elige Propietario'), L('Tap <b>Owner</b>. Office staff tap <b>Office</b> (see below).', 'Toca <b>Propietario</b>. El personal de la oficina toca <b>Oficina</b> (ver abajo).'), gdPic_('a_pick.jpg', 'Owner / Guest / Office')) +
+    gdStep_(2, L('Unit and user ID', 'Unidad e ID de usuario'), L('Type your unit (101A, 205B or PH1A; the dash is optional) and make up a <b>User ID</b>, any name or nickname. Tap <b>Continue</b>.',
+      'Escribe tu unidad (101A, 205B o PH1A; el guion es opcional) e inventa un <b>ID de usuario</b>, cualquier nombre o apodo. Toca <b>Continuar</b>.'), gdPic_('a_owner.jpg', L('Owner sign-in', 'Acceso de propietario'))) +
+    gdStep_(3, L('Create a password', 'Crea una contraseña'), L('Type a password (4+ characters) twice, choose whether to join neighbor messaging, then tap <b>Create account</b>.',
+      'Escribe una contraseña (4+ caracteres) dos veces, elige si quieres los mensajes entre vecinos y toca <b>Crear cuenta</b>.'), gdPic_('a_owner_pw.jpg', L('Create a password', 'Crea una contraseña'))) +
+    '</div>' +
+    gdNote_('b', L('Who approves owners?', '¿Quién aprueba a los propietarios?'), L('The <b>site admin</b>. A <b>second owner</b> can also be approved by the unit\'s original owner. Each unit can have up to <b>2 owner accounts</b>.',
+      'El <b>administrador</b>. Un <b>segundo propietario</b> también puede ser aprobado por el propietario original de la unidad. Cada unidad puede tener hasta <b>2 cuentas de propietario</b>.')) +
+    '<h3 style="margin:16px 0 4px;font-size:1.15rem;color:var(--text-main)">🏢 ' + L('Office staff', 'Personal de la oficina') + '</h3><div class="gd-steps">' +
+    gdStep_(1, L('Tap Office', 'Toca Oficina'), L('The unit is filled in as <b>Office</b> for you. Make up a User ID and tap <b>Continue</b>.', 'La unidad se llena como <b>Oficina</b>. Inventa un ID de usuario y toca <b>Continuar</b>.'), gdPic_('a_office.jpg', L('Office sign-in', 'Acceso de la oficina'))) +
+    gdStep_(2, L('Password and job', 'Contraseña y puesto'), L('Create your password and enter your <b>job function</b> (front desk, maintenance, manager…).', 'Crea tu contraseña y escribe tu <b>puesto</b> (recepción, mantenimiento, gerente…).'), gdPic_('a_office_pw.jpg', L('Office password and job', 'Contraseña y puesto'))) +
+    gdStep_(3, L('Admin approval', 'Aprobación del admin'), L('Office accounts are always approved by the <b>site admin</b>.', 'Las cuentas de la oficina siempre las aprueba el <b>administrador</b>.')) +
+    '</div></div>';
+  // Guests
+  h += '<div class="gd-sec" id="agGst"><h3>👤 ' + L('Guests', 'Huéspedes') + ' <span class="tg g">' + L('Section 2', 'Sección 2') + '</span></h3>' +
+    '<p class="gd-lead">' + L('For renters, family and visitors staying in a unit.', 'Para inquilinos, familiares y visitas que se quedan en una unidad.') + '</p><div class="gd-steps">' +
+    gdStep_(1, L('Choose Guest', 'Elige Huésped'), L('Tap <b>Guest</b>.', 'Toca <b>Huésped</b>.'), gdPic_('a_pick.jpg', 'Owner / Guest / Office')) +
+    gdStep_(2, L('Unit and user ID', 'Unidad e ID de usuario'), L('Enter the <b>unit you\'re staying in</b> and make up a <b>User ID</b>. Tap <b>Continue</b>.', 'Escribe la <b>unidad donde te hospedas</b> e inventa un <b>ID de usuario</b>. Toca <b>Continuar</b>.'), gdPic_('a_guest.jpg', L('Guest sign-in', 'Acceso de huésped'))) +
+    gdStep_(3, L('Create a password', 'Crea una contraseña'), L('Type a password twice and tap <b>Create account</b>. A green message confirms your request was sent.', 'Escribe una contraseña dos veces y toca <b>Crear cuenta</b>. Un mensaje verde confirma que se envió tu solicitud.'), gdPic_('a_guest_pw.jpg', L('Guest password', 'Contraseña de huésped'))) +
+    '</div>' +
+    gdNote_('t', L('Who approves guests?', '¿Quién aprueba a los huéspedes?'), L('The <b>owner of the unit</b> you\'re staying in (or the site admin). Let your host know you signed up.',
+      'El <b>propietario de la unidad</b> donde te hospedas (o el administrador). Avísale a tu anfitrión que ya te registraste.')) + '</div>';
+  // Approved
+  h += '<div class="gd-sec"><h3>🎉 ' + L('You\'re approved!', '¡Tu cuenta fue aprobada!') + '</h3><div class="gd-row">' + gdPic_('a_approved.jpg', L('You\'re approved pop-up', 'Aviso de cuenta aprobada')) +
+    '<p class="gd-lead">' + L('Keep using the app while you wait. When your account is approved, this pop-up appears the next time you open the app (or within a couple of minutes if it\'s open). Tap <b>Sign in</b> and use the same password. You\'ll stay signed in on that device.',
+      'Sigue usando la app mientras esperas. Cuando aprueben tu cuenta, este aviso aparece la próxima vez que abras la app (o en un par de minutos si ya está abierta). Toca <b>Entrar</b> y usa la misma contraseña. Tu sesión queda abierta en ese dispositivo.') + '</p></div></div>';
+  // Tips
+  h += '<div class="gd-sec" id="agTips"><h3>💡 ' + L('Helpful tips', 'Consejos útiles') + '</h3><div class="gd-tips">' +
+    gdNote_('', L('Want to look around first?', '¿Quieres ver primero?'), L('Tap <b>Try it first</b> on the password screen. Nothing needs approval and it saves only on that device.', 'Toca <b>Pruébala primero</b> en la pantalla de contraseña. No necesita aprobación y solo se guarda en ese dispositivo.')) +
+    gdNote_('b', L('Same account, every device', 'Una cuenta, todos tus dispositivos'), L('Use the same unit, User ID and password on your phone, tablet and computer. Your favorites follow you.', 'Usa la misma unidad, ID y contraseña en tu teléfono, tableta y computadora. Tus favoritos te siguen.')) +
+    gdNote_('', L('User ID already taken?', '¿ID de usuario ocupado?'), L('If the app asks for a password you never made, that User ID is in use. Tap <b>Choose a different ID</b>.', 'Si la app te pide una contraseña que nunca creaste, ese ID ya está en uso. Toca <b>Elegir otro ID</b>.')) +
+    gdNote_('t', L('Forgot your password?', '¿Olvidaste tu contraseña?'), L('Tap <b>Forgot password?</b> on the sign-in screen. On a device you\'ve used before, you can set a new one right away. Your data is kept.', 'Toca <b>¿Olvidaste tu contraseña?</b> en la pantalla de acceso. En un dispositivo que ya usaste, puedes crear una nueva al instante. Tus datos se conservan.')) +
+    '</div></div>' + (signed ? '' : gdGoBtn_('signin', 'Sign in now', 'Entrar ahora', true));
+  return h;
+}
+
+/* ---------- Owner's Guide ---------- */
+function ogTry_() { // non-admins: "Under construction" pop-up once per app launch, then the guide
+  var adm = typeof NB !== 'undefined' && NB.role === 'admin' && !NB.std;
+  if (adm || GD_.ucOk) { ogOpen_(); return; }
+  if (document.getElementById('ogUcOv')) return;
+  var o = document.createElement('div'); o.id = 'ogUcOv'; o.className = 'og-uc-ov'; o.setAttribute('data-nt', '1');
+  o.innerHTML = '<div class="og-uc" role="dialog" aria-modal="true"><div class="tape"></div><div class="i">🚧</div><h3>' + gdE_(L_('Under construction', 'En construcción')) + '</h3><p>' +
+    gdE_(L_('The Owner\'s Guide is still being written. Some sections may be missing or change soon.', 'La Guía para propietarios aún se está escribiendo. Algunas secciones pueden faltar o cambiar pronto.')) + '</p>' +
+    '<button type="button" class="gd-go" onclick="ogUcGo_(true)">' + gdE_(L_('Continue to the guide', 'Continuar a la guía')) + '</button>' +
+    '<button type="button" class="gd-go n" onclick="ogUcGo_(false)">' + gdE_(L_('Not now', 'Ahora no')) + '</button></div>';
+  o.addEventListener('click', function (e) { if (e.target === o) ogUcGo_(false); });
+  document.body.appendChild(o);
+  tkBackOpen_('ogUc', function () { ogUcGo_(false); });
+}
+function ogUcGo_(go) {
+  var o = document.getElementById('ogUcOv'); if (o) o.remove(); tkBackDone_('ogUc');
+  if (go) { GD_.ucOk = true; ogOpen_(); }
+}
+function ogOpen_() { GD_.og = true; gdOpen_('ogOv', ogHtml_(), ogClose_); }
+function ogClose_() { if (!GD_.og) return; GD_.og = false; gdShut_('ogOv'); }
+function ogSec_(id, ico, t, lead, pics, how, gos) {
+  return '<div class="gd-sec" id="og-' + id + '"><h3>' + ico + ' ' + gdE_(t) + '</h3><p class="gd-lead">' + lead + '</p>' +
+    (pics.length > 1 ? '<div class="gd-pics">' + pics.join('') + '</div>' : pics.join('')) + gdHow_(how) + gdGos_(gos || []) + '</div>';
+}
+function ogHtml_() {
+  var L = L_;
+  var secs = [
+    ['locks', '🔒', L('Locks: what\'s just for owners', 'Candados: lo que es solo para propietarios'),
+      L('Small locks on buttons tell you who can use them. Blue is owner level, yellow is for anyone signed in.', 'Los candados en los botones indican quién puede usarlos. Azul es nivel propietario; amarillo es para cualquiera con sesión.'),
+      [gdPic_('o_locks.jpg', L('Yellow and blue locks on buttons', 'Candados amarillo y azul'))],
+      [L('<b>Yellow</b> = anyone signed in (owners, co-owners, Office and guests).', '<b>Amarillo</b> = cualquiera con sesión (propietarios, copropietarios, Oficina y huéspedes).'),
+       L('<b>Blue</b> = owner level: owners, co-owners and Office staff. Guests can\'t open these.', '<b>Azul</b> = nivel propietario: propietarios, copropietarios y la Oficina. Los huéspedes no pueden abrirlos.'),
+       L('<b>Solid</b> lock = locked for you. <b>Outline</b> lock = open for you. The color never changes, so you always know the item isn\'t open to everyone.', 'Candado <b>sólido</b> = cerrado para ti. Candado <b>de contorno</b> = abierto para ti. El color no cambia, así siempre sabes que no está abierto para todos.'),
+       L('Tap or hover over a lock for a short note in your language. Buttons with no lock are open to everyone.', 'Toca o pasa el cursor sobre un candado para ver una nota en tu idioma. Los botones sin candado están abiertos para todos.')],
+      [['home', 'Go to Home', 'Ir a Inicio']]],
+    ['unit', '🏠', L('My unit: approving people', 'Mi unidad: aprobar personas'),
+      L('Under <b>Me › Your account</b>, the <b>My unit</b> list shows everyone in your unit. Approve or reject new sign-ups and turn access off or back on.', 'En <b>Yo › Tu cuenta</b>, la lista <b>Mi unidad</b> muestra a todos en tu unidad. Aprueba o rechaza registros nuevos y desactiva o reactiva el acceso.'),
+      [gdPic_('o_account.jpg', L('My unit list with Approve and Turn off buttons', 'Lista Mi unidad con botones Aprobar y Desactivar'))],
+      [L('A new sign-up for your unit waits as <b>Waiting for approval</b> until someone decides. You\'ll see a count on your account.', 'Un registro nuevo en tu unidad queda <b>Esperando aprobación</b> hasta que alguien decida. Verás un contador en tu cuenta.'),
+       L('<b>Guests:</b> either owner of the unit (or the site admin) can approve them.', '<b>Huéspedes:</b> cualquiera de los propietarios de la unidad (o el administrador) puede aprobarlos.'),
+       L('<b>Second owner (co-owner):</b> approved by the <b>original owner</b> or the site admin. A unit can have up to 2 owners.', '<b>Segundo propietario (copropietario):</b> lo aprueba el <b>propietario original</b> o el administrador. Una unidad puede tener hasta 2 propietarios.'),
+       L('Both owners can turn a guest off or back on. Only the original owner can turn the co-owner off.', 'Ambos propietarios pueden desactivar o reactivar a un huésped. Solo el propietario original puede desactivar al copropietario.'),
+       L('<b>Turning off never deletes anything.</b> Favorites, ratings and comments are kept. Only an admin can delete data.', '<b>Desactivar nunca borra nada.</b> Favoritos, calificaciones y comentarios se conservan. Solo un administrador puede borrar datos.'),
+       L('If a turned-off person asks to come back, you\'re asked: <b>same person</b> (turn back on) or <b>new person</b> (they must sign up with a new User ID). Account history never changes.', 'Si alguien desactivado pide volver, se te pregunta: <b>misma persona</b> (reactivar) o <b>persona nueva</b> (debe registrarse con otro ID). El historial de la cuenta nunca cambia.'),
+       L('Reject, Turn off and Reset password ask you to tap twice, so nothing happens by accident.', 'Rechazar, Desactivar y Restablecer contraseña piden tocar dos veces, para que nada pase por accidente.')],
+      [['unit', 'Open My unit', 'Abrir Mi unidad']]],
+    ['devices', '📲', L('Devices and passwords', 'Dispositivos y contraseñas'),
+      L('Sign in a new phone with a code instead of a password, see every device on your account, and help people in your unit who forgot their password.', 'Entra en un teléfono nuevo con un código en vez de contraseña, ve todos los dispositivos de tu cuenta y ayuda a quien olvidó su contraseña en tu unidad.'),
+      [gdPic_('o_devcode.jpg', L('Sign in another device code', 'Código para otro dispositivo')), gdPic_('o_devices.jpg', L('My devices list', 'Lista Mis dispositivos'))],
+      [L('<b>Sign in another device:</b> you get a <b>6-digit code</b> that works for <b>10 minutes</b> on <b>one device</b>. On the new device, enter your unit and User ID and tap "Use a code from my other device".', '<b>Entrar en otro dispositivo:</b> recibes un <b>código de 6 dígitos</b> que sirve <b>10 minutos</b> en <b>un solo dispositivo</b>. En el nuevo, escribe tu unidad e ID y toca "Usar un código de mi otro dispositivo".'),
+       L('<b>My devices</b> lists every phone and computer signed in to your account. Sign out any you no longer use. The one you\'re holding is marked <b>This device</b>.', '<b>Mis dispositivos</b> muestra cada teléfono y computadora con tu cuenta. Cierra la sesión de los que ya no uses. El que tienes en la mano dice <b>Este dispositivo</b>.'),
+       L('<b>Reset password</b> (in My unit): that person chooses a new password the next time they sign in. Their data and signed-in devices are kept.', '<b>Restablecer contraseña</b> (en Mi unidad): esa persona elige una nueva la próxima vez que entre. Sus datos y dispositivos se conservan.'),
+       L('<b>Forgot password?</b> On a device that signed in to that account before, a new password can be set right away. Anywhere else it becomes a Help request for the admin.', '<b>¿Olvidaste tu contraseña?</b> En un dispositivo que ya entró a esa cuenta, se puede crear una nueva al instante. En otro, se envía una solicitud de ayuda al administrador.')],
+      [['devcode', 'Sign in another device', 'Entrar en otro dispositivo'], ['devices', 'My devices', 'Mis dispositivos']]],
+    ['owners', '👑', L('Owner\'s Page', 'Página de propietarios'),
+      L('Your owner-only home base. Start with <b>Stellar Staff!</b>, where you can see the real photos, full names and bios of the Paraiso II staff.', 'Tu espacio solo para propietarios. Empieza con <b>¡Personal estelar!</b>: fotos reales, nombres completos y biografías del personal de Paraiso II.'),
+      [gdPic_('o_ownhub.jpg', L('The Owner\'s Page', 'La Página de propietarios'))],
+      [L('Only <b>owners and co-owners</b> see it. Guests and Office accounts don\'t.', 'Solo la ven <b>propietarios y copropietarios</b>. Los huéspedes y la Oficina no.'),
+       L('Staff details stay private to owners. Everyone else sees the regular Stellar Staff page.', 'Los datos del personal son privados para propietarios. Los demás ven la página normal de Personal estelar.'),
+       L('The condo <b>Office</b> and the admin keep names, photos and bios up to date.', 'La <b>Oficina</b> del condominio y el administrador mantienen al día nombres, fotos y biografías.'),
+       L('New owner sections get added to this page as tiles, like this guide.', 'Las nuevas secciones para propietarios se agregan aquí como mosaicos, igual que esta guía.')],
+      [['owners', 'Open the Owner\'s Page', 'Abrir la Página de propietarios']]],
+    ['lists', '📝', L('Lists', 'Listas'),
+      L('Shopping lists, to-dos and more, right inside the app. Find <b>Lists</b> at the top of the Home screen.', 'Listas de compras, pendientes y más, dentro de la app. Busca <b>Listas</b> arriba en la pantalla de Inicio.'),
+      [],
+      [L('Owner level (blue lock): owners, co-owners and Office staff. Guests don\'t have Lists yet.', 'Nivel propietario (candado azul): propietarios, copropietarios y la Oficina. Los huéspedes aún no tienen Listas.'),
+       L('Lists load in the background after you sign in, so they open quickly.', 'Las listas se cargan en segundo plano al entrar, para que abran rápido.')],
+      [['lists', 'Open Lists', 'Abrir Listas']]],
+    ['events', '🎉', L('Events and flyer scanning', 'Eventos y escaneo de volantes'),
+      L('Anyone signed in can add events. Owners can also ask for <b>flyer scanning</b>: snap a photo of a flyer and the app fills in the event for you.', 'Cualquiera con sesión puede agregar eventos. Los propietarios también pueden pedir el <b>escaneo de volantes</b>: toma una foto de un volante y la app llena el evento.'),
+      [],
+      [L('Ask for scanning in <b>Configure</b> (Request flyer scanning). The admin decides.', 'Pide el escaneo en <b>Configurar</b> (Solicitar escaneo de volantes). El administrador decide.'),
+       L('When it\'s turned on for a unit, <b>both owners</b> get it equally, and either one can ask.', 'Cuando se activa para una unidad, <b>ambos propietarios</b> lo reciben por igual y cualquiera puede pedirlo.'),
+       L('Each person can scan up to <b>3 flyers a day</b>. A flyer with several events counts as one scan, and you pick which events to post.', 'Cada persona puede escanear hasta <b>3 volantes al día</b>. Un volante con varios eventos cuenta como un escaneo y tú eliges cuáles publicar.'),
+       L('Events you add are automatically in your favorites, and nobody sees who posted them except the admin.', 'Los eventos que agregas quedan en tus favoritos y nadie ve quién los publicó, excepto el administrador.')],
+      [['evAdd', 'Add an event', 'Agregar un evento'], ['cfg', 'Open Configure', 'Abrir Configurar']]],
+    ['cfg', '⚙️', L('Configure your screen', 'Configura tu pantalla'),
+      L('Language, text size, miles or km, light or dark mode, currency converter and more.', 'Idioma, tamaño de letra, millas o km, modo claro u oscuro, convertidor de moneda y más.'),
+      [gdPic_('o_cfg.jpg', L('Configure my screen', 'Configurar mi pantalla'))],
+      [L('Changes save to your account <b>automatically</b>, with separate settings for <b>computer</b> and <b>phone</b>.', 'Los cambios se guardan en tu cuenta <b>automáticamente</b>, con ajustes separados para <b>computadora</b> y <b>teléfono</b>.'),
+       L('Your co-owner and guests each have their own settings, favorites, ratings and comments.', 'Tu copropietario y tus huéspedes tienen sus propios ajustes, favoritos, calificaciones y comentarios.'),
+       L('<b>Reset layout to default</b> puts everything back the way it started.', '<b>Restablecer diseño</b> deja todo como estaba al principio.')],
+      [['cfg', 'Open Configure', 'Abrir Configurar']]]
+  ];
+  var h = tkBackHtml_('ogClose_()', 'ogBack') +
+    '<div class="gd-hero"><div class="cr">📖</div><h2>' + L('Owner\'s Guide', 'Guía para propietarios') + '</h2><div class="sb">' +
+    L('What owners can do, and how each decision is made', 'Lo que pueden hacer los propietarios y cómo se decide cada cosa') + (typeof akHtml_ === 'function' ? ' ' + akHtml_('own') : '') + '</div></div>' +
+    '<div class="gd-chips">' + secs.map(function (s) { return '<button type="button" class="gd-chip" data-jump="og-' + s[0] + '">' + s[1] + ' ' + gdE_(s[2].split(':')[0]) + '</button>'; }).join('') + '</div>';
+  h += secs.map(function (s) { return ogSec_(s[0], s[1], s[2], s[3], s[4], s[5], s[6]); }).join('');
+  h += gdNote_('', L('Coming soon', 'Próximamente'), L('<b>My drivers</b> (save your favorite drivers in Getting Around) and more owner sections.', '<b>Mis choferes</b> (guarda tus choferes favoritos en Cómo moverse) y más secciones para propietarios.'));
+  return h;
+}
 </script>
 
 <style>
