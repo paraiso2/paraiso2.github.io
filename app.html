@@ -22939,9 +22939,10 @@ window.addEventListener('load', stfBoot_);
 #ownOv .ap-grid.g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 #ownOv .ap-t{min-height:150px;font-family:'Baloo 2','Nunito Sans',sans-serif;font-size:1.25rem;font-weight:800;border-radius:18px;color:#fff;cursor:pointer}
 @media(max-width:600px){#ownOv .ap-grid.g3{grid-template-columns:repeat(2,minmax(0,1fr))}#ownOv .ap-t{min-height:120px;font-size:1.05rem}}
-#ownOv .ap-t[data-k="own-guide"]{justify-content:flex-end;padding:0;overflow:hidden;text-shadow:none}
-#ownOv .ap-t[data-k="own-guide"]>span:first-child{display:none}
-#ownOv .ap-t[data-k="own-guide"] .ap-tx{width:100%;background:rgba(22,48,107,.92);color:#fff3d6;padding:6px 4px}
+#ownOv .ap-t[data-k^="own-guide"]{justify-content:flex-end;padding:0;overflow:hidden;text-shadow:none}
+#ownOv .ap-t[data-k^="own-guide"]>span:first-child{display:none}
+#ownOv .ap-t[data-k="own-guide"] .ap-tx{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#ownOv .ap-t[data-k="own-guide-es"] .ap-tx{width:100%;background:rgba(22,48,107,.92);color:#fff3d6;padding:6px 4px}
 .own-hubnote{text-align:center;font-weight:700;font-size:.95rem;color:#1e40af;margin:8px 0 0}
 [data-theme="dark"] .own-hubnote{color:#bfdbfe}
 .own-up{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px}
@@ -23043,7 +23044,7 @@ var OWN_TILES_ = [
 function ownHubHtml_() {
   var L = L_;
   return '<div class="own-hub">' + appGridHtml_(OWN_TILES_.map(function (t) {
-    return { k: 'own-' + t.k, lk: 'own', ico: t.ico, label: L(t.en, t.es), color: t.img ? "url('" + t.img + "') center/cover no-repeat #1e3a8a" : (typeof aphArt_ === 'function' ? aphArt_(t.art) : '#7c3aed'), js: t.js };
+    return { k: 'own-' + t.k + (t.img && typeof NB !== 'undefined' && NB.lang === 'es' ? '-es' : ''), lk: 'own', ico: t.ico, label: L(t.en, t.es), color: t.img ? "url('" + t.img + "') center top/cover no-repeat #1e3a8a" : (typeof aphArt_ === 'function' ? aphArt_(t.art) : '#7c3aed'), js: t.js };
   }), 'art g3') + '<p class="own-hubnote">' + L('More owner sections coming soon.', 'Pronto más secciones para propietarios.') + '</p></div>';
 }
 // Everything visible for owners: real photo, full name, nickname, job and the whole bio right on the card.
@@ -24179,7 +24180,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 var GD_IMG_ = 'https://paraiso2.github.io/guide/';
 var GD_ = { ag: false, og: false };
 APH_ART_.guide = ['#0EA5A4', '#1E3A8A', "<g fill='#fff' fill-opacity='.18'><path d='M62 20h40a6 6 0 0 1 6 6v50H68a6 6 0 0 0-6 6z'/><path d='M58 20H18a6 6 0 0 0-6 6v50h40a6 6 0 0 1 6 6z'/></g><path d='M60 22v60' stroke='#fff' stroke-opacity='.35' stroke-width='3'/>"];
-OWN_TILES_.push({ k: 'guide', art: 'guide', img: GD_IMG_ + 'og_tile.jpg?v=1', ico: '📖', en: 'Owner\'s Guide', es: 'Guía para propietarios', js: 'ogTry_()' });
+OWN_TILES_.push({ k: 'guide', art: 'guide', img: GD_IMG_ + 'og_tile.jpg?v=2', ico: '📖', en: 'Owner\'s Guide', es: 'Guía para propietarios', js: 'ogTry_()' });
 
 function gdE_(t) { return escapeHtml_(t); }
 function gdPic_(f, alt) { return '<figure class="gd-pic"><img loading="lazy" src="' + GD_IMG_ + (typeof NB !== 'undefined' && NB.lang === 'es' ? 'es/' : '') + f + '?v=1" alt="' + gdE_(alt || '') + '"></figure>'; }
