@@ -15,7 +15,7 @@
      A different sign-in on this device (mzToken) clears every kept copy. Safety check (smoke.py) enforces the list. */
   var KEEP = { getDiningData: 1, getDiningRefreshInfo: 1, getPlacesRefreshStatus: 1, nbHelpInfo: 1, nbGetLayoutDefault: 1,
     palGet: 1, stfGet: 1, ctList: 1, cwInfo: 1, gaInfo: 1, getNeighborReviews: 1, nbFavoriteCounts: 1, nbEventAccess: 1,
-    nbUnitData: 1, nsMine: 1, qaSummary: 1, nbDeployInfo: 1, getOurCalendar: 1, palFlyImgs: 1, ownGet: 1, drvGet: 1, bdGet: 1 };
+    nbUnitData: 1, nsMine: 1, qaSummary: 1, nbDeployInfo: 1, getOurCalendar: 1, palFlyImgs: 1, ownGet: 1, drvGet: 1, bdGet: 1, bdThumbs: 1 };
   // LIVE = reads that stay fresh on purpose (admin alerts, live conversations, one-off history pop-ups). Every read the page
   // makes must be in SAVED, KEEP or LIVE - the safety check stops a deploy with a new read that isn't sorted.
   var LIVE = { getTickerSummary: 1, nbAdminData: 1, nbFlyerHistory: 1, nbReenableStatus: 1, palLog: 1, qaGet: 1, qaModData: 1, usgLog: 1 };
@@ -24709,7 +24709,7 @@ function ogHtml_() {
  * Contact: ✉️ Message in chat (chatMsgTo_ in p_chat, the poster only, if messaging allows), WhatsApp / Call from the optional phone.
  * Photos: as many as wanted; shrunk to 1280 px (flyerShrink_), uploaded one by one (bdPhoto); ★ = cover (first photo otherwise). */
 var BD_LIVE_ = false;
-var BD_ = { watch: [], deep: '', open: false, view: 'home', cat: '', id: '', w: null, ads: null, fav: [], admin: false, key: '', at: 0, loading: false, msg: '', err: false, stack: [], ix: 0, up: 0, keepY: false };
+var BD_ = { th: {}, thReq: {}, lovedTh: '', watch: [], deep: '', open: false, view: 'home', cat: '', id: '', w: null, ads: null, fav: [], admin: false, key: '', at: 0, loading: false, msg: '', err: false, stack: [], ix: 0, up: 0, keepY: false };
 var BD_CATS_ = [
   { k: 'condoSale', en: 'Condo for Sale', es: 'Condominio en venta', ico: '🏢', post: 1, c: '#c9452f', st: ['FOR SALE', 'EN VENTA'] },
   { k: 'garage', en: 'Garage for Sale', es: 'Cochera en venta', ico: '🚗', post: 1, c: '#6a42c0', st: ['GARAGE', 'COCHERA'] },
@@ -24775,7 +24775,37 @@ function bdMi_() { return typeof distUnit_ === 'function' && distUnit_() === 'mi
 function bdM2_(v) { var n = parseFloat(String(v).replace(',', '.')); if (!n) return bdE_(v); return n + ' m²' + (bdMi_() ? ' (' + Math.round(n * 10.7639).toLocaleString() + ' ft²)' : ''); }
 function bdLen_(v) { var n = parseFloat(String(v).replace(',', '.')); if (!n) return bdE_(v); return n + ' m' + (bdMi_() ? ' (' + (n * 3.28084).toFixed(1) + ' ft)' : ''); }
 function bdDrive_(id, w) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (w || 1280); }
-function bdThumb_(a) { return a.thumb ? 'data:image/jpeg;base64,' + a.thumb : (a.ph && a.ph[0] ? bdDrive_(a.ph[0], 400) : ''); }
+/* Dec 2, 2026 SPEED: covers are not in the ads list. bdThumb_ uses BD_.th (filled per category by bdThumbs, server board.gs);
+   not loaded yet = '' (the card shows its emoji with data-th, bdThFill_ asks for that category, bdThPaint_ drops the picture in).
+   The other photos of an ad load only inside the ad (bdDrive_). Main board = category pictures only (BD_CATS_ img). */
+function bdThumb_(a) {
+  var t = BD_.th[a.id];
+  if (a.id === BD_.loved && BD_.lovedTh) t = BD_.lovedTh;
+  return t ? 'data:image/jpeg;base64,' + t : (t === '' && a.ph && a.ph[0] ? bdDrive_(a.ph[0], 400) : '');
+}
+function bdThAttr_(a, pic) { return !pic && a.ph && a.ph.length ? ' data-th="' + a.id + '"' : ''; }
+function bdThFill_() {
+  var ov = document.getElementById('bdOv'); if (!ov) return;
+  var need = {};
+  ov.querySelectorAll('[data-th]').forEach(function (el) { var a = bdAd_(el.getAttribute('data-th')); if (a && BD_.th[a.id] === undefined && !BD_.thReq[a.cat]) need[a.cat] = 1; });
+  Object.keys(need).forEach(function (cat) {
+    BD_.thReq[cat] = 1;
+    nbRun_('bdThumbs', [NB.token, NB.dev, cat], function (r) {
+      BD_.thReq[cat] = 0; if (!r || !r.ok) return;
+      Object.keys(r.th || {}).forEach(function (id) { BD_.th[id] = r.th[id]; });
+      bdThPaint_();
+    }, function () { BD_.thReq[cat] = 0; });
+  });
+  bdThPaint_();
+}
+function bdThPaint_() {
+  var ov = document.getElementById('bdOv'); if (!ov) return;
+  ov.querySelectorAll('[data-th]').forEach(function (el) {
+    var a = bdAd_(el.getAttribute('data-th')), u = a ? bdThumb_(a) : ''; if (!u) return;
+    el.style.backgroundImage = "url('" + u + "')"; el.removeAttribute('data-th');
+    if (el.firstChild && el.firstChild.nodeType === 3) el.removeChild(el.firstChild); // the emoji
+  });
+}
 function bdFacts_(a) { // the one-line summary on postcards
   var f = a.f || {}, x = [];
   if (a.cat === 'garage') {
@@ -24856,6 +24886,7 @@ function bdRender_(top) {
   var ae = document.activeElement, typing = ae && ae.id === 'bdQ', cp = typing ? ae.selectionStart : 0; // a redraw (new data, a heart) keeps the search box typing
   ov.innerHTML = tkBackHtml_('bdClose_()', 'bdBackBar') + '<div class="bd-col">' + bdHtml_() + '</div>';
   ov.scrollTop = top ? 0 : y;
+  bdThFill_();
   if (typing) { var qi = document.getElementById('bdQ'); if (qi) { qi.focus(); try { qi.setSelectionRange(cp, cp); } catch (e) {} } }
 }
 function bdAd_(id) { var a = (BD_.ads || []).filter(function (x) { return x.id === id; })[0]; return a || null; }
@@ -24946,7 +24977,7 @@ function bdResHtml_() {
 }
 function bdSearch_(v) { // typing: redraw only the results so the box keeps its cursor
   BD_.q = v; var res = document.getElementById('bdRes'), cats = document.getElementById('bdCatsWrap'), cl = document.getElementById('bdQx');
-  if (res) res.innerHTML = bdResHtml_();
+  if (res) { res.innerHTML = bdResHtml_(); bdThFill_(); }
   if (cats) cats.style.display = String(v).trim() ? 'none' : '';
   if (cl) cl.style.display = v ? '' : 'none';
 }
@@ -24970,7 +25001,7 @@ function bdHomeHtml_(m) {
   h += '<select class="bd-jump" data-j="cat" aria-label="' + bdE_(L_('Go to a category', 'Ir a una categoría')) + '"><option value="">📂 ' + bdE_(L_('Go to a category…', 'Ir a una categoría…')) + '</option>' +
     cats.map(function (x) { return '<option value="' + x.c.k + '">' + x.c.ico + ' ' + bdE_(L_(x.c.en, x.c.es)) + ' (' + x.ads.length + ')</option>'; }).join('') + '</select>';
   return h + '<div class="bd-cats">' + cats.map(function (x, i) {
-    var pic = x.c.img || bdThumb_(x.ads[0]); // img = the category's own picture on the main board (Wanted, site/board/wanted.jpg)
+    var pic = x.c.img || ''; // main board = the category's own picture only (site/board/<cat>.jpg); otherwise its emoji. No ad photos here (speed).
     return '<button type="button" class="bd-note" data-a="cat" data-v="' + x.c.k + '" style="--np:' + BD_PAPER_[i % 6] + ';--rt:' + BD_ROT_[i % 8] + 'deg;--pc:' + BD_PINS_[i % 5] + '">' +
       '<span class="bd-pin"></span><div class="bd-ph"' + (pic ? ' style="background-image:url(\'' + pic + '\')"' : '') + '>' + (pic ? '' : x.c.ico) + '</div>' +
       '<div class="bd-cn">' + x.c.ico + ' ' + bdE_(L_(x.c.en, x.c.es)) + '</div><div class="bd-cc">' + x.ads.length + ' ' + (x.ads.length === 1 ? L_('ad', 'anuncio') : L_('ads', 'anuncios')) +
@@ -24984,7 +25015,7 @@ function bdCardHtml_(a, i) {
   var marks = (bdIsNew_(a) ? '<span class="bd-new">🆕 ' + L_('New', 'Nuevo') + '</span>' : '') + (was ? '<span class="bd-rib">🔻 ' + L_('Price reduced!', '¡Bajó de precio!') + '</span>' : '') +
     (a.sold ? '<span class="bd-sold' + (a.cat === 'borrow' && (a.f || {}).bl !== 'borrow' ? ' loan' : '') + '"><span>' + bdE_(bdSoldWord_(a)) + '</span></span>' : '');
   var heart = '<button type="button" class="bd-hrt" data-a="fav" data-v="' + a.id + '" aria-label="' + bdE_(L_('Favorite', 'Favorito')) + '">' + (fav ? '♥' : '♡') + '</button>';
-  var ph = '<div class="bd-ph' + (!pic && c.nop ? ' bd-nop' : '') + '"' + (pic ? // nop: no photo = slim strip (most Wanted ads have none)
+  var ph = '<div class="bd-ph' + (!(a.ph || []).length && c.nop ? ' bd-nop' : '') + '"' + bdThAttr_(a, pic) + (pic ? // nop: no photo = slim strip (most Wanted ads have none)
     ' style="background-image:url(\'' + pic + '\')"' : '') + '>' + (pic ? '' : c.ico) + (n ? '<span class="bd-cnt">📷 ' + n + '</span>' : '') + marks + '</div>';
   var price = c.np ? '' : bdTx_(a, 'price'), prH = price ? (was ? '<span class="bd-was">' + bdE_(was) + '</span>' : '') + bdE_(price) : '';
   if (c.post) {
@@ -25078,7 +25109,7 @@ function bdMineHtml_(m) {
   var h = bdUp_() + m + '<div class="bd-sec-h">📋 ' + L_('My posts', 'Mis anuncios') + '</div>';
   h += mine.length ? mine.map(function (a) {
     var c = bdCat_(a.cat), pic = bdThumb_(a);
-    return '<div class="bd-mine"><div class="th"' + (pic ? ' style="background-image:url(\'' + pic + '\')"' : '') + '>' + (pic ? '' : c.ico) + '</div><div class="tx">' + bdE_(bdTx_(a, 'title')) +
+    return '<div class="bd-mine"><div class="th"' + bdThAttr_(a, pic) + (pic ? ' style="background-image:url(\'' + pic + '\')"' : '') + '>' + (pic ? '' : c.ico) + '</div><div class="tx">' + bdE_(bdTx_(a, 'title')) +
       '<small>' + bdE_(L_(c.en, c.es)) + ' · ' + L_('Posted ', 'Publicado ') + bdDate_(a.posted) + (a.sold ? ' · ' + bdE_(bdSoldWord_(a)) : '') + '</small>' + bdSeaHtml_(a) + '</div>' + bdMarkBtns_(a).replace('class="bd-b', 'class="bd-b sm') +
       '<button type="button" class="bd-b sm" data-a="ad" data-v="' + a.id + '">' + L_('View', 'Ver') + '</button><button type="button" class="bd-b sm" data-a="edit" data-v="' + a.id + '">✏️ ' + L_('Edit', 'Editar') + '</button>' +
       '<button type="button" class="bd-b sm red" data-a="del" data-v="' + a.id + '">🗑️ ' + L_('Remove', 'Quitar') + '</button></div>';
@@ -25281,7 +25312,7 @@ function bdUpload_(files) {
           if (!r || !r.ok) { bad(); return; }
           w.ph.push({ id: r.id, src: 'data:image/jpeg;base64,' + th, th: th.length <= 48000 ? th : '' }); done();
         }, bad);
-      }, bad, 360);
+      }, bad, 240); // cover thumb (Dec 2, 2026: 240 px, was 360 - smaller download per card)
     }, bad, 1280);
   };
   next();
@@ -25346,7 +25377,7 @@ function bdClick_(e) {
 }
 
 /* ---------- load (background at sign-in + page load) ---------- */
-function bdTake_(r) { BD_.ads = r.ads || []; BD_.fav = r.fav || []; BD_.loved = r.loved || ''; BD_.watch = r.watch || []; BD_.admin = !!r.admin; BD_.at = Date.now(); BD_.key = bdTok_(); BD_.err = false; }
+function bdTake_(r) { BD_.ads = r.ads || []; BD_.fav = r.fav || []; BD_.loved = r.loved || ''; BD_.lovedTh = r.lovedTh || ''; BD_.watch = r.watch || []; BD_.admin = !!r.admin; BD_.at = Date.now(); BD_.key = bdTok_(); BD_.err = false; }
 function bdFetch_(bg) {
   if (!bdLive_()) { BD_.ads = null; BD_.key = ''; return; }
   if (bg && BD_.ads && BD_.key === bdTok_() && Date.now() - BD_.at < 5 * 60000) return;
