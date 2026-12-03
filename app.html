@@ -973,6 +973,9 @@ function tkBackInner_() {
 }
 function tkBackHtml_(js, id) {
   tkBackCss_();
+  // Dec 2, 2026 (user): "Back to Dashboard" always lands on the app's starting page (everything closed, top) - not the page
+  // underneath (e.g. the Owner's Page under the Owners' Board). The app-style "‹ Back" (tkBackInner_) still steps back one page.
+  if (!(typeof appOn_ === 'function' && appOn_())) js += ';if(typeof tkHome_===\'function\')tkHome_()';
   return '<button type="button" class="tk-back" data-nt="1"' + (id ? ' id="' + id + '"' : '') + ' onclick="' + js + '" title="' +
     L_('Back to the dashboard (or use your phone\'s Back button)', 'Volver al panel (o usa el botón Atrás del teléfono)') + '" aria-label="' +
     tkBackLabel_() + '">' + tkBackInner_() + '</button>';
@@ -24493,7 +24496,19 @@ function ogHtml_() {
       [L('Only <b>owners and co-owners</b> see it. Guests and Office accounts don\'t.', 'Solo la ven <b>propietarios y copropietarios</b>. Los invitados y la Oficina no.'),
        L('Staff details stay private to owners. Everyone else sees the regular Stellar Staff page.', 'Los datos del personal son privados para propietarios. Los demás ven la página normal de Personal estelar.'),
        L('The condo <b>Office</b> and the admin keep names, photos and bios up to date.', 'La <b>Oficina</b> del condominio y el administrador mantienen al día nombres, fotos y biografías.'),
-       L('New owner sections get added to this page as tiles, like this guide.', 'Las nuevas secciones para propietarios se agregan aquí como mosaicos, igual que esta guía.')],
+       L('New owner sections get added to this page as tiles, like this guide and the <b>Owners\' Board</b>.', 'Las nuevas secciones para propietarios se agregan aquí como mosaicos, igual que esta guía y el <b>Tablero de propietarios</b>.')],
+      [['owners', 'Open the Owner\'s Page', 'Abrir la Página de propietarios']]],
+    ['board', '📌', L('Owners\' Board', 'Tablero de propietarios'),
+      L('Classified ads just for owners: condos and garages for sale or rent, furniture, things to give away, lend or find. Open it from the <b>Owners\' Board</b> tile on the Owner\'s Page.', 'Anuncios clasificados solo para propietarios: condominios y cocheras en venta o renta, muebles, cosas para regalar, prestar o buscar. Ábrelo desde el mosaico <b>Tablero de propietarios</b> en la Página de propietarios.'),
+      [gdPic_('o_board.jpg', L('The Owners\' Board', 'El Tablero de propietarios')), gdPic_('o_board_ad.jpg', L('An ad with photos and details', 'Un anuncio con fotos y detalles')), gdPic_('o_board_watch.jpg', L('The watch list', 'La lista de búsqueda'))],
+      [L('The main board shows only categories that have ads. Tap one to see its ads, or use <b>Go to a category</b> or the <b>search</b> box (it looks in titles, prices and details).', 'El tablero principal muestra solo las categorías con anuncios. Toca una para ver sus anuncios, o usa <b>Ir a una categoría</b> o la <b>búsqueda</b> (busca en títulos, precios y detalles).'),
+       L('<b>+ Post an ad:</b> pick the category, add a title, price and details, and as many photos as you like (Add photos or Take a photo). The first photo is the cover; tap ★ to choose another. Condo ads ask for the usual condo facts and whether it\'s in Paraiso II or elsewhere.', '<b>+ Publicar un anuncio:</b> elige la categoría, agrega título, precio, detalles y todas las fotos que quieras (Agregar fotos o Tomar foto). La primera foto es la portada; toca ★ para elegir otra. Los anuncios de condominio piden los datos usuales y si está en Paraiso II o en otro lugar.'),
+       L('<b>Phone / WhatsApp</b> is optional; when you add one, pick the country code (+52 Mexico or +1 US/Canada). Each ad also has a button to message you in the dashboard chat.', '<b>Teléfono / WhatsApp</b> es opcional; si lo agregas, elige la clave del país (+52 México o +1 EE. UU./Canadá). Cada anuncio también tiene un botón para escribirte en el chat del panel.'),
+       L('Ads show in each reader\'s language, with the date posted. Lower your price and the ad gets a <b>Price reduced!</b> ribbon and shows under <b>Price drops</b>.', 'Los anuncios se ven en el idioma de cada lector, con la fecha de publicación. Si bajas el precio, el anuncio muestra <b>¡Bajó de precio!</b> y aparece en <b>Bajaron de precio</b>.'),
+       L('Mark an ad <b>Sold</b> (or Rented, Taken, Found, On loan) when you\'re done; it stays a few days so people see it went, then comes off. Free ads come off after 7 days unless you renew them.', 'Marca tu anuncio <b>Vendido</b> (o Rentado, Ya se lo llevaron, Encontrado, Prestado) cuando termines; se queda unos días para que se vea, y luego sale. Los anuncios gratis salen a los 7 días si no los renuevas.'),
+       L('<b>My posts & favorites:</b> edit, mark or remove your ads, and see the ads you hearted. Your hearts are private.', '<b>Mis anuncios y favoritos:</b> edita, marca o quita tus anuncios, y ve los que marcaste con corazón. Tus corazones son privados.'),
+       L('<b>Watch list:</b> pick a category and optional words, and you get an alert when a matching ad is posted. Separate words with commas for <b>any</b> of them; put words in "quotes" when the ad must have <b>all</b> of them. Turn on alerts on each device where you want them.', '<b>Lista de búsqueda:</b> elige una categoría y palabras opcionales, y recibes un aviso cuando publiquen un anuncio que coincida. Separa las palabras con comas para <b>cualquiera</b> de ellas; ponlas entre "comillas" cuando el anuncio deba tener <b>todas</b>. Activa los avisos en cada dispositivo donde los quieras.'),
+       L('Pictures load only when you open a category or an ad, so the board stays quick no matter how many ads there are.', 'Las fotos se cargan solo al abrir una categoría o un anuncio, así el tablero sigue rápido sin importar cuántos anuncios haya.')],
       [['owners', 'Open the Owner\'s Page', 'Abrir la Página de propietarios']]],
     ['lists', '📝', L('Lists', 'Listas'),
       L('Shopping lists, to-dos and more, right inside the app. Find <b>Lists</b> at the top of the Home screen.', 'Listas de compras, pendientes y más, dentro de la app. Busca <b>Listas</b> arriba en la pantalla de Inicio.'),
@@ -24544,7 +24559,7 @@ function ogHtml_() {
 .bd-post-s{font-weight:800;color:#dbeafe;margin-bottom:12px}
 .bd-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
 .bd-b{border:0;border-radius:12px;padding:10px 16px;font:800 1rem 'Nunito Sans',sans-serif;cursor:pointer;background:#fff8e6;color:#15336e;box-shadow:0 3px 8px rgba(40,20,5,.3)}
-.bd-b.go{background:#e8553e;color:#fff;box-shadow:0 4px 0 #a8341f}
+.bd-b.go{background:#15803d;color:#fff;box-shadow:0 4px 0 #0b4d24,0 0 0 3px #fff} /* Dec 2, 2026: green with a white edge (red blended into the cork) */
 .bd-b.blue{background:#1d4ed8;color:#fff}
 .bd-b.red{background:#b91c1c;color:#fff}
 .bd-b.ok{background:#15803d;color:#fff;box-shadow:0 4px 0 #14532d}
@@ -24627,6 +24642,9 @@ function ogHtml_() {
 #bdCpL .it{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid #f1dfb8;padding:8px 6px;font:800 1.02rem 'Nunito Sans',sans-serif;color:#15336e;text-align:left;cursor:pointer}
 #bdCpL .it:last-child{border-bottom:0}#bdCpL .it.on{background:#dbeafe;border-radius:8px}
 #bdCpL .pic{width:56px;height:38px}
+.bd-test{position:absolute;left:-34px;top:16px;transform:rotate(-35deg);background:#f59e0b;color:#15336e;font-weight:900;font-size:.8rem;letter-spacing:1.5px;padding:3px 40px;box-shadow:0 2px 5px rgba(0,0,0,.4);z-index:2;pointer-events:none}
+.bd-ph.bd-nop .bd-test{top:10px;font-size:.7rem}
+.bd-ad-test{background:#f59e0b;color:#15336e;font-weight:900;text-align:center;letter-spacing:2px;padding:6px;border-radius:8px;margin:0 0 10px}
 .bd-cnt{position:absolute;left:6px;bottom:6px;background:#15336e;color:#fff;font-weight:800;font-size:.78rem;padding:2px 8px;border-radius:999px}
 .bd-cn{font-family:'Caveat',cursive;font-size:1.75rem;font-weight:700;line-height:1.05;margin-top:8px}
 .bd-cc{font-weight:800;font-size:.9rem}
@@ -24718,7 +24736,7 @@ function ogHtml_() {
  * Language: p_tipping watcher -> bdLang_. Ads show in the viewer's language (translated once on the server when saved).
  * Contact: ✉️ Message in chat (chatMsgTo_ in p_chat, the poster only, if messaging allows), WhatsApp / Call from the optional phone.
  * Photos: as many as wanted; shrunk to 1280 px (flyerShrink_), uploaded one by one (bdPhoto); ★ = cover (first photo otherwise). */
-var BD_LIVE_ = false;
+var BD_LIVE_ = true; // Dec 2, 2026: open to every owner
 var BD_ = { th: {}, thReq: {}, lovedTh: '', watch: [], deep: '', open: false, view: 'home', cat: '', id: '', w: null, ads: null, fav: [], admin: false, key: '', at: 0, loading: false, msg: '', err: false, stack: [], ix: 0, up: 0, keepY: false };
 var BD_CATS_ = [
   { k: 'condoSale', en: 'Condo for Sale', es: 'Condominio en venta', ico: '🏢', post: 1, c: '#c9452f', st: ['FOR SALE', 'EN VENTA'], img: 'https://paraiso2.github.io/board/condoSale.jpg?v=1' },
@@ -25060,7 +25078,7 @@ function bdHomeHtml_(m) {
 /* ---------- one category ---------- */
 function bdCardHtml_(a, i) {
   var c = bdCat_(a.cat), pic = bdThumb_(a), n = (a.ph || []).length, fav = bdIsFav_(a.id), was = bdWas_(a);
-  var marks = (bdIsNew_(a) ? '<span class="bd-new">🆕 ' + L_('New', 'Nuevo') + '</span>' : '') + (was ? '<span class="bd-rib">🔻 ' + L_('Price reduced!', '¡Bajó de precio!') + '</span>' : '') +
+  var marks = (a.test ? '<span class="bd-test">' + L_('TESTING', 'PRUEBA') + '</span>' : '') + (bdIsNew_(a) ? '<span class="bd-new">🆕 ' + L_('New', 'Nuevo') + '</span>' : '') + (was ? '<span class="bd-rib">🔻 ' + L_('Price reduced!', '¡Bajó de precio!') + '</span>' : '') +
     (a.sold ? '<span class="bd-sold' + (a.cat === 'borrow' && (a.f || {}).bl !== 'borrow' ? ' loan' : '') + '"><span>' + bdE_(bdSoldWord_(a)) + '</span></span>' : '');
   var heart = '<button type="button" class="bd-hrt" data-a="fav" data-v="' + a.id + '" aria-label="' + bdE_(L_('Favorite', 'Favorito')) + '">' + (fav ? '♥' : '♡') + '</button>';
   var ph = '<div class="bd-ph' + (!(a.ph || []).length && c.nop ? ' bd-nop' : '') + '"' + bdThAttr_(a, pic) + (pic ? // nop: no photo = slim strip (most Wanted ads have none)
@@ -25093,6 +25111,7 @@ function bdAdHtml_(m) {
   var c = bdCat_(a.cat), f = a.f || {}, ph = a.ph || [], ix = Math.min(BD_.ix, Math.max(0, ph.length - 1)), kv = [];
   var drop = BD_.drop; BD_.drop = false;
   var h = bdUp_() + m + '<div class="bd-sheet' + (drop ? ' bd-dropin' : '') + '">';
+  if (a.test) h += '<div class="bd-ad-test">🧪 ' + L_('TESTING — sample ad, not a real listing', 'PRUEBA — anuncio de ejemplo, no es real') + '</div>';
   if (a.sold) h += '<div class="bd-sold-big">' + (a.cat === 'borrow' && f.bl !== 'borrow' ? '🔵 ' : '🔴 ') + bdE_(bdSoldWord_(a)) + (a.cat === 'borrow' ? '' : ' · ' + L_('this ad comes off the board 5 days after it was marked.', 'este anuncio sale del tablero 5 días después de marcarlo.')) + '</div>';
   if (ph.length) {
     h += '<div class="bd-big"><img src="' + bdDrive_(ph[ix]) + '" alt="' + bdE_(bdTx_(a, 'title')) + '">' +
