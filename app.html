@@ -24721,21 +24721,21 @@ function ogHtml_() {
 var BD_LIVE_ = false;
 var BD_ = { th: {}, thReq: {}, lovedTh: '', watch: [], deep: '', open: false, view: 'home', cat: '', id: '', w: null, ads: null, fav: [], admin: false, key: '', at: 0, loading: false, msg: '', err: false, stack: [], ix: 0, up: 0, keepY: false };
 var BD_CATS_ = [
-  { k: 'condoSale', en: 'Condo for Sale', es: 'Condominio en venta', ico: '🏢', post: 1, c: '#c9452f', st: ['FOR SALE', 'EN VENTA'] },
-  { k: 'garage', en: 'Garage for Sale', es: 'Cochera en venta', ico: '🚗', post: 1, c: '#6a42c0', st: ['GARAGE', 'COCHERA'] },
-  { k: 'condoRent', en: 'Condo for Rent', es: 'Condominio en renta', ico: '🔑', post: 1, c: '#0f7a7c', st: ['FOR RENT', 'EN RENTA'] },
-  { k: 'free', en: 'Free – come get it', es: 'Gratis – ven por él', ico: '🎁', c: '#15803d', np: 1 },
+  { k: 'condoSale', en: 'Condo for Sale', es: 'Condominio en venta', ico: '🏢', post: 1, c: '#c9452f', st: ['FOR SALE', 'EN VENTA'], img: 'https://paraiso2.github.io/board/condoSale.jpg?v=1' },
+  { k: 'garage', en: 'Garage for Sale', es: 'Cochera en venta', ico: '🚗', post: 1, c: '#6a42c0', st: ['GARAGE', 'COCHERA'], img: 'https://paraiso2.github.io/board/garage.jpg?v=1' },
+  { k: 'condoRent', en: 'Condo for Rent', es: 'Condominio en renta', ico: '🔑', post: 1, c: '#0f7a7c', st: ['FOR RENT', 'EN RENTA'], img: 'https://paraiso2.github.io/board/condoRent.jpg?v=1' },
+  { k: 'free', en: 'Free – come get it', es: 'Gratis – ven por él', ico: '🎁', c: '#15803d', np: 1, img: 'https://paraiso2.github.io/board/free.jpg?v=1' },
   { k: 'wanted', en: 'Wanted', es: 'Se busca', ico: '🔍', c: '#b45309', img: 'https://paraiso2.github.io/board/wanted.jpg?v=1', nop: 1 },
-  { k: 'borrow', en: 'Borrow & Lend', es: 'Presta y pide prestado', ico: '🤝', c: '#7c3aed', np: 1 },
-  { k: 'furniture', en: 'Furniture', es: 'Muebles', ico: '🛋️', c: '#9a5a00' },
-  { k: 'decor', en: 'Décor', es: 'Decoración', ico: '🖼️', c: '#be185d' },
-  { k: 'kitchen', en: 'Kitchen', es: 'Cocina', ico: '🍳', c: '#15803d' },
-  { k: 'bedroom', en: 'Bedroom', es: 'Recámara', ico: '🛏️', c: '#4338ca' },
-  { k: 'pool', en: 'Pool', es: 'Alberca', ico: '🏊', c: '#0369a1' },
-  { k: 'vehicles', en: 'Vehicles', es: 'Vehículos', ico: '🚙', c: '#b42318' },
-  { k: 'bikes', en: 'Bikes', es: 'Bicicletas', ico: '🚲', c: '#0f766e' },
-  { k: 'games', en: 'Games', es: 'Juegos', ico: '🎲', c: '#7c3aed' },
-  { k: 'other', en: 'Other', es: 'Otros', ico: '📦', c: '#1d4ed8' }
+  { k: 'borrow', en: 'Borrow & Lend', es: 'Presta y pide prestado', ico: '🤝', c: '#7c3aed', np: 1, img: 'https://paraiso2.github.io/board/borrow.jpg?v=1' },
+  { k: 'furniture', en: 'Furniture', es: 'Muebles', ico: '🛋️', c: '#9a5a00', img: 'https://paraiso2.github.io/board/furniture.jpg?v=1' },
+  { k: 'decor', en: 'Décor', es: 'Decoración', ico: '🖼️', c: '#be185d', img: 'https://paraiso2.github.io/board/decor.jpg?v=1' },
+  { k: 'kitchen', en: 'Kitchen', es: 'Cocina', ico: '🍳', c: '#15803d', img: 'https://paraiso2.github.io/board/kitchen.jpg?v=1' },
+  { k: 'bedroom', en: 'Bedroom', es: 'Recámara', ico: '🛏️', c: '#4338ca', img: 'https://paraiso2.github.io/board/bedroom.jpg?v=1' },
+  { k: 'pool', en: 'Pool', es: 'Alberca', ico: '🏊', c: '#0369a1', img: 'https://paraiso2.github.io/board/pool.jpg?v=1' },
+  { k: 'vehicles', en: 'Vehicles', es: 'Vehículos', ico: '🚙', c: '#b42318', img: 'https://paraiso2.github.io/board/vehicles.jpg?v=1' },
+  { k: 'bikes', en: 'Bikes', es: 'Bicicletas', ico: '🚲', c: '#0f766e', img: 'https://paraiso2.github.io/board/bikes.jpg?v=1' },
+  { k: 'games', en: 'Games', es: 'Juegos', ico: '🎲', c: '#7c3aed', img: 'https://paraiso2.github.io/board/games.jpg?v=1' },
+  { k: 'other', en: 'Other', es: 'Otros', ico: '📦', c: '#1d4ed8', img: 'https://paraiso2.github.io/board/other.jpg?v=1' }
 ];
 var BD_PAPER_ = ['#fff8e6', '#dff1ff', '#fff3b0', '#ffe4e1', '#e4f7dc', '#efe6ff'], BD_PINS_ = ['#e5484d', '#2563eb', '#16a34a', '#e8a400', '#7c3aed'], BD_ROT_ = [-2, 1.5, -1, 2, -1.5, 1, -2.5, 1.5];
 var BD_PICK_ = {
@@ -24749,7 +24749,7 @@ var BD_PICK_ = {
   loc: [['p2', 'Paraiso II', 'Paraiso II'], ['else', 'Elsewhere', 'Otro lugar']],
   mon: [['1', 'Jan', 'ene'], ['2', 'Feb', 'feb'], ['3', 'Mar', 'mar'], ['4', 'Apr', 'abr'], ['5', 'May', 'may'], ['6', 'Jun', 'jun'], ['7', 'Jul', 'jul'], ['8', 'Aug', 'ago'], ['9', 'Sep', 'sep'], ['10', 'Oct', 'oct'], ['11', 'Nov', 'nov'], ['12', 'Dec', 'dic']]
 };
-var BD_DROPS_ = { k: 'drops', en: 'Price drops', es: 'Bajaron de precio', ico: '🔻', c: '#dc2626' }; // a "category" made of every ad with a lowered price
+var BD_DROPS_ = { k: 'drops', en: 'Price drops', es: 'Bajaron de precio', ico: '🔻', c: '#dc2626', img: 'https://paraiso2.github.io/board/drops.jpg?v=1' }; // a "category" made of every ad with a lowered price
 function bdSoldWord_(a) { // the stamp / button word for each kind of ad
   var k = a.cat;
   if (k === 'condoRent') return L_('Rented', 'Rentado');
