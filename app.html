@@ -836,11 +836,19 @@ function escapeHtml_(s) {
 }
 // Safe text with clickable web links (http://, https://, www.) - chat messages, event details. Only real web
 // addresses become links; everything else stays plain text. Phones: the outside-link hand-off below brings Back home.
+// Dec 3, 2026: also bare web addresses (mazatlan4sale.com, facebook.com/page, site.com.mx) and e-mail addresses (mailto).
+var LINK_RX_ = /(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])|(\bwww\.[^\s<]+[^\s<.,;:!?)\]'"])|([\w.+-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)*\.[a-z]{2,})|(\b[a-z0-9][a-z0-9-]*(?:\.[a-z0-9-]+)*\.(?:com|mx|net|org|info|io|co|us|ca|biz|app|me|tv|travel|realty|homes|house|site|online|store|shop)\b(?:\/[^\s<]*[^\s<.,;:!?)\]'"])?)/gi;
 function linkHtml_(s) {
-  return escapeHtml_(s).replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])|(\bwww\.[^\s<]+[^\s<.,;:!?)\]'"])/gi, function (u) {
-    var href = /^https?:/i.test(u) ? u : 'https://' + u;
-    return '<a class="tx-link" href="' + href + '" target="_blank" rel="noopener">' + u + '</a>';
+  return escapeHtml_(s).replace(LINK_RX_, function (u, h, w, m) {
+    var href = m ? 'mailto:' + u : (/^https?:/i.test(u) ? u : 'https://' + u);
+    return '<a class="tx-link" href="' + href + '"' + (m ? '' : ' target="_blank" rel="noopener"') + '>' + u + '</a>';
   });
+}
+// The web/e-mail addresses in a text, in order, no repeats (Dec 3, 2026: Owner's Market live link preview in the ad form)
+function linkList_(s) {
+  var out = [], m; LINK_RX_.lastIndex = 0;
+  while ((m = LINK_RX_.exec(String(s || '')))) if (out.indexOf(m[0]) < 0) out.push(m[0]);
+  return out;
 }
 function distUnit_() {
   var u = '';
@@ -14034,7 +14042,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '736', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '737', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -24768,6 +24776,10 @@ function ogHtml_() {
 .bd-kv{display:grid;grid-template-columns:minmax(8em,auto) minmax(0,1fr);gap:4px 12px;font-size:1rem;margin:10px 0}
 .bd-kv b{font-weight:800}.bd-kv span{font-weight:600;overflow-wrap:anywhere}
 .bd-det{white-space:pre-wrap;font-weight:600;line-height:1.45;margin:10px 0;overflow-wrap:anywhere}
+.bd-det a.tx-link,.bd-lnk a.tx-link{color:#1d4ed8;font-weight:800;text-decoration:underline;word-break:break-all}
+.bd-lnk{margin:-4px 0 10px;padding:8px 10px;border-radius:8px;background:#eff6ff;border:2px dashed #93c5fd;color:#15336e;font-weight:700;font-size:.95rem;line-height:1.5}
+.bd-lnk:empty{display:none}
+.bd-lnk b{display:block;margin-bottom:2px}
 .bd-who{background:#dbeafe;border-radius:10px;padding:10px 12px;font-weight:800;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bd-who .sp{flex:1}
 .bd-who a{display:inline-flex;align-items:center;gap:4px;background:#1d4ed8;color:#fff!important;text-decoration:none;border-radius:10px;padding:8px 12px;font-weight:800}
@@ -24992,7 +25004,8 @@ function bdOpen_() {
   ov.addEventListener('paste', bdPaste_); ov.addEventListener('dragover', bdDrag_); ov.addEventListener('dragenter', bdDrag_);
   ov.addEventListener('dragleave', bdDragEnd_); ov.addEventListener('drop', bdDrop_);
   ov.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'bdQ') { e.preventDefault(); e.target.blur(); } });
-  ov.addEventListener('input', function (e) { if (e.target && e.target.id === 'bdQ') { bdSearch_(e.target.value); return; } if (e.target && e.target.classList && e.target.classList.contains('bd-drop')) e.target.innerHTML = ''; });
+  ov.addEventListener('input', function (e) { if (e.target && e.target.id === 'bdQ') { bdSearch_(e.target.value); return; }
+    if (e.target && e.target.getAttribute && e.target.getAttribute('data-w') === 'details') { var lk = document.getElementById('bdLnk'); if (lk) lk.innerHTML = bdLinksHtml_(e.target.value); } if (e.target && e.target.classList && e.target.classList.contains('bd-drop')) e.target.innerHTML = ''; });
   if (typeof tkCoverPlace_ === 'function') tkCoverPlace_();
   tkBackOpen_('bd', bdBack_);
   if (BD_.ads && BD_.key !== bdTok_()) BD_.ads = null;
@@ -25335,6 +25348,13 @@ function bdSel_(name, list, v, blank) {
   return '<select data-w="f.' + name + '">' + (blank ? '<option value="">' + bdE_(L_('—', '—')) + '</option>' : '') + (BD_PICK_[list] || []).map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + bdE_(L_(o[1], o[2])) + '</option>'; }).join('') + '</select>';
 }
 function bdIn_(path, v, type, ph) { return '<input type="' + (type || 'text') + '" data-w="' + path + '" value="' + bdE_(v || '') + '"' + (ph ? ' placeholder="' + bdE_(ph) + '"' : '') + (type === 'number' ? ' inputmode="decimal" step="any" min="0"' : '') + '>'; }
+// Dec 3, 2026: live preview under Details - every web/e-mail address typed or pasted shows at once as the clickable link
+// people will see in the ad (same linkHtml_ as the posted ad), so the poster can tap it to check it works.
+function bdLinksHtml_(t) {
+  var l = typeof linkList_ === 'function' ? linkList_(t) : [];
+  if (!l.length) return '';
+  return '<b>🔗 ' + L_('Links in your ad (tap to check):', 'Enlaces en tu anuncio (toca para revisar):') + '</b>' + l.map(function (u) { return linkHtml_(u); }).join('<br>');
+}
 function bdLab_(t, inner) { return '<label>' + bdE_(t) + inner + '</label>'; }
 function bdEditHtml_(m) {
   var w = BD_.w; if (!w) return bdUp_() + m;
@@ -25370,6 +25390,7 @@ function bdEditHtml_(m) {
       bdLab_(L_('Leaving on', 'Me voy el'), bdIn_('f.leave', f.leave, 'date')) + bdLab_(L_('Everything must go?', '¿Todo debe irse?'), bdSel_('mustGo', 'mustGo', f.mustGo, true)) + '</div></fieldset>';
   }
   h += bdLab_(L_('Details', 'Detalles'), '<textarea data-w="details">' + bdE_(w.details) + '</textarea>') +
+    '<div class="bd-lnk" id="bdLnk">' + bdLinksHtml_(w.details) + '</div>' +
     bdLab_(L_('Phone / WhatsApp (optional)', 'Teléfono / WhatsApp (opcional)'), ccWrap_(bdIn_('f.phone', f.phone, 'tel'), f.phone));
   h += '<fieldset class="bd-fs"><legend>📷 ' + L_('Photos', 'Fotos') + (w.ph.length ? ' (' + w.ph.length + ')' : '') + '</legend>' +
     '<div style="font-weight:700;font-size:.9rem">' + L_('Add as many as you like. Tap ★ to choose the cover photo (otherwise the first one is the cover).', 'Agrega todas las que quieras. Toca ★ para elegir la foto de portada (si no, la primera es la portada).') + '</div>' +
