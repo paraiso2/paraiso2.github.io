@@ -971,14 +971,15 @@ function tkBackInner_() {
   if (typeof appOn_ === 'function' && appOn_()) return '‹ ' + escapeHtml_(L_('Back', 'Atrás')); // app-style phone layout (p_app_shell)
   return '\u{1F334}&nbsp; <span class="tk-ar">←</span> ' + escapeHtml_(L_('Back to Dashboard', 'Volver al panel')) + ' &nbsp;\u{1F334}';
 }
-function tkBackHtml_(js, id) {
-  tkBackCss_();
+function tkBackHtml_(js, id, opt) { // opt (Dec 2, 2026): { label: own text, home: false = don't jump to the start page (e.g. Back to Owner's Page) }
+  tkBackCss_(); opt = opt || {};
   // Dec 2, 2026 (user): "Back to Dashboard" always lands on the app's starting page (everything closed, top) - not the page
-  // underneath (e.g. the Owner's Page under the Owners' Board). The app-style "‹ Back" (tkBackInner_) still steps back one page.
-  if (!(typeof appOn_ === 'function' && appOn_())) js += ';if(typeof tkHome_===\'function\')tkHome_()';
+  // underneath (e.g. the Owner's Page under the Owner's Market). The app-style "‹ Back" (tkBackInner_) still steps back one page.
+  var app = typeof appOn_ === 'function' && appOn_();
+  if (!app && opt.home !== false) js += ';if(typeof tkHome_===\'function\')tkHome_()';
   return '<button type="button" class="tk-back" data-nt="1"' + (id ? ' id="' + id + '"' : '') + ' onclick="' + js + '" title="' +
     L_('Back to the dashboard (or use your phone\'s Back button)', 'Volver al panel (o usa el botón Atrás del teléfono)') + '" aria-label="' +
-    tkBackLabel_() + '">' + tkBackInner_() + '</button>';
+    (opt.label && !app ? escapeHtml_(opt.label) : tkBackLabel_()) + '">' + (opt.label && !app ? '\u{1F334}&nbsp; <span class="tk-ar">←</span> ' + escapeHtml_(opt.label) + ' &nbsp;\u{1F334}' : tkBackInner_()) + '</button>';
 }
 function tkBackCss_() {
   if (document.getElementById('tkBackCss')) return;
@@ -1107,7 +1108,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
  *                              code dropdown + a number box in front; they write "+52 669 123 4567" into the hidden input
  *                              (input + change events, so forms that listen still hear it). A code typed into the box moves to the dropdown.
  *   ccOk_(value)               true when empty or starting with +52 / +1 - forms call it on save and show ccMsg_().
- * Used by: Owners' Board (p_board), My drivers (p_drivers), Contractors (p_app_contractors via p_app_add), help /
+ * Used by: Owner's Market (p_board), My drivers (p_drivers), Contractors (p_app_contractors via p_app_add), help /
  * turn-back-on requests (p_nb_signin). New phone field anywhere = ccWrap_ + ccOk_. */
 function ccSplit_(v) { v = String(v || '').trim(); var m = v.match(/^\+\s*(52|1)(?![0-9])[\s.-]*(.*)$/); return m ? { c: '+' + m[1], n: m[2] } : { c: '', n: v }; }
 function ccOk_(v) { v = String(v || '').trim(); return !v || /^\+(52|1) /.test(v); }
@@ -2130,7 +2131,7 @@ function nbAfterAuth_() {
   if (typeof stfSoon_ === 'function') stfSoon_(4500); // Stellar Staff! (admin): same (p_staff)
   if (typeof drvSoon_ === 'function') drvSoon_(6000); // My drivers (owners): same, loads in the background (p_drivers)
   if (typeof ownSoon_ === 'function') ownSoon_(5000); // Owner's page (owners/admin; Office for the La Palapa editor): same (p_owners)
-  if (typeof bdSoon_ === 'function') bdSoon_(7000); // Owners' Board (admin preview): same (p_board)
+  if (typeof bdSoon_ === 'function') bdSoon_(7000); // Owner's Market (admin preview): same (p_board)
   if (typeof flSoon_ === 'function') flSoon_(3000); // Lists: load in the background after sign-in / sign-out (p_lists)
 }
 
@@ -12628,7 +12629,7 @@ function chatMsgAdmin_() {
   chatOpen_();
   chatAdmGo_();
 }
-/* 💬 Message one person (Dec 2, 2026; Owners' Board ads, p_board): CH.wantTo = {unit, name, title}. Same as Message Admin: opens the newest chat
+/* 💬 Message one person (Dec 2, 2026; Owner's Market ads, p_board): CH.wantTo = {unit, name, title}. Same as Message Admin: opens the newest chat
  * that is just you + them, or starts one with them picked and the title filled in. Only people you're allowed to message (chatAvail_). */
 function chatMsgTo_(unit, name, title) {
   if (typeof NB === 'undefined' || !NB.role) { nbOpenPanel_(); return; }
@@ -15236,7 +15237,7 @@ var USG_ACT = { ctAdd: 'contractorAdd', apAdd: 'placeAdd', nbSetFavorite: 'favor
   nbSignIn: 'signIn', nbCreateAccount: 'newAccount', nbChatInit: 'chatOpen' };
 var USG_NAMES = {
   contractors: ['Contractors', 'Contratistas'], addPlace: ['Add a place', 'Agregar un lugar'], guides: ['Stone Island / TV guides', 'Guías Isla / TV'], appHome: ['App Home & tabs', 'Inicio y barra (app)'], appPlaces: ['Places (app)', 'Lugares (app)'], appEvents: ['Events (app)', 'Eventos (app)'], appNews: ['News (app)', 'Noticias (app)'], appWeather: ['Weather (app)', 'Clima (app)'], appContacts: ['Contacts (app)', 'Contactos (app)'], appFav: ['Favorites (app)', 'Favoritos (app)'],
-  acctGuide: ['Account guide', 'Guía de cuenta'], ownerGuide: ["Owner's Guide", 'Guía para propietarios'], board: ["Owners' Board", 'Tablero de propietarios'],
+  acctGuide: ['Account guide', 'Guía de cuenta'], ownerGuide: ["Owner's Guide", 'Guía para propietarios'], board: ["Owner's Market", 'Mercado de propietarios'],
   tipping: ['Tipping Guide', 'Guía de propinas'], bus: ['Bus Routes', 'Rutas de camión'], cruise: ['Cruise Ships', 'Cruceros'], fun: ['Fun Places', 'Lugares divertidos'], ga: ['Getting Around', 'Cómo moverse'], drivers: ['My drivers', 'Mis choferes'], sky: ['Sky Calendar', 'Calendario del cielo'], favorites: ['Neighbor Favorites', 'Favoritos de vecinos'],
   configure: ['Configure', 'Configurar'], chat: ['Chat', 'Chat'], features: ['Features', 'Funciones'], eventQa: ['Event Q&A', 'Preguntas de eventos'],
   safety: ['Safety ticker', 'Barra de seguridad'], signIn: ['Sign in / account', 'Cuenta'], paradise: ['Paradise ticker', 'Barra Paraiso'],
@@ -23088,6 +23089,7 @@ window.addEventListener('load', stfBoot_);
 .own-hero{position:relative;border-radius:16px;overflow:hidden;margin:8px 0 12px;padding:20px 16px 16px;text-align:center;color:#fff;
   background:radial-gradient(circle at 12% 20%,rgba(253,224,71,.35),transparent 40%),radial-gradient(circle at 88% 80%,rgba(253,224,71,.3),transparent 45%),linear-gradient(160deg,#1e3a8a,#1d4ed8 55%,#0e7490)}
 .own-hero .cr{font-size:2rem;line-height:1}
+.own-hero .own-lk{line-height:1;margin:4px 0 0}
 .own-hero h2{margin:2px 0 0;font-family:'Pacifico',cursive;font-weight:400;font-size:2.2rem;line-height:1.25;color:#fde047;text-shadow:0 3px 0 #1e3a8a,0 6px 14px rgba(0,0,0,.35)}
 .own-hero .sb{font-weight:800;font-size:1.02rem;margin-top:4px;color:#fff}
 .own-hero .ak{vertical-align:middle;margin-left:4px}
@@ -23174,8 +23176,8 @@ function ownPicCss_(u) { return u ? ' style="background-image:url(\'' + u + '\')
 /* ---------- the Owner's page ---------- */
 function ownHtml_() {
   var E = escapeHtml_, L = L_, D = OWN_.d;
-  var h = tkBackHtml_('ownClose_()', 'ownBack') + '<div class="own-hero"><div class="cr">👑</div><h2>' + L('Owner\'s Page', 'Página de propietarios') +
-    '</h2><div class="sb">' + L('Just for Paraiso II owners', 'Solo para propietarios de Paraiso II') + (typeof akHtml_ === 'function' ? ' ' + akHtml_('own') : '') + '</div></div>';
+  var h = tkBackHtml_('ownClose_()', 'ownBack') + '<div class="own-hero"><div class="cr">👑</div>' + (typeof akHtml_ === 'function' ? '<div class="own-lk">' + akHtml_('own') + '</div>' : '') + '<h2>' + L('Owner\'s Page', 'Página de propietarios') +
+    '</h2><div class="sb">' + L('Just for Paraiso II owners', 'Solo para propietarios de Paraiso II') + '</div></div>'; // Dec 2, 2026: lock under the crown
   if (!ownOk_()) return h + '<div class="pal-note big">' + L('This page is for Paraiso II owners.', 'Esta página es para propietarios de Paraiso II.') + '</div>';
   if (OWN_.view !== 'staff') return h + ownHubHtml_();
   h = tkBackHtml_('ownClose_()', 'ownBack') + '<button type="button" class="pal-b own-up" data-a="hub">‹ ' + L('Owner\'s Page', 'Página de propietarios') + '</button>' +
@@ -24341,7 +24343,8 @@ APH_ART_.guide = ['#0EA5A4', '#1E3A8A', "<g fill='#fff' fill-opacity='.18'><path
 OWN_TILES_.push({ k: 'guide', art: 'guide', img: GD_IMG_ + 'og_tile.jpg?v=3', ico: '📖', en: 'Owner\'s Guide', es: 'Guía para propietarios', js: 'ogTry_()' });
 
 function gdE_(t) { return escapeHtml_(t); }
-function gdPic_(f, alt) { return '<figure class="gd-pic"><img loading="lazy" src="' + GD_IMG_ + (typeof NB !== 'undefined' && NB.lang === 'es' ? 'es/' : '') + f + '?v=1" alt="' + gdE_(alt || '') + '"></figure>'; }
+var GD_V_ = { 'o_board.jpg': 2, 'o_board_ad.jpg': 2, 'o_board_watch.jpg': 2 }; // bump a picture's number when its file is replaced
+function gdPic_(f, alt) { return '<figure class="gd-pic"><img loading="lazy" src="' + GD_IMG_ + (typeof NB !== 'undefined' && NB.lang === 'es' ? 'es/' : '') + f + '?v=' + (GD_V_[f] || 1) + '" alt="' + gdE_(alt || '') + '"></figure>'; }
 function gdGoOk_(k) { if (k === 'unit') return !!(typeof NB !== 'undefined' && NB.token && NB.kind === 'owner'); return typeof ftGoOk_ === 'function' && ftGoOk_(k); }
 function gdGoBtn_(k, en, es, big) {
   if (!gdGoOk_(k)) return '';
@@ -24496,11 +24499,11 @@ function ogHtml_() {
       [L('Only <b>owners and co-owners</b> see it. Guests and Office accounts don\'t.', 'Solo la ven <b>propietarios y copropietarios</b>. Los invitados y la Oficina no.'),
        L('Staff details stay private to owners. Everyone else sees the regular Stellar Staff page.', 'Los datos del personal son privados para propietarios. Los demás ven la página normal de Personal estelar.'),
        L('The condo <b>Office</b> and the admin keep names, photos and bios up to date.', 'La <b>Oficina</b> del condominio y el administrador mantienen al día nombres, fotos y biografías.'),
-       L('New owner sections get added to this page as tiles, like this guide and the <b>Owners\' Board</b>.', 'Las nuevas secciones para propietarios se agregan aquí como mosaicos, igual que esta guía y el <b>Tablero de propietarios</b>.')],
+       L('New owner sections get added to this page as tiles, like this guide and the <b>Owner\'s Market</b>.', 'Las nuevas secciones para propietarios se agregan aquí como mosaicos, igual que esta guía y el <b>Mercado de propietarios</b>.')],
       [['owners', 'Open the Owner\'s Page', 'Abrir la Página de propietarios']]],
-    ['board', '📌', L('Owners\' Board', 'Tablero de propietarios'),
-      L('Classified ads just for owners: condos and garages for sale or rent, furniture, things to give away, lend or find. Open it from the <b>Owners\' Board</b> tile on the Owner\'s Page.', 'Anuncios clasificados solo para propietarios: condominios y cocheras en venta o renta, muebles, cosas para regalar, prestar o buscar. Ábrelo desde el mosaico <b>Tablero de propietarios</b> en la Página de propietarios.'),
-      [gdPic_('o_board.jpg', L('The Owners\' Board', 'El Tablero de propietarios')), gdPic_('o_board_ad.jpg', L('An ad with photos and details', 'Un anuncio con fotos y detalles')), gdPic_('o_board_watch.jpg', L('The watch list', 'La lista de búsqueda'))],
+    ['board', '📌', L('Owner\'s Market', 'Mercado de propietarios'),
+      L('Classified ads just for owners: condos and garages for sale or rent, furniture, things to give away, lend or find. Open it from the <b>Owner\'s Market</b> tile on the Owner\'s Page.', 'Anuncios clasificados solo para propietarios: condominios y cocheras en venta o renta, muebles, cosas para regalar, prestar o buscar. Ábrelo desde el mosaico <b>Mercado de propietarios</b> en la Página de propietarios.'),
+      [gdPic_('o_board.jpg', L('The Owner\'s Market', 'El Mercado de propietarios')), gdPic_('o_board_ad.jpg', L('An ad with photos and details', 'Un anuncio con fotos y detalles')), gdPic_('o_board_watch.jpg', L('The watch list', 'La lista de búsqueda'))],
       [L('The main board shows only categories that have ads. Tap one to see its ads, or use <b>Go to a category</b> or the <b>search</b> box (it looks in titles, prices and details).', 'El tablero principal muestra solo las categorías con anuncios. Toca una para ver sus anuncios, o usa <b>Ir a una categoría</b> o la <b>búsqueda</b> (busca en títulos, precios y detalles).'),
        L('<b>+ Post an ad:</b> pick the category, add a title, price and details, and as many photos as you like (Add photos or Take a photo). The first photo is the cover; tap ★ to choose another. Condo ads ask for the usual condo facts and whether it\'s in Paraiso II or elsewhere.', '<b>+ Publicar un anuncio:</b> elige la categoría, agrega título, precio, detalles y todas las fotos que quieras (Agregar fotos o Tomar foto). La primera foto es la portada; toca ★ para elegir otra. Los anuncios de condominio piden los datos usuales y si está en Paraiso II o en otro lugar.'),
        L('<b>Phone / WhatsApp</b> is optional; when you add one, pick the country code (+52 Mexico or +1 US/Canada). Each ad also has a button to message you in the dashboard chat.', '<b>Teléfono / WhatsApp</b> es opcional; si lo agregas, elige la clave del país (+52 México o +1 EE. UU./Canadá). Cada anuncio también tiene un botón para escribirte en el chat del panel.'),
@@ -24543,7 +24546,7 @@ function ogHtml_() {
 </script>
 
 <style>
-/* ============ Owners' Board / Tablero de propietarios (Dec 2, 2026; ADMIN PREVIEW) ============
+/* ============ Owner's Market / Mercado de propietarios (Dec 2, 2026; ADMIN PREVIEW) ============
    Full-screen #bdOv (tip-ov tk-cover = follows Text size). Corkboard look (data-look cork) for the board, its categories and ads;
    Condo for Sale / Garage for Sale / Condo for Rent use the Postcards look (data-look post, dark-blue sky). Canvas "Mi Paraiso — Owners' Bulletin Board mockups".
    Text: dark blue on paper, white/pale blue on dark - never gray on gray, never black. Server: board.gs. */
@@ -24566,7 +24569,7 @@ function ogHtml_() {
 .bd-sheet>.bd-tags{margin:8px 0 12px}
 .bd-b.sm{padding:7px 12px;font-size:.92rem}
 .bd-up{margin:10px 0 0}
-/* Dec 2, 2026: big way back once you drill in - "‹ Back" (one page back) + "📌 Owners' Board" (straight to the board) */
+/* Dec 2, 2026: big way back once you drill in - "‹ Back" (one page back) + "📌 Owner's Market" (straight to the board) */
 .bd-nav2{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 14px}
 .bd-nav2 .bd-b{min-height:54px;padding:12px 22px;font-size:1.15rem;font-weight:900;border-radius:14px;display:inline-flex;align-items:center;gap:8px;max-width:100%;overflow-wrap:anywhere;text-align:left}
 .bd-nav2 .bd-b.blue{box-shadow:0 4px 0 #1e3a8a,0 6px 12px rgba(0,0,0,.3)}
@@ -24655,7 +24658,7 @@ function ogHtml_() {
 .bd-tt{font-family:'Caveat',cursive;font-size:1.55rem;font-weight:700;line-height:1.05;margin-top:6px;overflow-wrap:anywhere}
 .bd-pr{font-size:1.1rem;font-weight:900;color:#b42318;overflow-wrap:anywhere}
 .bd-hrt{position:absolute;right:6px;top:6px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#be123c;font-size:1.2rem;cursor:pointer;z-index:1;box-shadow:0 2px 5px rgba(0,0,0,.3)}
-/* the Owner's Page tile = the Owners' Board picture (site/board/tile.jpg, Dec 2, 2026). The picture has the name in English, so English hides the
+/* the Owner's Page tile = the Owner's Market picture (site/board/tile.jpg, Dec 2, 2026). The picture has the name in English, so English hides the
    label (Coming soon still shows as a bar); Spanish shows the Spanish name on a bar, like the Owner's Guide tile. */
 #ownOv .ap-t[data-k^="own-board"]{justify-content:flex-end;padding:0;overflow:hidden;text-shadow:none;aspect-ratio:1.79}
 #ownOv .ap-t[data-k^="own-board"]>span:first-child{display:none}
@@ -24727,7 +24730,7 @@ function ogHtml_() {
 }
 </style>
 <script>
-/* ============ Owners' Board / Tablero de propietarios (Dec 2, 2026) ============
+/* ============ Owner's Market / Mercado de propietarios (Dec 2, 2026) ============
  * Opened from the Owner's Page hub (tile 'board' pushed onto OWN_TILES_). ADMIN PREVIEW (BD_LIVE_ false, mirror of BD_OPEN in board.gs):
  *   admin + Standard view open it; owners see "Coming soon" on the tile (tap = short note). Features list: not yet (only at general release).
  * Views (BD_.view): home (corkboard of categories that have ads - no ads shown), cat (one category: postcards for condos/garages, notes
@@ -24891,10 +24894,10 @@ function bdIsFav_(id) { return BD_.fav.indexOf(id) >= 0; }
 
 /* ---------- the tile on the Owner's Page ---------- */
 APH_ART_.board = ['#C08A52', '#7A4A22', "<g fill='#fff8e6' fill-opacity='.9'><rect x='18' y='24' width='34' height='30' transform='rotate(-6 35 39)'/><rect x='64' y='20' width='38' height='34' transform='rotate(5 83 37)'/><rect x='36' y='60' width='44' height='26' transform='rotate(-3 58 73)'/></g><g fill='#e5484d'><circle cx='35' cy='25' r='4'/><circle cx='83' cy='21' r='4'/><circle cx='58' cy='61' r='4'/></g>"];
-OWN_TILES_.push({ k: 'board', art: 'board', img: 'https://paraiso2.github.io/board/tile.jpg?v=1', ico: '📌', en: 'Owners\' Board', es: 'Tablero de propietarios', js: 'bdTile_()', n: function () { return bdLive_() ? '' : L_('Coming soon', 'Próximamente'); } });
+OWN_TILES_.push({ k: 'board', art: 'board', img: 'https://paraiso2.github.io/board/tile.jpg?v=2', ico: '📌', en: 'Owner\'s Market', es: 'Mercado de propietarios', js: 'bdTile_()', n: function () { return bdLive_() ? '' : L_('Coming soon', 'Próximamente'); } });
 function bdTile_() {
   if (bdLive_()) { bdOpen_(); return; }
-  var t = L_('The Owners\' Board is coming soon!', '¡El Tablero de propietarios llega pronto!');
+  var t = L_('The Owner\'s Market is coming soon!', '¡El Mercado de propietarios llega pronto!');
   if (typeof appiToast_ === 'function') appiToast_(t); else alert(t);
 }
 
@@ -24950,7 +24953,8 @@ function bdRender_(top) {
   if ((BD_.view === 'cat' && bdCat_(BD_.cat).post) || (BD_.view === 'ad' && bdAd_(BD_.id) && bdCat_(bdAd_(BD_.id).cat).post) || (BD_.view === 'edit' && BD_.w && bdCat_(BD_.w.cat).post)) look = 'post';
   ov.setAttribute('data-look', look);
   var ae = document.activeElement, typing = ae && ae.id === 'bdQ', cp = typing ? ae.selectionStart : 0; // a redraw (new data, a heart) keeps the search box typing
-  ov.innerHTML = tkBackHtml_('bdClose_()', 'bdBackBar') + '<div class="bd-col">' + bdHtml_() + '</div>';
+  var fromOwn = typeof OWN_ !== 'undefined' && OWN_.open; // Dec 2, 2026 (user): opened from the Owner's Page -> its bar goes back there
+  ov.innerHTML = tkBackHtml_('bdClose_()', 'bdBackBar', fromOwn ? { home: false, label: L_('Back to Owner\'s Page', 'Volver a Página de propietarios') } : null) + '<div class="bd-col">' + bdHtml_() + '</div>';
   ov.scrollTop = top ? 0 : y;
   bdThFill_(); bdCpLabels_();
   if (typing) { var qi = document.getElementById('bdQ'); if (qi) { qi.focus(); try { qi.setSelectionRange(cp, cp); } catch (e) {} } }
@@ -24967,10 +24971,10 @@ function bdHtml_() {
   return bdHomeHtml_(m);
 }
 function bdSign_() {
-  return '<div class="bd-sign"><h2>' + L_('Owners\' Board', 'Tablero de propietarios') + '</h2><div class="sb">' + L_('Paraiso II · just for owners', 'Paraiso II · solo para propietarios') +
+  return '<div class="bd-sign"><h2>' + L_('Owner\'s Market', 'Mercado de propietarios') + '</h2><div class="sb">' + L_('Paraiso II · just for owners', 'Paraiso II · solo para propietarios') +
     (typeof akHtml_ === 'function' ? ' ' + akHtml_('own') : '') + (BD_LIVE_ ? '' : '<span class="pv">' + L_('Admin preview', 'Vista de admin') + '</span>') + '</div></div>';
 }
-function bdName_() { return L_('Owners\' Board', 'Tablero de propietarios'); }
+function bdName_() { return L_('Owner\'s Market', 'Mercado de propietarios'); }
 function bdPrevName_() { // what the "‹ Back" button goes back to (the page you came from)
   var p = BD_.stack[BD_.stack.length - 1]; if (!p) return '';
   if (p.view === 'cat') { var c = bdCat_(p.cat); return L_(c.en, c.es); }
