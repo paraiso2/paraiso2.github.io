@@ -14050,7 +14050,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '751', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '752', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -24575,6 +24575,7 @@ function agHtml_() {
 .gd-pdf-row{text-align:center;margin:0 0 12px}
 .gd-pdf{background:#16a34a;color:#fff;border:3px solid #fff;outline:2px solid #15803d;border-radius:999px;padding:8px 22px;font-size:1.05rem;font-weight:800;font-family:inherit;cursor:pointer}
 .gd-pdf:disabled{opacity:.75;cursor:wait}
+.html2pdf__container .gd-pb{page-break-before:always;break-before:page}
 /* only in the PDF maker's own copy (html2pdf__container): left out BEFORE page breaks are planned (ignoreElements left their space in the plan -> split pictures + gaps) */
 .html2pdf__container .tk-back,.html2pdf__container .gd-chips,.html2pdf__container .gd-top,.html2pdf__container .gd-pdf-row{display:none!important}
 .gd-pdf-done{max-width:560px;margin:10px auto 0;text-align:left;background:#dcfce7;color:#14532d;border:2px solid #16a34a;border-radius:14px;padding:10px 38px 10px 14px;position:relative;font-weight:600;line-height:1.4}
@@ -24614,15 +24615,16 @@ function agPdf_(btn) {
       // each picture keeps its real shape before the PDF copy is made, so page breaks are planned with the right heights
       imgs.forEach(function (im) { if (im.naturalWidth) { im.style.aspectRatio = im.naturalWidth + ' / ' + im.naturalHeight; im.style.height = 'auto'; } });
       body.removeAttribute('data-theme'); // light colors on paper
+      gdPdfPlan_(col);
       return window.html2pdf().set({
         margin: [10, 8, 10, 8], filename: L_('Create Your Account', 'Crea tu cuenta') + '.pdf',
         image: { type: 'jpeg', quality: 0.9 },
         html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', onclone: gdPdfColors_,
           ignoreElements: function (el) { return el.classList && (el.classList.contains('tk-back') || el.classList.contains('gd-chips') || el.classList.contains('gd-top') || el.classList.contains('gd-pdf-row')); } },
         jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' },
-        pagebreak: { mode: ['css', 'legacy'], avoid: ['.gd-hero', '.gd-steps', '.gd-pics', '.gd-row', '.gd-note', '.gd-how', '.gd-tips', '.gd-pic', 'h3', 'h4'] } // whole rows kept together (avoid-all split pictures + left gaps)
+        pagebreak: { mode: ['css'] } // breaks planned by gdPdfPlan_ (titles stay with their steps; nothing cut in half)
       }).from(col).save();
-    }).then(function () { fin(); gdPdfWhere_(btn, L_('Create Your Account', 'Crea tu cuenta') + '.pdf'); }, function () { fin(L_('Sorry, the PDF could not be made. Please try again.', 'Lo sentimos, no se pudo crear el PDF. Inténtalo de nuevo.')); });
+    }).then(function () { gdPdfUnplan_(col); fin(); gdPdfWhere_(btn, L_('Create Your Account', 'Crea tu cuenta') + '.pdf'); }, function () { gdPdfUnplan_(col); fin(L_('Sorry, the PDF could not be made. Please try again.', 'Lo sentimos, no se pudo crear el PDF. Inténtalo de nuevo.')); });
   });
 }
 function gdPdfMsg_(btn, msg, lbl) { if (typeof appiToast_ === 'function') { appiToast_(msg); return; } btn.textContent = msg; setTimeout(function () { btn.innerHTML = lbl; }, 5000); }
@@ -24670,6 +24672,48 @@ function gdPdfColors_(doc) {
   var st = doc.createElement('style'); st.textContent = '.gd-pdf-nops::before,.gd-pdf-nops::after{box-shadow:none!important;text-shadow:none!important;background:none!important;color:inherit!important;border-color:currentColor!important}';
   doc.head.appendChild(st);
 }
+// Dec 3, 2026 (user: a title sat alone at the bottom of a page): PAGE PLAN. A hidden copy of the page is laid out at the PDF's exact
+// width; each block (a title + intro is glued to the block after it) that would cross the bottom of a page starts a new page instead
+// (class gd-pb on the real element -> the PDF maker's copy breaks there). Blocks taller than a page still flow on.
+var GDP_PAGE_ = { w: 199.9, h: 259.4 }; // letter 215.9 x 279.4 mm minus the margins set in agPdf_ (8 mm sides, 10 mm top/bottom)
+function gdPdfUnits_(root) {
+  var out = [], vis = function (el) { return el.offsetHeight > 0 && getComputedStyle(el).display !== 'none'; };
+  var glue = function (el) { return el.tagName === 'H3' || el.tagName === 'H4' || el.classList.contains('gd-lead'); };
+  Array.prototype.forEach.call(root.children, function (el) {
+    if (!vis(el)) return;
+    if (!el.classList.contains('gd-sec')) { out.push(el); return; }
+    var pend = null, first = true;
+    Array.prototype.forEach.call(el.children, function (c) {
+      if (!vis(c)) return;
+      var start = first ? el : (pend || c); first = false; // the section card's top edge goes with its first block
+      if (glue(c)) { if (!pend) pend = start; return; }
+      out.push(pend || start); out[out.length - 1]._end = c; pend = null;
+    });
+    if (pend) { out.push(pend); }
+    if (out.length) out[out.length - 1]._end = el; // the card's bottom edge goes with its last block
+  });
+  return out;
+}
+function gdPdfPlan_(col) {
+  gdPdfUnplan_(col);
+  var box = document.createElement('div'); box.className = 'html2pdf__container';
+  box.style.cssText = 'position:absolute;left:-20000px;top:0;width:' + GDP_PAGE_.w + 'mm;background:#fff';
+  var cp = col.cloneNode(true); box.appendChild(cp); document.body.appendChild(box);
+  try {
+    var H = box.getBoundingClientRect().width * GDP_PAGE_.h / GDP_PAGE_.w, top0 = box.getBoundingClientRect().top;
+    var mu = gdPdfUnits_(cp), pageTop = 0;
+    var real = function (el) { // the same element in the real page (same path of child positions; hidden pieces don't shift it)
+      var path = []; while (el && el !== cp) { path.unshift(Array.prototype.indexOf.call(el.parentNode.children, el)); el = el.parentNode; }
+      var r = col; path.forEach(function (i) { r = r && r.children[i]; }); return r;
+    };
+    mu.forEach(function (u, i) {
+      var t = u.getBoundingClientRect().top - top0, b = (u._end || u).getBoundingClientRect().bottom - top0;
+      if (b - pageTop > H && t > pageTop + 1) { var o = real(u); if (o) o.classList.add('gd-pb'); pageTop = t; }
+      while (b - pageTop > H) pageTop += H; // taller than a page: it flows on
+    });
+  } catch (e) {} finally { box.remove(); }
+}
+function gdPdfUnplan_(col) { Array.prototype.forEach.call(col.querySelectorAll('.gd-pb'), function (e) { e.classList.remove('gd-pb'); }); col.classList.remove('gd-pb'); }
 </script>
 
 <!-- OWNER'S AREA / Owner's Guide (#ogOv). Was part of p_guides.html (Dec 3, 2026); shared guide look + helpers (gd*_) stay in p_guides, which loads first. -->
