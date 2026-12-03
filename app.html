@@ -23207,7 +23207,10 @@ var OWN_TILES_ = [
 ];
 function ownHubHtml_() {
   var L = L_;
-  return '<div class="own-hub">' + appGridHtml_(OWN_TILES_.map(function (t) {
+  // Tile order (user, Dec 3, 2026): Owner's Guide, Owner's Market, Stellar Staff!; any tile not listed follows in the order added.
+  var ord = ['guide', 'board', 'staff'], pos = function (t) { var i = ord.indexOf(t.k); return i < 0 ? ord.length + OWN_TILES_.indexOf(t) : i; };
+  var tiles = OWN_TILES_.slice().sort(function (a, b) { return pos(a) - pos(b); });
+  return '<div class="own-hub">' + appGridHtml_(tiles.map(function (t) {
     return { k: 'own-' + t.k + (t.img && typeof NB !== 'undefined' && NB.lang === 'es' ? '-es' : ''), lk: 'own', ico: t.ico, label: L(t.en, t.es), n: typeof t.n === 'function' ? t.n() : (t.n || ''), color: t.img ? "url('" + t.img + "') center top/cover no-repeat #1e3a8a" : (typeof aphArt_ === 'function' ? aphArt_(t.art) : '#7c3aed'), js: t.js };
   }), 'art g3') + '<p class="own-hubnote">' + L('More owner sections coming soon.', 'Pronto más secciones para propietarios.') + '</p></div>';
 }
