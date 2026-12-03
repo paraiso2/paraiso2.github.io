@@ -1099,6 +1099,45 @@ function tkHome_() {
 // Start watching as soon as the page is up.
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tkbHook_); else setTimeout(tkbHook_, 0);
 
+/* Phone country code (Dec 2, 2026): EVERY phone field has a REQUIRED +52 / +1 dropdown.
+ *   ccWrap_(inputHtml, value)  turns the form's own phone <input> into a hidden one (the form reads it as before) and puts a
+ *                              code dropdown + a number box in front; they write "+52 669 123 4567" into the hidden input
+ *                              (input + change events, so forms that listen still hear it). A code typed into the box moves to the dropdown.
+ *   ccOk_(value)               true when empty or starting with +52 / +1 - forms call it on save and show ccMsg_().
+ * Used by: Owners' Board (p_board), My drivers (p_drivers), Contractors (p_app_contractors via p_app_add), help /
+ * turn-back-on requests (p_nb_signin). New phone field anywhere = ccWrap_ + ccOk_. */
+function ccSplit_(v) { v = String(v || '').trim(); var m = v.match(/^\+\s*(52|1)(?![0-9])[\s.-]*(.*)$/); return m ? { c: '+' + m[1], n: m[2] } : { c: '', n: v }; }
+function ccOk_(v) { v = String(v || '').trim(); return !v || /^\+(52|1) /.test(v); }
+function ccMsg_() { return L_('Please pick the country code (+52 Mexico or +1 US/Canada) for the phone number.', 'Elige la clave del país (+52 México o +1 EE. UU./Canadá) para el teléfono.'); }
+function ccWrap_(html, value) {
+  ccCss_();
+  var p = ccSplit_(value), cl = (html.match(/class="([^"]*)"/) || [])[1] || '', ph = (html.match(/placeholder="([^"]*)"/) || [])[1] || '';
+  var real = html.replace(/type="tel"/, 'type="hidden"').replace(/\s*inputmode="tel"/, '').replace(/<input /, '<input data-cc-real="1" ');
+  var opt = function (c, t) { return '<option value="' + c + '"' + (p.c === c ? ' selected' : '') + '>' + t + '</option>'; };
+  return '<span class="cc-row"><select class="cc-sel ' + cl + '" required aria-label="' + escapeHtml_(L_('Country code', 'Clave del país')) + '" onchange="ccSync_(this)">' +
+    '<option value=""' + (p.c ? '' : ' selected') + '>' + escapeHtml_(L_('Code *', 'Clave *')) + '</option>' + opt('+52', '\u{1F1F2}\u{1F1FD} +52') + opt('+1', '\u{1F1FA}\u{1F1F8} +1') + '</select>' +
+    '<input type="tel" inputmode="tel" autocomplete="tel-national" class="cc-num ' + cl + '" value="' + escapeHtml_(p.n) + '"' + (ph ? ' placeholder="' + ph + '"' : '') + ' oninput="ccSync_(this)">' + real + '</span>';
+}
+function ccSync_(el) {
+  var row = el.closest('.cc-row'); if (!row) return;
+  var s = row.querySelector('.cc-sel'), n = row.querySelector('.cc-num'), h = row.querySelector('[data-cc-real]');
+  var p = ccSplit_(n.value); if (p.c) { s.value = p.c; n.value = p.n; }
+  var num = n.value.trim(), v = num ? (s.value ? s.value + ' ' : '') + num : '';
+  row.classList.toggle('cc-need', !!num && !s.value);
+  if (h.value === v) return; h.value = v;
+  ['input', 'change'].forEach(function (t) { try { h.dispatchEvent(new Event(t, { bubbles: true })); } catch (e) {} });
+}
+function ccCss_() {
+  if (document.getElementById('ccCss')) return;
+  var s = document.createElement('style'); s.id = 'ccCss';
+  s.textContent = '.cc-row{display:flex!important;gap:6px;width:100%;align-items:stretch;box-sizing:border-box}' +
+    '.cc-row>.cc-sel{flex:0 0 auto;width:auto!important;min-width:0;max-width:44%;cursor:pointer}' +
+    ':where(.cc-sel){font:inherit;font-weight:700;padding:8px 6px;border-radius:6px;border:1px solid var(--border-color,#93c5fd);background:var(--bg-color,#fff);color:var(--text-main,#15336e)}' + // the form's own field look wins
+    '.cc-row>.cc-num{flex:1 1 auto;min-width:0;width:auto!important}' +
+    '.cc-row.cc-need>.cc-sel{outline:3px solid #f59e0b;outline-offset:1px}';
+  document.head.appendChild(s);
+}
+
 /* Maps app hand-off (Nov 19, 2026): from the installed Mi Paraiso app, a Google Maps link went through Chrome, so
  * Back in Maps never returned to the dashboard. One click watcher (all sections) opens Google Maps links in the
  * Maps app straight from the dashboard instead, so Back (Android) / the top-left "Mi Paraiso" arrow (iPhone)
@@ -1707,7 +1746,7 @@ var whoLine = '<p class="nb-note"><span>Unit</span> <b data-nt="1">' + escapeHtm
       '<button type="button" id="nbTopic_account" onclick="nbTopic_(\'account\')">Other account issue</button></div>' +
       nbField_('nbUnit', 'Unit number', 'text', 'autocapitalize="characters"') +
       nbField_('nbUid', 'User ID', 'text', 'autocomplete="username" autocapitalize="off"') +
-      nbField_('nbPhone', 'Phone number', 'tel', 'autocomplete="tel"') +
+      ccWrap_(nbField_('nbPhone', 'Phone number', 'tel'), '') +
       '<label for="nbNote">Details (optional)</label><textarea id="nbNote" class="nb-suggest-text nb-short" maxlength="500" rows="2"></textarea>' +
       '<button class="btn nb-go" type="button" onclick="nbDoHelp_()">Send help request</button>' +
       (NB.role ? nbLink_("nbGo_('sughelp')", 'Back') : nbLink_("nbGo_('signin2')", 'Back to sign in'));
@@ -1734,7 +1773,7 @@ var whoLine = '<p class="nb-note"><span>Unit</span> <b data-nt="1">' + escapeHtm
     h += '<h3><span data-nt="1">' + escapeHtml_(L_('This account is turned off', 'Esta cuenta está desactivada')) + '</span>' + close + '</h3>' + whoLine +
       '<p class="nb-note" data-nt="1">' + escapeHtml_(L_('Its favorites, ratings and comments are kept. Ask to have it turned back on - the unit’s owner or the admin will confirm it’s you.',
         'Sus favoritos, calificaciones y comentarios se conservan. Pide que la vuelvan a activar - el dueño de la unidad o el admin confirmará que eres tú.')) + '</p>' +
-      nbField_('nbPhone', L_('Phone number (optional)', 'Teléfono (opcional)'), 'tel', 'autocomplete="tel"') +
+      ccWrap_(nbField_('nbPhone', L_('Phone number (optional)', 'Teléfono (opcional)'), 'tel'), '') +
       '<button class="btn nb-go" type="button" data-nt="1" onclick="nbDoReenable_(this)">' + escapeHtml_(L_('Ask to turn it back on', 'Pedir que la activen')) + '</button>' +
       nbLink_("nbGo_('signin2')", 'Choose a different ID');
   } else if (m === 'newid') { // v535: owner/admin said it's a new person
@@ -1895,7 +1934,7 @@ function nbOpenHelp_() {
   var u = document.getElementById('nbUnit'), i = document.getElementById('nbUid');
   if (u) u.value = mine ? NB.unit : (nbSI_.family ? '' : nbSI_.unit || '');
   if (i) i.value = mine ? NB.name : (nbSI_.family ? '' : nbSI_.id || '');
-  var first = u && !u.value ? u : (i && !i.value ? i : document.getElementById('nbPhone'));
+  var first = u && !u.value ? u : (i && !i.value ? i : document.querySelector('.cc-row .cc-num') || document.getElementById('nbPhone'));
   if (first) first.focus();
 }
 function nbTopic_(t) {
@@ -1911,6 +1950,7 @@ function nbDoHelp_() {
   if (!id) { nbMsg_('Please enter your user ID.'); return; }
   if (nbTopicSel_ === 'password' && !NB.role && !nbSelfTried_[unit + '|' + id]) { nbTrySelf_(unit, id, function () { nbDoHelp_(); }); return; } // v535 self-reset first
   if (phone.replace(/\D/g, '').length < 7) { nbMsg_('Please enter a phone number where you can be reached.'); return; }
+  if (!ccOk_(phone)) { nbMsg_(ccMsg_()); return; }
   nbBusy_(true);
   nbRun_('nbHelpRequest', [unit, id, phone, nbTopicSel_, note, NB.dev], function (r) {
     if (r && r.ok) {
@@ -2227,6 +2267,7 @@ function nbTrySelf_(unit, id, fallback) { // device used this account before -> 
   }, function () { nbBusy_(false); fallback(); });
 }
 function nbDoReenable_(btn) {
+  if (!ccOk_(nbVal_('nbPhone'))) { nbMsg_(ccMsg_()); return; }
   btn.disabled = true;
   nbRun_('nbReenableRequest', [nbSI_.unit, nbSI_.id, nbOffCode_, nbVal_('nbPhone'), NB.dev], function (r) {
     nbOffCode_ = '';
@@ -17678,7 +17719,9 @@ function afHtml_(id, fields, o) {
   fields.forEach(function (f) {
     var lab = f.label ? '<span class="af-lb">' + escapeHtml_(f.label) + (f.req ? ' *' : '') + (f.hint ? ' <i>' + escapeHtml_(f.hint) + '</i>' : '') + '</span>' : '';
     if (f.t === 'html') { h += f.html; return; }
-    if (f.t === 'text' || f.t === 'tel') {
+    if (f.t === 'tel') { // phone: required +52 / +1 dropdown (ccWrap_, p_shared)
+      h += '<div class="af-f">' + lab + ccWrap_('<input type="tel" data-k="' + f.k + '" maxlength="80"' + (f.ph ? ' placeholder="' + escapeHtml_(f.ph) + '"' : '') + (f.val ? ' value="' + escapeHtml_(f.val) + '"' : '') + '>', f.val) + (f.after || '') + '</div>';
+    } else if (f.t === 'text') {
       h += '<div class="af-f">' + lab + '<input type="' + (f.t === 'tel' ? 'tel' : 'text') + '" data-k="' + f.k + '" maxlength="80" autocomplete="off"' + (f.ph ? ' placeholder="' + escapeHtml_(f.ph) + '"' : '') +
         (f.check ? ' oninput="' + f.check + '(this)"' : '') + (f.val ? ' value="' + escapeHtml_(f.val) + '"' : '') + '>' + (f.check ? '<button type="button" class="af-dup" data-dup="' + f.k + '"></button>' : '') + (f.after || '') + '</div>';
     } else if (f.t === 'chips') {
@@ -18007,6 +18050,7 @@ function ctInfoGet_(fid, v) {
   var cats = (v.cats || []).filter(function (x) { return x !== 'other'; }).concat(v.catsOther ? ['other'] : []);
   if (!cats.length) { afMsg_(fid, L_('Please pick what they do.', 'Elige qué hacen.'), 'err'); return null; }
   if (v.phone.replace(/\D/g, '').length < 7) { afMsg_(fid, L_('Please enter a phone number.', 'Escribe un teléfono.'), 'err'); return null; }
+  if (!ccOk_(v.phone) || (!v.waSame && !ccOk_(v.wa))) { afMsg_(fid, ccMsg_(), 'err'); return null; }
   return { name: v.name, cats: cats, other: v.catsOther, phone: v.phone, wa: v.waSame ? v.phone : v.wa, langs: v.langs || [] };
 }
 APP_SCR.ctAdd = {
@@ -24084,6 +24128,7 @@ function drvEditHtml_() {
   var beta = typeof engBeta_ === 'function' && engBeta_();
   var m = w.me || {}, f = function (k, lbl, ph, max, area) {
     var v = E(m[k] || '');
+    if (k === 'phone') return '<label>' + E(lbl) + ccWrap_('<input class="pal-in" data-m="phone" maxlength="' + max + '" value="' + v + '" placeholder="' + E(ph) + '" type="tel">', m[k]) + '</label>'; // +52 / +1 (p_shared)
     return '<label>' + E(lbl) + (area ? '<textarea class="pal-in" rows="3" data-m="' + k + '" maxlength="' + max + '" placeholder="' + E(ph) + '">' + v + '</textarea>'
       : '<input class="pal-in" data-m="' + k + '" maxlength="' + max + '" value="' + v + '" placeholder="' + E(ph) + '"' + (k === 'phone' ? ' type="tel" inputmode="tel"' : '') + '>') + '</label>';
   };
@@ -24150,6 +24195,7 @@ function drvTake_(r) {
 function drvSave_(force) {
   var w = DRV_.w; if (!w || DRV_.busy) return;
   if (!w.id && !String(w.name || '').trim()) { DRV_.msg = drvErr_({ error: 'BASICS' }); DRV_.err = true; drvRender_(); return; }
+  if (w.me && !ccOk_(w.me.phone)) { DRV_.msg = ccMsg_(); DRV_.err = true; drvRender_(); return; }
   var rec = { id: w.id || '', svc: w.svc, name: w.name, unitNo: w.unitNo, plate: w.plate, me: w.me, thumb: w.thumb, keepThumb: !!w.keepThumb, basics: !!(w.id && w.basics), force: !!force };
   DRV_.busy = true; DRV_.keepY = true; drvRender_();
   nbRun_('drvSave', [drvTok_(), NB.dev, rec], function (r) {
@@ -25138,7 +25184,7 @@ function bdEditHtml_(m) {
       bdLab_(L_('Leaving on', 'Me voy el'), bdIn_('f.leave', f.leave, 'date')) + bdLab_(L_('Everything must go?', '¿Todo debe irse?'), bdSel_('mustGo', 'mustGo', f.mustGo, true)) + '</div></fieldset>';
   }
   h += bdLab_(L_('Details', 'Detalles'), '<textarea data-w="details">' + bdE_(w.details) + '</textarea>') +
-    bdLab_(L_('Phone / WhatsApp (optional)', 'Teléfono / WhatsApp (opcional)'), bdIn_('f.phone', f.phone, 'tel'));
+    bdLab_(L_('Phone / WhatsApp (optional)', 'Teléfono / WhatsApp (opcional)'), ccWrap_(bdIn_('f.phone', f.phone, 'tel'), f.phone));
   h += '<fieldset class="bd-fs"><legend>📷 ' + L_('Photos', 'Fotos') + (w.ph.length ? ' (' + w.ph.length + ')' : '') + '</legend>' +
     '<div style="font-weight:700;font-size:.9rem">' + L_('Add as many as you like. Tap ★ to choose the cover photo (otherwise the first one is the cover).', 'Agrega todas las que quieras. Toca ★ para elegir la foto de portada (si no, la primera es la portada).') + '</div>' +
     (w.ph.length ? '<div class="bd-phs">' + w.ph.map(function (p, i) {
@@ -25242,6 +25288,7 @@ function bdSave_() {
   var w = BD_.w; if (!w || BD_.busy || BD_.up) return;
   bdInputSync_();
   if (!String(w.title || '').trim()) { BD_.msg = L_('Please add a title.', 'Agrega un título.'); BD_.err = true; BD_.keepY = false; bdRender_(true); return; }
+  if (!ccOk_(w.f.phone)) { BD_.msg = ccMsg_(); BD_.err = true; BD_.keepY = false; bdRender_(true); return; } // +52 / +1 required (p_shared)
   if ((w.cat === 'condoSale' || w.cat === 'condoRent') && !w.f.loc) { BD_.msg = L_('Please choose where the condo is: Paraiso II or Elsewhere.', 'Elige dónde está el condominio: Paraiso II u Otro lugar.'); BD_.err = true; BD_.keepY = false; bdRender_(true); return; }
   BD_.busy = true; BD_.msg = ''; BD_.keepY = true; bdRender_();
   var rec = { id: w.id, cat: w.cat, lang: w.lang || (NB.lang === 'es' ? 'es' : 'en'), title: w.title, price: w.price, details: w.details, avail: w.avail, utils: w.utils, f: w.f,
