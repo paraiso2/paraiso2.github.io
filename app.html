@@ -14017,7 +14017,9 @@ function helpSet_(on, style, btns) {
 })();
 </script>
 
-<!-- p_version: admin-only deployed version stamp under the title (data from _versions.gs) -->
+<!-- p_version: admin-only deployed version stamp under the title (data from _versions.gs).
+     Dec 3, 2026: the stamp is the LAST thing to show - only after the page and every background load have finished -
+     and its number is the version of the page code actually running on this device (stamped in by deploy/publish_gh.py). -->
 <style>
 #verTag{display:none;margin-top:2px;font-size:12px;line-height:1.3;opacity:.85;text-align:left}
 body.nb-admin #verTag{display:block}
@@ -14025,10 +14027,14 @@ body.nb-admin #verTag{display:block}
 #verTag .ver-time{display:block;text-decoration:inherit}
 #verTag .ver-desc{display:none;margin-top:4px;max-width:420px;padding:6px 8px;border-radius:6px;background:rgba(0,0,0,.25);white-space:normal}
 #verTag.open .ver-desc{display:block}
+#verTag .ver-new{display:block;margin-top:2px;font-weight:700;color:#ffd166}
 </style>
 <script>
 (function () {
-  var info = null;
+  var info = null, newer = 0, ready = false, waiting = false;
+  // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
+  // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
+  var PV = '736', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -14043,7 +14049,7 @@ body.nb-admin #verTag{display:block}
   function split(s) { var i = s.search(/ \d{1,2}:\d\d /); return i < 0 ? [s, ''] : [s.slice(0, i), s.slice(i + 1)]; }
   function place() {
     var box = document.getElementById('titleBox');
-    if (!box || !info) return;
+    if (!box || !info || !ready) return;
     var tag = document.getElementById('verTag');
     if (tag && tag.parentNode === box) return;
     if (!tag) {
@@ -14052,6 +14058,8 @@ body.nb-admin #verTag{display:block}
       tag.innerHTML = '<button type="button" class="ver-btn" title="' + (es() ? 'Ver descripción del cambio' : 'Show change description') + '">' +
         (es() ? 'Versión ' : 'Version ') + escapeHtml_(info.v) + ' · ' + escapeHtml_(split(fmt(info.at))[0]) +
         '<span class="ver-time">' + escapeHtml_(split(fmt(info.at))[1]) + '</span></button>' +
+        (newer ? '<span class="ver-new">' + escapeHtml_(es() ? 'Ya hay una versión más nueva (' + newer + '): reinicia la app'
+                                                         : 'Newer version ' + newer + ' is live: restart the app') + '</span>' : '') +
         '<div class="ver-desc">' + escapeHtml_(info.desc) + '</div>';
       tag.querySelector('.ver-btn').addEventListener('click', function (ev) {
         ev.stopPropagation();
@@ -14067,12 +14075,41 @@ body.nb-admin #verTag{display:block}
     try {
       google.script.run.withSuccessHandler(function (r) {
         if (!r || !r.ok || !r.log || !r.log.length) return;
-        info = r.log[0];
-        window.VER_INFO_ = { v: info.v, at: fmt(info.at), desc: info.desc }; // phone app header (p_app_shell appVerHtml_)
-        place();
-        if (typeof appTopRender_ === 'function') appTopRender_();
+        info = r.log[0]; newer = 0;
+        if (pageVer) { // show the version this device is really running, and say so if a newer one is already live
+          var mine = null;
+          for (var i = 0; i < r.log.length; i++) if (+r.log[i].v === pageVer) mine = r.log[i];
+          if (+info.v > pageVer) newer = +info.v;
+          info = mine || { v: pageVer, at: '', desc: '' };
+        }
+        if (ready) render(); // a fresher answer after the stamp is up (device copy first, then the server's)
+        else if (!waiting) { waiting = true; whenAllLoaded(function () { ready = true; render(); }); }
       }).withFailureHandler(function () {}).nbDeployInfo(NB.token, NB.dev);
     } catch (e) {}
+  }
+  function render() {
+    var old = document.getElementById('verTag');
+    if (old) old.parentNode.removeChild(old);
+    window.VER_INFO_ = { v: info.v, at: fmt(info.at), desc: info.desc + (newer ? (es() ? ' (Versión ' + newer + ' ya está publicada: reinicia la app.)' : ' (Version ' + newer + ' is already live: restart the app.)') : '') }; // phone app header (p_app_shell appVerHtml_)
+    place();
+    if (typeof appTopRender_ === 'function') appTopRender_();
+  }
+  /* Wait until everything else has loaded (Dec 3, 2026): the page itself, then at least 12 s (background loads start up to
+     10 s after the first screen - e.g. Owner's Market, Owner's Page), then 2 s with no server answer still pending
+     (window.__gsrLog from deploy/gh_shim.js; a call stuck over 20 s is ignored). Never waits more than 40 s in all. */
+  function whenAllLoaded(cb) {
+    function start() {
+      var t0 = Date.now(), quietSince = 0;
+      (function check() {
+        var now = Date.now(), log = window.__gsrLog || [], t = performance.now(), busy = false;
+        for (var i = 0; i < log.length; i++) if (!log[i][2] && t - log[i][1] < 20000) { busy = true; break; }
+        quietSince = busy ? 0 : (quietSince || now);
+        if (now - t0 >= 40000 || (now - t0 >= 12000 && quietSince && now - quietSince >= 2000)) cb();
+        else setTimeout(check, 500);
+      })();
+    }
+    if (document.readyState === 'complete') start();
+    else window.addEventListener('load', start, { once: true });
   }
   // The title box is rebuilt when nearby-caution alerts change, so put the tag back each time.
   function watch() {
