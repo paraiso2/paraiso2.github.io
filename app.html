@@ -24873,6 +24873,20 @@ function bdWords_(a, q) { // every word found (plural -s/-es also matches the si
   var ws = bdFold_(q).split(/[\s,]+/).filter(Boolean), h = bdHay_(a);
   return ws.every(function (w) { return h.indexOf(w) >= 0 || (w.length > 3 && /e?s$/.test(w) && h.indexOf(w.replace(/e?s$/, '')) >= 0); });
 }
+/* Watch words (Dec 2, 2026): commas = OR; words in quotes go together (all must be in the ad); mix both:
+   kayak, "ocean view" = kayak OR (ocean + view). Unquoted words split on commas/spaces, each its own choice.
+   Same rule on the server (bdWq_/bdWHit_ in board.gs). The search box keeps bdWords_ (every word). */
+function bdWq_(q) {
+  var s = bdFold_(q).replace(/[\u201c\u201d\u201e\u00ab\u00bb]/g, '"'), g = [];
+  s = s.replace(/"([^"]*)"?/g, function (m, x) { var w = x.split(/[\s,]+/).filter(Boolean); if (w.length) g.push(w); return ','; });
+  s.split(/[\s,]+/).filter(Boolean).forEach(function (w) { g.push([w]); });
+  return g;
+}
+function bdWHit_(h, q) {
+  var one = function (w) { return h.indexOf(w) >= 0 || (w.length > 3 && /e?s$/.test(w) && h.indexOf(w.replace(/e?s$/, '')) >= 0); };
+  var g = bdWq_(q);
+  return !g.length || g.some(function (ws) { return ws.every(one); });
+}
 function bdFind_(q) {
   if (!bdFold_(q).trim()) return [];
   return (BD_.ads || []).filter(function (a) { return bdWords_(a, q); });
@@ -25027,20 +25041,22 @@ function bdMineHtml_(m) {
 }
 
 /* ---------- Watch list (Dec 2, 2026): pick a category (so "garage" means Garage for Sale, not a garage sale) + optional words ---------- */
-function bdWatchHits_(w) { return (BD_.ads || []).filter(function (a) { return (w.cat === 'any' || a.cat === w.cat) && !a.mine && !a.exp && !a.gone && (!w.words || bdWords_(a, w.words)); }); }
+function bdWatchHits_(w) { return (BD_.ads || []).filter(function (a) { return (w.cat === 'any' || a.cat === w.cat) && !a.mine && !a.exp && !a.gone && (!w.words || bdWHit_(bdHay_(a), w.words)); }); }
 function bdWatchHtml_(m) {
   var h = bdUp_() + '<div class="bd-sign"><h2>👁 ' + L_('Watch list', 'Lista de búsqueda') + '</h2><div class="sb">' + L_('Get an alert when something you want is posted', 'Recibe un aviso cuando publiquen lo que buscas') + '</div></div>' + m + bdPushHtml_();
   h += '<div class="bd-wl"><div class="hd">+ ' + L_('Watch for something new', 'Buscar algo nuevo') + '</div><div class="bd-wadd" style="margin-top:8px">' +
     '<label>' + L_('Category', 'Categoría') + '<select id="bdWcat"><option value="any">🔎 ' + bdE_(L_('Any category', 'Cualquier categoría')) + '</option>' +
     BD_CATS_.map(function (c) { return '<option value="' + c.k + '">' + c.ico + ' ' + bdE_(L_(c.en, c.es)) + '</option>'; }).join('') + '</select></label>' +
-    '<label>' + L_('Words (optional)', 'Palabras (opcional)') + '<input id="bdWwords" type="text" maxlength="80" enterkeyhint="done" placeholder="' + bdE_(L_('e.g. ocean view, kayak', 'ej. vista al mar, kayak')) + '"></label>' +
+    '<label>' + L_('Words (optional)', 'Palabras (opcional)') + '<input id="bdWwords" type="text" maxlength="80" enterkeyhint="done" placeholder="' + bdE_(L_('e.g. kayak, paddle board, "ocean view"', 'ej. kayak, tabla, "vista al mar"')) + '"></label>' +
     '<button type="button" class="bd-b go" data-a="wadd">👁 ' + L_('Watch', 'Vigilar') + '</button></div>' +
+    '<div class="bd-tip bd-wtip">' + L_('<b>How words work:</b> separate words with commas — an ad with <b>any one</b> of them is a match. Put words in "quotes" to keep them together — an ad must have <b>all</b> of those words. You can mix both: <b>kayak, "ocean view"</b> = kayak, OR ocean + view.',
+      '<b>Cómo funcionan las palabras:</b> sepáralas con comas — un anuncio con <b>cualquiera</b> de ellas coincide. Pon palabras entre "comillas" para mantenerlas juntas — el anuncio debe tener <b>todas</b> esas palabras. Puedes combinar ambas: <b>kayak, "vista al mar"</b> = kayak, O vista + mar.') + '</div>' +
     '<div class="bd-tip">' + L_('Pick the category so “garage” means a Garage for Sale, not a garage sale. Words are optional — leave them empty to hear about every new ad in that category. Alerts arrive on devices where dashboard notifications are on, and matches always show here.',
       'Elige la categoría para que “cochera” sea una Cochera en venta y no una venta de garaje. Las palabras son opcionales — déjalas vacías para saber de cada anuncio nuevo de esa categoría. Los avisos llegan a los dispositivos con notificaciones del panel activadas, y las coincidencias siempre se ven aquí.') + '</div></div>';
   if (!BD_.watch.length) return h + '<div class="bd-empty">' + L_('You aren\'t watching for anything yet.', 'Aún no buscas nada.') + '</div>';
   return h + BD_.watch.map(function (w) {
     var c = w.cat === 'any' ? { ico: '🔎', en: 'Any category', es: 'Cualquier categoría' } : bdCat_(w.cat), hits = bdWatchHits_(w), nn = hits.filter(bdIsNew_).length;
-    return '<div class="bd-wl"><div class="hd"><span>' + c.ico + ' ' + bdE_(L_(c.en, c.es)) + (w.words ? ' · “' + bdE_(w.words) + '”' : '') + '</span><span class="sp"></span>' +
+    return '<div class="bd-wl"><div class="hd"><span>' + c.ico + ' ' + bdE_(L_(c.en, c.es)) + (w.words ? ' · ' + bdE_(w.words) : '') + '</span><span class="sp"></span>' +
       '<button type="button" class="bd-b sm red" data-a="wdel" data-v="' + w.id + '">✕ ' + L_('Stop watching', 'Dejar de vigilar') + '</button></div>' +
       '<div class="mt">' + (hits.length ? hits.length + ' ' + (hits.length === 1 ? L_('ad matches now', 'anuncio coincide ahora') : L_('ads match now', 'anuncios coinciden ahora')) + (nn ? ' <span class="bd-cnew">🆕 ' + nn + ' ' + L_('new', nn === 1 ? 'nuevo' : 'nuevos') + '</span>' : '') : L_('Nothing yet — you\'ll get an alert when one is posted.', 'Nada aún — te avisaremos cuando publiquen uno.')) + '</div>' +
       (hits.length ? '<div class="bd-grid">' + hits.map(bdCardHtml_).join('') + '</div>' : '') + '</div>';
