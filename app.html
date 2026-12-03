@@ -24987,7 +24987,8 @@ function bdPrevName_() { // what the "‹ Back" button goes back to (the page yo
 function bdUp_() { // Dec 2, 2026: big buttons - one page back, and straight back to the board (one button when the previous page IS the board)
   var p = BD_.stack[BD_.stack.length - 1], prev = p && p.view !== 'home' ? bdPrevName_() : '';
   return '<div class="bd-nav2">' + (prev ? '<button type="button" class="bd-b blue" data-a="back">‹ ' + L_('Back to ', 'Volver a ') + bdE_(prev) + '</button>' : '') +
-    '<button type="button" class="bd-b hm" data-a="home">' + (prev ? '📌 ' : '‹ 📌 ') + L_('Back to the ', 'Volver al ') + bdE_(bdName_()) + '</button></div>';
+    '<button type="button" class="bd-b hm" data-a="home">' + (prev ? '📌 ' : '‹ 📌 ') + L_('Back to the ', 'Volver al ') + bdE_(bdName_()) + '</button>' +
+    (typeof OWN_ !== 'undefined' && OWN_.open ? '<button type="button" class="bd-b hm" data-a="ownpg">👑 ' + L_('Back to Owner\'s Page', 'Volver a Página de propietarios') + '</button>' : '') + '</div>'; // Dec 2, 2026 (user): Owner's Page option next to it
 }
 function bdHome_() { // straight back to the main board from anywhere inside it
   if (BD_.view === 'edit' && BD_.w && BD_.w.dirty && !confirm(L_('Leave without saving?', '¿Salir sin guardar?'))) return;
@@ -25427,6 +25428,7 @@ function bdClick_(e) {
   if (a === 'cpick') { bdCpOpen_(b); return; }
   if (a === 'back') bdBack_();
   else if (a === 'home') bdHome_();
+  else if (a === 'ownpg') { if (BD_.view === 'edit' && BD_.w && BD_.w.dirty && !confirm(L_('Leave without saving?', '¿Salir sin guardar?'))) return; bdClose_(); }
   else if (a === 'qx') { var qi = document.getElementById('bdQ'); bdSearch_(''); if (qi) { qi.value = ''; qi.focus(); } }
   else if (a === 'cat') bdGo_('cat', v);
   else if (a === 'ad') bdGo_('ad', v);
