@@ -12544,16 +12544,36 @@ function chatNewHtml_() {
  * with Admin already picked and the title filled in. Admin chat is always on, so no approval needed. */
 function chatMsgAdmin_() {
   if (typeof NB === 'undefined' || !NB.role) { nbOpenPanel_(); return; }
+  CH.wantTo = null;
   if (!CH.show) { nbOpenPanel_('sughelp'); return; } // chat not reachable on this device: Suggestions/Help still gets to admin
   CH.wantAdm = true;
   chatOpen_();
   chatAdmGo_();
 }
+/* 💬 Message one person (Dec 2, 2026; Owners' Board ads, p_board): CH.wantTo = {unit, name, title}. Same as Message Admin: opens the newest chat
+ * that is just you + them, or starts one with them picked and the title filled in. Only people you're allowed to message (chatAvail_). */
+function chatMsgTo_(unit, name, title) {
+  if (typeof NB === 'undefined' || !NB.role) { nbOpenPanel_(); return; }
+  if (!CH.show) { if (typeof appiToast_ === 'function') appiToast_(L_('Chat isn\'t available on this device yet.', 'El chat aún no está disponible en este dispositivo.')); return; }
+  CH.wantTo = { unit: String(unit || ''), name: String(name || ''), title: String(title || '') }; CH.wantAdm = true;
+  chatOpen_();
+  chatAdmGo_();
+}
 function chatAdmGo_() {
   if (!CH.wantAdm || CH.state !== 'ready' || !document.getElementById('chatOv')) return;
-  var adm = Object.keys(CH.people).filter(function (pid) { return CH.people[pid].kind === 'admin' && pid !== CH.pid; });
+  var to = CH.wantTo, adm;
+  if (to) {
+    if (!Object.keys(CH.people).length) return; // people list not loaded yet: chatChanged_ calls again
+    var av = chatAvail_()[to.unit] || [], one = av.filter(function (p) { return p.name === to.name; });
+    adm = (one.length ? one : av).map(function (p) { return p.pid; });
+    if (!adm.length) {
+      CH.wantAdm = false; CH.wantTo = null;
+      if (typeof appiToast_ === 'function') appiToast_(L_('This owner can\'t be messaged yet (messaging isn\'t on for them).', 'Aún no se le puede escribir a este propietario (no tiene los mensajes activados).'));
+      return;
+    }
+  } else adm = Object.keys(CH.people).filter(function (pid) { return CH.people[pid].kind === 'admin' && pid !== CH.pid; });
   if (!adm.length) return; // people list not loaded yet: chatChanged_ calls again
-  CH.wantAdm = false;
+  CH.wantAdm = false; CH.wantTo = null;
   var best = null;
   Object.keys(CH.convs).forEach(function (k) {
     var c = CH.convs[k];
@@ -12564,7 +12584,7 @@ function chatAdmGo_() {
   });
   if (best) { chatOpenConv_(best.id); return; }
   CH.view = 'new'; CH.newKind = 'group'; CH.pick = {}; adm.forEach(function (p) { CH.pick[p] = 1; });
-  CH.pickOpen = CH.people[adm[0]].unit || ''; CH.newT = L_('Message to Admin', 'Mensaje al administrador');
+  CH.pickOpen = CH.people[adm[0]].unit || ''; CH.newT = to ? to.title.slice(0, 80) : L_('Message to Admin', 'Mensaje al administrador');
   chatRender_();
   var m = document.getElementById('chatNM'); if (m) try { m.focus(); } catch (e) {}
 }
@@ -14621,10 +14641,8 @@ Oculta cualquier línea que no necesites; Mostrar todo en su sección las regres
       s: ['Meet the people who make Paraiso II shine, by section, with a picture, nickname and job.', 'Conoce a quienes hacen brillar a Paraiso II, por sección, con foto, apodo y puesto.'],
       d: ['Sections: Office, La Palapa, Security, Grounds, Maintenance and Housekeeping. Tap a picture for their full bio postcard (on a computer, hover a card for a short bio). Signed-in neighbors only; signed-out visitors are asked to sign in.',
           'Secciones: Oficina, La Palapa, Seguridad, Jardines, Mantenimiento y Limpieza. Toca una foto para ver su postal con biografía completa (en la computadora, pasa el mouse para una biografía corta). Solo vecinos con sesión; a los demás se les pide iniciar sesión.'] },
-    { i: '👑', t: ['Owner\'s Page', 'Página de propietarios'], lk: 'own', go: 'owners',
-      s: ['Owners only: a page of owner sections, starting with Stellar Staff! showing real photos, full names and bios.', 'Solo propietarios: una página de secciones para propietarios, empezando con ¡Personal estelar! con fotos reales, nombres completos y biografías.'],
-      d: ['It opens with tiles like Explore (more owner sections will be added). The Stellar Staff! tile shows the same people as Stellar Staff!, but with everything on each card: real photo, full name, nickname, job and bio (tap a picture for their postcard). On a computer it\'s the last button in Home Support; on a phone, the last box in Explore. Only owners and co-owners see it. It loads in the background after you sign in and is saved on your device, so it opens instantly.',
-          'Se abre con cuadros como Explorar (se agregarán más secciones para propietarios). El cuadro ¡Personal estelar! muestra a las mismas personas, pero con todo en cada tarjeta: foto real, nombre completo, apodo, puesto y biografía (toca una foto para ver su postal). En la computadora es el último botón de Apoyo del hogar; en el teléfono, el último cuadro de Explorar. Solo propietarios y copropietarios lo ven. Se carga en segundo plano al iniciar sesión y se guarda en tu dispositivo, así que abre al instante.'] },
+    { i: '👑', t: ['Owner\'s Page', 'Página de propietarios'], lk: 'own', go: 'owners', // Dec 2, 2026 (user): Owner's section items are NOT listed here - only this mention; details live in the Owner's Guide
+      s: ['Owners only: more owner features are on the Owner\'s Page — look there for more information.', 'Solo propietarios: hay más funciones para propietarios en la Página de propietarios — búscala ahí para más información.'] },
     { i: '🌴', t: ['La Palapa', 'La Palapa'], go: 'palapa',
       s: ['The Paraiso II pool bar: menus, hours with an Open now badge, Palapa events and staff.', 'El bar de la alberca de Paraiso II: menús, horario con aviso Abierto ahora, eventos y personal.'],
       d: [`• Breakfast, Lunch, Dinner, Snacks and Drinks menus, with an English/Español switch. It opens on the menu being served right now, or the next one coming up.
@@ -14683,10 +14701,6 @@ Lo que de verdad pagaron los vecinos: toca + Yo pagué… para agregar lo tuyo. 
 Formas de moverse: cada tipo de transporte con su propina típica y cómo pedirlo, de camiones y apps a pulmonías, aurigas, taxis acuáticos y autos de renta.
 
 Aeropuerto: quién puede recogerte, empresas de traslado con Llamar / WhatsApp / Sitio y calificaciones de vecinos, y consejos al llegar. Fuera de la ciudad: líneas de camión, el ferry a Baja y consejos para manejar.`] },
-    { i: '📖', t: ['Owner\'s Guide', 'Guía para propietarios'], lk: 'own', go: 'ownerGuide',
-      s: ['Owners only: a picture guide to everything owners can do, with a How it works box for each part.', 'Solo propietarios: una guía con imágenes de todo lo que pueden hacer los propietarios, con un cuadro Cómo funciona en cada parte.'],
-      d: ['Open it from the Owner\'s Guide tile on the Owner\'s Page. Sections: locks, My unit (approving people), devices and passwords, the Owner\'s Page, Lists, events and flyer scanning, and Configure. Each has real pictures, a short explanation, How it works (who decides what), Take me there buttons and Back to top.',
-          'Ábrela desde el cuadro Guía para propietarios en la Página de propietarios. Secciones: candados, Mi unidad (aprobar personas), dispositivos y contraseñas, la Página de propietarios, Listas, eventos y escaneo de volantes, y Configurar. Cada una tiene imágenes reales, una explicación corta, Cómo funciona (quién decide qué), botones Llévame ahí y Volver arriba.'] },
     { i: '⭐', t: ['My drivers', 'Mis choferes'], lk: 'own', go: 'drivers',
       s: ['Save your favorite Uber, DiDi, InDrive, ECO taxi, pulmonía and auriga drivers, and see what other owners know about them.', 'Guarda tus choferes favoritos de Uber, DiDi, InDrive, Eco taxi, pulmonía y auriga, y ve lo que saben de ellos otros propietarios.'],
       d: [`In Getting Around > Ways to get around, open Uber · DiDi · InDrive, ECO taxi, Pulmonía or Auriga and tap + Add a driver (or ⭐ My drivers at the top for all of them).
@@ -24437,6 +24451,7 @@ function ogHtml_() {
 .bd-who .sp{flex:1}
 .bd-who a{display:inline-flex;align-items:center;gap:4px;background:#1d4ed8;color:#fff!important;text-decoration:none;border-radius:10px;padding:8px 12px;font-weight:800}
 .bd-who a.wa{background:#15803d}
+.bd-who a.ch{background:#7c3aed}
 .bd-form{display:grid;gap:10px}
 .bd-form label{display:grid;gap:3px;font-size:.9rem;font-weight:800;color:#15336e}
 .bd-form input,.bd-form select,.bd-form textarea{font:600 1rem 'Nunito Sans',sans-serif;color:#15336e;background:#fff;border:2px solid #93c5fd;border-radius:8px;padding:8px 10px;box-sizing:border-box;width:100%}
@@ -24477,6 +24492,7 @@ function ogHtml_() {
  *   for the rest), ad (one ad: photos, details, contact, heart), edit (post / change an ad), mine (My posts + My favorites - private).
  * Phone Back steps back one view (bdBack_), Back to Dashboard closes. Background load bdSoon_ (page load + nbAfterAuth_ in p_nb_signin).
  * Language: p_tipping watcher -> bdLang_. Ads show in the viewer's language (translated once on the server when saved).
+ * Contact: ✉️ Message in chat (chatMsgTo_ in p_chat, the poster only, if messaging allows), WhatsApp / Call from the optional phone.
  * Photos: as many as wanted; shrunk to 1280 px (flyerShrink_), uploaded one by one (bdPhoto); ★ = cover (first photo otherwise). */
 var BD_LIVE_ = false;
 var BD_ = { open: false, view: 'home', cat: '', id: '', w: null, ads: null, fav: [], admin: false, key: '', at: 0, loading: false, msg: '', err: false, stack: [], ix: 0, up: 0, keepY: false };
@@ -24684,6 +24700,7 @@ function bdAdHtml_(m) {
   if (bdTx_(a, 'details')) h += '<div class="bd-det">' + (typeof linkHtml_ === 'function' ? linkHtml_(bdTx_(a, 'details')) : bdE_(bdTx_(a, 'details'))) + '</div>';
   var dig = String(f.phone || '').replace(/\D/g, ''), wa = dig.length === 10 ? '52' + dig : dig;
   h += '<div class="bd-who">👤 ' + bdE_(a.who) + ' · ' + L_('Unit ', 'Depto. ') + bdE_(a.unit) + '<span class="sp"></span>' +
+    (!a.mine && typeof chatMsgTo_ === 'function' ? '<a href="#" class="ch" data-a="chat" data-v="' + a.id + '">✉️ ' + L_('Message in chat', 'Mensaje por chat') + '</a>' : '') +
     (dig ? '<a class="wa" href="https://wa.me/' + wa + '" target="_blank" rel="noopener">💬 WhatsApp</a><a href="tel:' + bdE_(f.phone) + '">📞 ' + L_('Call', 'Llamar') + '</a>' : '') + '</div>';
   h += '<div class="bd-bar" style="margin-top:12px"><button type="button" class="bd-b blue" data-a="fav" data-v="' + a.id + '">' + (bdIsFav_(a.id) ? '♥ ' + L_('Saved to favorites', 'En favoritos') : '♡ ' + L_('Save to favorites', 'Guardar en favoritos')) + '</button>' +
     (a.edit ? '<button type="button" class="bd-b" data-a="edit" data-v="' + a.id + '">✏️ ' + L_('Edit', 'Editar') + '</button><button type="button" class="bd-b red" data-a="del" data-v="' + a.id + '">🗑️ ' + L_('Remove', 'Quitar') + '</button>' : '') + '</div>';
@@ -24833,6 +24850,7 @@ function bdClick_(e) {
   else if (a === 'edit') bdEdit_(v);
   else if (a === 'del') bdDel_(v);
   else if (a === 'pic') { var n = (bdAd_(BD_.id) || {}).ph || []; BD_.ix = (Number(v) + n.length) % Math.max(1, n.length); BD_.keepY = true; bdRender_(); }
+  else if (a === 'chat') { e.preventDefault(); var ad = bdAd_(v); if (ad) chatMsgTo_(ad.unit, ad.who, L_('Your ad: ', 'Tu anuncio: ') + bdTx_(ad, 'title')); }
   else if (a === 'addph') bdPickFiles_(false);
   else if (a === 'camph') bdPickFiles_(true);
   else if (a === 'cover' && BD_.w) { bdInputSync_(); var p = BD_.w.ph.splice(Number(v), 1)[0]; if (p) BD_.w.ph.unshift(p); BD_.w.dirty = true; BD_.keepY = true; bdRender_(); }
