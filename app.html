@@ -21486,7 +21486,7 @@ function palMenuHtml_(m) {
   if (!PAL_.edit && secs.length) h += '<div class="pal-mh"><div class="pal-mt">' + E(palT_(m)) + '</div>' + (palHot_(m) || allNew ? '<span class="pal-stk">' + palML_('NEW MENU!', '¡MENÚ NUEVO!') + '</span>' : '') +
     (when ? '<div class="pal-rib">' + E(when) + '</div>' : '') + '</div>';
   secs.forEach(function (s, si) {
-    var items = d.items.filter(function (it) { return it.sec === s.id && (PAL_.edit || !it.hide); }), shut = !!PAL_.shut[s.id];
+    var items = d.items.filter(function (it) { return it.sec === s.id && (PAL_.edit || (!it.hide && palLgOk_(it))); }), shut = !!PAL_.shut[s.id];
     if (PAL_.edit) h += palSecEdHtml_(s, si, secs.length, items.length);
     h += '<button type="button" class="pal-sh" data-a="sec" data-v="' + E(s.id) + '" data-sec="' + E(s.id) + '" aria-expanded="' + !shut + '"><span class="ar">' + (shut ? '▸' : '▾') + '</span><span class="t">' +
       E(palT_(s)) + '</span><span class="n">' + items.length + ' ' + palML_('items', 'platillos') + '</span></button>';
@@ -21510,9 +21510,13 @@ function palAltName_(it, m, lg) { // other language's name, only for menus print
   var a = palT_(it, '', lg), o = palT_(it, '', (lg || PAL_.lang) === 'es' ? 'en' : 'es');
   return o && o.toLowerCase() !== a.toLowerCase() ? o : '';
 }
+function palLgOk_(it, lg) { // Dec 2, 2026: items listed on only one language's printed card (page.lg) show only on that language
+  var d = palD_(), g = d && d.page && d.page.lg ? d.page.lg[it.id] : '';
+  return !g || g === (lg || PAL_.lang);
+}
 function palAllNew_(m) { // a whole new menu gets one NEW MENU! sticker instead of a NEW pill on every item
   var d = palD_(), secs = d.sections.filter(function (s) { return s.menu === m.id; }).map(function (s) { return s.id; });
-  var its = d.items.filter(function (it) { return secs.indexOf(it.sec) >= 0 && !it.hide; });
+  var its = d.items.filter(function (it) { return secs.indexOf(it.sec) >= 0 && !it.hide && palLgOk_(it); });
   return its.length > 0 && its.every(function (it) { return it.isNew; });
 }
 function palItHtml_(it, s, sm, m, allNew) {
@@ -21573,6 +21577,7 @@ function palItEdHtml_(it, s) {
   var E = escapeHtml_, L = L_, k = 'i:' + it.id + ':', open = PAL_.it === it.id, d = PAL_.w;
   var h = '<div class="pal-it ed" data-it="' + E(it.id) + '"><div class="r1"><button type="button" class="pal-drag" data-drag="' + E(it.id) + '" aria-label="' + L('Drag to move', 'Arrastra para mover') + '">⠿</button>' +
     '<span class="nm">' + E(palT_(it) || L('(new item)', '(platillo nuevo)')) + '</span>' + (it.isNew ? '<span class="pal-new">' + L('NEW', 'NUEVO') + '</span>' : '') + (it.hide ? '<span class="pal-hid">' + L('HIDDEN', 'OCULTO') + '</span>' : '') +
+    (d.page && d.page.lg && d.page.lg[it.id] ? '<span class="pal-hid">' + (d.page.lg[it.id] === 'en' ? L('ENGLISH MENU ONLY', 'SOLO MENÚ EN INGLÉS') : L('SPANISH MENU ONLY', 'SOLO MENÚ EN ESPAÑOL')) + '</span>' : '') +
     '<input class="pal-in pr" inputmode="decimal" data-k="' + k + 'p" value="' + E(it.p) + '" aria-label="' + L('Price', 'Precio') + '">' +
     '<button type="button" class="pal-mini" data-a="mvIt" data-v="' + E(it.id) + '" data-d="-1" aria-label="' + L('Move up', 'Subir') + '">↑</button><button type="button" class="pal-mini" data-a="mvIt" data-v="' + E(it.id) + '" data-d="1" aria-label="' + L('Move down', 'Bajar') + '">↓</button>' +
     '<button type="button" class="pal-mini" data-a="it" data-v="' + E(it.id) + '" aria-expanded="' + open + '" aria-label="' + L('Edit item', 'Editar platillo') + '">' + (open ? '▴' : '✎') + '</button></div>';
@@ -22485,7 +22490,7 @@ function palFlyPage_(m, lg) { // Dec 1, 2026 redesign - see the CSS note above
     '<div class="sub"><div class="m ds2">' + E(ttl) + '</div>' + (hrs ? '<div class="rib">' + E(hrs) + '</div>' : '') + '</div>';
   h += '<div class="rule"></div><div class="bd" id="pflBd">';
   d.sections.filter(function (s) { return s.menu === m.id; }).forEach(function (s) {
-    var items = d.items.filter(function (it) { return it.sec === s.id && !it.hide; });
+    var items = d.items.filter(function (it) { return it.sec === s.id && !it.hide && palLgOk_(it, lg); });
     if (!items.length) return;
     var sn = palT_(s, '', lg), s2 = m.both ? palT_(s, '', other) : '';
     if (s2 && s2.toLowerCase() !== sn.toLowerCase()) sn += ' · ' + s2;
