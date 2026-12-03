@@ -14042,7 +14042,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '739', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '740', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -27252,12 +27252,12 @@ function dkResetGo_() {
 </script>
 
 <!-- COMPUTER HEADER / 👑 Owner's button (Dec 3, 2026). Owners only (ownOk_ in p_own_page: owners, co-owners, admin - never guests,
-     Office or signed-out people). Sits in its own row right under the green EXIT (Sign out) header button and opens the Owner's Page (ownOpen_).
+     Office or signed-out people). Sits in the 2-row header grid right after the green EXIT (Sign out) button (under it when EXIT is on the top row) and opens the Owner's Page (ownOpen_).
      Loads after p_desk (uses DK_, DK_IC_, dkHdrIcons_, pageWatch_). Phones: no change (Owner's Page stays an Explore tile there). -->
 <style>
-/* owners get a 3rd header row (admin already has one for Calendar / Admin HQ); the button is placed under EXIT by dkOwnPlace_ */
-body.dk-on.dk-own #dashHeader:not(.caution)>.hdr-btns{position:relative;padding-bottom:48px}
-body.dk-on #dkOwnBtn{position:absolute;bottom:0;right:auto;--stk:#BFDBFE;--stb:#1D4ED8;box-sizing:border-box}
+/* Dec 3, 2026 (user): stays inside the 2 header rows - same order as EXIT (6) and added after it, so the column-filled grid puts it
+   right under EXIT (or beside it when EXIT is already on the bottom row); no 3rd row, nothing outside the header moves */
+body.dk-on #dashHeader .hdr-btns #dkOwnBtn{order:6;--stk:#BFDBFE;--stb:#1D4ED8}
 #dkOwnBtn{display:none}
 </style>
 <script>
@@ -27271,29 +27271,16 @@ function dkOwnPlace_() {
     b = document.createElement('button'); b.type = 'button'; b.className = 'dark-toggle'; b.id = 'dkOwnBtn'; b.setAttribute('data-nt', '1');
     b.onclick = function () { if (typeof ownOpen_ === 'function') ownOpen_(); }; wrap.appendChild(b);
   }
-  document.body.classList.toggle('dk-own', on);
   if (!b) return;
   b.hidden = !on; b.style.display = on ? '' : 'none'; if (!on) return;
   var t = L_('Owner\'s Page', 'Propietarios'); if (b._lbl !== t) { b._lbl = t; b.textContent = '\u{1F451} ' + t; if (typeof dkHdrIcons_ === 'function') dkHdrIcons_(); }
   var tt = L_('Open the Owner\'s Page', 'Abrir la página de propietarios'); if (b.title !== tt) b.title = tt; // only on change: the page watcher sees title edits
-  // line it up under EXIT: same left edge and width (falls back to the last button column if EXIT isn't showing)
-  var ex = wrap.querySelector('.dark-toggle[onclick*="nbSignOutTap_"]');
-  if (!ex || ex.hidden || !ex.offsetWidth) {
-    var bs = wrap.querySelectorAll('.dark-toggle:not(.dk-r3):not(#dkOwnBtn)'), best = null;
-    for (var i = 0; i < bs.length; i++) if (bs[i].offsetWidth && (!best || bs[i].offsetLeft > best.offsetLeft)) best = bs[i];
-    ex = best;
-  }
-  if (!ex) return;
-  var wr = wrap.getBoundingClientRect(), er = ex.getBoundingClientRect(), l = Math.round(er.left - wr.left) + 'px', w = Math.round(er.width) + 'px';
-  if (b.style.left !== l) b.style.left = l;
-  if (b.style.width !== w) b.style.width = w;
 }
 (function dkOwnInit_() {
   var go = function () {
     dkOwnPlace_();
     // sign-in/out, language, header changes - batched (one check per 200 ms at most) and idempotent (only writes when something changed)
     if (typeof pageWatch_ === 'function') pageWatch_(function () { if (dkOwnInit_.w) return; dkOwnInit_.w = setTimeout(function () { dkOwnInit_.w = 0; dkOwnPlace_(); }, 200); });
-    window.addEventListener('resize', function () { clearTimeout(dkOwnInit_.t); dkOwnInit_.t = setTimeout(dkOwnPlace_, 250); });
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else setTimeout(go, 0);
 })();
