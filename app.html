@@ -24475,6 +24475,14 @@ function ogHtml_() {
 .bd-nav2 .bd-b.hm{background:#fff8e6;color:#15336e;border:3px solid #15336e;box-shadow:0 4px 0 #15336e,0 6px 12px rgba(0,0,0,.3)}
 /* Dec 2, 2026: main board - jump straight to a category that has ads */
 .bd-jump{display:block;width:100%;max-width:440px;font:800 1.08rem 'Nunito Sans',sans-serif;color:#15336e;background:#fff8e6;border:3px solid #15336e;border-radius:12px;padding:11px 12px;margin:0 0 16px;box-shadow:0 4px 10px rgba(40,20,5,.3);cursor:pointer}
+/* Dec 2, 2026: search every ad from the main board (updates as you type) */
+.bd-srch{position:relative;max-width:560px;margin:0 0 12px}
+.bd-srch input{width:100%;box-sizing:border-box;font:800 1.12rem 'Nunito Sans',sans-serif;color:#15336e;background:#fff;border:3px solid #1d4ed8;border-radius:14px;padding:12px 50px 12px 44px;box-shadow:0 4px 10px rgba(40,20,5,.3);-webkit-appearance:none;appearance:none}
+.bd-srch input::placeholder{color:#3b5998;opacity:1;font-weight:700}
+.bd-srch input::-webkit-search-cancel-button{display:none}
+.bd-srch .mg{position:absolute;left:14px;top:50%;transform:translateY(-50%);font-size:1.15rem;pointer-events:none}
+.bd-srch .cl{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;border:0;background:#1d4ed8;color:#fff;font-size:1rem;font-weight:900;cursor:pointer}
+.bd-found{display:inline-block;background:#15336e;color:#fff8e6;font-weight:900;font-size:1rem;border-radius:10px;padding:6px 12px;margin:0 0 12px}
 /* Dec 2, 2026: drag a picture in or paste one (contenteditable box so phones get their own Paste menu; Google's frame blocks clipboard reads, paste events still work) */
 .bd-drop{border:3px dashed #1d4ed8;border-radius:12px;background:#eff6ff;color:#15336e;font-weight:800;font-size:1rem;text-align:center;padding:16px 12px;min-height:58px;outline:0;cursor:text;line-height:1.35;overflow:hidden;max-height:120px}
 .bd-drop:empty::before{content:attr(data-ph);white-space:pre-line}
@@ -24562,7 +24570,7 @@ function ogHtml_() {
   .bd-big{height:min(45vh,360px)}
   .bd-kv{grid-template-columns:minmax(0,auto) minmax(0,1fr)}
   .bd-nav2{gap:10px}.bd-nav2 .bd-b{flex:1 1 140px;justify-content:center;padding:12px 14px;font-size:1.05rem}
-  .bd-jump{max-width:none}
+  .bd-jump{max-width:none}.bd-srch{max-width:none}
 }
 </style>
 <script>
@@ -24647,7 +24655,8 @@ function bdOpen_() {
   ov.addEventListener('click', bdClick_); ov.addEventListener('change', bdChange_);
   ov.addEventListener('paste', bdPaste_); ov.addEventListener('dragover', bdDrag_); ov.addEventListener('dragenter', bdDrag_);
   ov.addEventListener('dragleave', bdDragEnd_); ov.addEventListener('drop', bdDrop_);
-  ov.addEventListener('input', function (e) { if (e.target && e.target.classList && e.target.classList.contains('bd-drop')) e.target.innerHTML = ''; });
+  ov.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'bdQ') { e.preventDefault(); e.target.blur(); } });
+  ov.addEventListener('input', function (e) { if (e.target && e.target.id === 'bdQ') { bdSearch_(e.target.value); return; } if (e.target && e.target.classList && e.target.classList.contains('bd-drop')) e.target.innerHTML = ''; });
   if (typeof tkCoverPlace_ === 'function') tkCoverPlace_();
   tkBackOpen_('bd', bdBack_);
   if (BD_.ads && BD_.key !== bdTok_()) BD_.ads = null;
@@ -24661,7 +24670,7 @@ function bdFonts_() {
 }
 function bdClose_() {
   if (!BD_.open) return;
-  BD_.open = false; BD_.w = null; BD_.stack = []; BD_.view = 'home'; tkBackDone_('bd');
+  BD_.open = false; BD_.w = null; BD_.stack = []; BD_.view = 'home'; BD_.q = ''; tkBackDone_('bd');
   var ov = document.getElementById('bdOv'); if (ov) ov.remove();
   if (typeof ownUnlock_ === 'function' && typeof OWN_ !== 'undefined' && OWN_.open) ownUnlock_(); else document.body.classList.remove('tip-lock');
 }
@@ -24685,8 +24694,10 @@ function bdRender_(top) {
   var look = 'cork';
   if ((BD_.view === 'cat' && bdCat_(BD_.cat).post) || (BD_.view === 'ad' && bdAd_(BD_.id) && bdCat_(bdAd_(BD_.id).cat).post) || (BD_.view === 'edit' && BD_.w && bdCat_(BD_.w.cat).post)) look = 'post';
   ov.setAttribute('data-look', look);
+  var ae = document.activeElement, typing = ae && ae.id === 'bdQ', cp = typing ? ae.selectionStart : 0; // a redraw (new data, a heart) keeps the search box typing
   ov.innerHTML = tkBackHtml_('bdClose_()', 'bdBackBar') + '<div class="bd-col">' + bdHtml_() + '</div>';
   ov.scrollTop = top ? 0 : y;
+  if (typing) { var qi = document.getElementById('bdQ'); if (qi) { qi.focus(); try { qi.setSelectionRange(cp, cp); } catch (e) {} } }
 }
 function bdAd_(id) { var a = (BD_.ads || []).filter(function (x) { return x.id === id; })[0]; return a || null; }
 function bdHtml_() {
@@ -24722,6 +24733,42 @@ function bdHome_() { // straight back to the main board from anywhere inside it
   bdRender_(true);
 }
 
+/* ---------- search (Dec 2, 2026): every word must match; looks in both languages, category, condo facts, unit; ignores accents ---------- */
+function bdFold_(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+function bdHay_(a) {
+  var t = a.t || {}, f = a.f || {}, c = bdCat_(a.cat), x = [c.en, c.es, a.unit, a.who];
+  ['en', 'es'].forEach(function (l) { var o = t[l] || {}; x.push(o.title, o.price, o.details, o.avail, o.utils); });
+  ['tower', 'view', 'furnished', 'term'].forEach(function (k) { var o = (BD_PICK_[k] || []).filter(function (p) { return p[0] === f[k]; })[0]; if (o) x.push(o[1], o[2]); });
+  if (f.beds) x.push(f.beds + ' bedroom', f.beds + 'br', f.beds + ' bed', f.beds + ' recamara');
+  if (f.baths) x.push(f.baths + ' bath', f.baths + 'ba', f.baths + ' bano');
+  if (f.floor) x.push('floor ' + f.floor, 'piso ' + f.floor);
+  if (f.unitNo) x.push(f.unitNo);
+  if (f.pets === 'yes') x.push('pets', 'mascotas');
+  if (f.garageInc === 'yes') x.push('garage', 'cochera');
+  if (f.parking === 'yes') x.push('parking', 'estacionamiento');
+  if (c.post) x.push(c.k === 'condoRent' ? 'rent rental renta' : 'sale venta', 'condo condominio');
+  return bdFold_(x.filter(Boolean).join(' | '));
+}
+function bdFind_(q) {
+  var ws = bdFold_(q).split(/[\s,]+/).filter(Boolean); if (!ws.length) return [];
+  return (BD_.ads || []).filter(function (a) {
+    var h = bdHay_(a);
+    return ws.every(function (w) { return h.indexOf(w) >= 0 || (w.length > 3 && /e?s$/.test(w) && h.indexOf(w.replace(/e?s$/, '')) >= 0); });
+  });
+}
+function bdResHtml_() {
+  var q = String(BD_.q || '').trim(); if (!q) return '';
+  var r = bdFind_(q);
+  if (!r.length) return '<div class="bd-empty">' + L_('No ads match “', 'Ningún anuncio coincide con “') + bdE_(q) + '”. ' + L_('Try fewer or different words.', 'Prueba con menos palabras o con otras.') + '</div>';
+  return '<div class="bd-found">🔎 ' + r.length + ' ' + (r.length === 1 ? L_('ad found', 'anuncio encontrado') : L_('ads found', 'anuncios encontrados')) + '</div><div class="bd-grid">' + r.map(bdCardHtml_).join('') + '</div>';
+}
+function bdSearch_(v) { // typing: redraw only the results so the box keeps its cursor
+  BD_.q = v; var res = document.getElementById('bdRes'), cats = document.getElementById('bdCatsWrap'), cl = document.getElementById('bdQx');
+  if (res) res.innerHTML = bdResHtml_();
+  if (cats) cats.style.display = String(v).trim() ? 'none' : '';
+  if (cl) cl.style.display = v ? '' : 'none';
+}
+
 /* ---------- home: categories that have ads ---------- */
 function bdHomeHtml_(m) {
   var nf = BD_.fav.filter(function (id) { return bdAd_(id); }).length, h = bdSign_() + m +
@@ -24729,6 +24776,11 @@ function bdHomeHtml_(m) {
     '<button type="button" class="bd-b" data-a="mine">📋 ' + L_('My posts & favorites', 'Mis anuncios y favoritos') + (nf ? ' · ♥ ' + nf : '') + '</button></div>';
   var cats = BD_CATS_.map(function (c) { return { c: c, ads: BD_.ads.filter(function (a) { return a.cat === c.k; }) }; }).filter(function (x) { return x.ads.length; });
   if (!cats.length) return h + '<div class="bd-empty">' + L_('No ads yet — be the first to post one!', 'Aún no hay anuncios — ¡publica el primero!') + '</div>';
+  var q = BD_.q || '';
+  h += '<div class="bd-srch"><span class="mg">🔎</span><input type="search" id="bdQ" data-j="q" enterkeyhint="search" autocomplete="off" value="' + bdE_(q) + '" placeholder="' +
+    bdE_(L_('Search ads — sofa, 2 bedroom, Tower B…', 'Buscar anuncios — sofá, 2 recámaras, Torre B…')) + '" aria-label="' + bdE_(L_('Search ads', 'Buscar anuncios')) + '">' +
+    '<button type="button" class="cl" id="bdQx" data-a="qx" aria-label="' + bdE_(L_('Clear search', 'Borrar búsqueda')) + '"' + (q ? '' : ' style="display:none"') + '>✕</button></div>' +
+    '<div id="bdRes">' + bdResHtml_() + '</div><div id="bdCatsWrap"' + (q.trim() ? ' style="display:none"' : '') + '>';
   h += '<select class="bd-jump" data-j="cat" aria-label="' + bdE_(L_('Go to a category', 'Ir a una categoría')) + '"><option value="">📂 ' + bdE_(L_('Go to a category…', 'Ir a una categoría…')) + '</option>' +
     cats.map(function (x) { return '<option value="' + x.c.k + '">' + x.c.ico + ' ' + bdE_(L_(x.c.en, x.c.es)) + ' (' + x.ads.length + ')</option>'; }).join('') + '</select>';
   return h + '<div class="bd-cats">' + cats.map(function (x, i) {
@@ -24736,7 +24788,7 @@ function bdHomeHtml_(m) {
     return '<button type="button" class="bd-note" data-a="cat" data-v="' + x.c.k + '" style="--np:' + BD_PAPER_[i % 6] + ';--rt:' + BD_ROT_[i % 8] + 'deg;--pc:' + BD_PINS_[i % 5] + '">' +
       '<span class="bd-pin"></span><div class="bd-ph"' + (pic ? ' style="background-image:url(\'' + pic + '\')"' : '') + '>' + (pic ? '' : x.c.ico) + '</div>' +
       '<div class="bd-cn">' + x.c.ico + ' ' + bdE_(L_(x.c.en, x.c.es)) + '</div><div class="bd-cc">' + x.ads.length + ' ' + (x.ads.length === 1 ? L_('ad', 'anuncio') : L_('ads', 'anuncios')) + '</div></button>';
-  }).join('') + '</div>';
+  }).join('') + '</div></div>';
 }
 
 /* ---------- one category ---------- */
@@ -25000,6 +25052,7 @@ function bdClick_(e) {
   if (a === 'fav') { e.stopPropagation(); bdFav_(v); return; }
   if (a === 'back') bdBack_();
   else if (a === 'home') bdHome_();
+  else if (a === 'qx') { var qi = document.getElementById('bdQ'); bdSearch_(''); if (qi) { qi.value = ''; qi.focus(); } }
   else if (a === 'cat') bdGo_('cat', v);
   else if (a === 'ad') bdGo_('ad', v);
   else if (a === 'mine') bdGo_('mine');
