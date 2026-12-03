@@ -994,32 +994,65 @@ function tkBackCss_() {
     '@media(max-width:600px){.tk-back{max-width:none;font-size:1.06rem;padding:12px 12px 13px;margin-bottom:20px}}';
   document.head.appendChild(s);
 }
-/* Back button = "home" (Nov 19, 2026): once someone scrolls or taps anything, ONE history step is added.
- * Back then closes every full-screen panel and pop-up, folds the sections back to their starting open/closed
- * state (Configure layout), and scrolls to the top - like a fresh load, in one press, without reloading.
- * Already home (nothing touched since the last Back or load) = no step, so Back leaves the dashboard as usual. */
-var TKB_ = { stack: [], guard: false, hooked: false, quiet: 0 };
+/* Back button = ONE STEP back (Dec 2, 2026; replaces the Nov 19 "Back jumps straight home" rule).
+ * Every step opened on a tap (a full-screen panel, or a view inside one: Owner's Board category -> ad, app screens,
+ * My drivers) adds one history step, so each phone/browser Back press undoes exactly one step: top pop-up first,
+ * then the top panel's own back (bdBack_, appBack_, drvBack_ ...), then the panel itself. With nothing open, Back
+ * folds the dashboard to its starting layout at the top and STAYS there (user's choice) - a spare step is kept
+ * (topped up on the next tap; browsers only honor steps added after a tap, so a brand-new visit can still leave).
+ * tkHome_() = close everything at once (bottom Home tab, layout switch).
+ *   tkStep_()  call when a panel moves to a deeper view of its own (adds one Back step). */
+var TKB_ = { stack: [], extra: 0, weak: false, hooked: false, quiet: 0, reg: 0 };
 function tkbHist_() { try { if (google && google.script && google.script.history) return google.script.history; } catch (e) {} return null; }
 function tkbHook_() {
   if (TKB_.hooked) return; TKB_.hooked = true;
   var h = tkbHist_();
-  try { if (h) h.setChangeHandler(tkHome_); else window.addEventListener('popstate', tkHome_); } catch (e) {}
-  // Leaving "home": a tap/click/key anywhere, or scrolling down. Taps count right away (browsers only honor
-  // Back steps added after a real tap); scrolling adds the step on the next tap if it couldn't before.
-  var away = function () { if (!TKB_.guard && Date.now() > TKB_.quiet) tkAway_(); };
+  try { if (h) h.setChangeHandler(tkPop_); else window.addEventListener('popstate', tkPop_); } catch (e) {}
+  // A tap anywhere keeps a spare step so Back on the dashboard stays put; scrolling adds one if none yet.
+  var away = function () { if (Date.now() > TKB_.quiet && (TKB_.extra < 1 || TKB_.weak)) tkPush_(false); };
   document.addEventListener('click', away, true);
   document.addEventListener('keydown', function (e) { if (e.key !== 'Escape') away(); }, true);
-  window.addEventListener('scroll', function () { if ((window.scrollY || 0) > 150) away(); }, { passive: true });
+  window.addEventListener('scroll', function () { if ((window.scrollY || 0) > 150 && TKB_.extra < 1 && Date.now() > TKB_.quiet) tkPush_(true); }, { passive: true });
 }
-function tkAway_() {
-  TKB_.guard = true;
-  var st = { tk: 'home', n: Date.now() }, h = tkbHist_();
-  try { if (h) h.push(st, {}, ''); else history.pushState(st, ''); } catch (e) { TKB_.guard = false; }
+function tkPush_(weak) {
+  var st = { tk: 'step', n: Date.now() }, h = tkbHist_();
+  try { if (h) h.push(st, {}, ''); else history.pushState(st, ''); TKB_.extra++; TKB_.weak = !!weak; } catch (e) {}
 }
-// Full-screen panels register their close here (Tipping, Nearby Locations, Features) so Back closes them first.
-// v519 (Nov 26, 2026): the ticker See all lists (safety + Paradise) close whenever a full-screen panel opens or Back/a bottom tab goes home.
-// Full-screen panels start just below the tickers (tkCoverPlace_), so an open list pushed them off the bottom of a phone screen -
-// the bottom tabs seemed dead until the list was hidden.
+function tkStep_() { tkbHook_(); tkPush_(false); }
+function tkAway_() { tkPush_(false); } // kept for older callers
+// The phone/browser Back button: undo one step.
+function tkPop_() {
+  TKB_.extra = Math.max(0, TKB_.extra - 1);
+  TKB_.quiet = Date.now() + 900; // the clean-up below scrolls/clicks; don't count that as a tap
+  var did = false;
+  try { did = tkStepBack_(); } catch (e) {}
+  if (!did) tkHome_();
+  if (TKB_.extra < 1) tkPush_(true); // keep Back on the dashboard
+}
+function tkStepBack_() {
+  var run = function (fn) { try { fn(); } catch (e) {} };
+  // 1. small pop-ups (flyer view, 🔒 summary, archive warning, app how-to, rate history, event description)
+  var sm = document.querySelectorAll('.rate-hist-overlay, .fly-ov, #newsPaidOv, #evcOv, #appiOv, #evhAbOv');
+  if (sm.length) { sm[sm.length - 1].remove(); return true; }
+  // 2. big pop-ups (Configure, View, Chat, Q&A)
+  var pops = ['cfgOv', 'cfgClose_', 'lvOv', 'lvClose_', 'chatOv', 'chatClose_', 'qaOv', 'qaClose_'];
+  for (var k = pops.length - 2; k >= 0; k -= 2) {
+    if (document.getElementById(pops[k]) && typeof window[pops[k + 1]] === 'function') { run(window[pops[k + 1]]); return true; }
+  }
+  // 3. the top full-screen panel's own back (one view back, or close)
+  var top = TKB_.stack[TKB_.stack.length - 1];
+  if (top) {
+    var reg = TKB_.reg;
+    run(top.fn);
+    // closed without forgetting itself, or did nothing: drop it so Back can never get stuck
+    if (TKB_.reg === reg) for (var i = TKB_.stack.length - 1; i >= 0; i--) if (TKB_.stack[i] === top) TKB_.stack.splice(i, 1);
+    return true;
+  }
+  // 4. ticker See all lists
+  var tp = document.getElementById('tickerPanel'), gp = document.getElementById('gpPanel');
+  if ((tp && tp.classList.contains('open')) || (gp && gp.classList.contains('open'))) { run(tkListsClose_); return true; }
+  return false;
+}
 function tkListsClose_() {
   try { var p = document.getElementById('tickerPanel'); if (p && p.classList.contains('open') && typeof toggleTickerPanel === 'function') toggleTickerPanel(); } catch (e) {}
   try { var g = document.getElementById('gpPanel'); if (g && g.classList.contains('open') && typeof gpToggle_ === 'function') gpToggle_(); } catch (e) {}
@@ -1027,19 +1060,20 @@ function tkListsClose_() {
 function tkBackOpen_(key, fn) {
   tkListsClose_();
   tkbHook_();
-  for (var i = 0; i < TKB_.stack.length; i++) if (TKB_.stack[i].key === key) { TKB_.stack[i].fn = fn; return; }
-  TKB_.stack.push({ key: key, fn: fn });
-  if (!TKB_.guard) tkAway_();
+  for (var i = 0; i < TKB_.stack.length; i++) if (TKB_.stack[i].key === key) { TKB_.stack[i].fn = fn; TKB_.reg++; return; }
+  TKB_.stack.push({ key: key, fn: fn }); TKB_.reg++;
+  tkPush_(false); // one Back step for this panel
 }
 function tkBackDone_(key) {
   for (var i = TKB_.stack.length - 1; i >= 0; i--) if (TKB_.stack[i].key === key) TKB_.stack.splice(i, 1);
 }
 function tkHome_() {
-  TKB_.guard = false;
   TKB_.quiet = Date.now() + 900; // the clean-up below scrolls/clicks; don't count that as leaving home
   var run = function (fn) { try { fn(); } catch (e) {} };
   var panels = TKB_.stack.slice().reverse(); TKB_.stack = [];
-  panels.forEach(function (p) { run(p.fn); });
+  // panels whose Back steps through views close fully here (bottom Home tab = everything closed at once)
+  var CLOSE = { bd: 'bdClose_', drv: 'drvClose_', app: 'appCloseAll_' };
+  panels.forEach(function (p) { var c = CLOSE[p.key]; run(c && typeof window[c] === 'function' ? window[c] : p.fn); });
   // Pop-ups and panels (each closes only if open)
   ['cfgOv', 'cfgClose_', 'lvOv', 'lvClose_', 'chatOv', 'chatClose_', 'qaOv', 'qaClose_'].forEach(function (x, k, a) {
     if (k % 2 === 0 && document.getElementById(x) && typeof window[a[k + 1]] === 'function') run(window[a[k + 1]]);
@@ -16284,8 +16318,8 @@ function appOpen_(id, arg) {
   if (APP_.stack.length === 1) {
     if (window.matchMedia && window.matchMedia('(max-width: 600px)').matches) window.scrollTo(0, 0);
     document.body.classList.add('tip-lock');
-    tkBackOpen_('app', appCloseAll_); // phone/browser Back goes home (p_shared)
-  }
+    tkBackOpen_('app', appBack_); // phone/browser Back = one screen back (p_shared, Dec 2, 2026)
+  } else tkStep_();
   appRender_();
   if (APP_.on) appSetTab_(appTabOf_(APP_.stack[0].id));
 }
@@ -16311,6 +16345,7 @@ function appRender_() {
 function appBack_() {
   APP_.stack.pop();
   if (!APP_.stack.length) { appCloseAll_(); return; }
+  tkBackOpen_('app', appBack_); // still open: keep Back on this panel
   appRender_();
 }
 function appCloseAll_() {
@@ -23936,10 +23971,10 @@ function drvOv_() { // the full-screen page (made once)
   document.body.appendChild(ov); document.body.classList.add('tip-lock');
   ov.addEventListener('input', drvInput_);
   if (typeof tkCoverPlace_ === 'function') tkCoverPlace_();
-  tkBackOpen_('drv', drvClose_); // phone/browser Back goes home like every panel
+  tkBackOpen_('drv', drvBack_); // phone/browser Back = one view back, then close (Dec 2, 2026)
 }
 function drvGo_(view, id, w) { // move to a view; the Back bar returns to the one before
-  if (DRV_.open && DRV_.view) DRV_.stack.push({ view: DRV_.view, id: DRV_.id, w: DRV_.w });
+  if (DRV_.open && DRV_.view) { DRV_.stack.push({ view: DRV_.view, id: DRV_.id, w: DRV_.w }); tkStep_(); }
   drvOv_();
   DRV_.view = view; DRV_.id = id || ''; DRV_.w = w || null; DRV_.ask = null; DRV_.msg = ''; DRV_.err = false;
   drvRender_();
@@ -23949,10 +23984,10 @@ function drvOpen_(id) { if (drvOk_() && !(typeof engUc_ === 'function' && engUc_
 function drvNew_(svc) { if (drvOk_()) drvGo_('edit', '', drvBlank_(svc)); }
 function drvBlank_(svc) { return { svc: svc || 'apps', name: '', unitNo: '', plate: '', me: {}, thumb: '', basics: true }; }
 function drvBack_(sure) { // the Back bar (and Cancel): one step back, then close
-  if (!sure && DRV_.view === 'edit' && DRV_.w && !confirm(L_('Leave without saving?', '¿Salir sin guardar?'))) return;
+  if (!sure && DRV_.view === 'edit' && DRV_.w && !confirm(L_('Leave without saving?', '¿Salir sin guardar?'))) { tkBackOpen_('drv', drvBack_); return; }
   var p = DRV_.stack.pop();
   if (!p) { drvClose_(); return; }
-  DRV_.view = p.view; DRV_.id = p.id; DRV_.w = p.w; DRV_.ask = null; DRV_.msg = ''; drvRender_();
+  DRV_.view = p.view; DRV_.id = p.id; DRV_.w = p.w; DRV_.ask = null; DRV_.msg = ''; tkBackOpen_('drv', drvBack_); drvRender_();
 }
 function drvClose_() {
   if (!DRV_.open) return;
@@ -24754,6 +24789,7 @@ function bdGo_(view, v) {
   BD_.stack.push({ view: BD_.view, cat: BD_.cat, id: BD_.id, w: BD_.w });
   BD_.view = view; BD_.msg = ''; BD_.err = false; BD_.ix = 0;
   if (view === 'cat') BD_.cat = v; else if (view === 'ad') BD_.id = v;
+  tkStep_(); // phone Back returns to this view (p_shared)
   bdRender_(true);
 }
 function bdBack_() { // phone Back + the ‹ buttons: one step back, then close
