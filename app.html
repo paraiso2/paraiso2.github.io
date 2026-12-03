@@ -16865,15 +16865,26 @@ var APH_ART_ = {
   contacts: ['#E05252', '#8B1414', "<path d='M78 22c4-2 8 6 6 10l-4 4c3 7 8 12 15 15l4-4c4-2 12 2 10 6-2 6-8 9-14 7-14-5-24-15-28-28-2-6 4-10 11-10z' fill='#fff' fill-opacity='.7'/><g fill='none' stroke='#fff' stroke-opacity='.45' stroke-width='2.5'><path d='M98 18a12 12 0 0 1 10 10'/><path d='M98 8a22 22 0 0 1 20 20'/></g>"],
   tv: ['#5B57D6', '#25217A', "<rect x='60' y='24' width='52' height='34' rx='5' fill='#fff' fill-opacity='.22' stroke='#fff' stroke-opacity='.6' stroke-width='2.5'/><path d='M78 66h16M86 58v8' stroke='#fff' stroke-opacity='.6' stroke-width='3'/><g fill='none' stroke='#7DE3F0' stroke-width='2.5' stroke-linecap='round'><path d='M20 26a20 20 0 0 1 28 0'/><path d='M26 33a11 11 0 0 1 16 0'/></g><circle cx='34' cy='40' r='2.5' fill='#7DE3F0'/>"]
 };
+// Outline of a drawing (its shapes' box + 4 for strokes), measured once in a hidden SVG; falls back to the full 120x90 picture.
+function aphArtBox_(inner) {
+  try {
+    var ns = 'http://www.w3.org/2000/svg', sv = document.createElementNS(ns, 'svg');
+    sv.setAttribute('width', '120'); sv.setAttribute('height', '90'); sv.setAttribute('style', 'position:absolute;left:-9999px;top:0;visibility:hidden');
+    sv.innerHTML = '<g>' + inner + '</g>'; document.body.appendChild(sv);
+    var b = sv.firstChild.getBBox(); sv.parentNode.removeChild(sv);
+    if (!b.width || !b.height) return '0 0 120 90';
+    var x = Math.max(0, b.x - 4), y = Math.max(0, b.y - 4), x2 = Math.min(120, b.x + b.width + 4), y2 = Math.min(90, b.y + b.height + 4);
+    return [x, y, x2 - x, y2 - y].map(function (v) { return Math.round(v * 10) / 10; }).join(' ');
+  } catch (e) { return '0 0 120 90'; }
+}
 function aphArt_(k) {
   var a = APH_ART_[k]; if (!a) return '';
   if (!APH_.art) APH_.art = {};
   if (APH_.art[k]) return APH_.art[k];
-  // Dec 3, 2026 (user picked "Option B"): the drawings sit on the RIGHT of a 120x90 picture, but tiles are near-square and get
-  // taller with Text size, so center/cover cut the right side off (moon, crown, bus). Now: the color gradient is its own full layer and
-  // the drawing is as tall as the tile, pinned to the RIGHT (only faint left-edge details trim on tall tiles; wide tiles show it all).
-  var svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 90'>" + a[2] + "</svg>";
-  return (APH_.art[k] = "linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.32)),url('data:image/svg+xml," + encodeURIComponent(svg).replace(/'/g, '%27') + "') right bottom/auto 100% no-repeat,linear-gradient(135deg," + a[0] + "," + a[1] + ")");
+  // Dec 3, 2026 (user: pictures off-center): each drawing is cut to its own outline (aphArtBox_) and centered in the tile at the
+  // largest size that fits whole (contain) - nothing trimmed or pushed to one side at any Text size. Color gradient = its own layer.
+  var svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='" + aphArtBox_(a[2]) + "'>" + a[2] + "</svg>";
+  return (APH_.art[k] = "linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.32)),url('data:image/svg+xml," + encodeURIComponent(svg).replace(/'/g, '%27') + "') center/contain no-repeat,linear-gradient(135deg," + a[0] + "," + a[1] + ")");
 }
 // v531: still on today? Ends today -> end time; start time only -> 8 PM (starts 5 PM or earlier) or midnight; no time -> all day.
 function aphEvLeft_(e) {
