@@ -24424,6 +24424,14 @@ function ogHtml_() {
 .bd-tt{font-family:'Caveat',cursive;font-size:1.55rem;font-weight:700;line-height:1.05;margin-top:6px;overflow-wrap:anywhere}
 .bd-pr{font-size:1.1rem;font-weight:900;color:#b42318;overflow-wrap:anywhere}
 .bd-hrt{position:absolute;right:6px;top:6px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#be123c;font-size:1.2rem;cursor:pointer;z-index:1;box-shadow:0 2px 5px rgba(0,0,0,.3)}
+/* the Owner's Page tile = the Owners' Board picture (site/board/tile.jpg, Dec 2, 2026). The picture has the name in English, so English hides the
+   label (Coming soon still shows as a bar); Spanish shows the Spanish name on a bar, like the Owner's Guide tile. */
+#ownOv .ap-t[data-k^="own-board"]{justify-content:flex-end;padding:0;overflow:hidden;text-shadow:none;aspect-ratio:1.79}
+#ownOv .ap-t[data-k^="own-board"]>span:first-child{display:none}
+#ownOv .ap-t[data-k^="own-board"] .ap-tx{width:100%}
+#ownOv .ap-t[data-k="own-board"] .ap-tx>span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#ownOv .ap-t[data-k="own-board"] .ap-n,#ownOv .ap-t[data-k="own-board-es"] .ap-tx{display:block;background:rgba(22,48,107,.92);color:#fff3d6;padding:6px 4px;font-weight:800;opacity:1}
+#ownOv .ap-t[data-k^="own-board"] .ap-n{font-size:.9rem}
 /* postcards (condos + garages) */
 .bd-pc{position:relative;background:#fffaf0;color:#15336e;border-radius:6px;padding:10px;box-shadow:0 10px 24px rgba(0,0,0,.35);cursor:pointer;text-align:left}
 .bd-pc .bd-ph{height:150px;border-radius:3px}
@@ -24548,7 +24556,7 @@ function bdIsFav_(id) { return BD_.fav.indexOf(id) >= 0; }
 
 /* ---------- the tile on the Owner's Page ---------- */
 APH_ART_.board = ['#C08A52', '#7A4A22', "<g fill='#fff8e6' fill-opacity='.9'><rect x='18' y='24' width='34' height='30' transform='rotate(-6 35 39)'/><rect x='64' y='20' width='38' height='34' transform='rotate(5 83 37)'/><rect x='36' y='60' width='44' height='26' transform='rotate(-3 58 73)'/></g><g fill='#e5484d'><circle cx='35' cy='25' r='4'/><circle cx='83' cy='21' r='4'/><circle cx='58' cy='61' r='4'/></g>"];
-OWN_TILES_.push({ k: 'board', art: 'board', ico: '📌', en: 'Owners\' Board', es: 'Tablero de propietarios', js: 'bdTile_()', n: function () { return bdLive_() ? '' : L_('Coming soon', 'Próximamente'); } });
+OWN_TILES_.push({ k: 'board', art: 'board', img: 'https://paraiso2.github.io/board/tile.jpg?v=1', ico: '📌', en: 'Owners\' Board', es: 'Tablero de propietarios', js: 'bdTile_()', n: function () { return bdLive_() ? '' : L_('Coming soon', 'Próximamente'); } });
 function bdTile_() {
   if (bdLive_()) { bdOpen_(); return; }
   var t = L_('The Owners\' Board is coming soon!', '¡El Tablero de propietarios llega pronto!');
