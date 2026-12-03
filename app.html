@@ -24468,6 +24468,18 @@ function ogHtml_() {
 .bd-b.red{background:#b91c1c;color:#fff}
 .bd-b.sm{padding:7px 12px;font-size:.92rem}
 .bd-up{margin:10px 0 0}
+/* Dec 2, 2026: big way back once you drill in - "‹ Back" (one page back) + "📌 Owners' Board" (straight to the board) */
+.bd-nav2{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 14px}
+.bd-nav2 .bd-b{min-height:54px;padding:12px 22px;font-size:1.15rem;font-weight:900;border-radius:14px;display:inline-flex;align-items:center;gap:8px;max-width:100%;overflow-wrap:anywhere;text-align:left}
+.bd-nav2 .bd-b.blue{box-shadow:0 4px 0 #1e3a8a,0 6px 12px rgba(0,0,0,.3)}
+.bd-nav2 .bd-b.hm{background:#fff8e6;color:#15336e;border:3px solid #15336e;box-shadow:0 4px 0 #15336e,0 6px 12px rgba(0,0,0,.3)}
+/* Dec 2, 2026: main board - jump straight to a category that has ads */
+.bd-jump{display:block;width:100%;max-width:440px;font:800 1.08rem 'Nunito Sans',sans-serif;color:#15336e;background:#fff8e6;border:3px solid #15336e;border-radius:12px;padding:11px 12px;margin:0 0 16px;box-shadow:0 4px 10px rgba(40,20,5,.3);cursor:pointer}
+/* Dec 2, 2026: drag a picture in or paste one (contenteditable box so phones get their own Paste menu; Google's frame blocks clipboard reads, paste events still work) */
+.bd-drop{border:3px dashed #1d4ed8;border-radius:12px;background:#eff6ff;color:#15336e;font-weight:800;font-size:1rem;text-align:center;padding:16px 12px;min-height:58px;outline:0;cursor:text;line-height:1.35;overflow:hidden;max-height:120px}
+.bd-drop:empty::before{content:attr(data-ph);white-space:pre-line}
+.bd-drop:focus{border-color:#e8553e;background:#fff7ed}
+#bdOv.bd-dragging .bd-drop{border-color:#e8553e;background:#ffedd5;transform:scale(1.02)}
 .bd-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:26px 24px;padding-top:8px}
 .bd-note{position:relative;background:var(--np,#fff8e6);padding:12px 12px 14px;box-shadow:0 8px 16px rgba(60,30,5,.4);transform:rotate(var(--rt,0deg));cursor:pointer;color:#15336e;text-align:left;border:0;font-family:inherit;width:100%}
 .bd-note:hover{transform:rotate(0deg) scale(1.02)}
@@ -24549,6 +24561,8 @@ function ogHtml_() {
   .bd-col{padding:0 10px 40px}
   .bd-big{height:min(45vh,360px)}
   .bd-kv{grid-template-columns:minmax(0,auto) minmax(0,1fr)}
+  .bd-nav2{gap:10px}.bd-nav2 .bd-b{flex:1 1 140px;justify-content:center;padding:12px 14px;font-size:1.05rem}
+  .bd-jump{max-width:none}
 }
 </style>
 <script>
@@ -24631,6 +24645,9 @@ function bdOpen_() {
   var ov = document.createElement('div'); ov.id = 'bdOv'; ov.className = 'tip-ov tk-cover'; ov.setAttribute('data-nt', '1'); ov.setAttribute('data-look', 'cork');
   document.body.appendChild(ov); document.body.classList.add('tip-lock');
   ov.addEventListener('click', bdClick_); ov.addEventListener('change', bdChange_);
+  ov.addEventListener('paste', bdPaste_); ov.addEventListener('dragover', bdDrag_); ov.addEventListener('dragenter', bdDrag_);
+  ov.addEventListener('dragleave', bdDragEnd_); ov.addEventListener('drop', bdDrop_);
+  ov.addEventListener('input', function (e) { if (e.target && e.target.classList && e.target.classList.contains('bd-drop')) e.target.innerHTML = ''; });
   if (typeof tkCoverPlace_ === 'function') tkCoverPlace_();
   tkBackOpen_('bd', bdBack_);
   if (BD_.ads && BD_.key !== bdTok_()) BD_.ads = null;
@@ -24685,7 +24702,25 @@ function bdSign_() {
   return '<div class="bd-sign"><h2>' + L_('Owners\' Board', 'Tablero de propietarios') + '</h2><div class="sb">' + L_('Paraiso II · just for owners', 'Paraiso II · solo para propietarios') +
     (typeof akHtml_ === 'function' ? ' ' + akHtml_('own') : '') + (BD_LIVE_ ? '' : '<span class="pv">' + L_('Admin preview', 'Vista de admin') + '</span>') + '</div></div>';
 }
-function bdUp_(t) { return '<button type="button" class="bd-b sm bd-up" data-a="back">‹ ' + bdE_(t || L_('Back', 'Atrás')) + '</button>'; }
+function bdName_() { return L_('Owners\' Board', 'Tablero de propietarios'); }
+function bdPrevName_() { // what the "‹ Back" button goes back to (the page you came from)
+  var p = BD_.stack[BD_.stack.length - 1]; if (!p) return '';
+  if (p.view === 'cat') { var c = bdCat_(p.cat); return L_(c.en, c.es); }
+  if (p.view === 'mine') return L_('My posts & favorites', 'Mis anuncios y favoritos');
+  if (p.view === 'ad') { var a = bdAd_(p.id), t = a ? bdTx_(a, 'title') : ''; return t ? (t.length > 28 ? t.slice(0, 27) + '…' : t) : L_('the ad', 'el anuncio'); }
+  if (p.view === 'edit') return L_('the form', 'el formulario');
+  return '';
+}
+function bdUp_() { // Dec 2, 2026: big buttons - one page back, and straight back to the board (one button when the previous page IS the board)
+  var p = BD_.stack[BD_.stack.length - 1], prev = p && p.view !== 'home' ? bdPrevName_() : '';
+  return '<div class="bd-nav2">' + (prev ? '<button type="button" class="bd-b blue" data-a="back">‹ ' + L_('Back to ', 'Volver a ') + bdE_(prev) + '</button>' : '') +
+    '<button type="button" class="bd-b hm" data-a="home">' + (prev ? '📌 ' : '‹ 📌 ') + L_('Back to the ', 'Volver al ') + bdE_(bdName_()) + '</button></div>';
+}
+function bdHome_() { // straight back to the main board from anywhere inside it
+  if (BD_.view === 'edit' && BD_.w && BD_.w.dirty && !confirm(L_('Leave without saving?', '¿Salir sin guardar?'))) return;
+  BD_.stack = []; BD_.view = 'home'; BD_.cat = ''; BD_.id = ''; BD_.w = null; BD_.msg = ''; BD_.err = false;
+  bdRender_(true);
+}
 
 /* ---------- home: categories that have ads ---------- */
 function bdHomeHtml_(m) {
@@ -24694,6 +24729,8 @@ function bdHomeHtml_(m) {
     '<button type="button" class="bd-b" data-a="mine">📋 ' + L_('My posts & favorites', 'Mis anuncios y favoritos') + (nf ? ' · ♥ ' + nf : '') + '</button></div>';
   var cats = BD_CATS_.map(function (c) { return { c: c, ads: BD_.ads.filter(function (a) { return a.cat === c.k; }) }; }).filter(function (x) { return x.ads.length; });
   if (!cats.length) return h + '<div class="bd-empty">' + L_('No ads yet — be the first to post one!', 'Aún no hay anuncios — ¡publica el primero!') + '</div>';
+  h += '<select class="bd-jump" data-j="cat" aria-label="' + bdE_(L_('Go to a category', 'Ir a una categoría')) + '"><option value="">📂 ' + bdE_(L_('Go to a category…', 'Ir a una categoría…')) + '</option>' +
+    cats.map(function (x) { return '<option value="' + x.c.k + '">' + x.c.ico + ' ' + bdE_(L_(x.c.en, x.c.es)) + ' (' + x.ads.length + ')</option>'; }).join('') + '</select>';
   return h + '<div class="bd-cats">' + cats.map(function (x, i) {
     var pic = bdThumb_(x.ads[0]);
     return '<button type="button" class="bd-note" data-a="cat" data-v="' + x.c.k + '" style="--np:' + BD_PAPER_[i % 6] + ';--rt:' + BD_ROT_[i % 8] + 'deg;--pc:' + BD_PINS_[i % 5] + '">' +
@@ -24720,7 +24757,7 @@ function bdCardHtml_(a, i) {
 }
 function bdCatHtml_(m) {
   var c = bdCat_(BD_.cat), ads = BD_.ads.filter(function (a) { return a.cat === c.k; });
-  var h = bdUp_(L_('All categories', 'Todas las categorías'));
+  var h = bdUp_();
   h += c.post ? '<div class="bd-post-h">' + c.ico + ' ' + bdE_(L_(c.en, c.es)) + '</div><div class="bd-post-s">' + ads.length + ' ' + (ads.length === 1 ? L_('listing', 'anuncio') : L_('listings', 'anuncios')) + ' · Paraiso II</div>'
     : '<div class="bd-sign"><h2>' + c.ico + ' ' + bdE_(L_(c.en, c.es)) + '</h2><div class="sb">' + ads.length + ' ' + (ads.length === 1 ? L_('ad', 'anuncio') : L_('ads', 'anuncios')) + '</div></div>';
   h += m + '<div class="bd-bar"><button type="button" class="bd-b go" data-a="new" data-v="' + c.k + '">+ ' + L_('Post an ad', 'Publicar un anuncio') + '</button></div>';
@@ -24733,7 +24770,7 @@ function bdAdHtml_(m) {
   var a = bdAd_(BD_.id);
   if (!a) return bdUp_() + m + '<div class="bd-empty">' + L_('This ad was removed.', 'Este anuncio fue eliminado.') + '</div>';
   var c = bdCat_(a.cat), f = a.f || {}, ph = a.ph || [], ix = Math.min(BD_.ix, Math.max(0, ph.length - 1)), kv = [];
-  var h = bdUp_(L_(c.en, c.es)) + m + '<div class="bd-sheet">';
+  var h = bdUp_() + m + '<div class="bd-sheet">';
   if (ph.length) {
     h += '<div class="bd-big"><img src="' + bdDrive_(ph[ix]) + '" alt="' + bdE_(bdTx_(a, 'title')) + '">' +
       (ph.length > 1 ? '<button type="button" class="bd-nav l" data-a="pic" data-v="' + (ix - 1) + '" aria-label="' + bdE_(L_('Previous photo', 'Foto anterior')) + '">‹</button><button type="button" class="bd-nav r" data-a="pic" data-v="' + (ix + 1) + '" aria-label="' + bdE_(L_('Next photo', 'Foto siguiente')) + '">›</button>' : '') +
@@ -24777,7 +24814,7 @@ function bdAdHtml_(m) {
 /* ---------- My posts & favorites (favorites are private) ---------- */
 function bdMineHtml_(m) {
   var mine = BD_.ads.filter(function (a) { return a.mine; }), favs = BD_.ads.filter(function (a) { return bdIsFav_(a.id); });
-  var h = bdUp_(L_('Owners\' Board', 'Tablero de propietarios')) + m + '<div class="bd-sec-h">📋 ' + L_('My posts', 'Mis anuncios') + '</div>';
+  var h = bdUp_() + m + '<div class="bd-sec-h">📋 ' + L_('My posts', 'Mis anuncios') + '</div>';
   h += mine.length ? mine.map(function (a) {
     var c = bdCat_(a.cat), pic = bdThumb_(a);
     return '<div class="bd-mine"><div class="th"' + (pic ? ' style="background-image:url(\'' + pic + '\')"' : '') + '>' + (pic ? '' : c.ico) + '</div><div class="tx">' + bdE_(bdTx_(a, 'title')) +
@@ -24836,6 +24873,9 @@ function bdEditHtml_(m) {
       return '<div class="it' + (i === 0 ? ' cv' : '') + '" style="background-image:url(\'' + src + '\')"><button type="button" class="st" data-a="cover" data-v="' + i + '" aria-label="' + bdE_(L_('Make cover photo', 'Hacer portada')) + '">★</button>' +
         '<button type="button" class="x" data-a="rmph" data-v="' + i + '" aria-label="' + bdE_(L_('Remove photo', 'Quitar foto')) + '">✕</button>' + (i === 0 ? '<em>' + L_('Cover', 'Portada') + '</em>' : '') + '</div>';
     }).join('') + '</div>' : '') +
+    '<div class="bd-drop" contenteditable="true" inputmode="none" spellcheck="false" role="textbox" aria-label="' + bdE_(L_('Drop or paste a picture here', 'Suelta o pega una imagen aquí')) + '" data-ph="' +
+      bdE_(bdTouch_() ? L_('📋 Copied a picture? Press and hold here, then tap Paste', '📋 ¿Copiaste una imagen? Mantén presionado aquí y toca Pegar')
+        : L_('🖼️ Drag pictures here\n…or copy one and press Ctrl+V (⌘V on Mac)', '🖼️ Arrastra imágenes aquí\n…o copia una y presiona Ctrl+V (⌘V en Mac)')) + '"></div>' +
     (BD_.up ? '<div class="bd-msg">' + L_('Uploading photos… ', 'Subiendo fotos… ') + BD_.up + L_(' left', ' restantes') + '</div>' : '') +
     '<div class="bd-bar" style="margin:0"><button type="button" class="bd-b blue" data-a="addph">🖼️ ' + L_('Add photos', 'Agregar fotos') + '</button><button type="button" class="bd-b blue" data-a="camph">📸 ' + L_('Take a photo', 'Tomar foto') + '</button></div></fieldset>';
   h += '<div class="bd-bar"><button type="button" class="bd-b go" data-a="save"' + (BD_.up || BD_.busy ? ' disabled' : '') + '>' + (BD_.busy ? L_('Saving…', 'Guardando…') : (w.id ? L_('Save changes', 'Guardar cambios') : L_('Post it!', '¡Publicar!'))) + '</button>' +
@@ -24843,7 +24883,9 @@ function bdEditHtml_(m) {
   return h;
 }
 function bdChange_(e) {
-  var el = e.target, p = el && el.getAttribute && el.getAttribute('data-w'), w = BD_.w; if (!p || !w) return;
+  var el = e.target;
+  if (el && el.getAttribute && el.getAttribute('data-j') === 'cat') { if (el.value) bdGo_('cat', el.value); return; }
+  var p = el && el.getAttribute && el.getAttribute('data-w'), w = BD_.w; if (!p || !w) return;
   if (p.indexOf('f.') === 0) w.f[p.slice(2)] = el.value; else w[p] = el.value;
   w.dirty = true;
   if (p === 'cat') { BD_.keepY = true; bdRender_(); }
@@ -24851,6 +24893,53 @@ function bdChange_(e) {
 function bdInputSync_() { // keep typed text when something redraws the form
   var ov = document.getElementById('bdOv'), w = BD_.w; if (!ov || !w) return;
   Array.prototype.forEach.call(ov.querySelectorAll('[data-w]'), function (el) { var p = el.getAttribute('data-w'); if (p.indexOf('f.') === 0) w.f[p.slice(2)] = el.value; else w[p] = el.value; });
+}
+function bdTouch_() { try { return window.matchMedia('(pointer:coarse)').matches; } catch (e) { return false; } }
+function bdImgs_(list) { // only picture files (pasted pictures can come without a name)
+  return Array.prototype.filter.call(list || [], function (f) { return f && /^image\//i.test(f.type || ''); });
+}
+function bdTakeImgs_(fs) { // dropped or pasted pictures: into the open form, or start a new ad with them
+  if (!fs.length) return false;
+  if (BD_.view !== 'edit' || !BD_.w) bdNew_(BD_.view === 'cat' ? BD_.cat : '');
+  bdUpload_(fs); return true;
+}
+function bdPaste_(e) {
+  if (!BD_.open || !document.getElementById('bdOv')) return;
+  var cd = e.clipboardData, fs = [];
+  if (cd) {
+    fs = bdImgs_(cd.files);
+    if (!fs.length && cd.items) Array.prototype.forEach.call(cd.items, function (it) { if (it.kind === 'file' && /^image\//i.test(it.type)) { var f = it.getAsFile(); if (f) fs.push(f); } });
+  }
+  var zone = e.target && e.target.closest && e.target.closest('.bd-drop');
+  if (fs.length) { e.preventDefault(); bdTakeImgs_(fs); return; }
+  if (zone) { // pasted text, not a picture
+    e.preventDefault();
+    BD_.msg = L_('That wasn\'t a picture. Copy the picture itself (not its link), then paste again.', 'Eso no era una imagen. Copia la imagen (no su enlace) y vuelve a pegar.'); BD_.err = true;
+    bdInputSync_(); BD_.keepY = true; bdRender_();
+  }
+}
+function bdDrag_(e) {
+  var dt = e.dataTransfer; if (!dt || Array.prototype.indexOf.call(dt.types || [], 'Files') < 0) return;
+  e.preventDefault(); dt.dropEffect = 'copy';
+  var ov = document.getElementById('bdOv'); if (ov) ov.classList.add('bd-dragging');
+}
+function bdDragEnd_(e) {
+  var ov = document.getElementById('bdOv'); if (!ov) return;
+  if (e.type === 'dragleave' && e.relatedTarget && ov.contains(e.relatedTarget)) return;
+  ov.classList.remove('bd-dragging');
+}
+function bdDrop_(e) {
+  var ov = document.getElementById('bdOv'); if (ov) ov.classList.remove('bd-dragging');
+  var dt = e.dataTransfer; if (!dt) return;
+  var hasF = Array.prototype.indexOf.call(dt.types || [], 'Files') >= 0, url = Array.prototype.indexOf.call(dt.types || [], 'text/uri-list') >= 0;
+  if (!hasF && !url) return; // dragging text into a box: leave it alone
+  e.preventDefault(); // never let the browser leave the dashboard to show the file
+  var fs = bdImgs_(dt.files);
+  if (!bdTakeImgs_(fs)) {
+    BD_.msg = (dt.files && dt.files.length) ? L_('Only pictures can be added.', 'Solo se pueden agregar imágenes.')
+      : L_('Save the picture to your computer first, then drag the file here (or copy it and paste).', 'Primero guarda la imagen en tu computadora y luego arrastra el archivo aquí (o cópiala y pégala).');
+    BD_.err = true; bdInputSync_(); BD_.keepY = true; bdRender_();
+  }
 }
 function bdPickFiles_(cam) {
   var i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; if (cam) i.setAttribute('capture', 'environment'); else i.multiple = true;
@@ -24910,6 +24999,7 @@ function bdClick_(e) {
   var a = b.getAttribute('data-a'), v = b.getAttribute('data-v');
   if (a === 'fav') { e.stopPropagation(); bdFav_(v); return; }
   if (a === 'back') bdBack_();
+  else if (a === 'home') bdHome_();
   else if (a === 'cat') bdGo_('cat', v);
   else if (a === 'ad') bdGo_('ad', v);
   else if (a === 'mine') bdGo_('mine');
