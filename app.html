@@ -1623,7 +1623,7 @@ acct = (NB.test
   ? '<span class="dark-toggle nb-unit-lbl">' + escapeHtml_('\u{1F3E0} Unit ' + nbShowUnit_(NB.unit)) + '</span>'
   : '<button type="button" class="dark-toggle nb-unit-lbl" onclick="nbToggleStd_()" title="' + escapeHtml_(nbTx_('Admin view. Tap to see the standard view.')) + '">' + escapeHtml_('\u{1F3E0} Unit ' + nbShowUnit_(NB.unit)) + '</button>') +
 '<button type="button" class="dark-toggle nb-mode-btn' + (NB.test ? ' nb-test-on' : '') + '" aria-pressed="' + (!!NB.test) +
-'" title="Switch between Standard and Test mode" onclick="nbSetMode_(NB.test ? \'standard\' : \'test\')">' + (NB.test ? 'Test' : 'Standard') + '</button>';
+'" title="' + escapeHtml_(L_('Test mode: a throwaway test unit with owner features; everything in it is wiped when you turn it off', 'Modo prueba: una unidad de prueba desechable con funciones de propietario; todo se borra al apagarlo')) + '" onclick="nbSetMode_(NB.test ? \'standard\' : \'test\')">' + escapeHtml_('\u{1F9EA} ' + (NB.test ? L_('Test mode: ON', 'Modo prueba: SÍ') : L_('Test mode: off', 'Modo prueba: no'))) + '</button>'; // Dec 3, 2026: was "Standard"/"Test" (easy to mix up with the Standard view)
   } else if (NB.role === 'neighbor') {
     var wait = Number(NB.unitWaiting) || 0; // sign-ups this owner can approve
     acct = '<button type="button" class="dark-toggle" onclick="nbOpenPanel_()">' + escapeHtml_('\u{1F3E0} Unit ' + nbShowUnit_(NB.unit) + ' · ' + NB.name) +
@@ -1636,10 +1636,10 @@ acct = (NB.test
   }
   box.innerHTML =
     acct + // English/Español moved to ⚙️ Configure (Nov 19, 2026)
-    (typeof flBtnHtml_ === 'function' ? flBtnHtml_() : '') + // 📝 Lists, 103A admin + Standard view only (p_lists)
+    (typeof flBtnHtml_ === 'function' ? flBtnHtml_() : '') + // 📝 Lists: owners, co-owners, Office, admin + guest Lionne (flCan_ in p_lists)
     (NB.role ? '<button type="button" class="dark-toggle" onclick="nbOpenPanel_(\'sughelp\')" title="Send a suggestion or ask for help">\u{1F4A1} <span>Suggestions/Help</span>' + (typeof akHtml_ === 'function' ? akHtml_('in') : '') + '</button>' : '') +
     // ✉️ Message Admin (Nov 21, 2026): everyone but admin / test modes; signed out it opens Sign in (chatMsgAdmin_ in p_chat)
-    (!NB.test && !NB.local && !NB.std && NB.role !== 'admin' ? '<button type="button" class="dark-toggle" id="maBtn" data-nt="1" onclick="chatMsgAdmin_()" title="' +
+    (!NB.test && !NB.local && (NB.std || NB.role !== 'admin') ? '<button type="button" class="dark-toggle" id="maBtn" data-nt="1" onclick="chatMsgAdmin_()" title="' +
       escapeHtml_(L_('Send the admin a chat message', 'Envía un mensaje de chat al administrador')) + '">\u2709\uFE0F <span>' + escapeHtml_(L_('Message Admin', 'Mensaje al admin')) + '</span></button>' : '') +
     (NB.role && !NB.test ? '<button type="button" class="dark-toggle" onclick="nbSignOutTap_(this)" title="Sign out on this device">\u{1F6AA} <span>' + escapeHtml_(nbSignLbl_(false)) + '</span></button>' : '');
   if (typeof chatHdr_ === 'function') chatHdr_(box); // 💬 Chat button + start chat (p_chat)
@@ -2058,10 +2058,11 @@ function nbDoSuggest_() {
  * starts, when it ends, and on the next Family visit after a refresh. */
 var nbTestBusy_ = false;
 function nbStartTest_() {
-  if (NB.role !== 'admin' || NB.test || nbTestBusy_) return;
-  nbTestBusy_ = true;
+  if (NB.role !== 'admin' || NB.test) return;
+  if (nbTestBusy_ && Date.now() - nbTestBusy_ < 20000) return; // Dec 3, 2026: a lost answer can no longer leave the switch dead for good
+  nbTestBusy_ = Date.now(); nbTestBtnMsg_(L_('Starting test mode…', 'Iniciando modo prueba…'));
   nbRun_('nbTestStart', [NB.token, '7777!', NB.dev], function (r) {
-    nbTestBusy_ = false;
+    nbTestBusy_ = false; nbTestBtnMsg_('');
     if (!r || !r.ok) { alert(nbTx_('Could not start test mode. Please try again.')); return; }
     NB.saved = { token: NB.token, role: NB.role, unit: NB.unit, name: NB.name, kind: NB.kind, prefs: NB.prefs };
     try { localStorage.setItem('mzTestDirty', '1'); } catch (e) {}
@@ -2071,7 +2072,13 @@ function nbStartTest_() {
     nbClosePanel_();
     nbTestBanner_();
     nbAfterAuth_();
-  }, function () { nbTestBusy_ = false; alert(nbTx_('Could not start test mode. Please try again.')); });
+  }, function () { nbTestBusy_ = false; nbTestBtnMsg_(''); alert(nbTx_('Could not start test mode. Please try again.')); });
+}
+// Dec 3, 2026: the Test mode switch says what it is doing while the server answers (it used to look like nothing happened)
+function nbTestBtnMsg_(t) {
+  var b = document.querySelector('.nb-mode-btn'); if (!b) return;
+  if (t) { if (!b._was) b._was = b.innerHTML; b.textContent = '\u23F3 ' + t; b.disabled = true; }
+  else { b.disabled = false; if (b._was) { b.innerHTML = b._was; b._was = null; } }
 }
 function nbEndTest_() {
   if (!NB.test) return;
@@ -12657,6 +12664,7 @@ function chatNewHtml_() {
  * with Admin already picked and the title filled in. Admin chat is always on, so no approval needed. */
 function chatMsgAdmin_() {
   if (typeof NB === 'undefined' || !NB.role) { nbOpenPanel_(); return; }
+  if (NB.role === 'admin') { if (CH.show) chatOpen_(); return; } // Dec 3, 2026: admin's Standard view shows the button too (so it looks like owners'); admin can't message itself, so it just opens Chat
   CH.wantTo = null;
   if (!CH.show) { nbOpenPanel_('sughelp'); return; } // chat not reachable on this device: Suggestions/Help still gets to admin
   CH.wantAdm = true;
@@ -14042,7 +14050,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '740', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '741', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -15037,7 +15045,7 @@ El botón ☀️ Clima del encabezado oculta o muestra el panel, y una línea pe
       d: ['Tap a lock (or hover on a computer) to see who the feature is for. An open lock stays yellow or blue, so you know the feature is still private to others. Features open to everyone have no lock.', 'Toca un candado (o pasa el mouse en la computadora) para ver para quién es. Un candado abierto sigue amarillo o azul, así sabes que la función sigue siendo privada para otros. Las funciones abiertas a todos no tienen candado.'] },
     { i: '🔑', t: ['Simple sign-up', 'Registro sencillo'], go: 'signin',
       s: ['Unit number, a user ID you choose and a password. Real name optional.', 'Número de unidad, un usuario que tú eliges y una contraseña. Nombre real opcional.'],
-      d: ['The dash in the unit is optional (103A or 103-A). Your unit\'s owner or the admin approves new accounts; you can keep using the app while you wait, and a pop-up tells you when you\'re approved. For a step-by-step guide with pictures, tap 📘 How to create an account on the Sign in screen.', 'El guion en la unidad es opcional (103A o 103-A). El dueño de tu unidad o el admin aprueba las cuentas nuevas; puedes seguir usando la app mientras esperas y un aviso te dice cuando te aprueban. Para una guía paso a paso con imágenes, toca 📘 Cómo crear una cuenta en la pantalla de acceso.'] },
+      d: ['The dash in the unit is optional (103A or 103-A). Your unit\'s owner or the admin approves new accounts; you can keep using the app while you wait, and a pop-up tells you when you\'re approved. For a step-by-step guide with pictures, tap 📘 How to create an account on the Sign in screen (⬇️ Download as PDF saves a copy).', 'El guion en la unidad es opcional (103A o 103-A). El dueño de tu unidad o el admin aprueba las cuentas nuevas; puedes seguir usando la app mientras esperas y un aviso te dice cuando te aprueban. Para una guía paso a paso con imágenes, toca 📘 Cómo crear una cuenta en la pantalla de acceso (⬇️ Descargar en PDF guarda una copia).'] },
     { i: '👨‍👩‍👧', t: ['Owners, co-owners & guests', 'Dueños, copropietarios e invitados'],
       s: ['Everyone gets their own account, favorites and settings.', 'Cada quien tiene su propia cuenta, favoritos y ajustes.'],
       d: ['Owners approve their co-owner and guests and can turn guest access off. Returning renters keep their old favorites and comments.', 'Los dueños aprueban a su copropietario e invitados y pueden apagar el acceso de invitados. Los inquilinos que regresan conservan sus favoritos y comentarios.'] },
@@ -24502,7 +24510,8 @@ function agHtml_() {
     L('About two minutes, and it works on all your devices', 'Toma unos dos minutos y funciona en todos tus dispositivos') + '</div></div>' +
     '<div class="gd-chips"><button type="button" class="gd-chip" data-jump="agOwn">🏠 ' + L('Owners & Office', 'Propietarios y Oficina') + '</button>' +
     '<button type="button" class="gd-chip" data-jump="agGst">👤 ' + L('Guests', 'Invitados') + '</button>' +
-    '<button type="button" class="gd-chip" data-jump="agTips">💡 ' + L('Tips', 'Consejos') + '</button></div>';
+    '<button type="button" class="gd-chip" data-jump="agTips">💡 ' + L('Tips', 'Consejos') + '</button></div>' +
+    (typeof gdPdfBtn_ === 'function' ? gdPdfBtn_() : ''); // ⬇️ Download as PDF (p_guide_pdf)
   // Start here
   h += '<div class="gd-sec"><h3>🚀 ' + L('Start here (everyone)', 'Empieza aquí (todos)') + '</h3><div class="gd-row">' + gdPic_('a_me.jpg', L('The Me screen with the Sign in button', 'La pantalla Yo con el botón Entrar')) + '<div class="gd-steps" style="grid-template-columns:1fr">' +
     gdStep_(1, L('Open the app', 'Abre la app'), L('Go to <b>paraiso2.github.io</b> on your phone, tablet or computer.', 'Entra a <b>paraiso2.github.io</b> en tu teléfono, tableta o computadora.')) +
@@ -24549,6 +24558,59 @@ function agHtml_() {
   return h;
 }
 
+</script>
+
+<!-- GUIDES / ⬇️ Download as PDF for the "Create Your Account" page #agOv (Dec 3, 2026). Button sits under the section chips (agHtml_ in p_guides).
+     The PDF is made fresh from the page only when someone taps the button (user: nothing downloads unless people look at it), so it always
+     matches the page and the reader's language. The PDF maker (html2pdf, cdnjs) is loaded on that first tap only. Light colors in the PDF. -->
+<style>
+.gd-pdf-row{text-align:center;margin:0 0 12px}
+.gd-pdf{background:#16a34a;color:#fff;border:3px solid #fff;outline:2px solid #15803d;border-radius:999px;padding:8px 22px;font-size:1.05rem;font-weight:800;font-family:inherit;cursor:pointer}
+.gd-pdf:disabled{opacity:.75;cursor:wait}
+</style>
+<script>
+var GDP_ = { lib: null };
+function gdPdfBtn_() { return '<div class="gd-pdf-row" data-html2canvas-ignore="true"><button type="button" class="gd-pdf" onclick="agPdf_(this)">⬇️ ' + escapeHtml_(L_('Download as PDF', 'Descargar en PDF')) + '</button></div>'; }
+function gdPdfLib_(done) {
+  if (window.html2pdf) { done(); return; }
+  if (GDP_.lib) { GDP_.lib.push(done); return; }
+  GDP_.lib = [done];
+  var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
+  s.onload = function () { var q = GDP_.lib; GDP_.lib = null; q.forEach(function (f) { f(); }); };
+  s.onerror = function () { var q = GDP_.lib; GDP_.lib = null; q.forEach(function (f) { f(L_('The PDF maker could not load. Check your connection and try again.', 'No se pudo cargar el creador de PDF. Revisa tu conexión e inténtalo de nuevo.')); }); };
+  document.head.appendChild(s);
+}
+function agPdf_(btn) {
+  var col = document.querySelector('#agOv .pal-col'); if (!col || btn.disabled) return;
+  var lbl = btn.innerHTML; btn.disabled = true; btn.textContent = '⏳ ' + L_('Making your PDF…', 'Creando tu PDF…');
+  var body = document.body, theme = body.getAttribute('data-theme');
+  var fin = function (err) {
+    if (theme) body.setAttribute('data-theme', theme); else body.removeAttribute('data-theme');
+    btn.disabled = false; btn.innerHTML = lbl;
+    if (err) gdPdfMsg_(btn, err, lbl);
+  };
+  gdPdfLib_(function (err) {
+    if (err) { fin(err); return; }
+    // every picture loaded first (they are lazy), with the shared CORS-friendly copy so they show in the PDF
+    var imgs = Array.prototype.slice.call(col.querySelectorAll('img'));
+    var waits = imgs.map(function (im) {
+      im.loading = 'eager'; im.crossOrigin = 'anonymous';
+      return new Promise(function (ok) { if (im.complete && im.naturalWidth) ok(); else { im.onload = im.onerror = function () { ok(); }; } });
+    });
+    Promise.all(waits).then(function () {
+      body.removeAttribute('data-theme'); // light colors on paper
+      return window.html2pdf().set({
+        margin: [10, 8, 10, 8], filename: L_('Create Your Account', 'Crea tu cuenta') + '.pdf',
+        image: { type: 'jpeg', quality: 0.9 },
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff',
+          ignoreElements: function (el) { return el.classList && (el.classList.contains('tk-back') || el.classList.contains('gd-chips') || el.classList.contains('gd-top') || el.classList.contains('gd-pdf-row')); } },
+        jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' },
+        pagebreak: { mode: ['css', 'avoid-all'] }
+      }).from(col).save();
+    }).then(function () { fin(); }, function () { fin(L_('Sorry, the PDF could not be made. Please try again.', 'Lo sentimos, no se pudo crear el PDF. Inténtalo de nuevo.')); });
+  });
+}
+function gdPdfMsg_(btn, msg, lbl) { if (typeof appiToast_ === 'function') { appiToast_(msg); return; } btn.textContent = msg; setTimeout(function () { btn.innerHTML = lbl; }, 5000); }
 </script>
 
 <!-- OWNER'S AREA / Owner's Guide (#ogOv). Was part of p_guides.html (Dec 3, 2026); shared guide look + helpers (gd*_) stay in p_guides, which loads first. -->
@@ -26595,7 +26657,13 @@ body.dk-on .dk-cad{display:contents}
 /* header buttons = colored stickers, spread across the row (colors are just for fun; dark-blue text) */
 /* Nov 28, 2026 (mockup in chat): straight buttons in columns of two, filled top-then-bottom, to keep the header thin:
    Unit | Chat | Suggestions | Message Admin  /  Weather | Configure | Sign out (any other button goes after them; Favorites button hidden here) */
-body.dk-on #dashHeader:not(.caution)>.hdr-btns{flex:1 1 0;min-width:0;display:grid;grid-template-rows:auto auto;grid-auto-flow:column;grid-auto-columns:minmax(max-content,1fr);gap:6px 10px}
+/* Dec 3, 2026 (user mockup): 4 columns filled row by row, 3 rows when signed in:
+   Unit | Weather | Configure | Switch user  /  Lists | Suggestions/Help | Owner's Page  /  Chat | Message Admin (admin: Chat | Calendar | Admin HQ | 🧪 Test mode switch).
+   Row-3 buttons are locked to row 3 (body.dk-r3on, signed in only), so rows 1-2 never spill into it; signed out everything fits in 2 rows. */
+body.dk-on #dashHeader:not(.caution)>.hdr-btns{flex:1 1 0;min-width:0;display:grid;grid-template-columns:repeat(4,minmax(max-content,1fr));grid-auto-flow:row;gap:6px 10px}
+body.dk-on.dk-r3on #dashHeader:not(.caution) .hdr-btns #chatBtn,body.dk-on.dk-r3on #dashHeader:not(.caution) .hdr-btns #maBtn,
+body.dk-on.dk-r3on #dashHeader:not(.caution) .hdr-btns #dkCalBtn,body.dk-on.dk-r3on #dashHeader:not(.caution) .hdr-btns #dkHqBtn,
+body.dk-on.dk-r3on #dashHeader:not(.caution) .hdr-btns .nb-mode-btn{grid-row:3}
 body.dk-on #dashHeader:not(.caution) #nbHdr{display:contents}
 body.dk-on #dashHeader .hdr-btns .dark-toggle:not([hidden]){display:inline-flex;align-items:center;justify-content:center;gap:8px;margin:0;background:var(--stk,#BAE6FD);color:#0A2470;border:3px solid var(--stb,#fff);border-radius:999px;padding:3px 16px;font-size:1rem;font-weight:800;white-space:nowrap;order:20;transition:transform .15s}
 body.dk-on #dashHeader .hdr-btns .dark-toggle:not([hidden]):has(.dk-ic){padding-left:4px}
@@ -26604,31 +26672,29 @@ body.dk-on .dk-ic{display:inline-flex;align-items:center;justify-content:center;
 body.dk-on .dk-ic svg{width:22px;height:22px;display:block}
 body.dk-on .dk-icw{display:inline-flex;flex-direction:column;align-items:center;gap:4px;flex:none}body.dk-on .dk-icw .ak{margin:0}
 body:not(.dk-on) .dk-icw{display:contents}
-body.dk-on .dk-ic.dk-ex{width:50px;height:30px;border-radius:5px;background:#0F7A3A;border:2px solid #fff;outline:2px solid #0A4F25;color:#fff;font-size:12px;font-weight:800;letter-spacing:.5px;line-height:1}
 body.dk-on .dk-ic:not(:has(svg)){font-size:16px;line-height:1}
 body:not(.dk-on) .dk-ic svg{display:none}
 body:not(.dk-on) .dk-ic{display:contents}
 body:not(.dk-on) .dk-ic::before{content:attr(data-e)}
-body:not(.dk-on) .dk-ic.dk-ex{background:none;outline:0;border:0;color:inherit;font-size:inherit;letter-spacing:0}
 body.dk-on #dashHeader .hdr-btns .dark-toggle:not([hidden]):hover{background:var(--stk,#BAE6FD);transform:scale(1.04)}
 body.dk-on #dashHeader .hdr-btns #nbHdr>.dark-toggle:first-child{order:1}
 body.dk-on #dashHeader .hdr-btns #evFavHdr{display:none!important} /* Nov 28, 2026: no global All events/Favorites button on computers */
-body.dk-on #dashHeader .hdr-btns .dark-toggle[onclick*="sughelp"]{order:5}
-body.dk-on #dashHeader .hdr-btns #chatBtn{order:3}
-body.dk-on #dashHeader .hdr-btns #cfgBtn{order:4}
+body.dk-on #dashHeader .hdr-btns .dark-toggle[onclick*="sughelp"]{order:6}
+body.dk-on #dashHeader .hdr-btns #chatBtn{order:9}
+body.dk-on #dashHeader .hdr-btns #cfgBtn{order:3}
 body.dk-on #dashHeader .hdr-btns #dkWxBtn{order:2}
-body.dk-on #dashHeader .hdr-btns .dark-toggle[onclick*="nbSignOutTap_"]{order:6}
-body.dk-on #dashHeader .hdr-btns #maBtn{order:7}
-body.dk-on #dashHeader .hdr-btns #flBtn{order:2} /* Lists (p_lists), 103A only */
+body.dk-on #dashHeader .hdr-btns .dark-toggle[onclick*="nbSignOutTap_"]{order:4}
+body.dk-on #dashHeader .hdr-btns #maBtn{order:10}
+body.dk-on #dashHeader .hdr-btns #dkCalBtn{order:11}
+body.dk-on #dashHeader .hdr-btns #dkHqBtn{order:12}
+body.dk-on #dashHeader .hdr-btns .nb-mode-btn{order:13}
+body.dk-on #dashHeader .hdr-btns .dark-toggle.nb-mode-btn:not([hidden]){align-self:stretch;margin:0;box-sizing:border-box;min-height:42px} /* same height as the buttons with icons */
+body.dk-on #dashHeader .hdr-btns #flBtn{order:5} /* Lists (p_lists): owners, co-owners, Office, admin + guest Lionne (flCan_) */
 body.dk-on #flBtn{--stk:#D9D6F8;--stb:#3C3489}
 #dkWxBtn{display:none}
 /* Nov 29, 2026: admin computer view = a 3rd header row (Calendar + Admin HQ show/hide). The two buttons are absolutely placed in grid
    columns 1 and 2 of the button grid, inside extra bottom padding, so the first two rows keep every button exactly where it was (they just
    move up a little; the converter box sets the header height, so the header stays the same size). Admin HQ itself sits above Calendar/Weather. */
-body.dk-on.dk-adm #dashHeader:not(.caution)>.hdr-btns{position:relative;padding-bottom:48px}
-body.dk-on.dk-adm #dashHeader:not(.caution)>.hdr-btns>.dk-r3{position:absolute;left:0;right:0;bottom:0}
-body.dk-on.dk-adm #dashHeader:not(.caution)>.hdr-btns>#dkCalBtn{grid-column:1/2}
-body.dk-on.dk-adm #dashHeader:not(.caution)>.hdr-btns>#dkHqBtn{grid-column:2/3}
 body.dk-on #dkCalBtn{--stk:#BDE3F5;--stb:#1E6A94}
 body.dk-on #dkHqBtn{--stk:#F3D1F4;--stb:#8E2C93}
 body.dk-on #dkCalBtn.off,body.dk-on #dkHqBtn.off{--stk:#fff}
@@ -26826,6 +26892,7 @@ function dkWxBtnSt_() {
 // Calendar uses calToggle_ (p_body_layout, which calls dkHdr3St_ back); Admin HQ shows/hides #dkAdmCards - Nov 29, 2026: remembered for the next visit (localStorage mzHqOff).
 function dkHdr3Place_() {
   var wrap = document.querySelector('#dashHeader>.hdr-btns'); if (!wrap) return;
+  document.body.classList.toggle('dk-r3on', !!(DK_.on && typeof NB !== 'undefined' && NB.token)); // 3rd header row only when signed in
   var on = !!(DK_.on && DK_.adm);
   document.body.classList.toggle('dk-adm', on);
   [['dkCalBtn', '\u{1F5D3}\uFE0F ', 'Calendar', 'Calendario', dkCalTap_], ['dkHqBtn', '\u{1F6E1}\uFE0F ', 'Admin HQ', 'Central de admin', dkHqTap_]].forEach(function (x) {
@@ -27083,6 +27150,7 @@ var DK_IC_ = {
   '⚙': '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="#1D1670" stroke-width="4" stroke-dasharray="3.53 3.53"/><circle cx="12" cy="12" r="6.3" fill="none" stroke="#1D1670" stroke-width="3.2"/></svg>',
   '☀': '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5" fill="#F59E0B" stroke="#0A2470" stroke-width="1.6"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1" stroke="#0A2470" stroke-width="1.8" stroke-linecap="round"/></svg>',
   '\u{1F3E0}': '<svg viewBox="0 0 24 24"><path d="M3 11.5L12 3l9 8.5" fill="none" stroke="#0A4F25" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><path d="M5.5 10.5V21h13V10.5L12 4.5z" fill="#1D7A5C" stroke="#0A4F25" stroke-width="1.5" stroke-linejoin="round"/><rect x="10" y="14" width="4" height="7" fill="#fff"/></svg>',
+  '\u{1F6AA}': '<svg viewBox="0 0 24 24"><circle cx="8.5" cy="8" r="3.3" fill="#5B8DEF" stroke="#2F5FB8" stroke-width="1.5"/><path d="M2.5 19.5c.4-3.6 2.8-5.6 6-5.6s5.6 2 6 5.6z" fill="#5B8DEF" stroke="#2F5FB8" stroke-width="1.5" stroke-linejoin="round"/><path d="M15.5 6.5h5m0 0l-2-2m2 2l-2 2M20.5 12.5h-5m0 0l2-2m-2 2l2 2" fill="none" stroke="#0A2470" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>', // Switch user (Dec 3, 2026: replaces the EXIT sign)
   '✉': '<svg viewBox="0 0 24 24"><rect x="2.5" y="5" width="19" height="14" rx="2" fill="#4A7A1A" stroke="#27500A" stroke-width="1.5"/><path d="M3 6.5l9 7 9-7" fill="none" stroke="#fff" stroke-width="1.7" stroke-linejoin="round"/></svg>'
 };
 function dkHdrIcons_() {
@@ -27093,8 +27161,7 @@ function dkHdrIcons_() {
     var m = re.exec(t.nodeValue); if (!m) continue;
     var key = m[1].replace(/️/g, ''), sp = document.createElement('span');
     sp.className = 'dk-ic'; sp.setAttribute('data-e', m[1]); sp.setAttribute('aria-hidden', 'true');
-    if (key === '\u{1F6AA}') { sp.className += ' dk-ex'; sp.textContent = 'EXIT'; } // sign-out: an exit sign
-    else if (DK_IC_[key]) sp.innerHTML = DK_IC_[key];
+    if (DK_IC_[key]) sp.innerHTML = DK_IC_[key];
     else sp.textContent = m[1];
     if (m[2]) t.nodeValue = m[2]; else b.removeChild(t);
     b.insertBefore(sp, b.firstChild);
@@ -27124,7 +27191,7 @@ function dkPreload_() {
     pageWatch_(function () {
       var s = (typeof NB !== 'undefined' ? (NB.token || '') + '|' + (NB.role || '') + '|' + (NB.std ? 1 : 0) : '') + '|' + document.body.classList.contains('fun-ok');
       if (s === sig) return; var first = !sig; sig = s;
-      dkSync_(); if (DK_.on) { dkRender_(); if (typeof dkWxRedraw_ === 'function') dkWxRedraw_(); if (!first) setTimeout(dkPreload_, 1500); } // weather box redraws: admin-only parts (Next hours fold) follow the sign-in
+      dkSync_(); dkHdr3Place_(); if (DK_.on) { dkRender_(); if (typeof dkWxRedraw_ === 'function') dkWxRedraw_(); if (!first) setTimeout(dkPreload_, 1500); } // weather box redraws: admin-only parts (Next hours fold) follow the sign-in
     });
     window.addEventListener('resize', function () { clearTimeout(DK_.rz); DK_.rz = setTimeout(dkSync_, 200); });
   };
@@ -27255,9 +27322,8 @@ function dkResetGo_() {
      Office or signed-out people). Sits in the 2-row header grid right after the green EXIT (Sign out) button (under it when EXIT is on the top row) and opens the Owner's Page (ownOpen_).
      Loads after p_desk (uses DK_, DK_IC_, dkHdrIcons_, pageWatch_). Phones: no change (Owner's Page stays an Explore tile there). -->
 <style>
-/* Dec 3, 2026 (user): stays inside the 2 header rows - same order as EXIT (6) and added after it, so the column-filled grid puts it
-   right under EXIT (or beside it when EXIT is already on the bottom row); no 3rd row, nothing outside the header moves */
-body.dk-on #dashHeader .hdr-btns #dkOwnBtn{order:6;--stk:#BFDBFE;--stb:#1D4ED8}
+/* Dec 3, 2026: row 2 of the header, after Lists and Suggestions/Help (order 7; full layout in p_desk) */
+body.dk-on #dashHeader .hdr-btns #dkOwnBtn{order:7;--stk:#BFDBFE;--stb:#1D4ED8}
 #dkOwnBtn{display:none}
 </style>
 <script>
