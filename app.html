@@ -14050,7 +14050,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '743', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '744', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -23190,6 +23190,11 @@ window.addEventListener('load', stfBoot_);
 #ownOv .ap-t[data-k^="own-guide"]>span:first-child{display:none}
 #ownOv .ap-t[data-k="own-guide"] .ap-tx{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 #ownOv .ap-t[data-k="own-guide-es"] .ap-tx{width:100%;background:rgba(22,48,107,.92);color:#fff3d6;padding:6px 4px}
+/* Stellar Staff! tile = user's picture (site/own/staff.jpg, Dec 3, 2026); it has the name in English, so English hides the label, Spanish shows a bar */
+#ownOv .ap-t[data-k^="own-staff"]{justify-content:flex-end;padding:0;overflow:hidden;text-shadow:none;aspect-ratio:1.79}
+#ownOv .ap-t[data-k^="own-staff"]>span:first-child{display:none}
+#ownOv .ap-t[data-k="own-staff"] .ap-tx{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#ownOv .ap-t[data-k="own-staff-es"] .ap-tx{width:100%;background:rgba(22,48,107,.92);color:#fff3d6;padding:6px 4px}
 .own-hubnote{text-align:center;font-weight:700;font-size:.95rem;color:#1e40af;margin:8px 0 0}
 [data-theme="dark"] .own-hubnote{color:#bfdbfe}
 .own-up{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px}
@@ -23274,7 +23279,7 @@ function ownHtml_() {
 }
 // Owner sections as tiles (add new owner sections here; each needs a k, art key, labels and an open function; optional n = small line under the label, text or function).
 var OWN_TILES_ = [
-  { k: 'staff', art: 'staff', ico: '⭐', en: 'Stellar Staff!', es: '¡Personal estelar!', js: "ownView_('staff')" }
+  { k: 'staff', art: 'staff', img: 'https://paraiso2.github.io/own/staff.jpg?v=1', ico: '⭐', en: 'Stellar Staff!', es: '¡Personal estelar!', js: "ownView_('staff')" } // Dec 3, 2026: user's picture site/own/staff.jpg (800x447)
 ];
 function ownHubHtml_() {
   var L = L_;
