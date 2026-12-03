@@ -16869,8 +16869,11 @@ function aphArt_(k) {
   var a = APH_ART_[k]; if (!a) return '';
   if (!APH_.art) APH_.art = {};
   if (APH_.art[k]) return APH_.art[k];
-  var svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 90' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='" + a[0] + "'/><stop offset='1' stop-color='" + a[1] + "'/></linearGradient></defs><rect width='120' height='90' fill='url(#g)'/>" + a[2] + "</svg>";
-  return (APH_.art[k] = "linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.32)),url('data:image/svg+xml," + encodeURIComponent(svg).replace(/'/g, '%27') + "') center/cover no-repeat " + a[1]);
+  // Dec 3, 2026 (user picked "Option B"): the drawings sit on the RIGHT of a 120x90 picture, but tiles are near-square and get
+  // taller with Text size, so center/cover cut the right side off (moon, crown, bus). Now: the color gradient is its own full layer and
+  // the drawing is as tall as the tile, pinned to the RIGHT (only faint left-edge details trim on tall tiles; wide tiles show it all).
+  var svg = "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 90'>" + a[2] + "</svg>";
+  return (APH_.art[k] = "linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.32)),url('data:image/svg+xml," + encodeURIComponent(svg).replace(/'/g, '%27') + "') right bottom/auto 100% no-repeat,linear-gradient(135deg," + a[0] + "," + a[1] + ")");
 }
 // v531: still on today? Ends today -> end time; start time only -> 8 PM (starts 5 PM or earlier) or midnight; no time -> all day.
 function aphEvLeft_(e) {
