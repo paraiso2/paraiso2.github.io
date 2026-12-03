@@ -11361,7 +11361,7 @@ function cfgCss_() {
   '\nbody.cfg-tip-calc #tipOv .tip-body>*:not(.tp-two){display:none !important}' +
   '\nbody.cfg-tip-calc #tipOv .tp-two>*:not(.tp-calc){display:none !important}' +
   '\nbody.cfg-tip-calc #tipOv .tp-two{display:block !important}' +
-  '\n.container,.tip-ov>*,#appLf>*,.nf-card,.nb-overlay>*,.rate-hist-card{zoom:var(--mz-tz,1)}' +
+  '\n.container,.tip-ov>*,#appLf>*,.nf-card,.nb-overlay>*,.rate-hist-card,#bdCpL>.sh{zoom:var(--mz-tz,1)}' +
   '\n.ft-ov>*,.cfg-ov>*,.ch-ov>*,.fly-ov>*,.np-ov>*,.cr-ov>*,.appi-ov>*,.pal-pop>*,#qaOv>*,#evhAbOv>*,#palBioOv>*,#palPickOv>*,.nb-paused{zoom:var(--mz-tz,1)}' + // Dec 1, 2026: every pop-up follows text size too (Features, Configure, Chat, flyers, Cruise, install, Q&A, Palapa)
   '\nbody .ch-box{height:min(calc(88vh / var(--mz-tz,1)),820px)}body .appi-box{max-height:calc(92vh / var(--mz-tz,1));box-sizing:border-box}body .np-box{max-height:calc(85vh / var(--mz-tz,1))}body .cr-ov .cr-sh{max-height:calc(86vh / var(--mz-tz,1))}body.app-on #nbOverlay .nb-card{max-height:calc(94vh / var(--mz-tz,1))}' + // zoomed boxes: screen-height limits divided by the text size so they still fit the screen
   '\n#hlpPop{font-size:calc(14px * var(--mz-tz,1));width:min(calc(280px * var(--mz-tz,1)),92vw)}' + // help balloons: bigger text, same placement // Nov 22, 2026: every full-screen panel (app screens, Bus, Getting Around, Cruise, Fun) + app Places, not just Tipping
@@ -24617,6 +24617,16 @@ function ogHtml_() {
 .bd-pin{position:absolute;top:-10px;left:calc(50% - 11px);width:22px;height:22px;border-radius:50%;background:var(--pc,#e5484d);box-shadow:inset -3px -3px 0 rgba(0,0,0,.2),0 2px 3px rgba(0,0,0,.35)}
 .bd-ph{position:relative;height:130px;background:#e8dcc4 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:3rem;overflow:hidden}
 .bd-ph.bd-nop{height:44px!important;font-size:1.5rem;background:repeating-linear-gradient(-45deg,#fde68a 0 10px,#fcd34d 10px 20px)}
+.bd-cp{display:block;width:100%}.bd-cp:has(.bd-jump){max-width:440px;margin:0 0 14px}.bd-cp:has(.bd-jump) .bd-cpb{background:#fff8e6;border:3px solid #15336e;border-radius:12px;padding:8px 12px;font-size:1.08rem}@media(max-width:600px){.bd-cp:has(.bd-jump){max-width:none}}.bd-cp>select{display:none!important}
+.bd-cpb{display:flex;align-items:center;gap:10px;width:100%;box-sizing:border-box;background:#fff;color:#15336e;border:2px solid #93c5fd;border-radius:8px;padding:6px 10px;font:800 1rem 'Nunito Sans',sans-serif;cursor:pointer;text-align:left}
+.bd-cpb .tx,#bdCpL .tx{flex:1;min-width:0}.bd-cpb .ar{font-size:.9rem;color:#2563eb}
+.bd-cpb .pic,#bdCpL .pic{flex:0 0 auto;width:44px;height:30px;border-radius:5px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fdf1d8}
+.bd-cpb .pic img,#bdCpL .pic img{width:100%;height:100%;object-fit:cover;display:block}.bd-cpb .em,#bdCpL .em{font-size:1.25rem}
+#bdCpL{position:fixed;inset:0;z-index:70;background:rgba(21,51,110,.45);display:flex;align-items:center;justify-content:center;padding:16px}
+#bdCpL .sh{background:#fff8e6;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.4);width:min(420px,100%);max-height:80vh;overflow:auto;padding:8px}
+#bdCpL .it{display:flex;align-items:center;gap:12px;width:100%;background:none;border:0;border-bottom:1px solid #f1dfb8;padding:8px 6px;font:800 1.02rem 'Nunito Sans',sans-serif;color:#15336e;text-align:left;cursor:pointer}
+#bdCpL .it:last-child{border-bottom:0}#bdCpL .it.on{background:#dbeafe;border-radius:8px}
+#bdCpL .pic{width:56px;height:38px}
 .bd-cnt{position:absolute;left:6px;bottom:6px;background:#15336e;color:#fff;font-weight:800;font-size:.78rem;padding:2px 8px;border-radius:999px}
 .bd-cn{font-family:'Caveat',cursive;font-size:1.75rem;font-weight:700;line-height:1.05;margin-top:8px}
 .bd-cc{font-weight:800;font-size:.9rem}
@@ -24783,6 +24793,44 @@ function bdThumb_(a) {
   if (a.id === BD_.loved && BD_.lovedTh) t = BD_.lovedTh;
   return t ? 'data:image/jpeg;base64,' + t : (t === '' && a.ph && a.ph[0] ? bdDrive_(a.ph[0], 400) : '');
 }
+/* Dec 2, 2026: category lists with pictures. Phones' own dropdowns can't show pictures, so each category <select>
+   (Go to a category, the ad form, the watch list) stays in the page hidden and a button opens a picture list (#bdCpL):
+   each row = the category picture (BD_CATS_ img) as a small thumbnail, or its emoji until it has one. Picking sets the hidden
+   select + fires its change event, so the old handlers (bdChange_, bdWatchAdd_) work unchanged. Phone Back closes the list. */
+function bdCpWrap_(sel) { return '<span class="bd-cp">' + sel.replace('<select ', '<select tabindex="-1" aria-hidden="true" ') + '<button type="button" class="bd-cpb" data-a="cpick"></button></span>'; }
+function bdCpCat_(k) { if (k === BD_DROPS_.k) return BD_DROPS_; return BD_CATS_.filter(function (c) { return c.k === k; })[0] || null; }
+function bdCpRow_(o) { // option -> [picture or emoji html, text without its emoji]
+  var c = bdCpCat_(o.value), t = o.textContent || '', m = t.match(/^(\S+)\s+(.*)$/), em = m ? m[1] : '', tx = m ? m[2] : t;
+  return [c && c.img ? '<img src="' + bdE_(c.img) + '" alt="" loading="lazy">' : '<span class="em">' + bdE_(em) + '</span>', tx];
+}
+function bdCpLabels_() {
+  var ov = document.getElementById('bdOv'); if (!ov) return;
+  ov.querySelectorAll('.bd-cp').forEach(function (w) {
+    var s = w.querySelector('select'), b = w.querySelector('.bd-cpb'), o = s && s.options[s.selectedIndex]; if (!o || !b) return;
+    var r = bdCpRow_(o); b.innerHTML = '<span class="pic">' + r[0] + '</span><span class="tx">' + bdE_(r[1]) + '</span><span class="ar">▾</span>';
+  });
+}
+function bdCpOpen_(btn) {
+  var s = btn.parentNode.querySelector('select'); if (!s) return;
+  bdCpClose_(); BD_.cpSel = s;
+  var l = document.createElement('div'); l.id = 'bdCpL'; l.setAttribute('data-nt', '1');
+  l.innerHTML = '<div class="sh" role="listbox">' + Array.prototype.map.call(s.options, function (o, i) {
+    if (!o.value && s.getAttribute('data-j') === 'cat') return ''; // "Go to a category…" is only the button's prompt
+    var r = bdCpRow_(o);
+    return '<button type="button" class="it' + (i === s.selectedIndex ? ' on' : '') + '" data-i="' + i + '" role="option"><span class="pic">' + r[0] + '</span><span class="tx">' + bdE_(r[1]) + '</span></button>';
+  }).join('') + '</div>';
+  l.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var it = e.target.closest && e.target.closest('.it'); if (!it) { bdCpClose_(); return; }
+    var sel = BD_.cpSel; bdCpClose_(); if (!sel) return;
+    sel.selectedIndex = Number(it.getAttribute('data-i'));
+    try { sel.dispatchEvent(new Event('change', { bubbles: true })); } catch (er) {}
+    bdCpLabels_();
+  });
+  document.getElementById('bdOv').appendChild(l);
+  if (typeof tkBackOpen_ === 'function') tkBackOpen_('bdCp', bdCpClose_);
+}
+function bdCpClose_() { var l = document.getElementById('bdCpL'); if (l) l.remove(); BD_.cpSel = null; if (typeof tkBackDone_ === 'function') tkBackDone_('bdCp'); }
 function bdThAttr_(a, pic) { return !pic && a.ph && a.ph.length ? ' data-th="' + a.id + '"' : ''; }
 function bdThFill_() {
   var ov = document.getElementById('bdOv'); if (!ov) return;
@@ -24886,7 +24934,7 @@ function bdRender_(top) {
   var ae = document.activeElement, typing = ae && ae.id === 'bdQ', cp = typing ? ae.selectionStart : 0; // a redraw (new data, a heart) keeps the search box typing
   ov.innerHTML = tkBackHtml_('bdClose_()', 'bdBackBar') + '<div class="bd-col">' + bdHtml_() + '</div>';
   ov.scrollTop = top ? 0 : y;
-  bdThFill_();
+  bdThFill_(); bdCpLabels_();
   if (typing) { var qi = document.getElementById('bdQ'); if (qi) { qi.focus(); try { qi.setSelectionRange(cp, cp); } catch (e) {} } }
 }
 function bdAd_(id) { var a = (BD_.ads || []).filter(function (x) { return x.id === id; })[0]; return a || null; }
@@ -24998,8 +25046,8 @@ function bdHomeHtml_(m) {
   var lv = BD_.loved && bdAd_(BD_.loved);
   if (lv) { var lp = bdThumb_(lv); h += '<button type="button" class="bd-loved" data-a="ad" data-v="' + lv.id + '"><span class="bd-pin"></span><span class="th"' + (lp ? ' style="background-image:url(\'' + lp + '\')"' : '') + '>' + (lp ? '' : bdCat_(lv.cat).ico) + '</span>' +
     '<span><span class="lh">❤️ ' + L_('Most loved this week', 'El más querido de la semana') + '</span><br><span class="lt">' + bdE_(bdTx_(lv, 'title')) + '</span></span></button>'; }
-  h += '<select class="bd-jump" data-j="cat" aria-label="' + bdE_(L_('Go to a category', 'Ir a una categoría')) + '"><option value="">📂 ' + bdE_(L_('Go to a category…', 'Ir a una categoría…')) + '</option>' +
-    cats.map(function (x) { return '<option value="' + x.c.k + '">' + x.c.ico + ' ' + bdE_(L_(x.c.en, x.c.es)) + ' (' + x.ads.length + ')</option>'; }).join('') + '</select>';
+  h += bdCpWrap_('<select class="bd-jump" data-j="cat" aria-label="' + bdE_(L_('Go to a category', 'Ir a una categoría')) + '"><option value="">📂 ' + bdE_(L_('Go to a category…', 'Ir a una categoría…')) + '</option>' +
+    cats.map(function (x) { return '<option value="' + x.c.k + '">' + x.c.ico + ' ' + bdE_(L_(x.c.en, x.c.es)) + ' (' + x.ads.length + ')</option>'; }).join('') + '</select>');
   return h + '<div class="bd-cats">' + cats.map(function (x, i) {
     var pic = x.c.img || ''; // main board = the category's own picture only (site/board/<cat>.jpg); otherwise its emoji. No ad photos here (speed).
     return '<button type="button" class="bd-note" data-a="cat" data-v="' + x.c.k + '" style="--np:' + BD_PAPER_[i % 6] + ';--rt:' + BD_ROT_[i % 8] + 'deg;--pc:' + BD_PINS_[i % 5] + '">' +
@@ -25124,8 +25172,8 @@ function bdWatchHits_(w) { return (BD_.ads || []).filter(function (a) { return (
 function bdWatchHtml_(m) {
   var h = bdUp_() + '<div class="bd-sign"><h2>👁 ' + L_('Watch list', 'Lista de búsqueda') + '</h2><div class="sb">' + L_('Get an alert when something you want is posted', 'Recibe un aviso cuando publiquen lo que buscas') + '</div></div>' + m + bdPushHtml_();
   h += '<div class="bd-wl"><div class="hd">+ ' + L_('Watch for something new', 'Buscar algo nuevo') + '</div><div class="bd-wadd" style="margin-top:8px">' +
-    '<label>' + L_('Category', 'Categoría') + '<select id="bdWcat"><option value="any">🔎 ' + bdE_(L_('Any category', 'Cualquier categoría')) + '</option>' +
-    BD_CATS_.map(function (c) { return '<option value="' + c.k + '">' + c.ico + ' ' + bdE_(L_(c.en, c.es)) + '</option>'; }).join('') + '</select></label>' +
+    '<label>' + L_('Category', 'Categoría') + bdCpWrap_('<select id="bdWcat"><option value="any">🔎 ' + bdE_(L_('Any category', 'Cualquier categoría')) + '</option>' +
+    BD_CATS_.map(function (c) { return '<option value="' + c.k + '">' + c.ico + ' ' + bdE_(L_(c.en, c.es)) + '</option>'; }).join('') + '</select>') + '</label>' +
     '<label>' + L_('Words (optional)', 'Palabras (opcional)') + '<input id="bdWwords" type="text" maxlength="80" enterkeyhint="done" placeholder="' + bdE_(L_('e.g. kayak, paddle board, "ocean view"', 'ej. kayak, tabla, "vista al mar"')) + '"></label>' +
     '<button type="button" class="bd-b go" data-a="wadd">👁 ' + L_('Watch', 'Vigilar') + '</button></div>' +
     '<div class="bd-tip bd-wtip">' + L_('<b>How words work:</b> separate words with commas — an ad with <b>any one</b> of them is a match. Put words in "quotes" to keep them together — an ad must have <b>all</b> of those words. You can mix both: <b>kayak, "ocean view"</b> = kayak, OR ocean + view.',
@@ -25188,7 +25236,7 @@ function bdEditHtml_(m) {
   if (w.cat === 'borrow' && !w.f.bl) w.f.bl = 'lend';
   var c = bdCat_(w.cat), f = w.f, h = bdUp_() + m + '<div class="bd-sheet"><div class="bd-h" style="margin-top:0">' + (w.id ? '✏️ ' + L_('Edit your ad', 'Editar tu anuncio') : '📌 ' + L_('Post an ad', 'Publicar un anuncio')) + '</div>';
   if (w.lang && w.lang !== NB.lang) h += '<div class="bd-msg">' + L_('This ad was written in Spanish — edit it in Spanish; it is translated for everyone else when you save.', 'Este anuncio se escribió en inglés — edítalo en inglés; se traduce para los demás al guardar.') + '</div>';
-  h += '<div class="bd-form">' + bdLab_(L_('Category', 'Categoría'), '<select data-w="cat">' + BD_CATS_.map(function (x) { return '<option value="' + x.k + '"' + (x.k === w.cat ? ' selected' : '') + '>' + x.ico + ' ' + bdE_(L_(x.en, x.es)) + '</option>'; }).join('') + '</select>') +
+  h += '<div class="bd-form">' + bdLab_(L_('Category', 'Categoría'), bdCpWrap_('<select data-w="cat">' + BD_CATS_.map(function (x) { return '<option value="' + x.k + '"' + (x.k === w.cat ? ' selected' : '') + '>' + x.ico + ' ' + bdE_(L_(x.en, x.es)) + '</option>'; }).join('') + '</select>')) +
     bdLab_(L_('Title *', 'Título *'), bdIn_('title', w.title, 'text', c.post ? L_('e.g. 2BR ocean view, Tower B', 'ej. 2 rec. vista al mar, Torre B') : L_('e.g. Rattan sofa + 2 chairs', 'ej. Sofá de ratán + 2 sillas'))) +
     (c.np ? '' : bdLab_(w.cat === 'wanted' ? L_('Budget (optional)', 'Presupuesto (opcional)') : L_('Price', 'Precio'), bdIn_('price', w.price, 'text', w.cat === 'condoRent' ? L_('e.g. $1,600 USD / month', 'ej. $28,000 MXN al mes') : w.cat === 'wanted' ? L_('e.g. up to $2,000 MXN', 'ej. hasta $2,000 MXN') : L_('e.g. $6,500 MXN', 'ej. $6,500 MXN'))));
   if (w.cat === 'free') h += '<div class="bd-msg">🎁 ' + L_('Free ads come down by themselves after 7 days. You can repost from My posts.', 'Los anuncios gratis se quitan solos después de 7 días. Puedes volver a publicar desde Mis anuncios.') + '</div>';
@@ -25353,6 +25401,7 @@ function bdClick_(e) {
   var b = e.target.closest && e.target.closest('[data-a]'); if (!b) return;
   var a = b.getAttribute('data-a'), v = b.getAttribute('data-v');
   if (a === 'fav') { e.stopPropagation(); bdFav_(v); return; }
+  if (a === 'cpick') { bdCpOpen_(b); return; }
   if (a === 'back') bdBack_();
   else if (a === 'home') bdHome_();
   else if (a === 'qx') { var qi = document.getElementById('bdQ'); bdSearch_(''); if (qi) { qi.value = ''; qi.focus(); } }
