@@ -14050,7 +14050,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '747', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '748', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -26646,7 +26646,7 @@ body.dk-on #dashHeader:not(.caution) #ftLinks .ft-link{color:#fff;font-size:.9re
 body.dk-on #dashHeader:not(.caution) #ftLinks .ft-link.ft-adm{color:#fde68a}
 body.dk-on #dashHeader:not(.caution) .lang-pick{flex-basis:auto;gap:0;color:#fff;font-size:.85rem;font-weight:800;border:1.5px solid #fff;border-radius:999px;padding:0 0 0 8px;overflow:hidden}
 body.dk-on #dashHeader:not(.caution) .lang-pick .ft-link{color:#fff;font-size:.85rem;text-decoration:none;padding:2px 11px}
-body.dk-on #dashHeader:not(.caution) .lang-pick .ft-link.on{background:#fff;color:#0C2D6B;border-radius:0}
+body.dk-on #dashHeader:not(.caution) .lang-pick .ft-link.on,body.dk-on #dashHeader:not(.caution) #ftLinks .lang-pick .ft-link.on{background:#fff;color:#0C2D6B;border-radius:0} /* Dec 3, 2026: #ftLinks copy beats the white #ftLinks .ft-link rule (was white on white) */
 /* converter box: light water blues with soft waves along the bottom, dark-blue text; grid = USD row, CAD row, rate line */
 body.dk-on #dashHeader>.converter-box{flex:none;display:grid;grid-template-columns:repeat(4,auto);align-items:center;justify-content:start;gap:5px 7px;margin:0;padding:8px 12px 14px;border-radius:12px;border:2px solid #fff;color:#0C2D6B;font-size:14px;font-weight:800;background:#DDF0FB url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 340 100' preserveAspectRatio='none'%3E%3Cpath d='M0 45 Q 28 35 57 45 T 113 45 T 170 45 T 227 45 T 283 45 T 340 45 V100 H0 Z' fill='%23C6E6F8'/%3E%3Cpath d='M0 64 Q 28 55 57 64 T 113 64 T 170 64 T 227 64 T 283 64 T 340 64 V100 H0 Z' fill='%23A9D9F3'/%3E%3Cpath d='M0 82 Q 28 75 57 82 T 113 82 T 170 82 T 227 82 T 283 82 T 340 82 V100 H0 Z' fill='%238CCBEE'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 body.dk-on #dashHeader>.converter-box>span:first-child{display:none} /* "💱 Converter:" - its ? tip sits on the rate line on computers (p_help) */
