@@ -14042,7 +14042,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '738', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '739', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -27248,6 +27248,54 @@ function dkResetGo_() {
   document.addEventListener('pointerup', dkdUp_);
   document.addEventListener('pointercancel', dkdUp_);
   document.addEventListener('keydown', function (e) { dkdKey_(e); if (e.key === 'Escape') dkResetClose_(); });
+})();
+</script>
+
+<!-- COMPUTER HEADER / 👑 Owner's button (Dec 3, 2026). Owners only (ownOk_ in p_own_page: owners, co-owners, admin - never guests,
+     Office or signed-out people). Sits in its own row right under the green EXIT (Sign out) header button and opens the Owner's Page (ownOpen_).
+     Loads after p_desk (uses DK_, DK_IC_, dkHdrIcons_, pageWatch_). Phones: no change (Owner's Page stays an Explore tile there). -->
+<style>
+/* owners get a 3rd header row (admin already has one for Calendar / Admin HQ); the button is placed under EXIT by dkOwnPlace_ */
+body.dk-on.dk-own #dashHeader:not(.caution)>.hdr-btns{position:relative;padding-bottom:48px}
+body.dk-on #dkOwnBtn{position:absolute;bottom:0;right:auto;--stk:#BFDBFE;--stb:#1D4ED8;box-sizing:border-box}
+#dkOwnBtn{display:none}
+</style>
+<script>
+// drawn crown badge, like the other header icons (dkHdrIcons_ swaps the 👑 emoji for it)
+if (typeof DK_IC_ !== 'undefined') DK_IC_['\u{1F451}'] = '<svg viewBox="0 0 24 24"><path d="M3.5 8l4.3 3.6L12 5l4.2 6.6L20.5 8l-1.8 10H5.3z" fill="#F2B705" stroke="#1D4ED8" stroke-width="1.6" stroke-linejoin="round"/><rect x="5.3" y="18" width="13.4" height="2.6" rx=".8" fill="#1D4ED8"/><circle cx="12" cy="13.6" r="1.6" fill="#fff"/></svg>';
+function dkOwnPlace_() {
+  var wrap = document.querySelector('#dashHeader>.hdr-btns'); if (!wrap) return;
+  var on = !!(typeof DK_ !== 'undefined' && DK_.on && typeof ownOk_ === 'function' && ownOk_() && !document.getElementById('dashHeader').classList.contains('caution'));
+  var b = document.getElementById('dkOwnBtn');
+  if (!b && on) {
+    b = document.createElement('button'); b.type = 'button'; b.className = 'dark-toggle'; b.id = 'dkOwnBtn'; b.setAttribute('data-nt', '1');
+    b.onclick = function () { if (typeof ownOpen_ === 'function') ownOpen_(); }; wrap.appendChild(b);
+  }
+  document.body.classList.toggle('dk-own', on);
+  if (!b) return;
+  b.hidden = !on; b.style.display = on ? '' : 'none'; if (!on) return;
+  var t = L_('Owner\'s Page', 'Propietarios'); if (b._lbl !== t) { b._lbl = t; b.textContent = '\u{1F451} ' + t; if (typeof dkHdrIcons_ === 'function') dkHdrIcons_(); }
+  var tt = L_('Open the Owner\'s Page', 'Abrir la página de propietarios'); if (b.title !== tt) b.title = tt; // only on change: the page watcher sees title edits
+  // line it up under EXIT: same left edge and width (falls back to the last button column if EXIT isn't showing)
+  var ex = wrap.querySelector('.dark-toggle[onclick*="nbSignOutTap_"]');
+  if (!ex || ex.hidden || !ex.offsetWidth) {
+    var bs = wrap.querySelectorAll('.dark-toggle:not(.dk-r3):not(#dkOwnBtn)'), best = null;
+    for (var i = 0; i < bs.length; i++) if (bs[i].offsetWidth && (!best || bs[i].offsetLeft > best.offsetLeft)) best = bs[i];
+    ex = best;
+  }
+  if (!ex) return;
+  var wr = wrap.getBoundingClientRect(), er = ex.getBoundingClientRect(), l = Math.round(er.left - wr.left) + 'px', w = Math.round(er.width) + 'px';
+  if (b.style.left !== l) b.style.left = l;
+  if (b.style.width !== w) b.style.width = w;
+}
+(function dkOwnInit_() {
+  var go = function () {
+    dkOwnPlace_();
+    // sign-in/out, language, header changes - batched (one check per 200 ms at most) and idempotent (only writes when something changed)
+    if (typeof pageWatch_ === 'function') pageWatch_(function () { if (dkOwnInit_.w) return; dkOwnInit_.w = setTimeout(function () { dkOwnInit_.w = 0; dkOwnPlace_(); }, 200); });
+    window.addEventListener('resize', function () { clearTimeout(dkOwnInit_.t); dkOwnInit_.t = setTimeout(dkOwnPlace_, 250); });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else setTimeout(go, 0);
 })();
 </script>
 
