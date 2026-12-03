@@ -14773,8 +14773,8 @@ Secciones, orden, ocultar marcados, deshacer, inglés/español y sin conexión f
       s: ['Water (JUMAPAM), electricity (CFE), gas, internet and drinking-water delivery, with links and numbers.', 'Agua (JUMAPAM), luz (CFE), gas, internet y garrafones a domicilio, con enlaces y teléfonos.'] },
     { i: '🛠️', t: ['Contractors', 'Contratistas'], go: 'contractors',
       s: ['Neighbor-recommended contractors by category: call or WhatsApp in one tap.', 'Contratistas recomendados por vecinos, por categoría: llama o manda WhatsApp con un toque.'],
-      d: ['Categories: General Maintenance, A/C, Plumbing, Electric, Remodels, Decorating, Maids & Housekeeping, Airport transfers and Other. Heart your favorites, rate 1–5 stars and comment (anonymous to neighbors). Recommend one and it shows right away.',
-          'Categorías: Mantenimiento general, Aire acondicionado, Plomería, Electricidad, Remodelaciones, Decoración, Limpieza, Traslados al aeropuerto y Otros. Marca favoritos, califica de 1 a 5 estrellas y comenta (anónimo para los vecinos). Recomienda uno y sale al momento.'] }
+      d: ['Categories: General Maintenance, A/C, Plumbing, Electric, Remodels, Decorating, Maids & Housekeeping, Airport transfers and Other. Heart your favorites, rate 1–5 stars and comment (anonymous to neighbors). Recommend one and it shows right away. Added one yourself? Open it to edit or delete it.',
+          'Categorías: Mantenimiento general, Aire acondicionado, Plomería, Electricidad, Remodelaciones, Decoración, Limpieza, Traslados al aeropuerto y Otros. Marca favoritos, califica de 1 a 5 estrellas y comenta (anónimo para los vecinos). Recomienda uno y sale al momento. ¿Agregaste uno? Ábrelo para editarlo o borrarlo.'] }
   ] },
   { i: '📱', c: '#2c3e50', en: 'Phone app', es: 'App del teléfono', items: [
     { i: '📱', t: ['App-style phone layout', 'Diseño tipo app'], go: 'home',
@@ -15147,7 +15147,7 @@ var USG_GAP = 30 * 60000;
 var USG_SECS = [
   ['tipping', '#tipOv,#tipBtnD,#tipBtnM,.tip-wrap-m'], ['bus', '#busOv,#busBtnD,#busBtnM,.bus-wrap-m'], ['cruise', '#crOv,#crUp,#crBtnD,#crBtnM,#crHz,#crTomPop,.ap-t[data-k="cruise"]'], ['fun', '#funOv,#funBtnD,#funBtnM,.ap-t[data-k="fun"]'], ['sky', '#skyOv,#skyBtnD,#skyBtnM,.ap-t[data-k="sky"]'], ['ga', '#gaOv,#gaBtnD,#gaBtnM,.ap-t[data-k="ga"]'], ['drivers', '#drvOv'], ['board', '#bdOv'],
   ['acctGuide', '#agOv'], ['ownerGuide', '#ogOv'], ['favorites', '#nfOv,#nfBtn'], ['configure', '#cfgOv,#cfgBtn'], ['chat', '#chatOv,#chatBtn'],
-  ['contractors', '#appScr[data-scr="contractors"],#appScr[data-scr="ct"],#appScr[data-scr="ctAdd"]'], ['addPlace', '#appScr[data-scr="placeAdd"]'],
+  ['contractors', '#appScr[data-scr="contractors"],#appScr[data-scr="ct"],#appScr[data-scr="ctAdd"],#appScr[data-scr="ctEdit"]'], ['addPlace', '#appScr[data-scr="placeAdd"]'],
   ['guides', '#appScr[data-scr="stone"],#appScr[data-scr="tv"]'], ['appPlaces', '#appScr[data-scr="places"],#appScr[data-scr="place"]'],
   ['appEvents', '#appScr[data-scr="events"],#appScr[data-scr="evd"],#appScr[data-scr="evAdd"],#appScr[data-scr="evList"]'], ['appNews', '#appScr[data-scr="news"],#appScr[data-scr="newsClassic"]'], ['appWeather', '#appScr[data-scr="weather"],#appScr[data-scr="wxClassic"]'],
   ['appContacts', '#appScr[data-scr="contacts"]'], ['appFav', '#appScr[data-scr="fav"]'], ['appHome', '#appHome,#appTop,#appTabs'],
@@ -17793,14 +17793,20 @@ button.ct-row .x{flex:1;min-width:0}button.ct-row b{display:block;font-size:16px
 .ct-sort{background:var(--ap-card);color:var(--ap-tx);border:1px solid var(--ap-bd);border-radius:16px;padding:6px 10px;font:inherit;font-size:13px;font-weight:700}
 .ap .nb-rev{padding:10px 0;border-bottom:1px solid var(--ap-line)}
 .ap .nb-revs .nb-sort{background:none;border:0;color:var(--ap-ac);font-weight:700;margin-left:8px}
+/* Dec 2, 2026: Edit / Delete for the person who added the contractor */
+.ct-own{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:18px}
+.ct-own .ap-out{margin-top:0;height:auto;min-height:50px;padding:6px 10px}
+.ct-own .ct-ed{color:var(--ap-tx);font-weight:800}
+.ct-mine{margin:10px 0 0;font-size:13px;font-weight:700;color:var(--ap-tx)}
 </style>
 <script>
 /* ============ App layout: Contractors (Nov 20, 2026) ============
  * Category buttons (shared appGridHtml_; ♥ = your favorites there) -> list (top rated first) -> detail
  * (Call / WhatsApp / ♥, rating, your rating + comment, neighbor comments) -> Recommend one (shared add form).
  * Ratings/comments reuse Nearby's NeighborReviews (key "c:<id>": getNeighborReviews/saveNeighborReview + nbRevListHtml_),
- * favorites are prefs.cfav (ctSetFav). Data: contractors.gs (ctList, ctAdd, ctSetFav, ctRemove, ctCatOk). */
-var CT_ = { list: null, extra: [], cat: '', sort: 'top', loading: false };
+ * favorites are prefs.cfav (ctSetFav). Data: contractors.gs (ctList, ctAdd, ctEdit, ctSetFav, ctRemove, ctCatOk).
+ * Dec 2, 2026: the person who added a contractor (c.mine) gets Edit (ctEdit screen) and Delete on its detail page. */
+var CT_ = { list: null, extra: [], cat: '', sort: 'top', loading: false, gone: {}, ed: {} }; // gone/ed: your deletes/edits this visit, so the device copy shown first can't bring back the old version
 var CT_CAT_NAMES = { maint: ['General Maintenance', 'Mantenimiento general', '🛠️'], ac: ['A/C', 'Aire acondicionado', '❄️'], plumb: ['Plumbing', 'Plomería', '🚰'],
   elec: ['Electric', 'Electricidad', '⚡'], remodel: ['Remodels', 'Remodelaciones', '🏗️'], decor: ['Decorating', 'Decoración', '🎨'], maids: ['Maids & Housekeeping', 'Limpieza del hogar', '🧹'],
   airport: ['Airport transfers', 'Transporte al aeropuerto', '✈️'] }; // also listed in Getting Around > Airport (p_getting_around)
@@ -17811,7 +17817,10 @@ function ctLoad_(force, then) {
   if (CT_.loading) return; CT_.loading = true;
   nbRun_('ctList', [(typeof NB !== 'undefined' && NB.token) || '', (typeof NB !== 'undefined' && NB.dev) || ''], function (r) {
     CT_.loading = false;
-    if (r && r.ok) { CT_.list = r.list || []; CT_.extra = r.extra || []; }
+    if (r && r.ok) {
+      CT_.list = (r.list || []).filter(function (c) { return !CT_.gone[c.id]; }).map(function (c) { var e = CT_.ed[c.id]; if (e) for (var k in e) c[k] = e[k]; return c; });
+      CT_.extra = r.extra || [];
+    }
     else CT_.list = CT_.list || [];
     if (then) then();
   }, function () { CT_.loading = false; CT_.list = CT_.list || []; if (then) then(); });
@@ -17901,7 +17910,10 @@ APP_SCR.ct = {
         ph: L_('Neighbors see this without your name', 'Los vecinos lo ven sin tu nombre') }], { btn: L_('Post', 'Publicar'), go: 'ctRevGo_' }) + '</div>';
       h += '<div class="ap-sec"><h2>' + escapeHtml_(L_('Neighbor comments', 'Comentarios de vecinos')) + '</h2></div><div class="ap-card nb-revs" data-key="c:' + escapeHtml_(id) + '">' + nbRevListHtml_(revs) + '</div>';
     } else h += '<div class="ap-card" style="margin-top:12px"><p style="margin:0 0 10px">' + escapeHtml_(L_('Sign in to rate, comment and see neighbor reviews.', 'Entra para calificar, comentar y ver reseñas de vecinos.')) + '</p><button type="button" class="ap-act" onclick="nbOpenPanel_()">' + escapeHtml_(L_('Sign in', 'Entrar')) + '</button></div>';
-    if (NB.role === 'admin' && !NB.std) h += '<button type="button" class="ap-out" onclick="ctRemove_(this,\'' + id + '\')">' + escapeHtml_(L_('Admin: remove from list', 'Admin: quitar de la lista')) + '</button>';
+    if (c.mine && afSignedIn_()) h += '<p class="ct-mine">' + escapeHtml_(L_('You added this contractor, so you can change or delete it.', 'Tú agregaste a este contratista, así que puedes cambiarlo o borrarlo.')) + '</p>' +
+      '<div class="ct-own"><button type="button" class="ap-out ct-ed" onclick="appOpen_(\'ctEdit\',\'' + id + '\')">✏️ ' + escapeHtml_(L_('Edit', 'Editar')) + '</button>' +
+      '<button type="button" class="ap-out" onclick="ctRemove_(this,\'' + id + '\',1)">' + escapeHtml_(L_('Delete', 'Borrar')) + '</button></div>';
+    else if (NB.role === 'admin' && !NB.std) h += '<button type="button" class="ap-out" onclick="ctRemove_(this,\'' + id + '\')">' + escapeHtml_(L_('Admin: remove from list', 'Admin: quitar de la lista')) + '</button>';
     body.innerHTML = h;
     if (NB.role) { // prefill your own rating/comment
       var st = body.querySelector('#ctrF .af-stars'); if (st && mine.rating) afStar_(st.children[0], Number(mine.rating));
@@ -17930,29 +17942,48 @@ function ctRevGo_() {
     appRender_();
   }, function (r) { afBusy_('ctrF', false); afMsg_('ctrF', (r && r.error) || L_('Could not save.', 'No se pudo guardar.'), 'err'); });
 }
-function ctRemove_(btn, id) {
-  if (btn.getAttribute('data-arm') !== '1') { btn.setAttribute('data-arm', '1'); btn.textContent = L_('Tap again to remove', 'Toca otra vez para quitar'); return; }
-  nbRun_('ctRemove', [NB.token, id, NB.dev], function (r) { if (r && r.ok) { ctLoad_(true, function () { appBack_(); }); } else alert((r && r.error) || 'Could not remove.'); });
+function ctRemove_(btn, id, own) { // own = the person who added it (Dec 2, 2026)
+  if (btn.getAttribute('data-arm') !== '1') { btn.setAttribute('data-arm', '1'); btn.textContent = own ? L_('Tap again to delete', 'Toca otra vez para borrar') : L_('Tap again to remove', 'Toca otra vez para quitar'); return; }
+  btn.disabled = true;
+  nbRun_('ctRemove', [NB.token, id, NB.dev], function (r) {
+    if (r && r.ok) { CT_.gone[id] = 1; CT_.list = (CT_.list || []).filter(function (x) { return x.id !== id; }); appBack_(); ctLoad_(true, ctRender_); }
+    else { btn.disabled = false; alert((r && r.error === 'SIGNIN') ? L_('Please sign in again.', 'Vuelve a entrar.') : ((r && r.error) || L_('Could not delete.', 'No se pudo borrar.'))); }
+  }, function () { btn.disabled = false; alert(L_('Could not delete.', 'No se pudo borrar.')); });
 }
 
 /* ---------------- Recommend a contractor (shared add form) ---------------- */
+// The contractor's own details - shared by Recommend (ctAdd) and Edit (ctEdit, Dec 2, 2026). c = the contractor when editing.
+function ctInfoFields_(c) {
+  var cats = CT_ORDER_.concat(CT_.extra).map(function (k) { return [k, ctCatName_(k)]; });
+  var waSame = !c || !c.wa || c.wa === c.phone;
+  return [
+    { k: 'name', t: 'text', label: L_('Name or business', 'Nombre o negocio'), req: true, ph: L_('e.g. Refrigeración Mendoza', 'p. ej. Refrigeración Mendoza'), check: c ? '' : 'ctaDup_', val: c ? c.name : '' },
+    { k: 'cats', t: 'chips', label: L_('What do they do?', '¿Qué hacen?'), req: true, hint: L_('pick all that apply', 'elige todas las que apliquen'), opts: cats, other: true,
+      on: c ? c.cats.filter(function (k) { return k !== 'other'; }) : ((CT_.cat && CT_ORDER_.indexOf(CT_.cat) !== -1) ? [CT_.cat] : []) },
+    { k: 'phone', t: 'tel', label: L_('Phone', 'Teléfono'), req: true, ph: '669 …', val: c ? c.phone : '' },
+    { k: 'waSame', t: 'toggle', label: L_('WhatsApp is the same number', 'WhatsApp es el mismo número'), on: waSame },
+    { k: 'wa', t: 'tel', label: L_('WhatsApp (if different)', 'WhatsApp (si es otro)'), ph: '669 …', val: c && !waSame ? c.wa : '' },
+    { k: 'langs', t: 'chips', label: L_('Languages', 'Idiomas'), opts: [['es', 'Español'], ['en', 'English']], on: c ? c.langs : ['es'] }
+  ];
+}
+// Checks shared by Recommend and Edit; returns the contractor details to send, or null after showing what's missing.
+function ctInfoGet_(fid, v) {
+  if (!v.name) { afMsg_(fid, L_('Please enter a name.', 'Escribe un nombre.'), 'err'); return null; }
+  var cats = (v.cats || []).filter(function (x) { return x !== 'other'; }).concat(v.catsOther ? ['other'] : []);
+  if (!cats.length) { afMsg_(fid, L_('Please pick what they do.', 'Elige qué hacen.'), 'err'); return null; }
+  if (v.phone.replace(/\D/g, '').length < 7) { afMsg_(fid, L_('Please enter a phone number.', 'Escribe un teléfono.'), 'err'); return null; }
+  return { name: v.name, cats: cats, other: v.catsOther, phone: v.phone, wa: v.waSame ? v.phone : v.wa, langs: v.langs || [] };
+}
 APP_SCR.ctAdd = {
   t: ['Recommend a contractor', 'Recomendar contratista'],
   build: function (body) {
     if (!afSignedIn_()) { afNeedSignIn_(body, L_('Sign in to recommend a contractor.', 'Entra para recomendar a un contratista.')); return; }
     ctLoad_(false);
-    var cats = CT_ORDER_.concat(CT_.extra).map(function (k) { return [k, ctCatName_(k)]; });
-    body.innerHTML = afHtml_('ctaF', [
-      { k: 'name', t: 'text', label: L_('Name or business', 'Nombre o negocio'), req: true, ph: L_('e.g. Refrigeración Mendoza', 'p. ej. Refrigeración Mendoza'), check: 'ctaDup_' },
-      { k: 'cats', t: 'chips', label: L_('What do they do?', '¿Qué hacen?'), req: true, hint: L_('pick all that apply', 'elige todas las que apliquen'), opts: cats, other: true, on: (CT_.cat && CT_ORDER_.indexOf(CT_.cat) !== -1) ? [CT_.cat] : [] },
-      { k: 'phone', t: 'tel', label: L_('Phone', 'Teléfono'), req: true, ph: '669 …' },
-      { k: 'waSame', t: 'toggle', label: L_('WhatsApp is the same number', 'WhatsApp es el mismo número'), on: true },
-      { k: 'wa', t: 'tel', label: L_('WhatsApp (if different)', 'WhatsApp (si es otro)'), ph: '669 …' },
-      { k: 'langs', t: 'chips', label: L_('Languages', 'Idiomas'), opts: [['es', 'Español'], ['en', 'English']], on: ['es'] },
+    body.innerHTML = afHtml_('ctaF', ctInfoFields_(null).concat([
       { k: 'rating', t: 'stars', label: L_('Your rating', 'Tu calificación'), req: true },
       { k: 'comment', t: 'area', label: L_('Your comment', 'Tu comentario'), ph: L_('Price, how fast they came, would you hire them again?', '¿Precio, qué tan rápido llegaron, los volverías a contratar?') },
       { k: 'fav', t: 'toggle', label: L_('Add to my favorites', 'Agregar a mis favoritos'), on: true }
-    ], { btn: L_('Share with neighbors', 'Compartir con vecinos'), go: 'ctaGo_', note: L_('Shows up right away. Your name is never shown to neighbors.', 'Aparece de inmediato. Tu nombre nunca se muestra a los vecinos.') });
+    ]), { btn: L_('Share with neighbors', 'Compartir con vecinos'), go: 'ctaGo_', note: L_('Shows up right away. Your name is never shown to neighbors.', 'Aparece de inmediato. Tu nombre nunca se muestra a los vecinos.') });
   }
 };
 function ctNorm_(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, ''); }
@@ -17962,13 +17993,10 @@ function ctaDup_(inp) {
     hit ? function () { appOpen_('ct', hit.id); } : null);
 }
 function ctaGo_() {
-  var v = afGet_('ctaF');
-  if (!v.name) { afMsg_('ctaF', L_('Please enter a name.', 'Escribe un nombre.'), 'err'); return; }
-  if (!(v.cats || []).length) { afMsg_('ctaF', L_('Please pick what they do.', 'Elige qué hacen.'), 'err'); return; }
-  if (v.phone.replace(/\D/g, '').length < 7) { afMsg_('ctaF', L_('Please enter a phone number.', 'Escribe un teléfono.'), 'err'); return; }
+  var v = afGet_('ctaF'), c = ctInfoGet_('ctaF', v);
+  if (!c) return;
   if (!v.rating) { afMsg_('ctaF', L_('Please add your rating.', 'Agrega tu calificación.'), 'err'); return; }
-  var c = { name: v.name, cats: v.cats.filter(function (x) { return x !== 'other'; }).concat(v.catsOther ? ['other'] : []), other: v.catsOther, phone: v.phone, wa: v.waSame ? v.phone : v.wa,
-    langs: v.langs || [], rating: v.rating, comment: v.comment, fav: v.fav };
+  c.rating = v.rating; c.comment = v.comment; c.fav = v.fav;
   afBusy_('ctaF', true); afMsg_('ctaF', L_('Saving…', 'Guardando…'));
   nbRun_('ctAdd', [NB.token, c, NB.dev], function (r) {
     afBusy_('ctaF', false);
@@ -17978,6 +18006,32 @@ function ctaGo_() {
     NB.reviews = NB.reviews || {}; NB.reviews['c:' + r.id] = [{ rating: Number(c.rating) || '', comment: c.comment, mine: true, updated: Date.now() }];
     ctLoad_(true, function () { APP_.stack.pop(); appOpen_('ct', r.id); });
   }, function (r) { afBusy_('ctaF', false); afMsg_('ctaF', (r && r.error) || L_('Could not save.', 'No se pudo guardar.'), 'err'); });
+}
+
+/* ---------------- Edit a contractor you added (Dec 2, 2026) ---------------- */
+APP_SCR.ctEdit = {
+  t: ['Edit contractor', 'Editar contratista'],
+  build: function (body, id) {
+    var c = (CT_.list || []).filter(function (x) { return x.id === id; })[0];
+    if (!c || !c.mine || !afSignedIn_()) { body.innerHTML = '<div class="ap-card ap-mu">' + escapeHtml_(L_('Only the person who added this contractor can change it.', 'Solo quien agregó a este contratista puede cambiarlo.')) + '</div>'; return; }
+    body.innerHTML = afHtml_('cteF', ctInfoFields_(c), { btn: L_('Save changes', 'Guardar cambios'), go: 'cteGo_', note: L_('Ratings and comments stay as they are.', 'Las calificaciones y comentarios se quedan igual.') });
+    if (c.other) { // the "Other" chip + its text (afHtml_ has no pre-fill for it)
+      var oc = body.querySelector('#cteF .af-chip[data-v="other"]'), oi = body.querySelector('#cteF .af-other');
+      if (oc) afChip_(oc); if (oi) oi.value = c.other;
+    }
+  }
+};
+function cteGo_() {
+  var top = APP_.stack[APP_.stack.length - 1], id = top && top.arg, c = ctInfoGet_('cteF', afGet_('cteF'));
+  if (!c || !id) return;
+  afBusy_('cteF', true); afMsg_('cteF', L_('Saving…', 'Guardando…'));
+  nbRun_('ctEdit', [NB.token, id, c, NB.dev], function (r) {
+    afBusy_('cteF', false);
+    if (!r || !r.ok) { afMsg_('cteF', (r && r.error === 'SIGNIN') ? L_('Please sign in again.', 'Vuelve a entrar.') : ((r && r.error) || L_('Could not save.', 'No se pudo guardar.')), 'err'); return; }
+    var e = CT_.ed[id] = { name: c.name, cats: c.cats, other: c.other || '', phone: c.phone.replace(/\D/g, ''), wa: String(c.wa || '').replace(/\D/g, ''), langs: c.langs }; // show the change at once
+    (CT_.list || []).forEach(function (x) { if (x.id === id) for (var k in e) x[k] = e[k]; });
+    appBack_(); ctLoad_(true, function () { if (APP_.stack.length && APP_.stack[APP_.stack.length - 1].id === 'ct') appRender_(); });
+  }, function (r) { afBusy_('cteF', false); afMsg_('cteF', (r && r.error) || L_('Could not save.', 'No se pudo guardar.'), 'err'); });
 }
 </script>
 
