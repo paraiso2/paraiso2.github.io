@@ -1142,7 +1142,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
  *                              code dropdown + a number box in front; they write "+52 669 123 4567" into the hidden input
  *                              (input + change events, so forms that listen still hear it). A code typed into the box moves to the dropdown.
  *   ccOk_(value)               true when empty or starting with +52 / +1 - forms call it on save and show ccMsg_().
- * Used by: Owner's Market (p_board), My drivers (p_drivers), Contractors (p_app_contractors via p_app_add), help /
+ * Used by: Owner's Market (p_own_market), My drivers (p_drivers), Contractors (p_app_contractors via p_app_add), help /
  * turn-back-on requests (p_nb_signin). New phone field anywhere = ccWrap_ + ccOk_. */
 function ccSplit_(v) { v = String(v || '').trim(); var m = v.match(/^\+\s*(52|1)(?![0-9])[\s.-]*(.*)$/); return m ? { c: '+' + m[1], n: m[2] } : { c: '', n: v }; }
 function ccOk_(v) { v = String(v || '').trim(); return !v || /^\+(52|1) /.test(v); }
@@ -2164,8 +2164,8 @@ function nbAfterAuth_() {
   if (typeof palSoon_ === 'function') palSoon_(3500); // La Palapa: load in the background after sign-in (p_palapa)
   if (typeof stfSoon_ === 'function') stfSoon_(4500); // Stellar Staff! (admin): same (p_staff)
   if (typeof drvSoon_ === 'function') drvSoon_(6000); // My drivers (owners): same, loads in the background (p_drivers)
-  if (typeof ownSoon_ === 'function') ownSoon_(5000); // Owner's page (owners/admin; Office for the La Palapa editor): same (p_owners)
-  if (typeof bdSoon_ === 'function') bdSoon_(7000); // Owner's Market (admin preview): same (p_board)
+  if (typeof ownSoon_ === 'function') ownSoon_(5000); // Owner's page (owners/admin; Office for the La Palapa editor): same (p_own_page)
+  if (typeof bdSoon_ === 'function') bdSoon_(7000); // Owner's Market (admin preview): same (p_own_market)
   if (typeof flSoon_ === 'function') flSoon_(3000); // Lists: load in the background after sign-in / sign-out (p_lists)
 }
 
@@ -12663,7 +12663,7 @@ function chatMsgAdmin_() {
   chatOpen_();
   chatAdmGo_();
 }
-/* 💬 Message one person (Dec 2, 2026; Owner's Market ads, p_board): CH.wantTo = {unit, name, title}. Same as Message Admin: opens the newest chat
+/* 💬 Message one person (Dec 2, 2026; Owner's Market ads, p_own_market): CH.wantTo = {unit, name, title}. Same as Message Admin: opens the newest chat
  * that is just you + them, or starts one with them picked and the title filled in. Only people you're allowed to message (chatAvail_). */
 function chatMsgTo_(unit, name, title) {
   if (typeof NB === 'undefined' || !NB.role) { nbOpenPanel_(); return; }
@@ -14042,7 +14042,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '737', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '738', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16887,7 +16887,7 @@ function aphTiles_() {
     [{ k: 'contractors', ico: 'tools', label: L_('Contractors', 'Contratistas'), color: A('contractors'), js: "appOpen_('contractors')" },
      { k: 'contacts', ico: 'phone', label: L_('Contacts', 'Contactos'), color: A('contacts'), js: "appOpen_('contacts')" },
      { k: 'tv', ico: 'tv', label: L_('TV & Internet', 'TV e internet'), color: A('tv'), js: "appOpen_('tv')" },
-     (typeof ownOk_ === 'function' && ownOk_()) ? { k: 'owners', lk: 'own', ico: '👑', label: L_('Owner\'s Page', 'Propietarios'), color: A('owners'), js: 'ownOpen_()' } : null] // Dec 1, 2026: owners + admin only (p_owners)
+     (typeof ownOk_ === 'function' && ownOk_()) ? { k: 'owners', lk: 'own', ico: '👑', label: L_('Owner\'s Page', 'Propietarios'), color: A('owners'), js: 'ownOpen_()' } : null] // Dec 1, 2026: owners + admin only (p_own_page)
   ];
   return rows;
 }
@@ -22117,7 +22117,7 @@ function palClick_(e) {
     case 'save': palSave_(); return;
     case 'hist': palHist_(); return;
     case 'hday': PAL_.hist.open[v] = !PAL_.hist.open[v]; break;
-    case 'ownEd': if (typeof ownEdOpen_ === 'function') ownEdOpen_(); return; // Dec 1, 2026: Office + admin edit the Owner's page here (p_owners)
+    case 'ownEd': if (typeof ownEdOpen_ === 'function') ownEdOpen_(); return; // Dec 1, 2026: Office + admin edit the Owner's page here (p_own_page)
     case 'tips': palClose_(); if (typeof tipOpen_ === 'function') tipOpen_(); return;
     case 'it': PAL_.it = PAL_.it === v ? '' : v; break;
     case 'hrs': PAL_.hrs = !PAL_.hrs; break;
@@ -23157,6 +23157,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 window.addEventListener('load', stfBoot_);
 </script>
 
+<!-- OWNER'S AREA / Owner's Page hub (Dec 3, 2026: was p_own_page.html). Only the hub, its tiles (OWN_TILES_), owner checks and loading;
+     each owner feature lives in its own own_ files (see the OWNER'S AREA block in _Map.gs). Staff editor: p_own_staff. -->
 <style>
 /* ============ Owner's page (Dec 1, 2026) - Stellar Staff with real photos, full names, bios; owners + admin only ============ */
 #ownOv,#ownEdOv{padding:0;background:var(--bg-color)}
@@ -23191,27 +23193,10 @@ window.addEventListener('load', stfBoot_);
 .own-tip{text-align:center;font-weight:800;font-size:.92rem;color:#1e40af;margin:0 0 6px}
 [data-theme="dark"] .own-tip{color:#bfdbfe}
 .own-bar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:4px 0 8px}
-/* editor (La Palapa for Office + admin; Owner's page for admin) */
-.own-row{display:flex;align-items:center;gap:10px;background:var(--card-bg);border:1px solid var(--border-color);border-radius:12px;padding:8px 10px;margin-bottom:8px}
-.own-row .ph{width:56px;height:56px;border-radius:50%;flex:0 0 auto;background:#0369a1 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:1.6rem}
-.own-row .ph.stand{opacity:.55;outline:2px dashed #93c5fd;outline-offset:2px}
-.own-row .tx{flex:1;min-width:0;font-weight:800;font-size:1rem;color:#1e3a8a;overflow-wrap:anywhere}
-[data-theme="dark"] .own-row .tx{color:#e0f2fe}
-.own-row .tx small{display:block;font-weight:700;font-size:.88rem;color:#1d4ed8}
-[data-theme="dark"] .own-row .tx small{color:#bfdbfe}
-.own-row .tx em{display:block;font-style:normal;font-weight:700;font-size:.82rem;color:#b45309}
-[data-theme="dark"] .own-row .tx em{color:#fcd34d}
-.own-form{background:var(--card-bg);border:2px solid #2563eb;border-radius:12px;padding:10px;margin:-4px 0 10px}
-.own-form .top{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
-.own-form .big{width:110px;height:110px;border-radius:50%;background:#0369a1 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:2.4rem;margin:0 auto 6px}
-#ownEdOv .own-form .pal-pbtns{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;justify-content:center}#ownEdOv .own-form .pal-pbtns .pal-b{width:auto;flex:0 1 auto;margin:0}
-@media(max-width:600px){.own-form .top>div:first-child{flex:1 1 100%}}
-.own-note{font-weight:700;font-size:.9rem;color:#1e3a8a;background:#dbeafe;border-radius:10px;padding:8px 10px;margin:0 0 10px}
-[data-theme="dark"] .own-note{color:#e0f2fe;background:#1e3a8a}
 </style>
 <script>
 /* ============ Owner's page / Página de propietarios (Dec 1, 2026) ============
- * Full-screen page #ownOv (tip-ov tk-cover + Back to Dashboard bar, palm sides like Stellar Staff!). Server: owner_staff.gs (ownGet / ownSave).
+ * Full-screen page #ownOv (tip-ov tk-cover + Back to Dashboard bar, palm sides like Stellar Staff!). Server: own_staff.gs (ownGet / ownSave).
  * WHO SEES IT: owners + co-owners and admin (ownOk_) - not guests, not Office, not signed-out (button + tile hidden for them).
  *   Computer: last button of the Home Support postcard (DK_BTNS 'owners', p_desk). Phone: last Explore tile (aphTiles_, p_app_home). Blue owner lock (akHtml_('own')).
  * HUB (user, Dec 1): the page opens as a hub of tiles like Explore (OWN_.view 'hub'); more owner sections get added as tiles later (OWN_TILES_).
@@ -23377,6 +23362,39 @@ function ownFetch_(bg) {
 }
 function ownLang_() { ownRender_(); ownEdRender_(); } // from the Tipping Guide's language watcher (p_tipping)
 
+function ownBoot_() {
+  if (window.__ownBooted) return; window.__ownBooted = true;
+  ownSoon_(8000); // already signed in from an earlier visit: load in the background
+  document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || document.getElementById('palBioOv')) return;
+    if (OWN_.ed) ownEdClose_(); else if (OWN_.open) ownClose_();
+  }, true);
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ownBoot_); else ownBoot_();
+window.addEventListener('load', ownBoot_);
+</script>
+
+<!-- OWNER'S AREA / staff editor: real photos, full names, bios (Office on La Palapa; admin). Was part of p_own_page.html (Dec 3, 2026). Server: own_staff.gs -->
+<style>
+/* editor (La Palapa for Office + admin; Owner's page for admin) */
+.own-row{display:flex;align-items:center;gap:10px;background:var(--card-bg);border:1px solid var(--border-color);border-radius:12px;padding:8px 10px;margin-bottom:8px}
+.own-row .ph{width:56px;height:56px;border-radius:50%;flex:0 0 auto;background:#0369a1 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:1.6rem}
+.own-row .ph.stand{opacity:.55;outline:2px dashed #93c5fd;outline-offset:2px}
+.own-row .tx{flex:1;min-width:0;font-weight:800;font-size:1rem;color:#1e3a8a;overflow-wrap:anywhere}
+[data-theme="dark"] .own-row .tx{color:#e0f2fe}
+.own-row .tx small{display:block;font-weight:700;font-size:.88rem;color:#1d4ed8}
+[data-theme="dark"] .own-row .tx small{color:#bfdbfe}
+.own-row .tx em{display:block;font-style:normal;font-weight:700;font-size:.82rem;color:#b45309}
+[data-theme="dark"] .own-row .tx em{color:#fcd34d}
+.own-form{background:var(--card-bg);border:2px solid #2563eb;border-radius:12px;padding:10px;margin:-4px 0 10px}
+.own-form .top{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.own-form .big{width:110px;height:110px;border-radius:50%;background:#0369a1 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:2.4rem;margin:0 auto 6px}
+#ownEdOv .own-form .pal-pbtns{display:flex;flex-direction:row;flex-wrap:wrap;gap:6px;justify-content:center}#ownEdOv .own-form .pal-pbtns .pal-b{width:auto;flex:0 1 auto;margin:0}
+@media(max-width:600px){.own-form .top>div:first-child{flex:1 1 100%}}
+.own-note{font-weight:700;font-size:.9rem;color:#1e3a8a;background:#dbeafe;border-radius:10px;padding:8px 10px;margin:0 0 10px}
+[data-theme="dark"] .own-note{color:#e0f2fe;background:#1e3a8a}
+</style>
+<script>
 /* ---------- editor: real photos, full names, bios (Office on La Palapa; admin) ---------- */
 function ownEdOpen_() {
   if (OWN_.ed || !ownEdOk_()) return;
@@ -23486,17 +23504,6 @@ function ownEdSave_() {
     ownFlash_(L_('Saved.', 'Guardado.')); ownRender_();
   }, fail);
 }
-
-function ownBoot_() {
-  if (window.__ownBooted) return; window.__ownBooted = true;
-  ownSoon_(8000); // already signed in from an earlier visit: load in the background
-  document.addEventListener('keydown', function (e) {
-    if (e.key !== 'Escape' || document.getElementById('palBioOv')) return;
-    if (OWN_.ed) ownEdClose_(); else if (OWN_.open) ownClose_();
-  }, true);
-}
-if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ownBoot_); else ownBoot_();
-window.addEventListener('load', ownBoot_);
 </script>
 
 <style>
@@ -24372,7 +24379,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 /* ============ GUIDES (Dec 2, 2026) ============
    Two full-screen guide pages with real screenshots (pictures in site/guide/ -> paraiso2.github.io/guide/, copied by deploy/publish_gh.py):
    #agOv = How to create an account (link in the Sign in panel, gdNbLink_ in p_nb_signin), sections Owners & Office / Guests.
-   #ogOv = Owner's Guide (tile on the Owner's page hub, OWN_TILES_ in p_owners): sections with a short explanation + "How it works".
+   #ogOv = Owner's Guide (tile on the Owner's page hub, OWN_TILES_ in p_own_page): sections with a short explanation + "How it works".
    Owner's Guide is for owners only (ogOpen_ checks ownOk_); released Dec 2, 2026 (the Under construction pop-up was removed).
    "Take me there" buttons (gdGo_) close the guide (and the Owner's page) and use FT_GO_ keys from p_features (+ 'unit' = Your account). */
 #agOv .pal-sd,#ogOv .pal-sd{position:fixed;top:0;bottom:0;width:max(0px,calc(50vw - 490px));background-size:cover;pointer-events:none;z-index:0}
@@ -24542,6 +24549,10 @@ function agHtml_() {
   return h;
 }
 
+</script>
+
+<!-- OWNER'S AREA / Owner's Guide (#ogOv). Was part of p_guides.html (Dec 3, 2026); shared guide look + helpers (gd*_) stay in p_guides, which loads first. -->
+<script>
 /* ---------- Owner's Guide ---------- */
 function ogTry_() { ogOpen_(); } // Dec 2, 2026: released to owners - the Under construction pop-up is gone (owners only via ownOk_ in ogOpen_)
 function ogOpen_() { if (typeof ownOk_ === 'function' && !ownOk_()) return; GD_.og = true; gdOpen_('ogOv', ogHtml_(), ogClose_); }
@@ -24632,11 +24643,14 @@ function ogHtml_() {
 }
 </script>
 
+<!-- OWNER'S AREA / Owner's Market (Dec 3, 2026 split of the old p_own_market*). Pieces, in page order:
+     p_own_market_style (look) -> p_own_market_views (search, board, category, ad, My posts, watch list) ->
+     p_own_market_form (post/edit an ad, photos, save) -> p_own_market (state, helpers, open/close, clicks, load). Server: own_market.gs -->
 <style>
 /* ============ Owner's Market / Mercado de propietarios (Dec 2, 2026; ADMIN PREVIEW) ============
    Full-screen #bdOv (tip-ov tk-cover = follows Text size). Corkboard look (data-look cork) for the board, its categories and ads;
    Condo for Sale / Garage for Sale / Condo for Rent use the Postcards look (data-look post, dark-blue sky). Canvas "Mi Paraiso — Owners' Bulletin Board mockups".
-   Text: dark blue on paper, white/pale blue on dark - never gray on gray, never black. Server: board.gs. */
+   Text: dark blue on paper, white/pale blue on dark - never gray on gray, never black. Server: own_market.gs. */
 #bdOv{padding:0}
 #bdOv[data-look="cork"]{background-color:#b9864f;background-image:radial-gradient(circle at 20% 30%,rgba(120,70,25,.35) 1.5px,transparent 2px),radial-gradient(circle at 70% 60%,rgba(255,225,170,.35) 1.5px,transparent 2px),radial-gradient(circle at 45% 80%,rgba(95,55,20,.3) 1px,transparent 1.5px);background-size:14px 14px,18px 18px,11px 11px}
 #bdOv[data-look="post"]{background:linear-gradient(180deg,#0d2a4d 0%,#123a63 55%,#1a4f7a 100%)}
@@ -24820,275 +24834,9 @@ function ogHtml_() {
   .bd-jump{max-width:none}.bd-srch{max-width:none}
 }
 </style>
+
+<!-- Owner's Market: search, main board, one category, one ad, My posts & favorites, watch list (see p_own_market_style for the piece list) -->
 <script>
-/* ============ Owner's Market / Mercado de propietarios (Dec 2, 2026) ============
- * Opened from the Owner's Page hub (tile 'board' pushed onto OWN_TILES_). ADMIN PREVIEW (BD_LIVE_ false, mirror of BD_OPEN in board.gs):
- *   admin + Standard view open it; owners see "Coming soon" on the tile (tap = short note). Features list: not yet (only at general release).
- * Views (BD_.view): home (corkboard of categories that have ads - no ads shown), cat (one category: postcards for condos/garages, notes
- *   for the rest), ad (one ad: photos, details, contact, heart), edit (post / change an ad), mine (My posts + My favorites - private).
- * Phone Back steps back one view (bdBack_), Back to Dashboard closes. Background load bdSoon_ (page load + nbAfterAuth_ in p_nb_signin).
- * Language: p_tipping watcher -> bdLang_. Ads show in the viewer's language (translated once on the server when saved).
- * Contact: ✉️ Message in chat (chatMsgTo_ in p_chat, the poster only, if messaging allows), WhatsApp / Call from the optional phone.
- * Photos: as many as wanted; shrunk to 1280 px (flyerShrink_), uploaded one by one (bdPhoto); ★ = cover (first photo otherwise). */
-var BD_LIVE_ = true; // Dec 2, 2026: open to every owner
-var BD_ = { th: {}, thReq: {}, lovedTh: '', watch: [], deep: '', open: false, view: 'home', cat: '', id: '', w: null, ads: null, fav: [], admin: false, key: '', at: 0, loading: false, msg: '', err: false, stack: [], ix: 0, up: 0, keepY: false };
-var BD_CATS_ = [
-  { k: 'condoSale', en: 'Condo for Sale', es: 'Condominio en venta', ico: '🏢', post: 1, c: '#c9452f', st: ['FOR SALE', 'EN VENTA'], img: 'https://paraiso2.github.io/board/condoSale.jpg?v=1' },
-  { k: 'garage', en: 'Garage for Sale', es: 'Cochera en venta', ico: '🚗', post: 1, c: '#6a42c0', st: ['GARAGE', 'COCHERA'], img: 'https://paraiso2.github.io/board/garage.jpg?v=1' },
-  { k: 'condoRent', en: 'Condo for Rent', es: 'Condominio en renta', ico: '🔑', post: 1, c: '#0f7a7c', st: ['FOR RENT', 'EN RENTA'], img: 'https://paraiso2.github.io/board/condoRent.jpg?v=1' },
-  { k: 'free', en: 'Free – come get it', es: 'Gratis – ven por él', ico: '🎁', c: '#15803d', np: 1, img: 'https://paraiso2.github.io/board/free.jpg?v=1' },
-  { k: 'wanted', en: 'Wanted', es: 'Se busca', ico: '🔍', c: '#b45309', img: 'https://paraiso2.github.io/board/wanted.jpg?v=1', nop: 1 },
-  { k: 'borrow', en: 'Borrow & Lend', es: 'Presta y pide prestado', ico: '🤝', c: '#7c3aed', np: 1, img: 'https://paraiso2.github.io/board/borrow.jpg?v=1' },
-  { k: 'furniture', en: 'Furniture', es: 'Muebles', ico: '🛋️', c: '#9a5a00', img: 'https://paraiso2.github.io/board/furniture.jpg?v=1' },
-  { k: 'decor', en: 'Décor', es: 'Decoración', ico: '🖼️', c: '#be185d', img: 'https://paraiso2.github.io/board/decor.jpg?v=1' },
-  { k: 'kitchen', en: 'Kitchen', es: 'Cocina', ico: '🍳', c: '#15803d', img: 'https://paraiso2.github.io/board/kitchen.jpg?v=1' },
-  { k: 'bedroom', en: 'Bedroom', es: 'Recámara', ico: '🛏️', c: '#4338ca', img: 'https://paraiso2.github.io/board/bedroom.jpg?v=1' },
-  { k: 'pool', en: 'Pool', es: 'Alberca', ico: '🏊', c: '#0369a1', img: 'https://paraiso2.github.io/board/pool.jpg?v=1' },
-  { k: 'vehicles', en: 'Vehicles', es: 'Vehículos', ico: '🚙', c: '#b42318', img: 'https://paraiso2.github.io/board/vehicles.jpg?v=1' },
-  { k: 'bikes', en: 'Bikes', es: 'Bicicletas', ico: '🚲', c: '#0f766e', img: 'https://paraiso2.github.io/board/bikes.jpg?v=1' },
-  { k: 'games', en: 'Games', es: 'Juegos', ico: '🎲', c: '#7c3aed', img: 'https://paraiso2.github.io/board/games.jpg?v=1' },
-  { k: 'other', en: 'Other', es: 'Otros', ico: '📦', c: '#1d4ed8', img: 'https://paraiso2.github.io/board/other.jpg?v=1' }
-];
-var BD_PAPER_ = ['#fff8e6', '#dff1ff', '#fff3b0', '#ffe4e1', '#e4f7dc', '#efe6ff'], BD_PINS_ = ['#e5484d', '#2563eb', '#16a34a', '#e8a400', '#7c3aed'], BD_ROT_ = [-2, 1.5, -1, 2, -1.5, 1, -2.5, 1.5];
-var BD_PICK_ = {
-  tower: [['A', 'Tower A', 'Torre A'], ['B', 'Tower B', 'Torre B']],
-  view: [['ocean', 'Ocean', 'Mar'], ['pool', 'Pool', 'Alberca'], ['garden', 'Garden', 'Jardín'], ['city', 'City', 'Ciudad']],
-  furnished: [['yes', 'Furnished', 'Amueblado'], ['part', 'Partly furnished', 'Semi amueblado'], ['no', 'Unfurnished', 'Sin amueblar']],
-  yn: [['yes', 'Yes', 'Sí'], ['no', 'No', 'No']],
-  term: [['monthly', 'Monthly', 'Mensual'], ['seasonal', 'Seasonal', 'Por temporada'], ['annual', 'Annual', 'Anual']],
-  bl: [['lend', 'I can lend it', 'Lo puedo prestar'], ['borrow', 'I\'d like to borrow it', 'Me gustaría que me lo prestaran']],
-  mustGo: [['yes', 'Yes – everything must go', 'Sí – todo debe irse']],
-  loc: [['p2', 'Paraiso II', 'Paraiso II'], ['else', 'Elsewhere', 'Otro lugar']],
-  mon: [['1', 'Jan', 'ene'], ['2', 'Feb', 'feb'], ['3', 'Mar', 'mar'], ['4', 'Apr', 'abr'], ['5', 'May', 'may'], ['6', 'Jun', 'jun'], ['7', 'Jul', 'jul'], ['8', 'Aug', 'ago'], ['9', 'Sep', 'sep'], ['10', 'Oct', 'oct'], ['11', 'Nov', 'nov'], ['12', 'Dec', 'dic']]
-};
-var BD_DROPS_ = { k: 'drops', en: 'Price drops', es: 'Bajaron de precio', ico: '🔻', c: '#dc2626', img: 'https://paraiso2.github.io/board/drops.jpg?v=1' }; // a "category" made of every ad with a lowered price
-function bdSoldWord_(a) { // the stamp / button word for each kind of ad
-  var k = a.cat;
-  if (k === 'condoRent') return L_('Rented', 'Rentado');
-  if (k === 'free') return L_('Taken', 'Ya se lo llevaron');
-  if (k === 'wanted') return L_('Found', 'Encontrado');
-  if (k === 'borrow') return (a.f || {}).bl === 'borrow' ? L_('Found', 'Encontrado') : L_('On loan', 'Prestado');
-  return L_('Sold', 'Vendido');
-}
-function bdSeaHtml_(a) { // Seasonal / Leaving / Borrow & Lend / expired tags
-  var f = a.f || {}, x = [];
-  if (a.cat === 'borrow' && f.bl) x.push('<span class="bd-tg bl">' + (f.bl === 'lend' ? '🤝 ' + L_('Can lend', 'Se presta') : '🙋 ' + L_('Wants to borrow', 'Busca préstamo')) + '</span>');
-  if (f.avFrom || f.avTo) x.push('<span class="bd-tg sea">📅 ' + L_('Available ', 'Disponible ') + [f.avFrom, f.avTo].filter(Boolean).map(function (m) { return bdPick_('mon', m); }).join('–') + '</span>');
-  if (f.leave || f.mustGo) x.push('<span class="bd-tg go">🧳 ' + (f.leave ? L_('Leaving ', 'Se va el ') + bdDay_(f.leave) : '') + (f.leave && f.mustGo ? ' · ' : '') + (f.mustGo ? L_('Everything must go', 'Todo debe irse') : '') + '</span>');
-  if (a.exp) x.push('<span class="bd-tg exp">⏰ ' + L_('Expired – only you see it', 'Venció – solo tú lo ves') + '</span>');
-  if (a.gone) x.push('<span class="bd-tg exp">' + L_('Off the board – only you see it', 'Ya no está en el tablero – solo tú lo ves') + '</span>');
-  return x.length ? '<div class="bd-tags">' + x.join('') + '</div>' : '';
-}
-function bdDay_(ymd) { var m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return bdE_(ymd); try { return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString(NB.lang === 'es' ? 'es-MX' : 'en-US', { month: 'short', day: 'numeric' }); } catch (e) { return bdE_(ymd); } }
-function bdWas_(a) { var p = a.pd; if (!p) return ''; var l = NB.lang === 'es' ? 'es' : 'en'; return p[l] || p[a.lang] || p.en || ''; }
-function bdIsNew_(a) { return !a.mine && BD_.seen > 0 && Math.max(a.posted || 0, a.live || 0) > BD_.seen; }
-function bdInCat_(a, k) { return k === 'drops' ? !!a.pd : a.cat === k; }
-function bdSeenKey_() { return 'mzBdSeen_' + (typeof NB !== 'undefined' ? (NB.unit || '') + '_' + (NB.name || '') : ''); }
-function bdSeenLoad_() { try { var v = Number(localStorage.getItem(bdSeenKey_())) || 0; if (!v) { localStorage.setItem(bdSeenKey_(), String(Date.now())); } BD_.seen = v; } catch (e) { BD_.seen = 0; } }
-function bdSeenSave_() { try { localStorage.setItem(bdSeenKey_(), String(Date.now())); } catch (e) {} }
-function bdCat_(k) { if (k === 'drops') return BD_DROPS_; for (var i = 0; i < BD_CATS_.length; i++) if (BD_CATS_[i].k === k) return BD_CATS_[i]; return BD_CATS_[BD_CATS_.length - 1]; }
-function bdTok_() { return (typeof NB !== 'undefined' && NB.token) || ''; }
-function bdLive_() { return typeof ownOk_ === 'function' && ownOk_() && (BD_LIVE_ || NB.role === 'admin' || !!NB.std); }
-function bdE_(t) { return escapeHtml_(t); }
-function bdTx_(a, k) { var l = (typeof NB !== 'undefined' && NB.lang === 'es') ? 'es' : 'en', t = a.t || {}; return (t[l] && t[l][k]) || (t[a.lang] && t[a.lang][k]) || ''; }
-function bdPick_(list, v) { var o = (BD_PICK_[list] || []).filter(function (x) { return x[0] === v; })[0]; return o ? L_(o[1], o[2]) : ''; }
-function bdDate_(ms) { if (!ms) return ''; try { return new Date(ms).toLocaleDateString(NB.lang === 'es' ? 'es-MX' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' }); } catch (e) { return ''; } }
-function bdMi_() { return typeof distUnit_ === 'function' && distUnit_() === 'mi'; }
-function bdM2_(v) { var n = parseFloat(String(v).replace(',', '.')); if (!n) return bdE_(v); return n + ' m²' + (bdMi_() ? ' (' + Math.round(n * 10.7639).toLocaleString() + ' ft²)' : ''); }
-function bdLen_(v) { var n = parseFloat(String(v).replace(',', '.')); if (!n) return bdE_(v); return n + ' m' + (bdMi_() ? ' (' + (n * 3.28084).toFixed(1) + ' ft)' : ''); }
-function bdDrive_(id, w) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (w || 1280); }
-/* Dec 2, 2026 SPEED: covers are not in the ads list. bdThumb_ uses BD_.th (filled per category by bdThumbs, server board.gs);
-   not loaded yet = '' (the card shows its emoji with data-th, bdThFill_ asks for that category, bdThPaint_ drops the picture in).
-   The other photos of an ad load only inside the ad (bdDrive_). Main board = category pictures only (BD_CATS_ img). */
-function bdThumb_(a) {
-  var t = BD_.th[a.id];
-  if (a.id === BD_.loved && BD_.lovedTh) t = BD_.lovedTh;
-  return t ? 'data:image/jpeg;base64,' + t : (t === '' && a.ph && a.ph[0] ? bdDrive_(a.ph[0], 400) : '');
-}
-/* Dec 2, 2026: category lists with pictures. Phones' own dropdowns can't show pictures, so each category <select>
-   (Go to a category, the ad form, the watch list) stays in the page hidden and a button opens a picture list (#bdCpL):
-   each row = the category picture (BD_CATS_ img) as a small thumbnail, or its emoji until it has one. Picking sets the hidden
-   select + fires its change event, so the old handlers (bdChange_, bdWatchAdd_) work unchanged. Phone Back closes the list. */
-function bdCpWrap_(sel) { return '<span class="bd-cp">' + sel.replace('<select ', '<select tabindex="-1" aria-hidden="true" ') + '<button type="button" class="bd-cpb" data-a="cpick"></button></span>'; }
-function bdCpCat_(k) { if (k === BD_DROPS_.k) return BD_DROPS_; return BD_CATS_.filter(function (c) { return c.k === k; })[0] || null; }
-function bdCpRow_(o) { // option -> [picture or emoji html, text without its emoji]
-  var c = bdCpCat_(o.value), t = o.textContent || '', m = t.match(/^(\S+)\s+(.*)$/), em = m ? m[1] : '', tx = m ? m[2] : t;
-  return [c && c.img ? '<img src="' + bdE_(c.img) + '" alt="" loading="lazy">' : '<span class="em">' + bdE_(em) + '</span>', tx];
-}
-function bdCpLabels_() {
-  var ov = document.getElementById('bdOv'); if (!ov) return;
-  ov.querySelectorAll('.bd-cp').forEach(function (w) {
-    var s = w.querySelector('select'), b = w.querySelector('.bd-cpb'), o = s && s.options[s.selectedIndex]; if (!o || !b) return;
-    var r = bdCpRow_(o); b.innerHTML = '<span class="pic">' + r[0] + '</span><span class="tx">' + bdE_(r[1]) + '</span><span class="ar">▾</span>';
-  });
-}
-function bdCpOpen_(btn) {
-  var s = btn.parentNode.querySelector('select'); if (!s) return;
-  bdCpClose_(); BD_.cpSel = s;
-  var l = document.createElement('div'); l.id = 'bdCpL'; l.setAttribute('data-nt', '1');
-  l.innerHTML = '<div class="sh" role="listbox">' + Array.prototype.map.call(s.options, function (o, i) {
-    if (!o.value && s.getAttribute('data-j') === 'cat') return ''; // "Go to a category…" is only the button's prompt
-    var r = bdCpRow_(o);
-    return '<button type="button" class="it' + (i === s.selectedIndex ? ' on' : '') + '" data-i="' + i + '" role="option"><span class="pic">' + r[0] + '</span><span class="tx">' + bdE_(r[1]) + '</span></button>';
-  }).join('') + '</div>';
-  l.addEventListener('click', function (e) {
-    e.stopPropagation();
-    var it = e.target.closest && e.target.closest('.it'); if (!it) { bdCpClose_(); return; }
-    var sel = BD_.cpSel; bdCpClose_(); if (!sel) return;
-    sel.selectedIndex = Number(it.getAttribute('data-i'));
-    try { sel.dispatchEvent(new Event('change', { bubbles: true })); } catch (er) {}
-    bdCpLabels_();
-  });
-  document.getElementById('bdOv').appendChild(l);
-  if (typeof tkBackOpen_ === 'function') tkBackOpen_('bdCp', bdCpClose_);
-}
-function bdCpClose_() { var l = document.getElementById('bdCpL'); if (l) l.remove(); BD_.cpSel = null; if (typeof tkBackDone_ === 'function') tkBackDone_('bdCp'); }
-function bdThAttr_(a, pic) { return !pic && a.ph && a.ph.length ? ' data-th="' + a.id + '"' : ''; }
-function bdThFill_() {
-  var ov = document.getElementById('bdOv'); if (!ov) return;
-  var need = {};
-  ov.querySelectorAll('[data-th]').forEach(function (el) { var a = bdAd_(el.getAttribute('data-th')); if (a && BD_.th[a.id] === undefined && !BD_.thReq[a.cat]) need[a.cat] = 1; });
-  Object.keys(need).forEach(function (cat) {
-    BD_.thReq[cat] = 1;
-    nbRun_('bdThumbs', [NB.token, NB.dev, cat], function (r) {
-      BD_.thReq[cat] = 0; if (!r || !r.ok) return;
-      Object.keys(r.th || {}).forEach(function (id) { BD_.th[id] = r.th[id]; });
-      bdThPaint_();
-    }, function () { BD_.thReq[cat] = 0; });
-  });
-  bdThPaint_();
-}
-function bdThPaint_() {
-  var ov = document.getElementById('bdOv'); if (!ov) return;
-  ov.querySelectorAll('[data-th]').forEach(function (el) {
-    var a = bdAd_(el.getAttribute('data-th')), u = a ? bdThumb_(a) : ''; if (!u) return;
-    el.style.backgroundImage = "url('" + u + "')"; el.removeAttribute('data-th');
-    if (el.firstChild && el.firstChild.nodeType === 3) el.removeChild(el.firstChild); // the emoji
-  });
-}
-function bdFacts_(a) { // the one-line summary on postcards
-  var f = a.f || {}, x = [];
-  if (a.cat === 'garage') {
-    if (f.len || f.wid) x.push([f.len, f.wid, f.hgt].filter(Boolean).join(' × ') + ' m' + (bdMi_() ? ' (' + [f.len, f.wid, f.hgt].filter(Boolean).map(function (v) { return (parseFloat(v) * 3.28084 || 0).toFixed(1); }).join(' × ') + ' ft)' : ''));
-    if (f.tower) x.push(bdPick_('tower', f.tower));
-  } else {
-    if (f.loc) x.push('📍 ' + (f.loc === 'p2' ? 'Paraiso II' : (f.area ? bdE_(f.area) : L_('Elsewhere', 'Otro lugar'))));
-    if (f.beds) x.push(f.beds + ' ' + L_('BR', 'rec.'));
-    if (f.baths) x.push(f.baths + ' ' + L_('BA', 'baños'));
-    if (f.size) x.push(parseFloat(f.size) ? parseFloat(f.size) + ' m²' : f.size);
-    if (f.view) x.push(L_(bdPick_('view', f.view) + ' view', 'Vista ' + bdPick_('view', f.view).toLowerCase()));
-    if (f.tower) x.push(bdPick_('tower', f.tower));
-  }
-  return x.join(' · ');
-}
-function bdIsFav_(id) { return BD_.fav.indexOf(id) >= 0; }
-
-/* ---------- the tile on the Owner's Page ---------- */
-APH_ART_.board = ['#C08A52', '#7A4A22', "<g fill='#fff8e6' fill-opacity='.9'><rect x='18' y='24' width='34' height='30' transform='rotate(-6 35 39)'/><rect x='64' y='20' width='38' height='34' transform='rotate(5 83 37)'/><rect x='36' y='60' width='44' height='26' transform='rotate(-3 58 73)'/></g><g fill='#e5484d'><circle cx='35' cy='25' r='4'/><circle cx='83' cy='21' r='4'/><circle cx='58' cy='61' r='4'/></g>"];
-OWN_TILES_.push({ k: 'board', art: 'board', img: 'https://paraiso2.github.io/board/tile.jpg?v=2', ico: '📌', en: 'Owner\'s Market', es: 'Mercado de propietarios', js: 'bdTile_()', n: function () { return bdLive_() ? '' : L_('Coming soon', 'Próximamente'); } });
-function bdTile_() {
-  if (bdLive_()) { bdOpen_(); return; }
-  var t = L_('The Owner\'s Market is coming soon!', '¡El Mercado de propietarios llega pronto!');
-  if (typeof appiToast_ === 'function') appiToast_(t); else alert(t);
-}
-
-/* ---------- open / close / move between views ---------- */
-function bdOpen_() {
-  if (BD_.open || !bdLive_()) return;
-  BD_.open = true; BD_.view = 'home'; BD_.stack = []; BD_.msg = ''; bdSeenLoad_();
-  if (typeof appFonts_ === 'function') appFonts_();
-  bdFonts_();
-  var ov = document.createElement('div'); ov.id = 'bdOv'; ov.className = 'tip-ov tk-cover'; ov.setAttribute('data-nt', '1'); ov.setAttribute('data-look', 'cork');
-  document.body.appendChild(ov); document.body.classList.add('tip-lock');
-  ov.addEventListener('click', bdClick_); ov.addEventListener('change', bdChange_);
-  ov.addEventListener('paste', bdPaste_); ov.addEventListener('dragover', bdDrag_); ov.addEventListener('dragenter', bdDrag_);
-  ov.addEventListener('dragleave', bdDragEnd_); ov.addEventListener('drop', bdDrop_);
-  ov.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'bdQ') { e.preventDefault(); e.target.blur(); } });
-  ov.addEventListener('input', function (e) { if (e.target && e.target.id === 'bdQ') { bdSearch_(e.target.value); return; }
-    if (e.target && e.target.getAttribute && e.target.getAttribute('data-w') === 'details') { var lk = document.getElementById('bdLnk'); if (lk) lk.innerHTML = bdLinksHtml_(e.target.value); } if (e.target && e.target.classList && e.target.classList.contains('bd-drop')) e.target.innerHTML = ''; });
-  if (typeof tkCoverPlace_ === 'function') tkCoverPlace_();
-  tkBackOpen_('bd', bdBack_);
-  if (BD_.ads && BD_.key !== bdTok_()) BD_.ads = null;
-  bdRender_();
-  if (!BD_.ads || Date.now() - BD_.at > 5 * 60000) bdFetch_(false);
-}
-function bdFonts_() {
-  if (document.getElementById('bdFonts')) return;
-  var l = document.createElement('link'); l.id = 'bdFonts'; l.rel = 'stylesheet';
-  l.href = 'https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Pacifico&display=swap'; document.head.appendChild(l);
-}
-function bdClose_() {
-  if (!BD_.open) return;
-  BD_.open = false; BD_.w = null; BD_.stack = []; BD_.view = 'home'; BD_.q = ''; bdSeenSave_(); tkBackDone_('bd');
-  var ov = document.getElementById('bdOv'); if (ov) ov.remove();
-  if (typeof ownUnlock_ === 'function' && typeof OWN_ !== 'undefined' && OWN_.open) ownUnlock_(); else document.body.classList.remove('tip-lock');
-}
-function bdGo_(view, v) {
-  BD_.stack.push({ view: BD_.view, cat: BD_.cat, id: BD_.id, w: BD_.w });
-  BD_.view = view; BD_.msg = ''; BD_.err = false; BD_.ix = 0;
-  if (view === 'cat') BD_.cat = v; else if (view === 'ad') BD_.id = v;
-  tkStep_(); // phone Back returns to this view (p_shared)
-  bdRender_(true);
-}
-function bdBack_() { // phone Back + the ‹ buttons: one step back, then close
-  if (BD_.view === 'edit' && BD_.w && BD_.w.dirty && !confirm(L_('Leave without saving?', '¿Salir sin guardar?'))) { tkBackOpen_('bd', bdBack_); return; }
-  var p = BD_.stack.pop();
-  if (!p) { bdClose_(); return; }
-  BD_.view = p.view; BD_.cat = p.cat; BD_.id = p.id; BD_.w = p.view === 'edit' ? p.w : null; BD_.msg = '';
-  tkBackOpen_('bd', bdBack_); bdRender_(true);
-}
-function bdLang_() { if (BD_.open) { BD_.keepY = true; bdRender_(); } }
-function bdRender_(top) {
-  var ov = document.getElementById('bdOv'); if (!ov) return;
-  var y = ov.scrollTop; BD_.keepY = false;
-  var look = 'cork';
-  if ((BD_.view === 'cat' && bdCat_(BD_.cat).post) || (BD_.view === 'ad' && bdAd_(BD_.id) && bdCat_(bdAd_(BD_.id).cat).post) || (BD_.view === 'edit' && BD_.w && bdCat_(BD_.w.cat).post)) look = 'post';
-  ov.setAttribute('data-look', look);
-  var ae = document.activeElement, typing = ae && ae.id === 'bdQ', cp = typing ? ae.selectionStart : 0; // a redraw (new data, a heart) keeps the search box typing
-  // blue bar = top of Home; small wave buttons beside it: 👑 Owner's Page (left, when opened from it), 📌 Owner's Market (right, inside the Market)
-  ov.innerHTML = tkBackHtml_('bdClose_()', 'bdBackBar', {
-    left: typeof OWN_ !== 'undefined' && OWN_.open ? { js: 'bdOwnPg_()', ico: '👑', en: 'Owner\'s Page', es: 'Página de propietarios', ses: 'Propietarios' } : null,
-    right: BD_.view !== 'home' ? { js: 'bdHome_()', ico: '📌', en: 'Owner\'s Market', es: 'Mercado de propietarios', sen: 'Market', ses: 'Mercado' } : null }) + '<div class="bd-col">' + bdHtml_() + '</div>';
-  ov.scrollTop = top ? 0 : y;
-  bdThFill_(); bdCpLabels_();
-  if (typing) { var qi = document.getElementById('bdQ'); if (qi) { qi.focus(); try { qi.setSelectionRange(cp, cp); } catch (e) {} } }
-}
-function bdAd_(id) { var a = (BD_.ads || []).filter(function (x) { return x.id === id; })[0]; return a || null; }
-function bdHtml_() {
-  if (!BD_.ads) return bdSign_() + '<div class="bd-empty">' + (BD_.err && BD_.msg ? bdE_(BD_.msg) : L_('Loading…', 'Cargando…')) + '</div>';
-  var m = BD_.msg ? '<div class="bd-msg' + (BD_.err ? ' err' : '') + '">' + bdE_(BD_.msg) + '</div>' : '';
-  if (BD_.view === 'cat') return bdCatHtml_(m);
-  if (BD_.view === 'ad') return bdAdHtml_(m);
-  if (BD_.view === 'edit') return bdEditHtml_(m);
-  if (BD_.view === 'mine') return bdMineHtml_(m);
-  if (BD_.view === 'watch') return bdWatchHtml_(m);
-  return bdHomeHtml_(m);
-}
-function bdSign_() {
-  return '<div class="bd-sign"><h2>' + L_('Owner\'s Market', 'Mercado de propietarios') + '</h2><div class="sb">' + L_('Paraiso II · just for owners', 'Paraiso II · solo para propietarios') +
-    (typeof akHtml_ === 'function' ? ' ' + akHtml_('own') : '') + (BD_LIVE_ ? '' : '<span class="pv">' + L_('Admin preview', 'Vista de admin') + '</span>') + '</div></div>';
-}
-function bdName_() { return L_('Owner\'s Market', 'Mercado de propietarios'); }
-function bdPrevName_() { // what the "‹ Back" button goes back to (the page you came from)
-  var p = BD_.stack[BD_.stack.length - 1]; if (!p) return '';
-  if (p.view === 'cat') { var c = bdCat_(p.cat); return L_(c.en, c.es); }
-  if (p.view === 'mine') return L_('My posts & favorites', 'Mis anuncios y favoritos');
-  if (p.view === 'watch') return L_('Watch list', 'Lista de búsqueda');
-  if (p.view === 'ad') { var a = bdAd_(p.id), t = a ? bdTx_(a, 'title') : ''; return t ? (t.length > 28 ? t.slice(0, 27) + '…' : t) : L_('the ad', 'el anuncio'); }
-  if (p.view === 'edit') return L_('the form', 'el formulario');
-  return '';
-}
-function bdUp_() { // Dec 2, 2026: big buttons - one page back, and straight back to the board (one button when the previous page IS the board)
-  var p = BD_.stack[BD_.stack.length - 1], prev = p && p.view !== 'home' ? bdPrevName_() : '';
-  // Dec 3, 2026: Owner's Market + Owner's Page moved up beside the blue bar (tkBackHtml_ opt); only "‹ Back to <previous page>" stays here
-  return prev ? '<div class="bd-nav2"><button type="button" class="bd-b blue" data-a="back">‹ ' + L_('Back to ', 'Volver a ') + bdE_(prev) + '</button></div>' : '';
-}
-function bdHome_() { // straight back to the main board from anywhere inside it
-  if (BD_.view === 'edit' && BD_.w && BD_.w.dirty && !confirm(L_('Leave without saving?', '¿Salir sin guardar?'))) return;
-  BD_.stack = []; BD_.view = 'home'; BD_.cat = ''; BD_.id = ''; BD_.w = null; BD_.msg = ''; BD_.err = false;
-  bdRender_(true);
-}
-
 /* ---------- search (Dec 2, 2026): every word must match; looks in both languages, category, condo facts, unit; ignores accents ---------- */
 function bdFold_(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
 function bdHay_(a) {
@@ -25117,7 +24865,7 @@ function bdWords_(a, q) { // every word found (plural -s/-es also matches the si
 }
 /* Watch words (Dec 2, 2026): commas = OR; words in quotes go together (all must be in the ad); mix both:
    kayak, "ocean view" = kayak OR (ocean + view). Unquoted words split on commas/spaces, each its own choice.
-   Same rule on the server (bdWq_/bdWHit_ in board.gs). The search box keeps bdWords_ (every word). */
+   Same rule on the server (bdWq_/bdWHit_ in own_market.gs). The search box keeps bdWords_ (every word). */
 function bdWq_(q) {
   var s = bdFold_(q).replace(/[\u201c\u201d\u201e\u00ab\u00bb]/g, '"'), g = [];
   s = s.replace(/"([^"]*)"?/g, function (m, x) { var w = x.split(/[\s,]+/).filter(Boolean); if (w.length) g.push(w); return ','; });
@@ -25334,6 +25082,10 @@ function bdWatchRun_(op, w) {
   }, function () { BD_.msg = L_('Could not save. Please try again.', 'No se pudo guardar. Intenta de nuevo.'); BD_.err = true; BD_.keepY = true; bdRender_(); });
 }
 
+</script>
+
+<!-- Owner's Market: post / edit an ad, photos (drop, paste, pick, camera), save, delete, favorite (see p_own_market_style for the piece list) -->
+<script>
 /* ---------- post / edit an ad ---------- */
 function bdNew_(cat) { bdGo_('edit'); BD_.w = { id: '', cat: cat || 'furniture', title: '', price: '', details: '', avail: '', utils: '', f: {}, ph: [], dirty: false }; bdRender_(true); }
 function bdEdit_(id) {
@@ -25523,6 +25275,278 @@ function bdFav_(id) {
   BD_.keepY = true; bdRender_();
   nbRun_('bdFav', [NB.token, NB.dev, id, on], function (r) { if (r && r.ok) { BD_.fav = r.fav || []; if (BD_.open) { BD_.keepY = true; bdRender_(); } } });
 }
+</script>
+
+<!-- Owner's Market core: settings, state, shared helpers, the Owner's Page tile, open/close/navigation, clicks, background load. Loads LAST of the market pieces (boot runs at the end). -->
+<script>
+/* ============ Owner's Market / Mercado de propietarios (Dec 2, 2026) ============
+ * Opened from the Owner's Page hub (tile 'board' pushed onto OWN_TILES_). ADMIN PREVIEW (BD_LIVE_ false, mirror of BD_OPEN in own_market.gs):
+ *   admin + Standard view open it; owners see "Coming soon" on the tile (tap = short note). Features list: not yet (only at general release).
+ * Views (BD_.view): home (corkboard of categories that have ads - no ads shown), cat (one category: postcards for condos/garages, notes
+ *   for the rest), ad (one ad: photos, details, contact, heart), edit (post / change an ad), mine (My posts + My favorites - private).
+ * Phone Back steps back one view (bdBack_), Back to Dashboard closes. Background load bdSoon_ (page load + nbAfterAuth_ in p_nb_signin).
+ * Language: p_tipping watcher -> bdLang_. Ads show in the viewer's language (translated once on the server when saved).
+ * Contact: ✉️ Message in chat (chatMsgTo_ in p_chat, the poster only, if messaging allows), WhatsApp / Call from the optional phone.
+ * Photos: as many as wanted; shrunk to 1280 px (flyerShrink_), uploaded one by one (bdPhoto); ★ = cover (first photo otherwise). */
+var BD_LIVE_ = true; // Dec 2, 2026: open to every owner
+var BD_ = { th: {}, thReq: {}, lovedTh: '', watch: [], deep: '', open: false, view: 'home', cat: '', id: '', w: null, ads: null, fav: [], admin: false, key: '', at: 0, loading: false, msg: '', err: false, stack: [], ix: 0, up: 0, keepY: false };
+var BD_CATS_ = [
+  { k: 'condoSale', en: 'Condo for Sale', es: 'Condominio en venta', ico: '🏢', post: 1, c: '#c9452f', st: ['FOR SALE', 'EN VENTA'], img: 'https://paraiso2.github.io/board/condoSale.jpg?v=1' },
+  { k: 'garage', en: 'Garage for Sale', es: 'Cochera en venta', ico: '🚗', post: 1, c: '#6a42c0', st: ['GARAGE', 'COCHERA'], img: 'https://paraiso2.github.io/board/garage.jpg?v=1' },
+  { k: 'condoRent', en: 'Condo for Rent', es: 'Condominio en renta', ico: '🔑', post: 1, c: '#0f7a7c', st: ['FOR RENT', 'EN RENTA'], img: 'https://paraiso2.github.io/board/condoRent.jpg?v=1' },
+  { k: 'free', en: 'Free – come get it', es: 'Gratis – ven por él', ico: '🎁', c: '#15803d', np: 1, img: 'https://paraiso2.github.io/board/free.jpg?v=1' },
+  { k: 'wanted', en: 'Wanted', es: 'Se busca', ico: '🔍', c: '#b45309', img: 'https://paraiso2.github.io/board/wanted.jpg?v=1', nop: 1 },
+  { k: 'borrow', en: 'Borrow & Lend', es: 'Presta y pide prestado', ico: '🤝', c: '#7c3aed', np: 1, img: 'https://paraiso2.github.io/board/borrow.jpg?v=1' },
+  { k: 'furniture', en: 'Furniture', es: 'Muebles', ico: '🛋️', c: '#9a5a00', img: 'https://paraiso2.github.io/board/furniture.jpg?v=1' },
+  { k: 'decor', en: 'Décor', es: 'Decoración', ico: '🖼️', c: '#be185d', img: 'https://paraiso2.github.io/board/decor.jpg?v=1' },
+  { k: 'kitchen', en: 'Kitchen', es: 'Cocina', ico: '🍳', c: '#15803d', img: 'https://paraiso2.github.io/board/kitchen.jpg?v=1' },
+  { k: 'bedroom', en: 'Bedroom', es: 'Recámara', ico: '🛏️', c: '#4338ca', img: 'https://paraiso2.github.io/board/bedroom.jpg?v=1' },
+  { k: 'pool', en: 'Pool', es: 'Alberca', ico: '🏊', c: '#0369a1', img: 'https://paraiso2.github.io/board/pool.jpg?v=1' },
+  { k: 'vehicles', en: 'Vehicles', es: 'Vehículos', ico: '🚙', c: '#b42318', img: 'https://paraiso2.github.io/board/vehicles.jpg?v=1' },
+  { k: 'bikes', en: 'Bikes', es: 'Bicicletas', ico: '🚲', c: '#0f766e', img: 'https://paraiso2.github.io/board/bikes.jpg?v=1' },
+  { k: 'games', en: 'Games', es: 'Juegos', ico: '🎲', c: '#7c3aed', img: 'https://paraiso2.github.io/board/games.jpg?v=1' },
+  { k: 'other', en: 'Other', es: 'Otros', ico: '📦', c: '#1d4ed8', img: 'https://paraiso2.github.io/board/other.jpg?v=1' }
+];
+var BD_PAPER_ = ['#fff8e6', '#dff1ff', '#fff3b0', '#ffe4e1', '#e4f7dc', '#efe6ff'], BD_PINS_ = ['#e5484d', '#2563eb', '#16a34a', '#e8a400', '#7c3aed'], BD_ROT_ = [-2, 1.5, -1, 2, -1.5, 1, -2.5, 1.5];
+var BD_PICK_ = {
+  tower: [['A', 'Tower A', 'Torre A'], ['B', 'Tower B', 'Torre B']],
+  view: [['ocean', 'Ocean', 'Mar'], ['pool', 'Pool', 'Alberca'], ['garden', 'Garden', 'Jardín'], ['city', 'City', 'Ciudad']],
+  furnished: [['yes', 'Furnished', 'Amueblado'], ['part', 'Partly furnished', 'Semi amueblado'], ['no', 'Unfurnished', 'Sin amueblar']],
+  yn: [['yes', 'Yes', 'Sí'], ['no', 'No', 'No']],
+  term: [['monthly', 'Monthly', 'Mensual'], ['seasonal', 'Seasonal', 'Por temporada'], ['annual', 'Annual', 'Anual']],
+  bl: [['lend', 'I can lend it', 'Lo puedo prestar'], ['borrow', 'I\'d like to borrow it', 'Me gustaría que me lo prestaran']],
+  mustGo: [['yes', 'Yes – everything must go', 'Sí – todo debe irse']],
+  loc: [['p2', 'Paraiso II', 'Paraiso II'], ['else', 'Elsewhere', 'Otro lugar']],
+  mon: [['1', 'Jan', 'ene'], ['2', 'Feb', 'feb'], ['3', 'Mar', 'mar'], ['4', 'Apr', 'abr'], ['5', 'May', 'may'], ['6', 'Jun', 'jun'], ['7', 'Jul', 'jul'], ['8', 'Aug', 'ago'], ['9', 'Sep', 'sep'], ['10', 'Oct', 'oct'], ['11', 'Nov', 'nov'], ['12', 'Dec', 'dic']]
+};
+var BD_DROPS_ = { k: 'drops', en: 'Price drops', es: 'Bajaron de precio', ico: '🔻', c: '#dc2626', img: 'https://paraiso2.github.io/board/drops.jpg?v=1' }; // a "category" made of every ad with a lowered price
+function bdSoldWord_(a) { // the stamp / button word for each kind of ad
+  var k = a.cat;
+  if (k === 'condoRent') return L_('Rented', 'Rentado');
+  if (k === 'free') return L_('Taken', 'Ya se lo llevaron');
+  if (k === 'wanted') return L_('Found', 'Encontrado');
+  if (k === 'borrow') return (a.f || {}).bl === 'borrow' ? L_('Found', 'Encontrado') : L_('On loan', 'Prestado');
+  return L_('Sold', 'Vendido');
+}
+function bdSeaHtml_(a) { // Seasonal / Leaving / Borrow & Lend / expired tags
+  var f = a.f || {}, x = [];
+  if (a.cat === 'borrow' && f.bl) x.push('<span class="bd-tg bl">' + (f.bl === 'lend' ? '🤝 ' + L_('Can lend', 'Se presta') : '🙋 ' + L_('Wants to borrow', 'Busca préstamo')) + '</span>');
+  if (f.avFrom || f.avTo) x.push('<span class="bd-tg sea">📅 ' + L_('Available ', 'Disponible ') + [f.avFrom, f.avTo].filter(Boolean).map(function (m) { return bdPick_('mon', m); }).join('–') + '</span>');
+  if (f.leave || f.mustGo) x.push('<span class="bd-tg go">🧳 ' + (f.leave ? L_('Leaving ', 'Se va el ') + bdDay_(f.leave) : '') + (f.leave && f.mustGo ? ' · ' : '') + (f.mustGo ? L_('Everything must go', 'Todo debe irse') : '') + '</span>');
+  if (a.exp) x.push('<span class="bd-tg exp">⏰ ' + L_('Expired – only you see it', 'Venció – solo tú lo ves') + '</span>');
+  if (a.gone) x.push('<span class="bd-tg exp">' + L_('Off the board – only you see it', 'Ya no está en el tablero – solo tú lo ves') + '</span>');
+  return x.length ? '<div class="bd-tags">' + x.join('') + '</div>' : '';
+}
+function bdDay_(ymd) { var m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return bdE_(ymd); try { return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString(NB.lang === 'es' ? 'es-MX' : 'en-US', { month: 'short', day: 'numeric' }); } catch (e) { return bdE_(ymd); } }
+function bdWas_(a) { var p = a.pd; if (!p) return ''; var l = NB.lang === 'es' ? 'es' : 'en'; return p[l] || p[a.lang] || p.en || ''; }
+function bdIsNew_(a) { return !a.mine && BD_.seen > 0 && Math.max(a.posted || 0, a.live || 0) > BD_.seen; }
+function bdInCat_(a, k) { return k === 'drops' ? !!a.pd : a.cat === k; }
+function bdSeenKey_() { return 'mzBdSeen_' + (typeof NB !== 'undefined' ? (NB.unit || '') + '_' + (NB.name || '') : ''); }
+function bdSeenLoad_() { try { var v = Number(localStorage.getItem(bdSeenKey_())) || 0; if (!v) { localStorage.setItem(bdSeenKey_(), String(Date.now())); } BD_.seen = v; } catch (e) { BD_.seen = 0; } }
+function bdSeenSave_() { try { localStorage.setItem(bdSeenKey_(), String(Date.now())); } catch (e) {} }
+function bdCat_(k) { if (k === 'drops') return BD_DROPS_; for (var i = 0; i < BD_CATS_.length; i++) if (BD_CATS_[i].k === k) return BD_CATS_[i]; return BD_CATS_[BD_CATS_.length - 1]; }
+function bdTok_() { return (typeof NB !== 'undefined' && NB.token) || ''; }
+function bdLive_() { return typeof ownOk_ === 'function' && ownOk_() && (BD_LIVE_ || NB.role === 'admin' || !!NB.std); }
+function bdE_(t) { return escapeHtml_(t); }
+function bdTx_(a, k) { var l = (typeof NB !== 'undefined' && NB.lang === 'es') ? 'es' : 'en', t = a.t || {}; return (t[l] && t[l][k]) || (t[a.lang] && t[a.lang][k]) || ''; }
+function bdPick_(list, v) { var o = (BD_PICK_[list] || []).filter(function (x) { return x[0] === v; })[0]; return o ? L_(o[1], o[2]) : ''; }
+function bdDate_(ms) { if (!ms) return ''; try { return new Date(ms).toLocaleDateString(NB.lang === 'es' ? 'es-MX' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' }); } catch (e) { return ''; } }
+function bdMi_() { return typeof distUnit_ === 'function' && distUnit_() === 'mi'; }
+function bdM2_(v) { var n = parseFloat(String(v).replace(',', '.')); if (!n) return bdE_(v); return n + ' m²' + (bdMi_() ? ' (' + Math.round(n * 10.7639).toLocaleString() + ' ft²)' : ''); }
+function bdLen_(v) { var n = parseFloat(String(v).replace(',', '.')); if (!n) return bdE_(v); return n + ' m' + (bdMi_() ? ' (' + (n * 3.28084).toFixed(1) + ' ft)' : ''); }
+function bdDrive_(id, w) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (w || 1280); }
+/* Dec 2, 2026 SPEED: covers are not in the ads list. bdThumb_ uses BD_.th (filled per category by bdThumbs, server own_market.gs);
+   not loaded yet = '' (the card shows its emoji with data-th, bdThFill_ asks for that category, bdThPaint_ drops the picture in).
+   The other photos of an ad load only inside the ad (bdDrive_). Main board = category pictures only (BD_CATS_ img). */
+function bdThumb_(a) {
+  var t = BD_.th[a.id];
+  if (a.id === BD_.loved && BD_.lovedTh) t = BD_.lovedTh;
+  return t ? 'data:image/jpeg;base64,' + t : (t === '' && a.ph && a.ph[0] ? bdDrive_(a.ph[0], 400) : '');
+}
+/* Dec 2, 2026: category lists with pictures. Phones' own dropdowns can't show pictures, so each category <select>
+   (Go to a category, the ad form, the watch list) stays in the page hidden and a button opens a picture list (#bdCpL):
+   each row = the category picture (BD_CATS_ img) as a small thumbnail, or its emoji until it has one. Picking sets the hidden
+   select + fires its change event, so the old handlers (bdChange_, bdWatchAdd_) work unchanged. Phone Back closes the list. */
+function bdCpWrap_(sel) { return '<span class="bd-cp">' + sel.replace('<select ', '<select tabindex="-1" aria-hidden="true" ') + '<button type="button" class="bd-cpb" data-a="cpick"></button></span>'; }
+function bdCpCat_(k) { if (k === BD_DROPS_.k) return BD_DROPS_; return BD_CATS_.filter(function (c) { return c.k === k; })[0] || null; }
+function bdCpRow_(o) { // option -> [picture or emoji html, text without its emoji]
+  var c = bdCpCat_(o.value), t = o.textContent || '', m = t.match(/^(\S+)\s+(.*)$/), em = m ? m[1] : '', tx = m ? m[2] : t;
+  return [c && c.img ? '<img src="' + bdE_(c.img) + '" alt="" loading="lazy">' : '<span class="em">' + bdE_(em) + '</span>', tx];
+}
+function bdCpLabels_() {
+  var ov = document.getElementById('bdOv'); if (!ov) return;
+  ov.querySelectorAll('.bd-cp').forEach(function (w) {
+    var s = w.querySelector('select'), b = w.querySelector('.bd-cpb'), o = s && s.options[s.selectedIndex]; if (!o || !b) return;
+    var r = bdCpRow_(o); b.innerHTML = '<span class="pic">' + r[0] + '</span><span class="tx">' + bdE_(r[1]) + '</span><span class="ar">▾</span>';
+  });
+}
+function bdCpOpen_(btn) {
+  var s = btn.parentNode.querySelector('select'); if (!s) return;
+  bdCpClose_(); BD_.cpSel = s;
+  var l = document.createElement('div'); l.id = 'bdCpL'; l.setAttribute('data-nt', '1');
+  l.innerHTML = '<div class="sh" role="listbox">' + Array.prototype.map.call(s.options, function (o, i) {
+    if (!o.value && s.getAttribute('data-j') === 'cat') return ''; // "Go to a category…" is only the button's prompt
+    var r = bdCpRow_(o);
+    return '<button type="button" class="it' + (i === s.selectedIndex ? ' on' : '') + '" data-i="' + i + '" role="option"><span class="pic">' + r[0] + '</span><span class="tx">' + bdE_(r[1]) + '</span></button>';
+  }).join('') + '</div>';
+  l.addEventListener('click', function (e) {
+    e.stopPropagation();
+    var it = e.target.closest && e.target.closest('.it'); if (!it) { bdCpClose_(); return; }
+    var sel = BD_.cpSel; bdCpClose_(); if (!sel) return;
+    sel.selectedIndex = Number(it.getAttribute('data-i'));
+    try { sel.dispatchEvent(new Event('change', { bubbles: true })); } catch (er) {}
+    bdCpLabels_();
+  });
+  document.getElementById('bdOv').appendChild(l);
+  if (typeof tkBackOpen_ === 'function') tkBackOpen_('bdCp', bdCpClose_);
+}
+function bdCpClose_() { var l = document.getElementById('bdCpL'); if (l) l.remove(); BD_.cpSel = null; if (typeof tkBackDone_ === 'function') tkBackDone_('bdCp'); }
+function bdThAttr_(a, pic) { return !pic && a.ph && a.ph.length ? ' data-th="' + a.id + '"' : ''; }
+function bdThFill_() {
+  var ov = document.getElementById('bdOv'); if (!ov) return;
+  var need = {};
+  ov.querySelectorAll('[data-th]').forEach(function (el) { var a = bdAd_(el.getAttribute('data-th')); if (a && BD_.th[a.id] === undefined && !BD_.thReq[a.cat]) need[a.cat] = 1; });
+  Object.keys(need).forEach(function (cat) {
+    BD_.thReq[cat] = 1;
+    nbRun_('bdThumbs', [NB.token, NB.dev, cat], function (r) {
+      BD_.thReq[cat] = 0; if (!r || !r.ok) return;
+      Object.keys(r.th || {}).forEach(function (id) { BD_.th[id] = r.th[id]; });
+      bdThPaint_();
+    }, function () { BD_.thReq[cat] = 0; });
+  });
+  bdThPaint_();
+}
+function bdThPaint_() {
+  var ov = document.getElementById('bdOv'); if (!ov) return;
+  ov.querySelectorAll('[data-th]').forEach(function (el) {
+    var a = bdAd_(el.getAttribute('data-th')), u = a ? bdThumb_(a) : ''; if (!u) return;
+    el.style.backgroundImage = "url('" + u + "')"; el.removeAttribute('data-th');
+    if (el.firstChild && el.firstChild.nodeType === 3) el.removeChild(el.firstChild); // the emoji
+  });
+}
+function bdFacts_(a) { // the one-line summary on postcards
+  var f = a.f || {}, x = [];
+  if (a.cat === 'garage') {
+    if (f.len || f.wid) x.push([f.len, f.wid, f.hgt].filter(Boolean).join(' × ') + ' m' + (bdMi_() ? ' (' + [f.len, f.wid, f.hgt].filter(Boolean).map(function (v) { return (parseFloat(v) * 3.28084 || 0).toFixed(1); }).join(' × ') + ' ft)' : ''));
+    if (f.tower) x.push(bdPick_('tower', f.tower));
+  } else {
+    if (f.loc) x.push('📍 ' + (f.loc === 'p2' ? 'Paraiso II' : (f.area ? bdE_(f.area) : L_('Elsewhere', 'Otro lugar'))));
+    if (f.beds) x.push(f.beds + ' ' + L_('BR', 'rec.'));
+    if (f.baths) x.push(f.baths + ' ' + L_('BA', 'baños'));
+    if (f.size) x.push(parseFloat(f.size) ? parseFloat(f.size) + ' m²' : f.size);
+    if (f.view) x.push(L_(bdPick_('view', f.view) + ' view', 'Vista ' + bdPick_('view', f.view).toLowerCase()));
+    if (f.tower) x.push(bdPick_('tower', f.tower));
+  }
+  return x.join(' · ');
+}
+function bdIsFav_(id) { return BD_.fav.indexOf(id) >= 0; }
+
+/* ---------- the tile on the Owner's Page ---------- */
+APH_ART_.board = ['#C08A52', '#7A4A22', "<g fill='#fff8e6' fill-opacity='.9'><rect x='18' y='24' width='34' height='30' transform='rotate(-6 35 39)'/><rect x='64' y='20' width='38' height='34' transform='rotate(5 83 37)'/><rect x='36' y='60' width='44' height='26' transform='rotate(-3 58 73)'/></g><g fill='#e5484d'><circle cx='35' cy='25' r='4'/><circle cx='83' cy='21' r='4'/><circle cx='58' cy='61' r='4'/></g>"];
+OWN_TILES_.push({ k: 'board', art: 'board', img: 'https://paraiso2.github.io/board/tile.jpg?v=2', ico: '📌', en: 'Owner\'s Market', es: 'Mercado de propietarios', js: 'bdTile_()', n: function () { return bdLive_() ? '' : L_('Coming soon', 'Próximamente'); } });
+function bdTile_() {
+  if (bdLive_()) { bdOpen_(); return; }
+  var t = L_('The Owner\'s Market is coming soon!', '¡El Mercado de propietarios llega pronto!');
+  if (typeof appiToast_ === 'function') appiToast_(t); else alert(t);
+}
+
+/* ---------- open / close / move between views ---------- */
+function bdOpen_() {
+  if (BD_.open || !bdLive_()) return;
+  BD_.open = true; BD_.view = 'home'; BD_.stack = []; BD_.msg = ''; bdSeenLoad_();
+  if (typeof appFonts_ === 'function') appFonts_();
+  bdFonts_();
+  var ov = document.createElement('div'); ov.id = 'bdOv'; ov.className = 'tip-ov tk-cover'; ov.setAttribute('data-nt', '1'); ov.setAttribute('data-look', 'cork');
+  document.body.appendChild(ov); document.body.classList.add('tip-lock');
+  ov.addEventListener('click', bdClick_); ov.addEventListener('change', bdChange_);
+  ov.addEventListener('paste', bdPaste_); ov.addEventListener('dragover', bdDrag_); ov.addEventListener('dragenter', bdDrag_);
+  ov.addEventListener('dragleave', bdDragEnd_); ov.addEventListener('drop', bdDrop_);
+  ov.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target && e.target.id === 'bdQ') { e.preventDefault(); e.target.blur(); } });
+  ov.addEventListener('input', function (e) { if (e.target && e.target.id === 'bdQ') { bdSearch_(e.target.value); return; }
+    if (e.target && e.target.getAttribute && e.target.getAttribute('data-w') === 'details') { var lk = document.getElementById('bdLnk'); if (lk) lk.innerHTML = bdLinksHtml_(e.target.value); } if (e.target && e.target.classList && e.target.classList.contains('bd-drop')) e.target.innerHTML = ''; });
+  if (typeof tkCoverPlace_ === 'function') tkCoverPlace_();
+  tkBackOpen_('bd', bdBack_);
+  if (BD_.ads && BD_.key !== bdTok_()) BD_.ads = null;
+  bdRender_();
+  if (!BD_.ads || Date.now() - BD_.at > 5 * 60000) bdFetch_(false);
+}
+function bdFonts_() {
+  if (document.getElementById('bdFonts')) return;
+  var l = document.createElement('link'); l.id = 'bdFonts'; l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Pacifico&display=swap'; document.head.appendChild(l);
+}
+function bdClose_() {
+  if (!BD_.open) return;
+  BD_.open = false; BD_.w = null; BD_.stack = []; BD_.view = 'home'; BD_.q = ''; bdSeenSave_(); tkBackDone_('bd');
+  var ov = document.getElementById('bdOv'); if (ov) ov.remove();
+  if (typeof ownUnlock_ === 'function' && typeof OWN_ !== 'undefined' && OWN_.open) ownUnlock_(); else document.body.classList.remove('tip-lock');
+}
+function bdGo_(view, v) {
+  BD_.stack.push({ view: BD_.view, cat: BD_.cat, id: BD_.id, w: BD_.w });
+  BD_.view = view; BD_.msg = ''; BD_.err = false; BD_.ix = 0;
+  if (view === 'cat') BD_.cat = v; else if (view === 'ad') BD_.id = v;
+  tkStep_(); // phone Back returns to this view (p_shared)
+  bdRender_(true);
+}
+function bdBack_() { // phone Back + the ‹ buttons: one step back, then close
+  if (BD_.view === 'edit' && BD_.w && BD_.w.dirty && !confirm(L_('Leave without saving?', '¿Salir sin guardar?'))) { tkBackOpen_('bd', bdBack_); return; }
+  var p = BD_.stack.pop();
+  if (!p) { bdClose_(); return; }
+  BD_.view = p.view; BD_.cat = p.cat; BD_.id = p.id; BD_.w = p.view === 'edit' ? p.w : null; BD_.msg = '';
+  tkBackOpen_('bd', bdBack_); bdRender_(true);
+}
+function bdLang_() { if (BD_.open) { BD_.keepY = true; bdRender_(); } }
+function bdRender_(top) {
+  var ov = document.getElementById('bdOv'); if (!ov) return;
+  var y = ov.scrollTop; BD_.keepY = false;
+  var look = 'cork';
+  if ((BD_.view === 'cat' && bdCat_(BD_.cat).post) || (BD_.view === 'ad' && bdAd_(BD_.id) && bdCat_(bdAd_(BD_.id).cat).post) || (BD_.view === 'edit' && BD_.w && bdCat_(BD_.w.cat).post)) look = 'post';
+  ov.setAttribute('data-look', look);
+  var ae = document.activeElement, typing = ae && ae.id === 'bdQ', cp = typing ? ae.selectionStart : 0; // a redraw (new data, a heart) keeps the search box typing
+  // blue bar = top of Home; small wave buttons beside it: 👑 Owner's Page (left, when opened from it), 📌 Owner's Market (right, inside the Market)
+  ov.innerHTML = tkBackHtml_('bdClose_()', 'bdBackBar', {
+    left: typeof OWN_ !== 'undefined' && OWN_.open ? { js: 'bdOwnPg_()', ico: '👑', en: 'Owner\'s Page', es: 'Página de propietarios', ses: 'Propietarios' } : null,
+    right: BD_.view !== 'home' ? { js: 'bdHome_()', ico: '📌', en: 'Owner\'s Market', es: 'Mercado de propietarios', sen: 'Market', ses: 'Mercado' } : null }) + '<div class="bd-col">' + bdHtml_() + '</div>';
+  ov.scrollTop = top ? 0 : y;
+  bdThFill_(); bdCpLabels_();
+  if (typing) { var qi = document.getElementById('bdQ'); if (qi) { qi.focus(); try { qi.setSelectionRange(cp, cp); } catch (e) {} } }
+}
+function bdAd_(id) { var a = (BD_.ads || []).filter(function (x) { return x.id === id; })[0]; return a || null; }
+function bdHtml_() {
+  if (!BD_.ads) return bdSign_() + '<div class="bd-empty">' + (BD_.err && BD_.msg ? bdE_(BD_.msg) : L_('Loading…', 'Cargando…')) + '</div>';
+  var m = BD_.msg ? '<div class="bd-msg' + (BD_.err ? ' err' : '') + '">' + bdE_(BD_.msg) + '</div>' : '';
+  if (BD_.view === 'cat') return bdCatHtml_(m);
+  if (BD_.view === 'ad') return bdAdHtml_(m);
+  if (BD_.view === 'edit') return bdEditHtml_(m);
+  if (BD_.view === 'mine') return bdMineHtml_(m);
+  if (BD_.view === 'watch') return bdWatchHtml_(m);
+  return bdHomeHtml_(m);
+}
+function bdSign_() {
+  return '<div class="bd-sign"><h2>' + L_('Owner\'s Market', 'Mercado de propietarios') + '</h2><div class="sb">' + L_('Paraiso II · just for owners', 'Paraiso II · solo para propietarios') +
+    (typeof akHtml_ === 'function' ? ' ' + akHtml_('own') : '') + (BD_LIVE_ ? '' : '<span class="pv">' + L_('Admin preview', 'Vista de admin') + '</span>') + '</div></div>';
+}
+function bdName_() { return L_('Owner\'s Market', 'Mercado de propietarios'); }
+function bdPrevName_() { // what the "‹ Back" button goes back to (the page you came from)
+  var p = BD_.stack[BD_.stack.length - 1]; if (!p) return '';
+  if (p.view === 'cat') { var c = bdCat_(p.cat); return L_(c.en, c.es); }
+  if (p.view === 'mine') return L_('My posts & favorites', 'Mis anuncios y favoritos');
+  if (p.view === 'watch') return L_('Watch list', 'Lista de búsqueda');
+  if (p.view === 'ad') { var a = bdAd_(p.id), t = a ? bdTx_(a, 'title') : ''; return t ? (t.length > 28 ? t.slice(0, 27) + '…' : t) : L_('the ad', 'el anuncio'); }
+  if (p.view === 'edit') return L_('the form', 'el formulario');
+  return '';
+}
+function bdUp_() { // Dec 2, 2026: big buttons - one page back, and straight back to the board (one button when the previous page IS the board)
+  var p = BD_.stack[BD_.stack.length - 1], prev = p && p.view !== 'home' ? bdPrevName_() : '';
+  // Dec 3, 2026: Owner's Market + Owner's Page moved up beside the blue bar (tkBackHtml_ opt); only "‹ Back to <previous page>" stays here
+  return prev ? '<div class="bd-nav2"><button type="button" class="bd-b blue" data-a="back">‹ ' + L_('Back to ', 'Volver a ') + bdE_(prev) + '</button></div>' : '';
+}
+function bdHome_() { // straight back to the main board from anywhere inside it
+  if (BD_.view === 'edit' && BD_.w && BD_.w.dirty && !confirm(L_('Leave without saving?', '¿Salir sin guardar?'))) return;
+  BD_.stack = []; BD_.view = 'home'; BD_.cat = ''; BD_.id = ''; BD_.w = null; BD_.msg = ''; BD_.err = false;
+  bdRender_(true);
+}
+
 function bdClick_(e) {
   var b = e.target.closest && e.target.closest('[data-a]'); if (!b) return;
   var a = b.getAttribute('data-a'), v = b.getAttribute('data-v');
@@ -26747,7 +26771,7 @@ var DK_BTNS = [
   { k: 'emerg', g: 'support', g0: 'home', ic: 'plus', en: 'Emergency & Essential Contacts', es: 'Emergencias y contactos', d: function () { return L_('911, Red Cross, consulates', '911, Cruz Roja, consulados'); }, go: function () { dkPage_('dkEm'); } },
   { k: 'homesvc', g: 'support', g0: 'home', ic: 'house', en: 'Home Services', es: 'Servicios del hogar', d: function () { return L_('Water, power, gas, internet', 'Agua, luz, gas, internet'); }, go: function () { dkPage_('dkHs'); } },
   { k: 'tv', g: 'support', g0: 'home', ic: 'tv', en: 'TV & Internet', es: 'TV e internet', d: function () { return L_('Streaming & VPN help', 'Streaming y VPN'); }, go: function () { dkPage_('tv'); } },
-  { k: 'owners', lk: 'own', g: 'support', ic: 'crown', en: 'Owner\'s Page', es: 'Página de propietarios', ok: function () { return typeof ownOk_ === 'function' && ownOk_(); }, d: function () { return L_('Staff by full name, with photos', 'Personal con nombre completo y fotos'); }, go: function () { dkCall_('ownOpen_'); } }, // Dec 1, 2026: owners + admin only (p_owners)
+  { k: 'owners', lk: 'own', g: 'support', ic: 'crown', en: 'Owner\'s Page', es: 'Página de propietarios', ok: function () { return typeof ownOk_ === 'function' && ownOk_(); }, d: function () { return L_('Staff by full name, with photos', 'Personal con nombre completo y fotos'); }, go: function () { dkCall_('ownOpen_'); } }, // Dec 1, 2026: owners + admin only (p_own_page)
   { k: 'req', g: 'admin', ic: 'help', en: 'Requests & Help', es: 'Solicitudes y ayuda', d: function () { var b = DK_.bkt, n = b ? (b.sys.n || 0) + (b.help.n || 0) : 0; return n ? [L_(n + ' open', n + ' abiertas'), true] : L_('All handled', 'Todo atendido'); }, go: function () { dkPage_('dkReq'); } },
   { k: 'sug', g: 'admin', ic: 'bulb', en: 'Suggestions', es: 'Sugerencias', d: function () { var n = DK_.bkt ? DK_.bkt.sug.n || 0 : 0, oh = DK_.bkt ? DK_.bkt.sug.hold || 0 : 0, hl = oh ? L_(' · ' + oh + ' on hold', ' · ' + oh + ' en espera') : ''; return n ? [L_(n + ' new', n + ' nuevas') + hl, true] : (oh ? L_(oh + ' on hold', oh + ' en espera') : L_('Nothing new', 'Nada nuevo')); }, go: function () { dkPage_('dkSug'); } },
   { k: 'access', g: 'admin', ic: 'users', en: 'Neighbor Access', es: 'Acceso de vecinos', d: function () { var d = typeof NB !== 'undefined' && NB.lastAdmin, n = d && d.pending ? d.pending.length : 0; return n ? [L_(n + ' waiting for approval', n + ' esperan aprobación'), true] : L_('Accounts & sign-ups', 'Cuentas y registros'); }, go: function () { dkPage_('access'); } },
