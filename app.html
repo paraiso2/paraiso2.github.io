@@ -23174,6 +23174,12 @@ function ownSides_(ov) {
 function ownPicCss_(u) { return u ? ' style="background-image:url(\'' + u + '\')"' : ''; }
 
 /* ---------- the Owner's page ---------- */
+// Dec 2, 2026 (user): the blue top bar ALWAYS goes to the top of Home; pages opened from the Owner's Page get this extra button
+// to go back to it (Owner's Market, Owner's Guide, staff editor). Shows only while the Owner's Page is open underneath.
+function ownUpHtml_(js) {
+  if (typeof OWN_ === 'undefined' || !OWN_.open) return '';
+  return '<button type="button" class="pal-b own-up" onclick="' + js + '">👑 ‹ ' + L_('Owner\'s Page', 'Página de propietarios') + '</button>';
+}
 function ownHtml_() {
   var E = escapeHtml_, L = L_, D = OWN_.d;
   var h = tkBackHtml_('ownClose_()', 'ownBack') + '<div class="own-hero"><div class="cr">👑</div>' + (typeof akHtml_ === 'function' ? '<div class="own-lk">' + akHtml_('own') + '</div>' : '') + '<h2>' + L('Owner\'s Page', 'Página de propietarios') +
@@ -23312,7 +23318,7 @@ function ownEdClose_() {
 }
 function ownEdHtml_() {
   var E = escapeHtml_, L = L_, D = OWN_.d;
-  var h = tkBackHtml_('ownEdClose_()', 'ownEdBack').split(escapeHtml_(L('Back to Dashboard', 'Volver al panel'))).join(L('Back', 'Volver')) + '<div class="own-hero"><div class="cr">👑</div><h2>' + L('Owner\'s Page', 'Página de propietarios') + '</h2><div class="sb">' +
+  var h = tkBackHtml_('ownEdClose_()', 'ownEdBack') + ownUpHtml_('ownEdClose_()') + '<div class="own-hero"><div class="cr">👑</div><h2>' + L('Owner\'s Page', 'Página de propietarios') + '</h2><div class="sb">' +
     L('Real photos, full names & bios', 'Fotos reales, nombres completos y biografías') + '</div></div>' +
     '<p class="own-note">🔒 ' + L('Owners see these on their Owner\'s page. Here, only the Office and admins can see them. Please ask each person before posting their photo.',
       'Los propietarios ven esto en su Página de propietarios. Aquí solo la Oficina y los administradores lo ven. Por favor pide permiso a cada persona antes de subir su foto.') + '</p>';
@@ -24535,7 +24541,7 @@ function ogHtml_() {
        L('<b>Reset layout to default</b> puts everything back the way it started.', '<b>Restablecer diseño</b> deja todo como estaba al principio.')],
       [['cfg', 'Open Configure', 'Abrir Configurar']]]
   ];
-  var h = tkBackHtml_('ogClose_()', 'ogBack') +
+  var h = tkBackHtml_('ogClose_()', 'ogBack') + (typeof ownUpHtml_ === 'function' ? ownUpHtml_('ogClose_()') : '') +
     '<div class="gd-hero"><div class="cr">📖</div><h2>' + L('Owner\'s Guide', 'Guía para propietarios') + '</h2><div class="sb">' +
     L('What owners can do, and how each decision is made', 'Lo que pueden hacer los propietarios y cómo se decide cada cosa') + (typeof akHtml_ === 'function' ? ' ' + akHtml_('own') : '') + '</div></div>' +
     '<div class="gd-chips">' + secs.map(function (s) { return '<button type="button" class="gd-chip" data-jump="og-' + s[0] + '">' + s[1] + ' ' + gdE_(s[2].split(':')[0]) + '</button>'; }).join('') + '</div>';
@@ -24953,8 +24959,8 @@ function bdRender_(top) {
   if ((BD_.view === 'cat' && bdCat_(BD_.cat).post) || (BD_.view === 'ad' && bdAd_(BD_.id) && bdCat_(bdAd_(BD_.id).cat).post) || (BD_.view === 'edit' && BD_.w && bdCat_(BD_.w.cat).post)) look = 'post';
   ov.setAttribute('data-look', look);
   var ae = document.activeElement, typing = ae && ae.id === 'bdQ', cp = typing ? ae.selectionStart : 0; // a redraw (new data, a heart) keeps the search box typing
-  var fromOwn = typeof OWN_ !== 'undefined' && OWN_.open; // Dec 2, 2026 (user): opened from the Owner's Page -> its bar goes back there
-  ov.innerHTML = tkBackHtml_('bdClose_()', 'bdBackBar', fromOwn ? { home: false, label: L_('Back to Owner\'s Page', 'Volver a Página de propietarios') } : null) + '<div class="bd-col">' + bdHtml_() + '</div>';
+  // the blue bar always goes to the top of Home; Owner's Page = its own button (bdOwnBtn_ / bdUp_)
+  ov.innerHTML = tkBackHtml_('bdClose_()', 'bdBackBar') + '<div class="bd-col">' + bdHtml_() + '</div>';
   ov.scrollTop = top ? 0 : y;
   bdThFill_(); bdCpLabels_();
   if (typing) { var qi = document.getElementById('bdQ'); if (qi) { qi.focus(); try { qi.setSelectionRange(cp, cp); } catch (e) {} } }
@@ -25054,8 +25060,9 @@ function bdSearch_(v) { // typing: redraw only the results so the box keeps its 
 }
 
 /* ---------- home: categories that have ads ---------- */
+function bdOwnBtn_() { return typeof OWN_ !== 'undefined' && OWN_.open ? '<div class="bd-nav2"><button type="button" class="bd-b hm" data-a="ownpg">👑 ' + L_('Back to Owner\'s Page', 'Volver a Página de propietarios') + '</button></div>' : ''; }
 function bdHomeHtml_(m) {
-  var nf = BD_.fav.filter(function (id) { return bdAd_(id); }).length, h = bdSign_() + m +
+  var nf = BD_.fav.filter(function (id) { return bdAd_(id); }).length, h = bdOwnBtn_() + bdSign_() + m +
     '<div class="bd-bar"><button type="button" class="bd-b go" data-a="new">+ ' + L_('Post an ad', 'Publicar un anuncio') + '</button>' +
     '<button type="button" class="bd-b" data-a="mine">📋 ' + L_('My posts & favorites', 'Mis anuncios y favoritos') + (nf ? ' · ♥ ' + nf : '') + '</button>' +
     '<button type="button" class="bd-b" data-a="watch">👁 ' + L_('Watch list', 'Lista de búsqueda') + (BD_.watch.length ? ' · ' + BD_.watch.length : '') + '</button></div>';
@@ -26476,6 +26483,8 @@ body.dk-on #dashHeader .hdr-btns .dark-toggle:not([hidden]):has(.dk-ic){padding-
 /* Nov 28, 2026 (mockup in chat): header icons sit in a white badge with a ring in the button's own dark color; drawn icons, not emoji (dkHdrIcons_) */
 body.dk-on .dk-ic{display:inline-flex;align-items:center;justify-content:center;flex:none;box-sizing:border-box;width:30px;height:30px;border-radius:50%;background:#fff;border:2px solid var(--stb,#0A2470)}
 body.dk-on .dk-ic svg{width:22px;height:22px;display:block}
+body.dk-on .dk-icw{display:inline-flex;flex-direction:column;align-items:center;gap:4px;flex:none}body.dk-on .dk-icw .ak{margin:0}
+body:not(.dk-on) .dk-icw{display:contents}
 body.dk-on .dk-ic.dk-ex{width:50px;height:30px;border-radius:5px;background:#0F7A3A;border:2px solid #fff;outline:2px solid #0A4F25;color:#fff;font-size:12px;font-weight:800;letter-spacing:.5px;line-height:1}
 body.dk-on .dk-ic:not(:has(svg)){font-size:16px;line-height:1}
 body:not(.dk-on) .dk-ic svg{display:none}
@@ -26790,8 +26799,8 @@ function dkDesc_(b) {
 }
 function dkRowHtml_(b) {
   var s = dkDesc_(b), nm = L_(b.en, b.es);
-  return '<div class="dk-row" data-k="' + b.k + '"><button type="button" class="dk-go" onclick="dkGo_(\'' + b.k + '\')"><span class="dk-ic">' + dkSvg_(b.ic) + '</span>' +
-    '<span class="dk-tx"><span class="dk-l">' + escapeHtml_(nm) + (b.lk && typeof akHtml_ === 'function' ? akHtml_(b.lk) : '') + '</span><span class="dk-s' + (s.hot ? ' hot' : '') + '">' + escapeHtml_(s.t) + '</span></span></button>' +
+  return '<div class="dk-row" data-k="' + b.k + '"><button type="button" class="dk-go" onclick="dkGo_(\'' + b.k + '\')"><span class="dk-icw"><span class="dk-ic">' + dkSvg_(b.ic) + '</span>' + (b.lk && typeof akHtml_ === 'function' ? akHtml_(b.lk) : '') + '</span>' + // Dec 2, 2026: lock under the icon
+    '<span class="dk-tx"><span class="dk-l">' + escapeHtml_(nm) + '</span><span class="dk-s' + (s.hot ? ' hot' : '') + '">' + escapeHtml_(s.t) + '</span></span></button>' +
     '<button type="button" class="dk-grip" aria-label="' + escapeHtml_(L_('Drag to reorder ', 'Arrastra para mover ') + nm + L_(' (or use the arrow keys)', ' (o usa las flechas)')) + '" title="' + escapeHtml_(L_('Drag to reorder', 'Arrastra para mover')) + '">⋮⋮</button></div>';
 }
 function dkAttN_() { // Admin HQ: things that need you
