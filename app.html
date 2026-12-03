@@ -969,17 +969,28 @@ function tkBackLabel_() { return '← ' + L_('Back to Dashboard', 'Volver al pan
 // Ocean-wave look (approved Nov 19, 2026): light-blue bar, centered bold text, palms, nudging arrow, wavy bottom edge.
 function tkBackInner_() {
   if (typeof appOn_ === 'function' && appOn_()) return '‹ ' + escapeHtml_(L_('Back', 'Atrás')); // app-style phone layout (p_app_shell)
-  return '\u{1F334}&nbsp; <span class="tk-ar">←</span> ' + escapeHtml_(L_('Back to Dashboard', 'Volver al panel')) + ' &nbsp;\u{1F334}';
+  return '<span class="tk-palm">\u{1F334}&nbsp; </span><span class="tk-ar">←</span> ' + escapeHtml_(L_('Back to Dashboard', 'Volver al panel')) + '<span class="tk-palm"> &nbsp;\u{1F334}</span>';
 }
-function tkBackHtml_(js, id, opt) { // opt (Dec 2, 2026): { label: own text, home: false = don't jump to the start page (e.g. Back to Owner's Page) }
+/* tkBackHtml_(js, id, opt) - the blue "Back to Dashboard" bar: ALWAYS the app's starting page (everything closed, top of Home;
+ * Dec 2, 2026 user rule). The app-style "‹ Back" pill (tkBackInner_) still steps back one page.
+ * opt.left / opt.right (Dec 3, 2026): small wave buttons in the same row, one on each side of the bar, e.g. 👑 Owner's Page (left)
+ * and 📌 Owner's Market (right): { js, ico, en, es }. They shrink and wrap their words so the row fits every screen and Text size. */
+function tkBackHtml_(js, id, opt) {
   tkBackCss_(); opt = opt || {};
-  // Dec 2, 2026 (user): "Back to Dashboard" always lands on the app's starting page (everything closed, top) - not the page
-  // underneath (e.g. the Owner's Page under the Owner's Market). The app-style "‹ Back" (tkBackInner_) still steps back one page.
   var app = typeof appOn_ === 'function' && appOn_();
-  if (!app && opt.home !== false) js += ';if(typeof tkHome_===\'function\')tkHome_()';
-  return '<button type="button" class="tk-back" data-nt="1"' + (id ? ' id="' + id + '"' : '') + ' onclick="' + js + '" title="' +
+  if (!app) js += ';if(typeof tkHome_===\'function\')tkHome_()';
+  var bar = '<button type="button" class="tk-back" data-nt="1"' + (id ? ' id="' + id + '"' : '') + ' onclick="' + js + '" title="' +
     L_('Back to the dashboard (or use your phone\'s Back button)', 'Volver al panel (o usa el botón Atrás del teléfono)') + '" aria-label="' +
-    (opt.label && !app ? escapeHtml_(opt.label) : tkBackLabel_()) + '">' + (opt.label && !app ? '\u{1F334}&nbsp; <span class="tk-ar">←</span> ' + escapeHtml_(opt.label) + ' &nbsp;\u{1F334}' : tkBackInner_()) + '</button>';
+    tkBackLabel_() + '">' + tkBackInner_() + '</button>';
+  if (!opt.left && !opt.right) return bar;
+  var side = function (b, spacer) {
+    if (!b) return '';
+    var t = L_(b.en, b.es), ts = L_(b.sen || b.en, b.ses || b.es); // ts = short label for phones (e.g. Market / Mercado)
+    return '<button type="button" class="tk-back tk-side' + (spacer ? ' tk-sp' : '') + '" data-nt="1"' + (spacer ? ' tabindex="-1" aria-hidden="true"' : ' onclick="' + b.js + '"') +
+      ' aria-label="' + escapeHtml_(t) + '"><span class="i">' + b.ico + '</span> <span class="t">' + escapeHtml_(t) + '</span><span class="ts">' + escapeHtml_(ts) + '</span></button>';
+  };
+  // one extra button: an invisible twin on the other side keeps the blue bar centered on computers (hidden on phones to save room)
+  return '<div class="tk-row">' + (side(opt.left) || side(opt.right, 1)) + bar + (side(opt.right) || side(opt.left, 1)) + '</div>';
 }
 function tkBackCss_() {
   if (document.getElementById('tkBackCss')) return;
@@ -995,7 +1006,22 @@ function tkBackCss_() {
     '.tk-ar{display:inline-block;animation:tkNudge 1.6s ease-in-out infinite}' +
     '@keyframes tkNudge{0%,100%{transform:translateX(0)}50%{transform:translateX(-6px)}}' +
     '@media(prefers-reduced-motion:reduce){.tk-ar{animation:none}}' +
-    '@media(max-width:600px){.tk-back{max-width:none;font-size:1.06rem;padding:12px 12px 13px;margin-bottom:20px}}';
+    '@media(max-width:600px){.tk-back{max-width:none;font-size:1.06rem;padding:12px 12px 13px;margin-bottom:20px}}' +
+    // Dec 3, 2026: bar + side buttons in one row (tkBackHtml_ opt.left/right)
+    '.tk-row{display:flex;align-items:flex-start;justify-content:center;gap:8px;position:sticky;top:0;z-index:6;max-width:760px;margin:0 auto 22px;box-sizing:border-box}' +
+    '.tk-row>.tk-back{position:relative;margin:0;flex:0 1 420px;min-width:0;width:auto;overflow-wrap:anywhere}' +
+    'body:not(.app-on) .tk-row>.tk-side{flex:0 1 auto;max-width:28%;padding:9px 12px 10px;margin-top:3px;font-size:.95rem;line-height:1.15;background:linear-gradient(180deg,#7dd3fc,#0ea5e9)}' +
+    'body:not(.app-on) .tk-side::after{background:' + wave.replace('%230284c7', '%230ea5e9') + ' no-repeat;background-size:100% 100%}' +
+    '@media(min-width:601px){body:not(.app-on) .tk-row{max-width:960px}body:not(.app-on) .tk-row>.tk-back:not(.tk-side){max-width:420px}}' +
+    '.tk-side .i{font-size:1.05em}.tk-sp{visibility:hidden}.tk-side .ts{display:none}.tk-row>.tk-back{overflow-wrap:normal;word-break:normal;hyphens:auto}' +
+    // app-style phone layout: the ‹ Back pill and the side pills share one row, each shrinking (no extra lines)
+    'body.app-on .tk-row{justify-content:flex-start;align-items:stretch;position:static;margin:6px 0 12px;flex-wrap:wrap;row-gap:6px;max-width:none}' + // one row; only the smallest phones at the largest text wrap the last pill +
+    'body.app-on .tk-row>.tk-back{margin:0;flex:0 1 auto;min-width:0;padding:8px 12px;font-size:14px;line-height:1.15;text-align:center;justify-content:center}body.app-on .tk-sp{display:none}' +
+    '@media(max-width:600px){.tk-row{gap:6px;margin-bottom:20px}.tk-row .tk-palm{display:none}.tk-sp{display:none}' +
+    '.tk-side .t{display:none!important}.tk-side .ts{display:inline}' +
+    '.tk-row>.tk-side{flex:0 0 auto!important;max-width:none!important;width:auto!important}.tk-row>.tk-back:not(.tk-side){flex:1 1 0!important;width:auto!important;min-width:0;overflow-wrap:anywhere}body.app-on .tk-row>.tk-back:not(.tk-side){flex:0 0 auto!important}' + // side words never break; the blue bar gives way
+    'body:not(.app-on) .tk-row>.tk-side{padding:6px 5px 7px;font-size:.78rem}body.app-on .tk-row>.tk-side{padding:8px 8px;font-size:13px}body:not(.app-on) .tk-row>.tk-side .i,body:not(.app-on) .tk-row>.tk-side .ts{display:block}' +
+    'body:not(.app-on) .tk-row>.tk-back:not(.tk-side){padding:12px 8px 13px;font-size:1rem}}';
   document.head.appendChild(s);
 }
 /* Back button = ONE STEP back (Dec 2, 2026; replaces the Nov 19 "Back jumps straight home" rule).
@@ -23176,9 +23202,8 @@ function ownPicCss_(u) { return u ? ' style="background-image:url(\'' + u + '\')
 /* ---------- the Owner's page ---------- */
 // Dec 2, 2026 (user): the blue top bar ALWAYS goes to the top of Home; pages opened from the Owner's Page get this extra button
 // to go back to it (Owner's Market, Owner's Guide, staff editor). Shows only while the Owner's Page is open underneath.
-function ownUpHtml_(js) {
-  if (typeof OWN_ === 'undefined' || !OWN_.open) return '';
-  return '<button type="button" class="pal-b own-up" onclick="' + js + '">👑 ‹ ' + L_('Owner\'s Page', 'Página de propietarios') + '</button>';
+function ownUpOpt_(js) { // tkBackHtml_ opt: 👑 Owner's Page as a small wave button left of the blue bar (Dec 3, 2026)
+  return typeof OWN_ !== 'undefined' && OWN_.open ? { left: { js: js, ico: '👑', en: 'Owner\'s Page', es: 'Página de propietarios', ses: 'Propietarios' } } : null;
 }
 function ownHtml_() {
   var E = escapeHtml_, L = L_, D = OWN_.d;
@@ -23321,7 +23346,7 @@ function ownEdClose_() {
 }
 function ownEdHtml_() {
   var E = escapeHtml_, L = L_, D = OWN_.d;
-  var h = tkBackHtml_('ownEdClose_()', 'ownEdBack') + ownUpHtml_('ownEdClose_()') + '<div class="own-hero"><div class="cr">👑</div><h2>' + L('Owner\'s Page', 'Página de propietarios') + '</h2><div class="sb">' +
+  var h = tkBackHtml_('ownEdClose_()', 'ownEdBack', ownUpOpt_('ownEdClose_()')) + '<div class="own-hero"><div class="cr">👑</div><h2>' + L('Owner\'s Page', 'Página de propietarios') + '</h2><div class="sb">' +
     L('Real photos, full names & bios', 'Fotos reales, nombres completos y biografías') + '</div></div>' +
     '<p class="own-note">🔒 ' + L('Owners see these on their Owner\'s page. Here, only the Office and admins can see them. Please ask each person before posting their photo.',
       'Los propietarios ven esto en su Página de propietarios. Aquí solo la Oficina y los administradores lo ven. Por favor pide permiso a cada persona antes de subir su foto.') + '</p>';
@@ -24544,7 +24569,7 @@ function ogHtml_() {
        L('<b>Reset layout to default</b> puts everything back the way it started.', '<b>Restablecer diseño</b> deja todo como estaba al principio.')],
       [['cfg', 'Open Configure', 'Abrir Configurar']]]
   ];
-  var h = tkBackHtml_('ogClose_()', 'ogBack') + (typeof ownUpHtml_ === 'function' ? ownUpHtml_('ogClose_()') : '') +
+  var h = tkBackHtml_('ogClose_()', 'ogBack', typeof ownUpOpt_ === 'function' ? ownUpOpt_('ogClose_()') : null) +
     '<div class="gd-hero"><div class="cr">📖</div><h2>' + L('Owner\'s Guide', 'Guía para propietarios') + '</h2><div class="sb">' +
     L('What owners can do, and how each decision is made', 'Lo que pueden hacer los propietarios y cómo se decide cada cosa') + (typeof akHtml_ === 'function' ? ' ' + akHtml_('own') : '') + '</div></div>' +
     '<div class="gd-chips">' + secs.map(function (s) { return '<button type="button" class="gd-chip" data-jump="og-' + s[0] + '">' + s[1] + ' ' + gdE_(s[2].split(':')[0]) + '</button>'; }).join('') + '</div>';
@@ -24962,8 +24987,10 @@ function bdRender_(top) {
   if ((BD_.view === 'cat' && bdCat_(BD_.cat).post) || (BD_.view === 'ad' && bdAd_(BD_.id) && bdCat_(bdAd_(BD_.id).cat).post) || (BD_.view === 'edit' && BD_.w && bdCat_(BD_.w.cat).post)) look = 'post';
   ov.setAttribute('data-look', look);
   var ae = document.activeElement, typing = ae && ae.id === 'bdQ', cp = typing ? ae.selectionStart : 0; // a redraw (new data, a heart) keeps the search box typing
-  // the blue bar always goes to the top of Home; Owner's Page = its own button (bdOwnBtn_ / bdUp_)
-  ov.innerHTML = tkBackHtml_('bdClose_()', 'bdBackBar') + '<div class="bd-col">' + bdHtml_() + '</div>';
+  // blue bar = top of Home; small wave buttons beside it: 👑 Owner's Page (left, when opened from it), 📌 Owner's Market (right, inside the Market)
+  ov.innerHTML = tkBackHtml_('bdClose_()', 'bdBackBar', {
+    left: typeof OWN_ !== 'undefined' && OWN_.open ? { js: 'bdOwnPg_()', ico: '👑', en: 'Owner\'s Page', es: 'Página de propietarios', ses: 'Propietarios' } : null,
+    right: BD_.view !== 'home' ? { js: 'bdHome_()', ico: '📌', en: 'Owner\'s Market', es: 'Mercado de propietarios', sen: 'Market', ses: 'Mercado' } : null }) + '<div class="bd-col">' + bdHtml_() + '</div>';
   ov.scrollTop = top ? 0 : y;
   bdThFill_(); bdCpLabels_();
   if (typing) { var qi = document.getElementById('bdQ'); if (qi) { qi.focus(); try { qi.setSelectionRange(cp, cp); } catch (e) {} } }
@@ -24995,9 +25022,8 @@ function bdPrevName_() { // what the "‹ Back" button goes back to (the page yo
 }
 function bdUp_() { // Dec 2, 2026: big buttons - one page back, and straight back to the board (one button when the previous page IS the board)
   var p = BD_.stack[BD_.stack.length - 1], prev = p && p.view !== 'home' ? bdPrevName_() : '';
-  return '<div class="bd-nav2">' + (prev ? '<button type="button" class="bd-b blue" data-a="back">‹ ' + L_('Back to ', 'Volver a ') + bdE_(prev) + '</button>' : '') +
-    '<button type="button" class="bd-b hm" data-a="home">' + (prev ? '📌 ' : '‹ 📌 ') + L_('Back to the ', 'Volver al ') + bdE_(bdName_()) + '</button>' +
-    (typeof OWN_ !== 'undefined' && OWN_.open ? '<button type="button" class="bd-b hm" data-a="ownpg">👑 ' + L_('Back to Owner\'s Page', 'Volver a Página de propietarios') + '</button>' : '') + '</div>'; // Dec 2, 2026 (user): Owner's Page option next to it
+  // Dec 3, 2026: Owner's Market + Owner's Page moved up beside the blue bar (tkBackHtml_ opt); only "‹ Back to <previous page>" stays here
+  return prev ? '<div class="bd-nav2"><button type="button" class="bd-b blue" data-a="back">‹ ' + L_('Back to ', 'Volver a ') + bdE_(prev) + '</button></div>' : '';
 }
 function bdHome_() { // straight back to the main board from anywhere inside it
   if (BD_.view === 'edit' && BD_.w && BD_.w.dirty && !confirm(L_('Leave without saving?', '¿Salir sin guardar?'))) return;
@@ -25063,9 +25089,9 @@ function bdSearch_(v) { // typing: redraw only the results so the box keeps its 
 }
 
 /* ---------- home: categories that have ads ---------- */
-function bdOwnBtn_() { return typeof OWN_ !== 'undefined' && OWN_.open ? '<div class="bd-nav2"><button type="button" class="bd-b hm" data-a="ownpg">👑 ' + L_('Back to Owner\'s Page', 'Volver a Página de propietarios') + '</button></div>' : ''; }
+function bdOwnPg_() { if (BD_.view === 'edit' && BD_.w && BD_.w.dirty && !confirm(L_('Leave without saving?', '¿Salir sin guardar?'))) return; bdClose_(); }
 function bdHomeHtml_(m) {
-  var nf = BD_.fav.filter(function (id) { return bdAd_(id); }).length, h = bdOwnBtn_() + bdSign_() + m +
+  var nf = BD_.fav.filter(function (id) { return bdAd_(id); }).length, h = bdSign_() + m +
     '<div class="bd-bar"><button type="button" class="bd-b go" data-a="new">+ ' + L_('Post an ad', 'Publicar un anuncio') + '</button>' +
     '<button type="button" class="bd-b" data-a="mine">📋 ' + L_('My posts & favorites', 'Mis anuncios y favoritos') + (nf ? ' · ♥ ' + nf : '') + '</button>' +
     '<button type="button" class="bd-b" data-a="watch">👁 ' + L_('Watch list', 'Lista de búsqueda') + (BD_.watch.length ? ' · ' + BD_.watch.length : '') + '</button></div>';
@@ -25438,7 +25464,7 @@ function bdClick_(e) {
   if (a === 'cpick') { bdCpOpen_(b); return; }
   if (a === 'back') bdBack_();
   else if (a === 'home') bdHome_();
-  else if (a === 'ownpg') { if (BD_.view === 'edit' && BD_.w && BD_.w.dirty && !confirm(L_('Leave without saving?', '¿Salir sin guardar?'))) return; bdClose_(); }
+  else if (a === 'ownpg') bdOwnPg_();
   else if (a === 'qx') { var qi = document.getElementById('bdQ'); bdSearch_(''); if (qi) { qi.value = ''; qi.focus(); } }
   else if (a === 'cat') bdGo_('cat', v);
   else if (a === 'ad') bdGo_('ad', v);
