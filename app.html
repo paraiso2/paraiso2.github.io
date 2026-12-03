@@ -24500,6 +24500,23 @@ function ogHtml_() {
 .bd-dropin::before{content:'';position:absolute;top:-14px;left:calc(50% - 16px);width:32px;height:32px;border-radius:50%;background:#e5484d;box-shadow:inset -4px -4px 0 rgba(0,0,0,.2),0 3px 5px rgba(0,0,0,.4);animation:bdPinDrop .7s cubic-bezier(.3,1.4,.6,1) both;z-index:2}
 @media(prefers-reduced-motion:reduce){.bd-dropin,.bd-dropin::before{animation:none}}
 .bd-sold-big{background:#fee2e2;border:3px solid #b91c1c;color:#7f1d1d;font-weight:900;border-radius:10px;padding:10px 12px;margin:10px 0}
+/* Dec 2, 2026: watch list */
+.bd-wl{background:#fff8e6;color:#15336e;padding:12px;box-shadow:0 6px 14px rgba(60,30,5,.35);margin-bottom:14px;border-radius:2px}
+.bd-wl .hd{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-weight:900;font-size:1.08rem}
+.bd-wl .hd .sp{flex:1}
+.bd-wl .mt{font-weight:800;font-size:.92rem;margin:4px 0 0}
+.bd-wl .bd-grid{margin-top:10px}
+.bd-wadd{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+.bd-wadd label{display:grid;gap:3px;font-weight:800;font-size:.9rem}
+.bd-wadd select,.bd-wadd input{font:700 1rem 'Nunito Sans',sans-serif;color:#15336e;background:#fff;border:2px solid #93c5fd;border-radius:8px;padding:9px 10px;width:100%;box-sizing:border-box}
+.bd-tip{font-weight:700;font-size:.92rem;line-height:1.4;margin:8px 0 0}
+.bd-tg.loc{background:#1d4ed8}
+.bd-push{background:#fef3c7;border:3px solid #d97706;color:#15336e;border-radius:12px;padding:12px;margin:0 0 14px;font-weight:800;box-shadow:0 6px 14px rgba(60,30,5,.35)}
+.bd-push .t{font-size:1.08rem;font-weight:900}
+.bd-push .bd-b{margin-top:8px}
+.bd-push #chatPushMsg{display:block;margin-top:6px;font-weight:800}
+.bd-push.on{background:#dcfce7;border-color:#16a34a}
+@media(max-width:600px){.bd-wadd{grid-template-columns:1fr}}
 /* Dec 2, 2026: search every ad from the main board (updates as you type) */
 .bd-srch{position:relative;max-width:560px;margin:0 0 12px}
 .bd-srch input{width:100%;box-sizing:border-box;font:800 1.12rem 'Nunito Sans',sans-serif;color:#15336e;background:#fff;border:3px solid #1d4ed8;border-radius:14px;padding:12px 50px 12px 44px;box-shadow:0 4px 10px rgba(40,20,5,.3);-webkit-appearance:none;appearance:none}
@@ -24610,7 +24627,7 @@ function ogHtml_() {
  * Contact: ✉️ Message in chat (chatMsgTo_ in p_chat, the poster only, if messaging allows), WhatsApp / Call from the optional phone.
  * Photos: as many as wanted; shrunk to 1280 px (flyerShrink_), uploaded one by one (bdPhoto); ★ = cover (first photo otherwise). */
 var BD_LIVE_ = false;
-var BD_ = { open: false, view: 'home', cat: '', id: '', w: null, ads: null, fav: [], admin: false, key: '', at: 0, loading: false, msg: '', err: false, stack: [], ix: 0, up: 0, keepY: false };
+var BD_ = { watch: [], deep: '', open: false, view: 'home', cat: '', id: '', w: null, ads: null, fav: [], admin: false, key: '', at: 0, loading: false, msg: '', err: false, stack: [], ix: 0, up: 0, keepY: false };
 var BD_CATS_ = [
   { k: 'condoSale', en: 'Condo for Sale', es: 'Condominio en venta', ico: '🏢', post: 1, c: '#c9452f', st: ['FOR SALE', 'EN VENTA'] },
   { k: 'garage', en: 'Garage for Sale', es: 'Cochera en venta', ico: '🚗', post: 1, c: '#6a42c0', st: ['GARAGE', 'COCHERA'] },
@@ -24637,6 +24654,7 @@ var BD_PICK_ = {
   term: [['monthly', 'Monthly', 'Mensual'], ['seasonal', 'Seasonal', 'Por temporada'], ['annual', 'Annual', 'Anual']],
   bl: [['lend', 'I can lend it', 'Lo puedo prestar'], ['borrow', 'I\'d like to borrow it', 'Me gustaría que me lo prestaran']],
   mustGo: [['yes', 'Yes – everything must go', 'Sí – todo debe irse']],
+  loc: [['p2', 'Paraiso II', 'Paraiso II'], ['else', 'Elsewhere', 'Otro lugar']],
   mon: [['1', 'Jan', 'ene'], ['2', 'Feb', 'feb'], ['3', 'Mar', 'mar'], ['4', 'Apr', 'abr'], ['5', 'May', 'may'], ['6', 'Jun', 'jun'], ['7', 'Jul', 'jul'], ['8', 'Aug', 'ago'], ['9', 'Sep', 'sep'], ['10', 'Oct', 'oct'], ['11', 'Nov', 'nov'], ['12', 'Dec', 'dic']]
 };
 var BD_DROPS_ = { k: 'drops', en: 'Price drops', es: 'Bajaron de precio', ico: '🔻', c: '#dc2626' }; // a "category" made of every ad with a lowered price
@@ -24682,6 +24700,7 @@ function bdFacts_(a) { // the one-line summary on postcards
     if (f.len || f.wid) x.push([f.len, f.wid, f.hgt].filter(Boolean).join(' × ') + ' m' + (bdMi_() ? ' (' + [f.len, f.wid, f.hgt].filter(Boolean).map(function (v) { return (parseFloat(v) * 3.28084 || 0).toFixed(1); }).join(' × ') + ' ft)' : ''));
     if (f.tower) x.push(bdPick_('tower', f.tower));
   } else {
+    if (f.loc) x.push('📍 ' + (f.loc === 'p2' ? 'Paraiso II' : (f.area ? bdE_(f.area) : L_('Elsewhere', 'Otro lugar'))));
     if (f.beds) x.push(f.beds + ' ' + L_('BR', 'rec.'));
     if (f.baths) x.push(f.baths + ' ' + L_('BA', 'baños'));
     if (f.size) x.push(parseFloat(f.size) ? parseFloat(f.size) + ' m²' : f.size);
@@ -24764,6 +24783,7 @@ function bdHtml_() {
   if (BD_.view === 'ad') return bdAdHtml_(m);
   if (BD_.view === 'edit') return bdEditHtml_(m);
   if (BD_.view === 'mine') return bdMineHtml_(m);
+  if (BD_.view === 'watch') return bdWatchHtml_(m);
   return bdHomeHtml_(m);
 }
 function bdSign_() {
@@ -24775,6 +24795,7 @@ function bdPrevName_() { // what the "‹ Back" button goes back to (the page yo
   var p = BD_.stack[BD_.stack.length - 1]; if (!p) return '';
   if (p.view === 'cat') { var c = bdCat_(p.cat); return L_(c.en, c.es); }
   if (p.view === 'mine') return L_('My posts & favorites', 'Mis anuncios y favoritos');
+  if (p.view === 'watch') return L_('Watch list', 'Lista de búsqueda');
   if (p.view === 'ad') { var a = bdAd_(p.id), t = a ? bdTx_(a, 'title') : ''; return t ? (t.length > 28 ? t.slice(0, 27) + '…' : t) : L_('the ad', 'el anuncio'); }
   if (p.view === 'edit') return L_('the form', 'el formulario');
   return '';
@@ -24805,18 +24826,20 @@ function bdHay_(a) {
   if (f.parking === 'yes') x.push('parking', 'estacionamiento');
   if (c.post) x.push(c.k === 'condoRent' ? 'rent rental renta' : 'sale venta', 'condo condominio');
   if (a.pd) x.push('price reduced drop baja rebaja');
+  if (f.loc) x.push(f.loc === 'p2' ? 'paraiso ii' : 'elsewhere otro lugar', f.area);
   if (a.sold) x.push(bdSoldWord_(a));
   if (f.bl) x.push(f.bl === 'lend' ? 'lend prestar' : 'borrow prestado');
   if (f.mustGo || f.leave) x.push('moving leaving everything must go mudanza');
   ['avFrom', 'avTo'].forEach(function (k) { var o = BD_PICK_.mon.filter(function (p) { return p[0] === String(f[k] || ''); })[0]; if (o) x.push(o[1], o[2], 'seasonal temporada'); });
   return bdFold_(x.filter(Boolean).join(' | '));
 }
+function bdWords_(a, q) { // every word found (plural -s/-es also matches the singular)
+  var ws = bdFold_(q).split(/[\s,]+/).filter(Boolean), h = bdHay_(a);
+  return ws.every(function (w) { return h.indexOf(w) >= 0 || (w.length > 3 && /e?s$/.test(w) && h.indexOf(w.replace(/e?s$/, '')) >= 0); });
+}
 function bdFind_(q) {
-  var ws = bdFold_(q).split(/[\s,]+/).filter(Boolean); if (!ws.length) return [];
-  return (BD_.ads || []).filter(function (a) {
-    var h = bdHay_(a);
-    return ws.every(function (w) { return h.indexOf(w) >= 0 || (w.length > 3 && /e?s$/.test(w) && h.indexOf(w.replace(/e?s$/, '')) >= 0); });
-  });
+  if (!bdFold_(q).trim()) return [];
+  return (BD_.ads || []).filter(function (a) { return bdWords_(a, q); });
 }
 function bdResHtml_() {
   var q = String(BD_.q || '').trim(); if (!q) return '';
@@ -24835,7 +24858,8 @@ function bdSearch_(v) { // typing: redraw only the results so the box keeps its 
 function bdHomeHtml_(m) {
   var nf = BD_.fav.filter(function (id) { return bdAd_(id); }).length, h = bdSign_() + m +
     '<div class="bd-bar"><button type="button" class="bd-b go" data-a="new">+ ' + L_('Post an ad', 'Publicar un anuncio') + '</button>' +
-    '<button type="button" class="bd-b" data-a="mine">📋 ' + L_('My posts & favorites', 'Mis anuncios y favoritos') + (nf ? ' · ♥ ' + nf : '') + '</button></div>';
+    '<button type="button" class="bd-b" data-a="mine">📋 ' + L_('My posts & favorites', 'Mis anuncios y favoritos') + (nf ? ' · ♥ ' + nf : '') + '</button>' +
+    '<button type="button" class="bd-b" data-a="watch">👁 ' + L_('Watch list', 'Lista de búsqueda') + (BD_.watch.length ? ' · ' + BD_.watch.length : '') + '</button></div>';
   var cats = [BD_DROPS_].concat(BD_CATS_).map(function (c) { return { c: c, ads: BD_.ads.filter(function (a) { return bdInCat_(a, c.k) && !a.exp && !a.gone; }) }; }).filter(function (x) { return x.ads.length; });
   if (!cats.length) return h + '<div class="bd-empty">' + L_('No ads yet — be the first to post one!', 'Aún no hay anuncios — ¡publica el primero!') + '</div>';
   var q = BD_.q || '';
@@ -24909,8 +24933,9 @@ function bdAdHtml_(m) {
     kv.push([L_('Type', 'Tipo'), L_('Covered, enclosed, ground floor', 'Techada, cerrada, planta baja')]);
     yn('power', 'Power outlet', 'Contacto eléctrico');
   } else if (c.post) {
+    if (f.loc) kv.push([L_('Location', 'Ubicación'), f.loc === 'p2' ? 'Paraiso II' : bdE_(L_('Elsewhere', 'Otro lugar') + (f.area ? ' – ' + f.area : ''))]);
     var where = [f.tower ? bdPick_('tower', f.tower) : '', f.floor ? L_('Floor ', 'Piso ') + f.floor : '', f.unitNo ? L_('Unit ', 'Depto. ') + f.unitNo : ''].filter(Boolean).join(' · ');
-    if (where) kv.push([L_('Where', 'Ubicación'), bdE_(where)]);
+    if (where && f.loc !== 'else') kv.push([L_('Tower / unit', 'Torre / depto.'), bdE_(where)]);
     if (f.beds) kv.push([L_('Bedrooms', 'Recámaras'), bdE_(f.beds)]); if (f.baths) kv.push([L_('Bathrooms', 'Baños'), bdE_(f.baths)]);
     if (f.size) kv.push([L_('Size', 'Tamaño'), bdM2_(f.size)]); if (f.view) kv.push([L_('View', 'Vista'), bdPick_('view', f.view)]);
     if (f.furnished) kv.push([L_('Furniture', 'Muebles'), bdPick_('furnished', f.furnished)]);
@@ -24965,6 +24990,53 @@ function bdMineHtml_(m) {
   return h + (favs.length ? '<div class="bd-grid">' + favs.map(bdCardHtml_).join('') + '</div>' : '<div class="bd-empty">' + L_('No favorites yet — tap ♡ on any ad. Only you can see your favorites.', 'Aún no hay favoritos — toca ♡ en cualquier anuncio. Solo tú ves tus favoritos.') + '</div>');
 }
 
+/* ---------- Watch list (Dec 2, 2026): pick a category (so "garage" means Garage for Sale, not a garage sale) + optional words ---------- */
+function bdWatchHits_(w) { return (BD_.ads || []).filter(function (a) { return (w.cat === 'any' || a.cat === w.cat) && !a.mine && !a.exp && !a.gone && (!w.words || bdWords_(a, w.words)); }); }
+function bdWatchHtml_(m) {
+  var h = bdUp_() + '<div class="bd-sign"><h2>👁 ' + L_('Watch list', 'Lista de búsqueda') + '</h2><div class="sb">' + L_('Get an alert when something you want is posted', 'Recibe un aviso cuando publiquen lo que buscas') + '</div></div>' + m + bdPushHtml_();
+  h += '<div class="bd-wl"><div class="hd">+ ' + L_('Watch for something new', 'Buscar algo nuevo') + '</div><div class="bd-wadd" style="margin-top:8px">' +
+    '<label>' + L_('Category', 'Categoría') + '<select id="bdWcat"><option value="any">🔎 ' + bdE_(L_('Any category', 'Cualquier categoría')) + '</option>' +
+    BD_CATS_.map(function (c) { return '<option value="' + c.k + '">' + c.ico + ' ' + bdE_(L_(c.en, c.es)) + '</option>'; }).join('') + '</select></label>' +
+    '<label>' + L_('Words (optional)', 'Palabras (opcional)') + '<input id="bdWwords" type="text" maxlength="80" enterkeyhint="done" placeholder="' + bdE_(L_('e.g. ocean view, kayak', 'ej. vista al mar, kayak')) + '"></label>' +
+    '<button type="button" class="bd-b go" data-a="wadd">👁 ' + L_('Watch', 'Vigilar') + '</button></div>' +
+    '<div class="bd-tip">' + L_('Pick the category so “garage” means a Garage for Sale, not a garage sale. Words are optional — leave them empty to hear about every new ad in that category. Alerts arrive on devices where dashboard notifications are on, and matches always show here.',
+      'Elige la categoría para que “cochera” sea una Cochera en venta y no una venta de garaje. Las palabras son opcionales — déjalas vacías para saber de cada anuncio nuevo de esa categoría. Los avisos llegan a los dispositivos con notificaciones del panel activadas, y las coincidencias siempre se ven aquí.') + '</div></div>';
+  if (!BD_.watch.length) return h + '<div class="bd-empty">' + L_('You aren\'t watching for anything yet.', 'Aún no buscas nada.') + '</div>';
+  return h + BD_.watch.map(function (w) {
+    var c = w.cat === 'any' ? { ico: '🔎', en: 'Any category', es: 'Cualquier categoría' } : bdCat_(w.cat), hits = bdWatchHits_(w), nn = hits.filter(bdIsNew_).length;
+    return '<div class="bd-wl"><div class="hd"><span>' + c.ico + ' ' + bdE_(L_(c.en, c.es)) + (w.words ? ' · “' + bdE_(w.words) + '”' : '') + '</span><span class="sp"></span>' +
+      '<button type="button" class="bd-b sm red" data-a="wdel" data-v="' + w.id + '">✕ ' + L_('Stop watching', 'Dejar de vigilar') + '</button></div>' +
+      '<div class="mt">' + (hits.length ? hits.length + ' ' + (hits.length === 1 ? L_('ad matches now', 'anuncio coincide ahora') : L_('ads match now', 'anuncios coinciden ahora')) + (nn ? ' <span class="bd-cnew">🆕 ' + nn + ' ' + L_('new', nn === 1 ? 'nuevo' : 'nuevos') + '</span>' : '') : L_('Nothing yet — you\'ll get an alert when one is posted.', 'Nada aún — te avisaremos cuando publiquen uno.')) + '</div>' +
+      (hits.length ? '<div class="bd-grid">' + hits.map(bdCardHtml_).join('') + '</div>' : '') + '</div>';
+  }).join('');
+}
+function bdPushOn_() { return typeof CH !== 'undefined' && !!CH.pushOn; }
+function bdPushHtml_() { // alerts need this device's notifications on - ask right here (same request as chat: wrapper page asks the device)
+  if (!BD_.watch.length && !BD_.wantPush) return '';
+  if (bdPushOn_()) return '<div class="bd-push on">🔔 ' + L_('Alerts are on for this device.', 'Los avisos están activados en este equipo.') + '</div>';
+  return '<div class="bd-push"><div class="t">🔔 ' + L_('Turn on alerts so you hear about matches', 'Activa los avisos para enterarte de las coincidencias') + '</div>' +
+    L_('Alerts are off on this device. Tap below and choose Allow when your phone or browser asks.', 'Los avisos están desactivados en este equipo. Toca abajo y elige Permitir cuando tu teléfono o navegador pregunte.') +
+    '<br><button type="button" class="bd-b go" data-a="push">🔔 ' + L_('Turn on alerts', 'Activar avisos') + '</button><span id="chatPushMsg"></span></div>';
+}
+function bdPushAsk_() {
+  if (typeof chatPush_ !== 'function') return;
+  chatPush_(true); // reply arrives in p_chat (push-token -> CH.pushOn); redraw once it's on
+  clearInterval(BD_.pt); var n = 0;
+  BD_.pt = setInterval(function () { if (bdPushOn_() || ++n > 40 || !BD_.open) { clearInterval(BD_.pt); if (BD_.open && BD_.view === 'watch' && bdPushOn_()) { BD_.keepY = true; bdRender_(); } } }, 1500);
+}
+function bdWatchAdd_() {
+  var c = document.getElementById('bdWcat'), w = document.getElementById('bdWwords');
+  bdWatchRun_('add', { cat: c ? c.value : 'any', words: w ? w.value : '', lang: NB.lang === 'es' ? 'es' : 'en' });
+}
+function bdWatchRun_(op, w) {
+  nbRun_('bdWatch', [NB.token, NB.dev, op, w], function (r) {
+    if (!r || !r.ok) { BD_.msg = r && r.error === 'MAX' ? L_('You can watch up to 10 things. Stop watching one to add another.', 'Puedes vigilar hasta 10 cosas. Quita una para agregar otra.') : L_('Could not save. Please try again.', 'No se pudo guardar. Intenta de nuevo.'); BD_.err = true; BD_.keepY = true; bdRender_(); return; }
+    bdTake_(r); BD_.wantPush = true;
+    BD_.msg = op === 'add' ? (bdPushOn_() ? L_('Watching! You\'ll get an alert when a match is posted.', '¡Listo! Te avisaremos cuando publiquen algo que coincida.')
+      : L_('Watching! Turn on alerts below so this device tells you when a match is posted.', '¡Listo! Activa los avisos abajo para que este equipo te avise cuando publiquen algo que coincida.')) : L_('Stopped watching.', 'Ya no se vigila.'); BD_.err = false; BD_.keepY = true; bdRender_();
+  }, function () { BD_.msg = L_('Could not save. Please try again.', 'No se pudo guardar. Intenta de nuevo.'); BD_.err = true; BD_.keepY = true; bdRender_(); });
+}
+
 /* ---------- post / edit an ad ---------- */
 function bdNew_(cat) { bdGo_('edit'); BD_.w = { id: '', cat: cat || 'furniture', title: '', price: '', details: '', avail: '', utils: '', f: {}, ph: [], dirty: false }; bdRender_(true); }
 function bdEdit_(id) {
@@ -24995,8 +25067,10 @@ function bdEditHtml_(m) {
       bdLab_(L_('Length (m)', 'Largo (m)'), bdIn_('f.len', f.len, 'number')) + bdLab_(L_('Width (m)', 'Ancho (m)'), bdIn_('f.wid', f.wid, 'number')) + bdLab_(L_('Height clearance (m)', 'Altura libre (m)'), bdIn_('f.hgt', f.hgt, 'number')) +
       bdLab_(L_('Tower', 'Torre'), bdSel_('tower', 'tower', f.tower, true)) + bdLab_(L_('Power outlet', 'Contacto eléctrico'), bdSel_('power', 'yn', f.power, true)) + '</div></fieldset>';
   } else if (c.post) {
+    var p2 = f.loc !== 'else';
     h += '<fieldset class="bd-fs"><legend>' + L_('The condo', 'El condominio') + '</legend><div class="bd-g2">' +
-      bdLab_(L_('Tower', 'Torre'), bdSel_('tower', 'tower', f.tower, true)) + bdLab_(L_('Floor', 'Piso'), bdIn_('f.floor', f.floor)) + bdLab_(L_('Unit #', 'Depto. #'), bdIn_('f.unitNo', f.unitNo)) +
+      bdLab_(L_('Location *', 'Ubicación *'), bdSel_('loc', 'loc', f.loc, true)) + (f.loc === 'else' ? bdLab_(L_('Area / building', 'Zona / edificio'), bdIn_('f.area', f.area, 'text', L_('e.g. Cerritos, El Cid', 'ej. Cerritos, El Cid'))) : '') +
+      (p2 ? bdLab_(L_('Tower', 'Torre'), bdSel_('tower', 'tower', f.tower, true)) + bdLab_(L_('Floor', 'Piso'), bdIn_('f.floor', f.floor)) + bdLab_(L_('Unit #', 'Depto. #'), bdIn_('f.unitNo', f.unitNo)) : bdLab_(L_('Floor', 'Piso'), bdIn_('f.floor', f.floor))) +
       bdLab_(L_('Bedrooms', 'Recámaras'), bdIn_('f.beds', f.beds, 'number')) + bdLab_(L_('Bathrooms', 'Baños'), bdIn_('f.baths', f.baths, 'number')) + bdLab_(L_('Size (m²)', 'Tamaño (m²)'), bdIn_('f.size', f.size, 'number')) +
       bdLab_(L_('View', 'Vista'), bdSel_('view', 'view', f.view, true)) + bdLab_(L_('Furniture', 'Muebles'), bdSel_('furnished', 'furnished', f.furnished, true)) +
       bdLab_(L_('Parking included', 'Estacionamiento incluido'), bdSel_('parking', 'yn', f.parking, true)) + bdLab_(L_('Garage included', 'Cochera incluida'), bdSel_('garageInc', 'yn', f.garageInc, true)) +
@@ -25035,7 +25109,7 @@ function bdChange_(e) {
   var p = el && el.getAttribute && el.getAttribute('data-w'), w = BD_.w; if (!p || !w) return;
   if (p.indexOf('f.') === 0) w.f[p.slice(2)] = el.value; else w[p] = el.value;
   w.dirty = true;
-  if (p === 'cat') { BD_.keepY = true; bdRender_(); }
+  if (p === 'cat' || p === 'f.loc') { BD_.keepY = true; bdRender_(); }
 }
 function bdInputSync_() { // keep typed text when something redraws the form
   var ov = document.getElementById('bdOv'), w = BD_.w; if (!ov || !w) return;
@@ -25116,12 +25190,13 @@ function bdSave_() {
   var w = BD_.w; if (!w || BD_.busy || BD_.up) return;
   bdInputSync_();
   if (!String(w.title || '').trim()) { BD_.msg = L_('Please add a title.', 'Agrega un título.'); BD_.err = true; BD_.keepY = false; bdRender_(true); return; }
+  if ((w.cat === 'condoSale' || w.cat === 'condoRent') && !w.f.loc) { BD_.msg = L_('Please choose where the condo is: Paraiso II or Elsewhere.', 'Elige dónde está el condominio: Paraiso II u Otro lugar.'); BD_.err = true; BD_.keepY = false; bdRender_(true); return; }
   BD_.busy = true; BD_.msg = ''; BD_.keepY = true; bdRender_();
   var rec = { id: w.id, cat: w.cat, lang: w.lang || (NB.lang === 'es' ? 'es' : 'en'), title: w.title, price: w.price, details: w.details, avail: w.avail, utils: w.utils, f: w.f,
     ph: w.ph.map(function (p) { return p.id; }), thumb: w.ph[0] && w.ph[0].th ? w.ph[0].th : '' };
   nbRun_('bdSave', [NB.token, NB.dev, rec], function (r) {
     BD_.busy = false;
-    if (!r || !r.ok) { BD_.msg = L_('Could not save. Please try again.', 'No se pudo guardar. Intenta de nuevo.'); BD_.err = true; BD_.keepY = true; bdRender_(); return; }
+    if (!r || !r.ok) { BD_.msg = r && r.error === 'LOC' ? L_('Please choose where the condo is: Paraiso II or Elsewhere.', 'Elige dónde está el condominio: Paraiso II u Otro lugar.') : L_('Could not save. Please try again.', 'No se pudo guardar. Intenta de nuevo.'); BD_.err = true; BD_.keepY = true; bdRender_(); return; }
     bdTake_(r); BD_.w = null; // the form is done (Back from the ad goes where you were before the form)
     var tp = BD_.stack[BD_.stack.length - 1]; if (tp && tp.view === 'ad' && tp.id === r.id) BD_.stack.pop();
     BD_.drop = !w.id;
@@ -25152,6 +25227,10 @@ function bdClick_(e) {
   else if (a === 'cat') bdGo_('cat', v);
   else if (a === 'ad') bdGo_('ad', v);
   else if (a === 'mine') bdGo_('mine');
+  else if (a === 'watch') bdGo_('watch');
+  else if (a === 'wadd') bdWatchAdd_();
+  else if (a === 'push') bdPushAsk_();
+  else if (a === 'wdel') bdWatchRun_('del', { id: v });
   else if (a === 'new') bdNew_(v || (BD_.view === 'cat' && BD_.cat !== 'drops' ? BD_.cat : ''));
   else if (a === 'mark') bdMark_(v, b.getAttribute('data-m'));
   else if (a === 'edit') bdEdit_(v);
@@ -25166,7 +25245,7 @@ function bdClick_(e) {
 }
 
 /* ---------- load (background at sign-in + page load) ---------- */
-function bdTake_(r) { BD_.ads = r.ads || []; BD_.fav = r.fav || []; BD_.loved = r.loved || ''; BD_.admin = !!r.admin; BD_.at = Date.now(); BD_.key = bdTok_(); BD_.err = false; }
+function bdTake_(r) { BD_.ads = r.ads || []; BD_.fav = r.fav || []; BD_.loved = r.loved || ''; BD_.watch = r.watch || []; BD_.admin = !!r.admin; BD_.at = Date.now(); BD_.key = bdTok_(); BD_.err = false; }
 function bdFetch_(bg) {
   if (!bdLive_()) { BD_.ads = null; BD_.key = ''; return; }
   if (bg && BD_.ads && BD_.key === bdTok_() && Date.now() - BD_.at < 5 * 60000) return;
@@ -25178,6 +25257,11 @@ function bdFetch_(bg) {
     if (!r || !r.ok) { fail(); return; }
     if (key !== bdTok_()) return;
     bdTake_(r);
+    if (BD_.deep) { // the device copy may come first without the new ad - give the fresh answer a chance too
+      var dp = BD_.deep; BD_.deepN = (BD_.deepN || 0) + 1;
+      if (bdAd_(dp)) { BD_.deep = ''; if (!BD_.open) bdOpen_(); if (BD_.open) bdGo_('ad', dp); return; }
+      if (BD_.deepN >= 3) BD_.deep = '';
+    }
     if (BD_.open && BD_.view !== 'edit') { BD_.keepY = true; bdRender_(); }
   }).withFailureHandler(fail).bdGet(key, NB.dev);
 }
@@ -25185,7 +25269,12 @@ function bdSoon_(ms) {
   if (BD_.key && BD_.key !== bdTok_()) { BD_.ads = null; BD_.fav = []; BD_.key = ''; }
   clearTimeout(BD_.st); BD_.st = setTimeout(function () { bdFetch_(true); }, ms || 3000);
 }
-function bdBoot_() { if (window.__bdBooted) return; window.__bdBooted = true; bdSoon_(10000); }
+function bdBoot_() {
+  if (window.__bdBooted) return; window.__bdBooted = true;
+  var qs = location.search; try { if (window.top !== window && window.top.location.search) qs = window.top.location.search; } catch (e) {}
+  try { BD_.deep = String(new URLSearchParams(qs).get('board') || '').replace(/[^A-Za-z0-9_\-]/g, '').slice(0, 40); } catch (e) {}
+  bdSoon_(BD_.deep ? 2500 : 10000); // opened from a watch-list alert: load sooner and open that ad
+}
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bdBoot_); else bdBoot_();
 </script>
 
