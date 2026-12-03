@@ -14050,7 +14050,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '746', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '747', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -15847,7 +15847,7 @@ function rnmRedraw_() {
 // ---- Who's who (Neighbor Access): every account grouped by building (collapsible), sorted by unit/user; ✏️ edit; paste a list ----
 function rnmAdminHtml_(d) {
   if (!rnmOn_()) return '';
-  var us = (d.users || []).slice(), named = 0;
+  var us = (d.users || []).filter(function (u) { return !u.merged; }), named = 0; // Dec 3, 2026 (user): merged-away accounts (e.g. 303B Gow -> Iforget) are not listed
   us.forEach(function (u) { u._rn = RNM_.map[rnmKey_(u.unit, u.name)] || ''; if (u._rn) named++; });
   // Nov 28, 2026: grouped by building (Tower A, Tower B, Office, other), each collapsible; sorted by unit, then user ID.
   var grp = function (u) { return u.unit === 'OFFICE' ? 'o' : /A$/.test(u.unit) ? 'a' : /B$/.test(u.unit) ? 'b' : 'x'; };
