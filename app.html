@@ -14050,7 +14050,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '749', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '750', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -24575,6 +24575,8 @@ function agHtml_() {
 .gd-pdf-row{text-align:center;margin:0 0 12px}
 .gd-pdf{background:#16a34a;color:#fff;border:3px solid #fff;outline:2px solid #15803d;border-radius:999px;padding:8px 22px;font-size:1.05rem;font-weight:800;font-family:inherit;cursor:pointer}
 .gd-pdf:disabled{opacity:.75;cursor:wait}
+/* only in the PDF maker's own copy (html2pdf__container): left out BEFORE page breaks are planned (ignoreElements left their space in the plan -> split pictures + gaps) */
+.html2pdf__container .tk-back,.html2pdf__container .gd-chips,.html2pdf__container .gd-top,.html2pdf__container .gd-pdf-row{display:none!important}
 .gd-pdf-done{max-width:560px;margin:10px auto 0;text-align:left;background:#dcfce7;color:#14532d;border:2px solid #16a34a;border-radius:14px;padding:10px 38px 10px 14px;position:relative;font-weight:600;line-height:1.4}
 .gd-pdf-done b{color:#14532d}
 .gd-pdf-done .x{position:absolute;top:4px;right:6px;background:none;border:0;font-size:1.3rem;font-weight:800;color:#14532d;cursor:pointer;line-height:1}
@@ -24609,14 +24611,16 @@ function agPdf_(btn) {
       return new Promise(function (ok) { if (im.complete && im.naturalWidth) ok(); else { im.onload = im.onerror = function () { ok(); }; } });
     });
     Promise.all(waits).then(function () {
+      // each picture keeps its real shape before the PDF copy is made, so page breaks are planned with the right heights
+      imgs.forEach(function (im) { if (im.naturalWidth) { im.style.aspectRatio = im.naturalWidth + ' / ' + im.naturalHeight; im.style.height = 'auto'; } });
       body.removeAttribute('data-theme'); // light colors on paper
       return window.html2pdf().set({
         margin: [10, 8, 10, 8], filename: L_('Create Your Account', 'Crea tu cuenta') + '.pdf',
         image: { type: 'jpeg', quality: 0.9 },
-        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff',
+        html2canvas: { scale: 2, useCORS: true, backgroundColor: '#ffffff', onclone: gdPdfColors_,
           ignoreElements: function (el) { return el.classList && (el.classList.contains('tk-back') || el.classList.contains('gd-chips') || el.classList.contains('gd-top') || el.classList.contains('gd-pdf-row')); } },
         jsPDF: { unit: 'mm', format: 'letter', orientation: 'portrait' },
-        pagebreak: { mode: ['css', 'avoid-all'] }
+        pagebreak: { mode: ['css', 'legacy'], avoid: ['.gd-hero', '.gd-steps', '.gd-pics', '.gd-row', '.gd-note', '.gd-how', '.gd-tips', '.gd-pic', 'h3', 'h4'] } // whole rows kept together (avoid-all split pictures + left gaps)
       }).from(col).save();
     }).then(function () { fin(); gdPdfWhere_(btn, L_('Create Your Account', 'Crea tu cuenta') + '.pdf'); }, function () { fin(L_('Sorry, the PDF could not be made. Please try again.', 'Lo sentimos, no se pudo crear el PDF. Inténtalo de nuevo.')); });
   });
@@ -24639,6 +24643,32 @@ function gdPdfWhere_(btn, file) {
     '<br><span style="font-weight:500">' + escapeHtml_(L_('(If your browser asks where to save files, it is wherever you picked.)', '(Si tu navegador pregunta dónde guardar, está donde lo elegiste.)')) + '</span>' +
     '<button type="button" class="x" aria-label="' + escapeHtml_(L_('Close', 'Cerrar')) + '" onclick="this.parentNode.remove()">×</button>';
   row.appendChild(d);
+}
+// Dec 3, 2026 FIX (user: download did nothing): html2canvas inside html2pdf can't read newer CSS colors (color(srgb…), color-mix,
+// oklch, lab) and stopped on the first one, so no PDF was made. In the copy it draws, every such color is turned into plain rgba().
+function gdPdfColors_(doc) {
+  var cv = doc.createElement('canvas'); cv.width = cv.height = 1; var cx = cv.getContext('2d', { willReadFrequently: true });
+  var bad = /(color\(|color-mix|oklch|oklab|lab\(|lch\()/i, memo = {};
+  var rgb = function (v) {
+    if (memo[v]) return memo[v];
+    cx.clearRect(0, 0, 1, 1); cx.fillStyle = '#000'; cx.fillStyle = v; cx.fillRect(0, 0, 1, 1);
+    var d = cx.getImageData(0, 0, 1, 1).data; return (memo[v] = 'rgba(' + d[0] + ',' + d[1] + ',' + d[2] + ',' + (d[3] / 255).toFixed(3) + ')');
+  };
+  var one = ['color', 'background-color', 'border-top-color', 'border-right-color', 'border-bottom-color', 'border-left-color', 'outline-color', 'text-decoration-color', 'column-rule-color', 'caret-color', 'fill', 'stroke'];
+  var many = ['box-shadow', 'text-shadow', 'background-image', 'border-image-source', 'mask-image', 'filter'];
+  var win = doc.defaultView;
+  Array.prototype.forEach.call(doc.querySelectorAll('*'), function (el) {
+    var cs = win.getComputedStyle(el);
+    one.forEach(function (k) { var v = cs.getPropertyValue(k); if (v && bad.test(v)) el.style.setProperty(k, rgb(v), 'important'); });
+    many.forEach(function (k) { var v = cs.getPropertyValue(k); if (v && bad.test(v)) el.style.setProperty(k, 'none', 'important'); });
+    ['::before', '::after'].forEach(function (ps) { // pseudo parts can't be styled inline: drop their newer-color look only
+      var pc = win.getComputedStyle(el, ps); if (!pc || pc.content === 'none') return;
+      var hit = one.concat(many).some(function (k) { var v = pc.getPropertyValue(k); return v && bad.test(v); });
+      if (hit) el.classList.add('gd-pdf-nops');
+    });
+  });
+  var st = doc.createElement('style'); st.textContent = '.gd-pdf-nops::before,.gd-pdf-nops::after{box-shadow:none!important;text-shadow:none!important;background:none!important;color:inherit!important;border-color:currentColor!important}';
+  doc.head.appendChild(st);
 }
 </script>
 
@@ -24685,7 +24715,8 @@ function ogHtml_() {
     ['owners', '👑', L('Owner\'s Page', 'Página de propietarios'),
       L('Your owner-only home base. Start with <b>Stellar Staff!</b>, where you can see the real photos, full names and bios of the Paraiso II staff.', 'Tu espacio solo para propietarios. Empieza con <b>¡Personal estelar!</b>: fotos reales, nombres completos y biografías del personal de Paraiso II.'),
       [gdPic_('o_ownhub.jpg', L('The Owner\'s Page', 'La Página de propietarios'))],
-      [L('Only <b>owners and co-owners</b> see it. Guests and Office accounts don\'t.', 'Solo la ven <b>propietarios y copropietarios</b>. Los invitados y la Oficina no.'),
+      [L('<b>Where to find it:</b> on a computer, the <b>👑 Owner\'s Page</b> button at the top of the dashboard, or the <b>Owner\'s Page</b> row in the <b>Home Support</b> card. On a phone, the <b>👑 Owner\'s Page</b> tile on Home.', '<b>Dónde encontrarla:</b> en una computadora, el botón <b>👑 Propietarios</b> arriba en el tablero, o la fila <b>Página de propietarios</b> en la tarjeta <b>Apoyo del hogar</b>. En el teléfono, el mosaico <b>👑 Propietarios</b> en Inicio.'),
+       L('Only <b>owners and co-owners</b> see it. Guests and Office accounts don\'t.', 'Solo la ven <b>propietarios y copropietarios</b>. Los invitados y la Oficina no.'),
        L('Staff details stay private to owners. Everyone else sees the regular Stellar Staff page.', 'Los datos del personal son privados para propietarios. Los demás ven la página normal de Personal estelar.'),
        L('The condo <b>Office</b> and the admin keep names, photos and bios up to date.', 'La <b>Oficina</b> del condominio y el administrador mantienen al día nombres, fotos y biografías.'),
        L('New owner sections get added to this page as tiles, like this guide and the <b>Owner\'s Market</b>.', 'Las nuevas secciones para propietarios se agregan aquí como mosaicos, igual que esta guía y el <b>Mercado de propietarios</b>.')],
