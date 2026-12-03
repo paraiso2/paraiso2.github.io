@@ -14050,7 +14050,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '745', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '746', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -17596,6 +17596,7 @@ APP_SCR.me = {
         apmRow_('cal', L_('Calendar', 'Calendario'), "appOpen_('calendar')") +
         apmRow_('user', L_('Neighbor Access', 'Acceso de vecinos'), "appOpen_('access')") +
         apmRow_('shield', L_('Moderation', 'Moderación'), 'qaModOpen_()') +
+        apmRow_('📘', L_('Account Guide', 'Guía de cuentas'), 'agOpen_()', L_('View or download the PDF', 'Ver o descargar el PDF')) + // Dec 3, 2026 (user)
         apmRow_('chart', L_('Usage', 'Uso'), 'usgOpen_()') +
         apmRow_('refresh', L_('Last Data Refresh', 'Última actualización'), "appOpen_('refresh')") +
         apmRow_('🛡️', L_('Admin features', 'Funciones de admin'), "ftOpen_('admin')") + '</div>';
@@ -26791,6 +26792,7 @@ body.dk-on #appScr .dk-adm-pg{background:var(--card-bg);color:var(--text-main);b
 var DK_ON = true; // the ONE gate (false = the old computer layout everywhere)
 var DK_ = { on: false, adm: false, bkt: null, t: 0, lay: null, hqOff: (function () { try { return localStorage.getItem('mzHqOff') === '1'; } catch (e) { return false; } })() }; // Admin HQ hidden last visit (dkHqTap_)
 var DK_IC = {
+  book: 'M4 19.5A2.5 2.5 0 016.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15A2.5 2.5 0 016.5 2z',
   ship: 'M3 17l2 4h14l2-4M5 17v-6h14v6M9 11V6h6v5M12 3v3', bus: 'M6 3h12a2 2 0 012 2v11H4V5a2 2 0 012-2zM4 11h16M7 19v2M17 19v2',
   map: 'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2-6-2zM9 4v14M15 6v14', tip: 'M12 2v20M17 6H9.5a3.5 3.5 0 000 7h5a3.5 3.5 0 010 7H6',
   star: 'M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6l-5.4 2.9 1.2-6-4.5-4.2 6.1-.7z', pin: 'M12 21s-7-6.2-7-11a7 7 0 0114 0c0 4.8-7 11-7 11zM12 12.5a2.5 2.5 0 100-5 2.5 2.5 0 000 5z',
@@ -26848,6 +26850,7 @@ var DK_BTNS = [
   { k: 'req', g: 'admin', ic: 'help', en: 'Requests & Help', es: 'Solicitudes y ayuda', d: function () { var b = DK_.bkt, n = b ? (b.sys.n || 0) + (b.help.n || 0) : 0; return n ? [L_(n + ' open', n + ' abiertas'), true] : L_('All handled', 'Todo atendido'); }, go: function () { dkPage_('dkReq'); } },
   { k: 'sug', g: 'admin', ic: 'bulb', en: 'Suggestions', es: 'Sugerencias', d: function () { var n = DK_.bkt ? DK_.bkt.sug.n || 0 : 0, oh = DK_.bkt ? DK_.bkt.sug.hold || 0 : 0, hl = oh ? L_(' · ' + oh + ' on hold', ' · ' + oh + ' en espera') : ''; return n ? [L_(n + ' new', n + ' nuevas') + hl, true] : (oh ? L_(oh + ' on hold', oh + ' en espera') : L_('Nothing new', 'Nada nuevo')); }, go: function () { dkPage_('dkSug'); } },
   { k: 'access', g: 'admin', ic: 'users', en: 'Neighbor Access', es: 'Acceso de vecinos', d: function () { var d = typeof NB !== 'undefined' && NB.lastAdmin, n = d && d.pending ? d.pending.length : 0; return n ? [L_(n + ' waiting for approval', n + ' esperan aprobación'), true] : L_('Accounts & sign-ups', 'Cuentas y registros'); }, go: function () { dkPage_('access'); } },
+  { k: 'acctg', g: 'admin', ic: 'book', en: 'Account Guide', es: 'Guía de cuentas', d: function () { return L_('View or download the PDF', 'Ver o descargar el PDF'); }, go: function () { dkCall_('agOpen_'); } }, // Dec 3, 2026 (user): Create Your Account guide (p_guides agOpen_, PDF in p_guide_pdf)
   { k: 'usage', g: 'admin', ic: 'chart', en: 'Usage Reports', es: 'Reportes de uso', d: function () { var a = typeof USG_ !== 'undefined' && USG_.admin; return a && a.data && a.data.ok ? L_('Ready', 'Listo') : L_('Loading…', 'Cargando…'); }, go: function () { dkCall_('usgOpen_'); } },
   { k: 'google', g: 'admin', ic: 'gauge', en: 'Google Usage', es: 'Uso de Google', d: function () { return L_('This month vs. free amounts', 'Este mes contra lo gratis'); }, go: function () { dkPage_('dkGoogle'); } },
   { k: 'who', g: 'admin', ic: 'id', en: 'Who\'s Who', es: 'Quién es quién', ok: function () { return typeof rnmOn_ !== 'function' || rnmOn_(); }, d: function () { return L_('Real names (private)', 'Nombres reales (privado)'); }, go: function () { dkPage_('dkWho'); } },
