@@ -14050,7 +14050,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '741', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '742', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -26837,7 +26837,7 @@ var DK_BTNS = [
   { k: 'emerg', g: 'support', g0: 'home', ic: 'plus', en: 'Emergency & Essential Contacts', es: 'Emergencias y contactos', d: function () { return L_('911, Red Cross, consulates', '911, Cruz Roja, consulados'); }, go: function () { dkPage_('dkEm'); } },
   { k: 'homesvc', g: 'support', g0: 'home', ic: 'house', en: 'Home Services', es: 'Servicios del hogar', d: function () { return L_('Water, power, gas, internet', 'Agua, luz, gas, internet'); }, go: function () { dkPage_('dkHs'); } },
   { k: 'tv', g: 'support', g0: 'home', ic: 'tv', en: 'TV & Internet', es: 'TV e internet', d: function () { return L_('Streaming & VPN help', 'Streaming y VPN'); }, go: function () { dkPage_('tv'); } },
-  { k: 'owners', lk: 'own', g: 'support', ic: 'crown', en: 'Owner\'s Page', es: 'Página de propietarios', ok: function () { return typeof ownOk_ === 'function' && ownOk_(); }, d: function () { return L_('Staff by full name, with photos', 'Personal con nombre completo y fotos'); }, go: function () { dkCall_('ownOpen_'); } }, // Dec 1, 2026: owners + admin only (p_own_page)
+  { k: 'owners', lk: 'own', g: 'support', ic: 'crown', en: 'Owner\'s Page', es: 'Página de propietarios', ok: function () { return typeof ownOk_ === 'function' && ownOk_(); }, d: function () { return L_('Restricted!!!', '¡¡¡Restringido!!!'); }, go: function () { dkCall_('ownOpen_'); } }, // Dec 1, 2026: owners + admin only (p_own_page)
   { k: 'req', g: 'admin', ic: 'help', en: 'Requests & Help', es: 'Solicitudes y ayuda', d: function () { var b = DK_.bkt, n = b ? (b.sys.n || 0) + (b.help.n || 0) : 0; return n ? [L_(n + ' open', n + ' abiertas'), true] : L_('All handled', 'Todo atendido'); }, go: function () { dkPage_('dkReq'); } },
   { k: 'sug', g: 'admin', ic: 'bulb', en: 'Suggestions', es: 'Sugerencias', d: function () { var n = DK_.bkt ? DK_.bkt.sug.n || 0 : 0, oh = DK_.bkt ? DK_.bkt.sug.hold || 0 : 0, hl = oh ? L_(' · ' + oh + ' on hold', ' · ' + oh + ' en espera') : ''; return n ? [L_(n + ' new', n + ' nuevas') + hl, true] : (oh ? L_(oh + ' on hold', oh + ' en espera') : L_('Nothing new', 'Nada nuevo')); }, go: function () { dkPage_('dkSug'); } },
   { k: 'access', g: 'admin', ic: 'users', en: 'Neighbor Access', es: 'Acceso de vecinos', d: function () { var d = typeof NB !== 'undefined' && NB.lastAdmin, n = d && d.pending ? d.pending.length : 0; return n ? [L_(n + ' waiting for approval', n + ' esperan aprobación'), true] : L_('Accounts & sign-ups', 'Cuentas y registros'); }, go: function () { dkPage_('access'); } },
