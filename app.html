@@ -15,7 +15,7 @@
      A different sign-in on this device (mzToken) clears every kept copy. Safety check (smoke.py) enforces the list. */
   var KEEP = { getDiningData: 1, getDiningRefreshInfo: 1, getPlacesRefreshStatus: 1, nbHelpInfo: 1, nbGetLayoutDefault: 1,
     palGet: 1, stfGet: 1, ctList: 1, cwInfo: 1, gaInfo: 1, getNeighborReviews: 1, nbFavoriteCounts: 1, nbEventAccess: 1,
-    nbUnitData: 1, nsMine: 1, qaSummary: 1, nbDeployInfo: 1, getOurCalendar: 1, palFlyImgs: 1, ownGet: 1, drvGet: 1 };
+    nbUnitData: 1, nsMine: 1, qaSummary: 1, nbDeployInfo: 1, getOurCalendar: 1, palFlyImgs: 1, ownGet: 1, drvGet: 1, bdGet: 1 };
   // LIVE = reads that stay fresh on purpose (admin alerts, live conversations, one-off history pop-ups). Every read the page
   // makes must be in SAVED, KEEP or LIVE - the safety check stops a deploy with a new read that isn't sorted.
   var LIVE = { getTickerSummary: 1, nbAdminData: 1, nbFlyerHistory: 1, nbReenableStatus: 1, palLog: 1, qaGet: 1, qaModData: 1, usgLog: 1 };
@@ -2053,6 +2053,7 @@ function nbAfterAuth_() {
   if (typeof stfSoon_ === 'function') stfSoon_(4500); // Stellar Staff! (admin): same (p_staff)
   if (typeof drvSoon_ === 'function') drvSoon_(6000); // My drivers (owners): same, loads in the background (p_drivers)
   if (typeof ownSoon_ === 'function') ownSoon_(5000); // Owner's page (owners/admin; Office for the La Palapa editor): same (p_owners)
+  if (typeof bdSoon_ === 'function') bdSoon_(7000); // Owners' Board (admin preview): same (p_board)
   if (typeof flSoon_ === 'function') flSoon_(3000); // Lists: load in the background after sign-in / sign-out (p_lists)
 }
 
@@ -10287,7 +10288,7 @@ function tipBoot_() {
   setTimeout(function () { tipInit_(0); }, 0);
   // Re-label and re-render when the dashboard language changes.
   try {
-    new MutationObserver(function () { tipSyncBtns_(); if (TIP_.open) tipRender_(); if (typeof busLang_ === 'function') busLang_(); if (typeof crLang_ === 'function') crLang_(); if (typeof funLang_ === 'function') funLang_(); if (typeof gaLang_ === 'function') gaLang_(); if (typeof skyLang_ === 'function') skyLang_(); if (typeof palLang_ === 'function') palLang_(); if (typeof stfLang_ === 'function') stfLang_(); if (typeof ownLang_ === 'function') ownLang_(); })
+    new MutationObserver(function () { tipSyncBtns_(); if (TIP_.open) tipRender_(); if (typeof busLang_ === 'function') busLang_(); if (typeof crLang_ === 'function') crLang_(); if (typeof funLang_ === 'function') funLang_(); if (typeof gaLang_ === 'function') gaLang_(); if (typeof skyLang_ === 'function') skyLang_(); if (typeof palLang_ === 'function') palLang_(); if (typeof stfLang_ === 'function') stfLang_(); if (typeof ownLang_ === 'function') ownLang_(); if (typeof bdLang_ === 'function') bdLang_(); })
       .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   } catch (e) {}
   // Staying just below the tickers is handled by tkCoverPlace_ (p_shared).
@@ -15130,7 +15131,7 @@ var USG_IDLE_CAP = 5 * 60000; // v537 time per section: at most 5 min counted be
 var USG_GAP = 30 * 60000;
 // Extra places on top of the Configure sections (checked first: more specific).
 var USG_SECS = [
-  ['tipping', '#tipOv,#tipBtnD,#tipBtnM,.tip-wrap-m'], ['bus', '#busOv,#busBtnD,#busBtnM,.bus-wrap-m'], ['cruise', '#crOv,#crUp,#crBtnD,#crBtnM,#crHz,#crTomPop,.ap-t[data-k="cruise"]'], ['fun', '#funOv,#funBtnD,#funBtnM,.ap-t[data-k="fun"]'], ['sky', '#skyOv,#skyBtnD,#skyBtnM,.ap-t[data-k="sky"]'], ['ga', '#gaOv,#gaBtnD,#gaBtnM,.ap-t[data-k="ga"]'], ['drivers', '#drvOv'],
+  ['tipping', '#tipOv,#tipBtnD,#tipBtnM,.tip-wrap-m'], ['bus', '#busOv,#busBtnD,#busBtnM,.bus-wrap-m'], ['cruise', '#crOv,#crUp,#crBtnD,#crBtnM,#crHz,#crTomPop,.ap-t[data-k="cruise"]'], ['fun', '#funOv,#funBtnD,#funBtnM,.ap-t[data-k="fun"]'], ['sky', '#skyOv,#skyBtnD,#skyBtnM,.ap-t[data-k="sky"]'], ['ga', '#gaOv,#gaBtnD,#gaBtnM,.ap-t[data-k="ga"]'], ['drivers', '#drvOv'], ['board', '#bdOv'],
   ['acctGuide', '#agOv'], ['ownerGuide', '#ogOv'], ['favorites', '#nfOv,#nfBtn'], ['configure', '#cfgOv,#cfgBtn'], ['chat', '#chatOv,#chatBtn'],
   ['contractors', '#appScr[data-scr="contractors"],#appScr[data-scr="ct"],#appScr[data-scr="ctAdd"]'], ['addPlace', '#appScr[data-scr="placeAdd"]'],
   ['guides', '#appScr[data-scr="stone"],#appScr[data-scr="tv"]'], ['appPlaces', '#appScr[data-scr="places"],#appScr[data-scr="place"]'],
@@ -15143,7 +15144,7 @@ var USG_ACT = { ctAdd: 'contractorAdd', apAdd: 'placeAdd', nbSetFavorite: 'favor
   nbSignIn: 'signIn', nbCreateAccount: 'newAccount', nbChatInit: 'chatOpen' };
 var USG_NAMES = {
   contractors: ['Contractors', 'Contratistas'], addPlace: ['Add a place', 'Agregar un lugar'], guides: ['Stone Island / TV guides', 'Guías Isla / TV'], appHome: ['App Home & tabs', 'Inicio y barra (app)'], appPlaces: ['Places (app)', 'Lugares (app)'], appEvents: ['Events (app)', 'Eventos (app)'], appNews: ['News (app)', 'Noticias (app)'], appWeather: ['Weather (app)', 'Clima (app)'], appContacts: ['Contacts (app)', 'Contactos (app)'], appFav: ['Favorites (app)', 'Favoritos (app)'],
-  acctGuide: ['Account guide', 'Guía de cuenta'], ownerGuide: ["Owner's Guide", 'Guía para propietarios'],
+  acctGuide: ['Account guide', 'Guía de cuenta'], ownerGuide: ["Owner's Guide", 'Guía para propietarios'], board: ["Owners' Board", 'Tablero de propietarios'],
   tipping: ['Tipping Guide', 'Guía de propinas'], bus: ['Bus Routes', 'Rutas de camión'], cruise: ['Cruise Ships', 'Cruceros'], fun: ['Fun Places', 'Lugares divertidos'], ga: ['Getting Around', 'Cómo moverse'], drivers: ['My drivers', 'Mis choferes'], sky: ['Sky Calendar', 'Calendario del cielo'], favorites: ['Neighbor Favorites', 'Favoritos de vecinos'],
   configure: ['Configure', 'Configurar'], chat: ['Chat', 'Chat'], features: ['Features', 'Funciones'], eventQa: ['Event Q&A', 'Preguntas de eventos'],
   safety: ['Safety ticker', 'Barra de seguridad'], signIn: ['Sign in / account', 'Cuenta'], paradise: ['Paradise ticker', 'Barra Paraiso'],
@@ -23037,14 +23038,14 @@ function ownHtml_() {
   });
   return h;
 }
-// Owner sections as tiles (add new owner sections here; each needs a k, art key, labels and an open function).
+// Owner sections as tiles (add new owner sections here; each needs a k, art key, labels and an open function; optional n = small line under the label, text or function).
 var OWN_TILES_ = [
   { k: 'staff', art: 'staff', ico: '⭐', en: 'Stellar Staff!', es: '¡Personal estelar!', js: "ownView_('staff')" }
 ];
 function ownHubHtml_() {
   var L = L_;
   return '<div class="own-hub">' + appGridHtml_(OWN_TILES_.map(function (t) {
-    return { k: 'own-' + t.k + (t.img && typeof NB !== 'undefined' && NB.lang === 'es' ? '-es' : ''), lk: 'own', ico: t.ico, label: L(t.en, t.es), color: t.img ? "url('" + t.img + "') center top/cover no-repeat #1e3a8a" : (typeof aphArt_ === 'function' ? aphArt_(t.art) : '#7c3aed'), js: t.js };
+    return { k: 'own-' + t.k + (t.img && typeof NB !== 'undefined' && NB.lang === 'es' ? '-es' : ''), lk: 'own', ico: t.ico, label: L(t.en, t.es), n: typeof t.n === 'function' ? t.n() : (t.n || ''), color: t.img ? "url('" + t.img + "') center top/cover no-repeat #1e3a8a" : (typeof aphArt_ === 'function' ? aphArt_(t.art) : '#7c3aed'), js: t.js };
   }), 'art g3') + '<p class="own-hubnote">' + L('More owner sections coming soon.', 'Pronto más secciones para propietarios.') + '</p></div>';
 }
 // Everything visible for owners: real photo, full name, nickname, job and the whole bio right on the card.
@@ -24370,6 +24371,497 @@ function ogHtml_() {
   h += gdNote_('', L('Coming soon', 'Próximamente'), L('<b>My drivers</b> (save your favorite drivers in Getting Around) and more owner sections.', '<b>Mis choferes</b> (guarda tus choferes favoritos en Cómo moverse) y más secciones para propietarios.'));
   return h;
 }
+</script>
+
+<style>
+/* ============ Owners' Board / Tablero de propietarios (Dec 2, 2026; ADMIN PREVIEW) ============
+   Full-screen #bdOv (tip-ov tk-cover = follows Text size). Corkboard look (data-look cork) for the board, its categories and ads;
+   Condo for Sale / Garage for Sale / Condo for Rent use the Postcards look (data-look post, dark-blue sky). Canvas "Mi Paraiso — Owners' Bulletin Board mockups".
+   Text: dark blue on paper, white/pale blue on dark - never gray on gray, never black. Server: board.gs. */
+#bdOv{padding:0}
+#bdOv[data-look="cork"]{background-color:#b9864f;background-image:radial-gradient(circle at 20% 30%,rgba(120,70,25,.35) 1.5px,transparent 2px),radial-gradient(circle at 70% 60%,rgba(255,225,170,.35) 1.5px,transparent 2px),radial-gradient(circle at 45% 80%,rgba(95,55,20,.3) 1px,transparent 1.5px);background-size:14px 14px,18px 18px,11px 11px}
+#bdOv[data-look="post"]{background:linear-gradient(180deg,#0d2a4d 0%,#123a63 55%,#1a4f7a 100%)}
+.bd-col{max-width:1160px;margin:0 auto;padding:0 14px 48px;color:#15336e;font-family:'Nunito Sans',sans-serif}
+.bd-sign{display:inline-block;background:#fff8e6;padding:10px 22px 8px;transform:rotate(-1.5deg);box-shadow:0 6px 14px rgba(60,30,5,.35);margin:10px 0 14px}
+.bd-sign h2{margin:0;font-family:'Caveat',cursive;font-size:2.6rem;line-height:1;color:#15336e}
+.bd-sign .sb{font-weight:800;font-size:.98rem;color:#15336e}
+.bd-sign .pv{display:inline-block;margin-left:6px;background:#c2410c;color:#fff;border-radius:6px;padding:1px 8px;font-size:.8rem}
+.bd-post-h{font-family:'Pacifico',cursive;font-size:2.1rem;line-height:1.25;color:#ffd27a;margin:12px 0 2px}
+.bd-post-s{font-weight:800;color:#dbeafe;margin-bottom:12px}
+.bd-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 16px}
+.bd-b{border:0;border-radius:12px;padding:10px 16px;font:800 1rem 'Nunito Sans',sans-serif;cursor:pointer;background:#fff8e6;color:#15336e;box-shadow:0 3px 8px rgba(40,20,5,.3)}
+.bd-b.go{background:#e8553e;color:#fff;box-shadow:0 4px 0 #a8341f}
+.bd-b.blue{background:#1d4ed8;color:#fff}
+.bd-b.red{background:#b91c1c;color:#fff}
+.bd-b.sm{padding:7px 12px;font-size:.92rem}
+.bd-up{margin:10px 0 0}
+.bd-cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:26px 24px;padding-top:8px}
+.bd-note{position:relative;background:var(--np,#fff8e6);padding:12px 12px 14px;box-shadow:0 8px 16px rgba(60,30,5,.4);transform:rotate(var(--rt,0deg));cursor:pointer;color:#15336e;text-align:left;border:0;font-family:inherit;width:100%}
+.bd-note:hover{transform:rotate(0deg) scale(1.02)}
+.bd-pin{position:absolute;top:-10px;left:calc(50% - 11px);width:22px;height:22px;border-radius:50%;background:var(--pc,#e5484d);box-shadow:inset -3px -3px 0 rgba(0,0,0,.2),0 2px 3px rgba(0,0,0,.35)}
+.bd-ph{position:relative;height:130px;background:#e8dcc4 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:3rem;overflow:hidden}
+.bd-cnt{position:absolute;left:6px;bottom:6px;background:#15336e;color:#fff;font-weight:800;font-size:.78rem;padding:2px 8px;border-radius:999px}
+.bd-cn{font-family:'Caveat',cursive;font-size:1.75rem;font-weight:700;line-height:1.05;margin-top:8px}
+.bd-cc{font-weight:800;font-size:.9rem}
+.bd-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:26px 24px;padding-top:8px}
+.bd-tag{display:inline-block;background:var(--tc,#1d4ed8);color:#fff;font-weight:800;font-size:.78rem;padding:2px 8px;border-radius:4px}
+.bd-row{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+.bd-dt{font-size:.8rem;font-weight:800}
+.bd-tt{font-family:'Caveat',cursive;font-size:1.55rem;font-weight:700;line-height:1.05;margin-top:6px;overflow-wrap:anywhere}
+.bd-pr{font-size:1.1rem;font-weight:900;color:#b42318;overflow-wrap:anywhere}
+.bd-hrt{position:absolute;right:6px;top:6px;width:38px;height:38px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#be123c;font-size:1.2rem;cursor:pointer;z-index:1;box-shadow:0 2px 5px rgba(0,0,0,.3)}
+/* postcards (condos + garages) */
+.bd-pc{position:relative;background:#fffaf0;color:#15336e;border-radius:6px;padding:10px;box-shadow:0 10px 24px rgba(0,0,0,.35);cursor:pointer;text-align:left}
+.bd-pc .bd-ph{height:150px;border-radius:3px}
+.bd-stamp{position:absolute;right:8px;top:8px;width:46px;height:52px;background:var(--tc,#0f7a7c);border:3px dashed #fffaf0;outline:3px solid var(--tc,#0f7a7c);display:flex;align-items:center;justify-content:center;text-align:center;color:#fff;font-size:.62rem;font-weight:900;line-height:1.1;padding:2px;box-sizing:border-box}
+.bd-pc .bd-hrt{right:auto;left:8px;top:8px}
+.bd-pc-t{font-size:1.02rem;font-weight:900;line-height:1.2;margin-top:8px;overflow-wrap:anywhere}
+.bd-facts{font-size:.88rem;font-weight:800;color:#1d4ed8;margin-top:4px}
+.bd-pc-b{display:flex;justify-content:space-between;align-items:baseline;gap:8px;border-top:1.5px solid #c9d6ee;margin-top:8px;padding-top:6px;flex-wrap:wrap}
+.bd-empty{background:#fff8e6;color:#15336e;font-weight:800;font-size:1.05rem;padding:16px;text-align:center;box-shadow:0 6px 14px rgba(60,30,5,.35);transform:rotate(-1deg);max-width:520px;margin:20px auto}
+/* one ad + the form */
+.bd-sheet{background:#fffaf0;color:#15336e;border-radius:10px;padding:14px;box-shadow:0 10px 24px rgba(0,0,0,.35);max-width:900px;margin:6px auto 0}
+#bdOv[data-look="cork"] .bd-sheet{background:#fff8e6;border-radius:2px}
+.bd-big{position:relative;background:#0f172a;border-radius:8px;overflow:hidden;display:flex;align-items:center;justify-content:center;height:min(62vh,520px)}
+.bd-big img{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.bd-nav{position:absolute;top:calc(50% - 24px);width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.9);color:#15336e;font-size:1.6rem;font-weight:900;cursor:pointer}
+.bd-nav.l{left:8px}.bd-nav.r{right:8px}
+.bd-strip{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px}
+.bd-strip button{flex:0 0 auto;width:64px;height:64px;border-radius:6px;border:3px solid transparent;background:#e2e8f0 center/cover no-repeat;cursor:pointer;padding:0}
+.bd-strip button.on{border-color:#e8553e}
+.bd-h{font-size:1.5rem;font-weight:900;margin:12px 0 2px;overflow-wrap:anywhere;line-height:1.2}
+.bd-kv{display:grid;grid-template-columns:minmax(8em,auto) minmax(0,1fr);gap:4px 12px;font-size:1rem;margin:10px 0}
+.bd-kv b{font-weight:800}.bd-kv span{font-weight:600;overflow-wrap:anywhere}
+.bd-det{white-space:pre-wrap;font-weight:600;line-height:1.45;margin:10px 0;overflow-wrap:anywhere}
+.bd-who{background:#dbeafe;border-radius:10px;padding:10px 12px;font-weight:800;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.bd-who .sp{flex:1}
+.bd-who a{display:inline-flex;align-items:center;gap:4px;background:#1d4ed8;color:#fff!important;text-decoration:none;border-radius:10px;padding:8px 12px;font-weight:800}
+.bd-who a.wa{background:#15803d}
+.bd-form{display:grid;gap:10px}
+.bd-form label{display:grid;gap:3px;font-size:.9rem;font-weight:800;color:#15336e}
+.bd-form input,.bd-form select,.bd-form textarea{font:600 1rem 'Nunito Sans',sans-serif;color:#15336e;background:#fff;border:2px solid #93c5fd;border-radius:8px;padding:8px 10px;box-sizing:border-box;width:100%}
+.bd-form textarea{min-height:120px;resize:vertical}
+.bd-g2{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;align-items:end}
+.bd-fs{border:2px solid #93c5fd;border-radius:10px;padding:10px;display:grid;gap:10px}
+.bd-fs legend{font-weight:900;color:#1d4ed8;padding:0 4px}
+.bd-phs{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.bd-phs .it{position:relative;height:100px;border-radius:8px;background:#e2e8f0 center/cover no-repeat;border:3px solid transparent}
+.bd-phs .it.cv{border-color:#e8553e}
+.bd-phs .it button{position:absolute;top:4px;width:32px;height:32px;border-radius:50%;border:0;font-size:1rem;font-weight:900;cursor:pointer}
+.bd-phs .it .st{left:4px;background:#fff;color:#c2410c}.bd-phs .it.cv .st{background:#e8553e;color:#fff}
+.bd-phs .it .x{right:4px;background:#b91c1c;color:#fff}
+.bd-phs .it em{position:absolute;left:4px;bottom:4px;background:#e8553e;color:#fff;font-style:normal;font-weight:800;font-size:.72rem;border-radius:6px;padding:1px 6px}
+.bd-msg{background:#fff8e6;color:#15336e;font-weight:800;border-radius:10px;padding:10px 12px;margin:10px 0;border:3px solid #16a34a}
+.bd-msg.err{border-color:#dc2626}
+.bd-mine{display:flex;gap:10px;align-items:center;background:#fff8e6;padding:8px;box-shadow:0 4px 10px rgba(60,30,5,.3);margin-bottom:10px;flex-wrap:wrap}
+.bd-mine .th{width:64px;height:64px;flex:0 0 auto;background:#e8dcc4 center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:1.8rem}
+.bd-mine .tx{flex:1;min-width:150px;font-weight:800;overflow-wrap:anywhere}
+.bd-mine .tx small{display:block;font-weight:700;font-size:.85rem}
+.bd-sec-h{font-family:'Caveat',cursive;font-size:2rem;font-weight:700;color:#fff8e6;text-shadow:0 2px 4px rgba(40,20,5,.6);margin:18px 0 8px}
+@media(max-width:600px){
+  .bd-cats{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 14px}
+  .bd-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 12px}
+  .bd-ph{height:100px}.bd-pc .bd-ph{height:105px}
+  .bd-cn{font-size:1.45rem}.bd-tt{font-size:1.3rem}.bd-sign h2{font-size:2.1rem}.bd-post-h{font-size:1.6rem}
+  .bd-stamp{width:36px;height:42px;font-size:.5rem}
+  .bd-col{padding:0 10px 40px}
+  .bd-big{height:min(45vh,360px)}
+  .bd-kv{grid-template-columns:minmax(0,auto) minmax(0,1fr)}
+}
+</style>
+<script>
+/* ============ Owners' Board / Tablero de propietarios (Dec 2, 2026) ============
+ * Opened from the Owner's Page hub (tile 'board' pushed onto OWN_TILES_). ADMIN PREVIEW (BD_LIVE_ false, mirror of BD_OPEN in board.gs):
+ *   admin + Standard view open it; owners see "Coming soon" on the tile (tap = short note). Features list: not yet (only at general release).
+ * Views (BD_.view): home (corkboard of categories that have ads - no ads shown), cat (one category: postcards for condos/garages, notes
+ *   for the rest), ad (one ad: photos, details, contact, heart), edit (post / change an ad), mine (My posts + My favorites - private).
+ * Phone Back steps back one view (bdBack_), Back to Dashboard closes. Background load bdSoon_ (page load + nbAfterAuth_ in p_nb_signin).
+ * Language: p_tipping watcher -> bdLang_. Ads show in the viewer's language (translated once on the server when saved).
+ * Photos: as many as wanted; shrunk to 1280 px (flyerShrink_), uploaded one by one (bdPhoto); ★ = cover (first photo otherwise). */
+var BD_LIVE_ = false;
+var BD_ = { open: false, view: 'home', cat: '', id: '', w: null, ads: null, fav: [], admin: false, key: '', at: 0, loading: false, msg: '', err: false, stack: [], ix: 0, up: 0, keepY: false };
+var BD_CATS_ = [
+  { k: 'condoSale', en: 'Condo for Sale', es: 'Condominio en venta', ico: '🏢', post: 1, c: '#c9452f', st: ['FOR SALE', 'EN VENTA'] },
+  { k: 'garage', en: 'Garage for Sale', es: 'Cochera en venta', ico: '🚗', post: 1, c: '#6a42c0', st: ['GARAGE', 'COCHERA'] },
+  { k: 'condoRent', en: 'Condo for Rent', es: 'Condominio en renta', ico: '🔑', post: 1, c: '#0f7a7c', st: ['FOR RENT', 'EN RENTA'] },
+  { k: 'furniture', en: 'Furniture', es: 'Muebles', ico: '🛋️', c: '#9a5a00' },
+  { k: 'decor', en: 'Décor', es: 'Decoración', ico: '🖼️', c: '#be185d' },
+  { k: 'kitchen', en: 'Kitchen', es: 'Cocina', ico: '🍳', c: '#15803d' },
+  { k: 'bedroom', en: 'Bedroom', es: 'Recámara', ico: '🛏️', c: '#4338ca' },
+  { k: 'pool', en: 'Pool', es: 'Alberca', ico: '🏊', c: '#0369a1' },
+  { k: 'vehicles', en: 'Vehicles', es: 'Vehículos', ico: '🚙', c: '#b42318' },
+  { k: 'bikes', en: 'Bikes', es: 'Bicicletas', ico: '🚲', c: '#0f766e' },
+  { k: 'games', en: 'Games', es: 'Juegos', ico: '🎲', c: '#7c3aed' },
+  { k: 'other', en: 'Other', es: 'Otros', ico: '📦', c: '#1d4ed8' }
+];
+var BD_PAPER_ = ['#fff8e6', '#dff1ff', '#fff3b0', '#ffe4e1', '#e4f7dc', '#efe6ff'], BD_PINS_ = ['#e5484d', '#2563eb', '#16a34a', '#e8a400', '#7c3aed'], BD_ROT_ = [-2, 1.5, -1, 2, -1.5, 1, -2.5, 1.5];
+var BD_PICK_ = {
+  tower: [['A', 'Tower A', 'Torre A'], ['B', 'Tower B', 'Torre B']],
+  view: [['ocean', 'Ocean', 'Mar'], ['pool', 'Pool', 'Alberca'], ['garden', 'Garden', 'Jardín'], ['city', 'City', 'Ciudad']],
+  furnished: [['yes', 'Furnished', 'Amueblado'], ['part', 'Partly furnished', 'Semi amueblado'], ['no', 'Unfurnished', 'Sin amueblar']],
+  yn: [['yes', 'Yes', 'Sí'], ['no', 'No', 'No']],
+  term: [['monthly', 'Monthly', 'Mensual'], ['seasonal', 'Seasonal', 'Por temporada'], ['annual', 'Annual', 'Anual']]
+};
+function bdCat_(k) { for (var i = 0; i < BD_CATS_.length; i++) if (BD_CATS_[i].k === k) return BD_CATS_[i]; return BD_CATS_[BD_CATS_.length - 1]; }
+function bdTok_() { return (typeof NB !== 'undefined' && NB.token) || ''; }
+function bdLive_() { return typeof ownOk_ === 'function' && ownOk_() && (BD_LIVE_ || NB.role === 'admin' || !!NB.std); }
+function bdE_(t) { return escapeHtml_(t); }
+function bdTx_(a, k) { var l = (typeof NB !== 'undefined' && NB.lang === 'es') ? 'es' : 'en', t = a.t || {}; return (t[l] && t[l][k]) || (t[a.lang] && t[a.lang][k]) || ''; }
+function bdPick_(list, v) { var o = (BD_PICK_[list] || []).filter(function (x) { return x[0] === v; })[0]; return o ? L_(o[1], o[2]) : ''; }
+function bdDate_(ms) { if (!ms) return ''; try { return new Date(ms).toLocaleDateString(NB.lang === 'es' ? 'es-MX' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' }); } catch (e) { return ''; } }
+function bdMi_() { return typeof distUnit_ === 'function' && distUnit_() === 'mi'; }
+function bdM2_(v) { var n = parseFloat(String(v).replace(',', '.')); if (!n) return bdE_(v); return n + ' m²' + (bdMi_() ? ' (' + Math.round(n * 10.7639).toLocaleString() + ' ft²)' : ''); }
+function bdLen_(v) { var n = parseFloat(String(v).replace(',', '.')); if (!n) return bdE_(v); return n + ' m' + (bdMi_() ? ' (' + (n * 3.28084).toFixed(1) + ' ft)' : ''); }
+function bdDrive_(id, w) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (w || 1280); }
+function bdThumb_(a) { return a.thumb ? 'data:image/jpeg;base64,' + a.thumb : (a.ph && a.ph[0] ? bdDrive_(a.ph[0], 400) : ''); }
+function bdFacts_(a) { // the one-line summary on postcards
+  var f = a.f || {}, x = [];
+  if (a.cat === 'garage') {
+    if (f.len || f.wid) x.push([f.len, f.wid, f.hgt].filter(Boolean).join(' × ') + ' m' + (bdMi_() ? ' (' + [f.len, f.wid, f.hgt].filter(Boolean).map(function (v) { return (parseFloat(v) * 3.28084 || 0).toFixed(1); }).join(' × ') + ' ft)' : ''));
+    if (f.tower) x.push(bdPick_('tower', f.tower));
+  } else {
+    if (f.beds) x.push(f.beds + ' ' + L_('BR', 'rec.'));
+    if (f.baths) x.push(f.baths + ' ' + L_('BA', 'baños'));
+    if (f.size) x.push(parseFloat(f.size) ? parseFloat(f.size) + ' m²' : f.size);
+    if (f.view) x.push(L_(bdPick_('view', f.view) + ' view', 'Vista ' + bdPick_('view', f.view).toLowerCase()));
+    if (f.tower) x.push(bdPick_('tower', f.tower));
+  }
+  return x.join(' · ');
+}
+function bdIsFav_(id) { return BD_.fav.indexOf(id) >= 0; }
+
+/* ---------- the tile on the Owner's Page ---------- */
+APH_ART_.board = ['#C08A52', '#7A4A22', "<g fill='#fff8e6' fill-opacity='.9'><rect x='18' y='24' width='34' height='30' transform='rotate(-6 35 39)'/><rect x='64' y='20' width='38' height='34' transform='rotate(5 83 37)'/><rect x='36' y='60' width='44' height='26' transform='rotate(-3 58 73)'/></g><g fill='#e5484d'><circle cx='35' cy='25' r='4'/><circle cx='83' cy='21' r='4'/><circle cx='58' cy='61' r='4'/></g>"];
+OWN_TILES_.push({ k: 'board', art: 'board', ico: '📌', en: 'Owners\' Board', es: 'Tablero de propietarios', js: 'bdTile_()', n: function () { return bdLive_() ? '' : L_('Coming soon', 'Próximamente'); } });
+function bdTile_() {
+  if (bdLive_()) { bdOpen_(); return; }
+  var t = L_('The Owners\' Board is coming soon!', '¡El Tablero de propietarios llega pronto!');
+  if (typeof appiToast_ === 'function') appiToast_(t); else alert(t);
+}
+
+/* ---------- open / close / move between views ---------- */
+function bdOpen_() {
+  if (BD_.open || !bdLive_()) return;
+  BD_.open = true; BD_.view = 'home'; BD_.stack = []; BD_.msg = '';
+  if (typeof appFonts_ === 'function') appFonts_();
+  bdFonts_();
+  var ov = document.createElement('div'); ov.id = 'bdOv'; ov.className = 'tip-ov tk-cover'; ov.setAttribute('data-nt', '1'); ov.setAttribute('data-look', 'cork');
+  document.body.appendChild(ov); document.body.classList.add('tip-lock');
+  ov.addEventListener('click', bdClick_); ov.addEventListener('change', bdChange_);
+  if (typeof tkCoverPlace_ === 'function') tkCoverPlace_();
+  tkBackOpen_('bd', bdBack_);
+  if (BD_.ads && BD_.key !== bdTok_()) BD_.ads = null;
+  bdRender_();
+  if (!BD_.ads || Date.now() - BD_.at > 5 * 60000) bdFetch_(false);
+}
+function bdFonts_() {
+  if (document.getElementById('bdFonts')) return;
+  var l = document.createElement('link'); l.id = 'bdFonts'; l.rel = 'stylesheet';
+  l.href = 'https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Pacifico&display=swap'; document.head.appendChild(l);
+}
+function bdClose_() {
+  if (!BD_.open) return;
+  BD_.open = false; BD_.w = null; BD_.stack = []; BD_.view = 'home'; tkBackDone_('bd');
+  var ov = document.getElementById('bdOv'); if (ov) ov.remove();
+  if (typeof ownUnlock_ === 'function' && typeof OWN_ !== 'undefined' && OWN_.open) ownUnlock_(); else document.body.classList.remove('tip-lock');
+}
+function bdGo_(view, v) {
+  BD_.stack.push({ view: BD_.view, cat: BD_.cat, id: BD_.id, w: BD_.w });
+  BD_.view = view; BD_.msg = ''; BD_.err = false; BD_.ix = 0;
+  if (view === 'cat') BD_.cat = v; else if (view === 'ad') BD_.id = v;
+  bdRender_(true);
+}
+function bdBack_() { // phone Back + the ‹ buttons: one step back, then close
+  if (BD_.view === 'edit' && BD_.w && BD_.w.dirty && !confirm(L_('Leave without saving?', '¿Salir sin guardar?'))) { tkBackOpen_('bd', bdBack_); return; }
+  var p = BD_.stack.pop();
+  if (!p) { bdClose_(); return; }
+  BD_.view = p.view; BD_.cat = p.cat; BD_.id = p.id; BD_.w = p.view === 'edit' ? p.w : null; BD_.msg = '';
+  tkBackOpen_('bd', bdBack_); bdRender_(true);
+}
+function bdLang_() { if (BD_.open) { BD_.keepY = true; bdRender_(); } }
+function bdRender_(top) {
+  var ov = document.getElementById('bdOv'); if (!ov) return;
+  var y = ov.scrollTop; BD_.keepY = false;
+  var look = 'cork';
+  if ((BD_.view === 'cat' && bdCat_(BD_.cat).post) || (BD_.view === 'ad' && bdAd_(BD_.id) && bdCat_(bdAd_(BD_.id).cat).post) || (BD_.view === 'edit' && BD_.w && bdCat_(BD_.w.cat).post)) look = 'post';
+  ov.setAttribute('data-look', look);
+  ov.innerHTML = tkBackHtml_('bdClose_()', 'bdBackBar') + '<div class="bd-col">' + bdHtml_() + '</div>';
+  ov.scrollTop = top ? 0 : y;
+}
+function bdAd_(id) { var a = (BD_.ads || []).filter(function (x) { return x.id === id; })[0]; return a || null; }
+function bdHtml_() {
+  if (!BD_.ads) return bdSign_() + '<div class="bd-empty">' + (BD_.err && BD_.msg ? bdE_(BD_.msg) : L_('Loading…', 'Cargando…')) + '</div>';
+  var m = BD_.msg ? '<div class="bd-msg' + (BD_.err ? ' err' : '') + '">' + bdE_(BD_.msg) + '</div>' : '';
+  if (BD_.view === 'cat') return bdCatHtml_(m);
+  if (BD_.view === 'ad') return bdAdHtml_(m);
+  if (BD_.view === 'edit') return bdEditHtml_(m);
+  if (BD_.view === 'mine') return bdMineHtml_(m);
+  return bdHomeHtml_(m);
+}
+function bdSign_() {
+  return '<div class="bd-sign"><h2>' + L_('Owners\' Board', 'Tablero de propietarios') + '</h2><div class="sb">' + L_('Paraiso II · just for owners', 'Paraiso II · solo para propietarios') +
+    (typeof akHtml_ === 'function' ? ' ' + akHtml_('own') : '') + (BD_LIVE_ ? '' : '<span class="pv">' + L_('Admin preview', 'Vista de admin') + '</span>') + '</div></div>';
+}
+function bdUp_(t) { return '<button type="button" class="bd-b sm bd-up" data-a="back">‹ ' + bdE_(t || L_('Back', 'Atrás')) + '</button>'; }
+
+/* ---------- home: categories that have ads ---------- */
+function bdHomeHtml_(m) {
+  var nf = BD_.fav.filter(function (id) { return bdAd_(id); }).length, h = bdSign_() + m +
+    '<div class="bd-bar"><button type="button" class="bd-b go" data-a="new">+ ' + L_('Post an ad', 'Publicar un anuncio') + '</button>' +
+    '<button type="button" class="bd-b" data-a="mine">📋 ' + L_('My posts & favorites', 'Mis anuncios y favoritos') + (nf ? ' · ♥ ' + nf : '') + '</button></div>';
+  var cats = BD_CATS_.map(function (c) { return { c: c, ads: BD_.ads.filter(function (a) { return a.cat === c.k; }) }; }).filter(function (x) { return x.ads.length; });
+  if (!cats.length) return h + '<div class="bd-empty">' + L_('No ads yet — be the first to post one!', 'Aún no hay anuncios — ¡publica el primero!') + '</div>';
+  return h + '<div class="bd-cats">' + cats.map(function (x, i) {
+    var pic = bdThumb_(x.ads[0]);
+    return '<button type="button" class="bd-note" data-a="cat" data-v="' + x.c.k + '" style="--np:' + BD_PAPER_[i % 6] + ';--rt:' + BD_ROT_[i % 8] + 'deg;--pc:' + BD_PINS_[i % 5] + '">' +
+      '<span class="bd-pin"></span><div class="bd-ph"' + (pic ? ' style="background-image:url(\'' + pic + '\')"' : '') + '>' + (pic ? '' : x.c.ico) + '</div>' +
+      '<div class="bd-cn">' + x.c.ico + ' ' + bdE_(L_(x.c.en, x.c.es)) + '</div><div class="bd-cc">' + x.ads.length + ' ' + (x.ads.length === 1 ? L_('ad', 'anuncio') : L_('ads', 'anuncios')) + '</div></button>';
+  }).join('') + '</div>';
+}
+
+/* ---------- one category ---------- */
+function bdCardHtml_(a, i) {
+  var c = bdCat_(a.cat), pic = bdThumb_(a), n = (a.ph || []).length, fav = bdIsFav_(a.id);
+  var heart = '<button type="button" class="bd-hrt" data-a="fav" data-v="' + a.id + '" aria-label="' + bdE_(L_('Favorite', 'Favorito')) + '">' + (fav ? '♥' : '♡') + '</button>';
+  var ph = '<div class="bd-ph"' + (pic ? ' style="background-image:url(\'' + pic + '\')"' : '') + '>' + (pic ? '' : c.ico) + (n ? '<span class="bd-cnt">📷 ' + n + '</span>' : '') + '</div>';
+  var price = bdTx_(a, 'price');
+  if (c.post) {
+    var facts = bdFacts_(a);
+    return '<div class="bd-pc" data-a="ad" data-v="' + a.id + '" style="--tc:' + c.c + '">' + heart + ph.replace('</div>', '<span class="bd-stamp">' + bdE_(L_(c.st[0], c.st[1])) + '</span></div>') +
+      '<div class="bd-pc-t">' + bdE_(bdTx_(a, 'title')) + '</div>' + (facts ? '<div class="bd-facts">' + bdE_(facts) + '</div>' : '') +
+      '<div class="bd-pc-b"><span class="bd-pr">' + bdE_(price) + '</span><span class="bd-dt">' + L_('Posted ', 'Publicado ') + bdDate_(a.posted) + '</span></div></div>';
+  }
+  return '<div class="bd-note" data-a="ad" data-v="' + a.id + '" style="--np:' + BD_PAPER_[i % 6] + ';--rt:' + BD_ROT_[i % 8] + 'deg;--pc:' + BD_PINS_[i % 5] + ';--tc:' + c.c + '">' +
+    '<span class="bd-pin"></span>' + heart + ph + '<div class="bd-row"><span class="bd-tag">' + bdE_(L_(c.en, c.es)) + '</span><span class="bd-dt">' + bdDate_(a.posted) + '</span></div>' +
+    '<div class="bd-tt">' + bdE_(bdTx_(a, 'title')) + '</div>' + (price ? '<div class="bd-pr">' + bdE_(price) + '</div>' : '') + '</div>';
+}
+function bdCatHtml_(m) {
+  var c = bdCat_(BD_.cat), ads = BD_.ads.filter(function (a) { return a.cat === c.k; });
+  var h = bdUp_(L_('All categories', 'Todas las categorías'));
+  h += c.post ? '<div class="bd-post-h">' + c.ico + ' ' + bdE_(L_(c.en, c.es)) + '</div><div class="bd-post-s">' + ads.length + ' ' + (ads.length === 1 ? L_('listing', 'anuncio') : L_('listings', 'anuncios')) + ' · Paraiso II</div>'
+    : '<div class="bd-sign"><h2>' + c.ico + ' ' + bdE_(L_(c.en, c.es)) + '</h2><div class="sb">' + ads.length + ' ' + (ads.length === 1 ? L_('ad', 'anuncio') : L_('ads', 'anuncios')) + '</div></div>';
+  h += m + '<div class="bd-bar"><button type="button" class="bd-b go" data-a="new" data-v="' + c.k + '">+ ' + L_('Post an ad', 'Publicar un anuncio') + '</button></div>';
+  if (!ads.length) return h + '<div class="bd-empty">' + L_('No ads here right now.', 'No hay anuncios aquí por ahora.') + '</div>';
+  return h + '<div class="bd-grid">' + ads.map(bdCardHtml_).join('') + '</div>';
+}
+
+/* ---------- one ad ---------- */
+function bdAdHtml_(m) {
+  var a = bdAd_(BD_.id);
+  if (!a) return bdUp_() + m + '<div class="bd-empty">' + L_('This ad was removed.', 'Este anuncio fue eliminado.') + '</div>';
+  var c = bdCat_(a.cat), f = a.f || {}, ph = a.ph || [], ix = Math.min(BD_.ix, Math.max(0, ph.length - 1)), kv = [];
+  var h = bdUp_(L_(c.en, c.es)) + m + '<div class="bd-sheet">';
+  if (ph.length) {
+    h += '<div class="bd-big"><img src="' + bdDrive_(ph[ix]) + '" alt="' + bdE_(bdTx_(a, 'title')) + '">' +
+      (ph.length > 1 ? '<button type="button" class="bd-nav l" data-a="pic" data-v="' + (ix - 1) + '" aria-label="' + bdE_(L_('Previous photo', 'Foto anterior')) + '">‹</button><button type="button" class="bd-nav r" data-a="pic" data-v="' + (ix + 1) + '" aria-label="' + bdE_(L_('Next photo', 'Foto siguiente')) + '">›</button>' : '') +
+      '<span class="bd-cnt">' + (ix + 1) + ' / ' + ph.length + '</span></div>';
+    if (ph.length > 1) h += '<div class="bd-strip">' + ph.map(function (p, i) { return '<button type="button" data-a="pic" data-v="' + i + '" class="' + (i === ix ? 'on' : '') + '" style="background-image:url(\'' + bdDrive_(p, 200) + '\')" aria-label="' + bdE_(L_('Photo ', 'Foto ') + (i + 1)) + '"></button>'; }).join('') + '</div>';
+  }
+  h += '<div class="bd-row"><span class="bd-tag" style="--tc:' + c.c + '">' + c.ico + ' ' + bdE_(L_(c.en, c.es)) + '</span><span class="bd-dt">' + L_('Posted ', 'Publicado ') + bdDate_(a.posted) + '</span></div>' +
+    '<div class="bd-h">' + bdE_(bdTx_(a, 'title')) + '</div>' + (bdTx_(a, 'price') ? '<div class="bd-pr" style="font-size:1.35rem">' + bdE_(bdTx_(a, 'price')) + '</div>' : '');
+  var yn = function (k, en, es) { if (f[k]) kv.push([L_(en, es), bdPick_('yn', f[k])]); };
+  if (a.cat === 'garage') {
+    if (f.len) kv.push([L_('Length', 'Largo'), bdLen_(f.len)]); if (f.wid) kv.push([L_('Width', 'Ancho'), bdLen_(f.wid)]); if (f.hgt) kv.push([L_('Height clearance', 'Altura libre'), bdLen_(f.hgt)]);
+    if (f.tower) kv.push([L_('Tower', 'Torre'), bdPick_('tower', f.tower)]);
+    kv.push([L_('Type', 'Tipo'), L_('Covered, enclosed, ground floor', 'Techada, cerrada, planta baja')]);
+    yn('power', 'Power outlet', 'Contacto eléctrico');
+  } else if (c.post) {
+    var where = [f.tower ? bdPick_('tower', f.tower) : '', f.floor ? L_('Floor ', 'Piso ') + f.floor : '', f.unitNo ? L_('Unit ', 'Depto. ') + f.unitNo : ''].filter(Boolean).join(' · ');
+    if (where) kv.push([L_('Where', 'Ubicación'), bdE_(where)]);
+    if (f.beds) kv.push([L_('Bedrooms', 'Recámaras'), bdE_(f.beds)]); if (f.baths) kv.push([L_('Bathrooms', 'Baños'), bdE_(f.baths)]);
+    if (f.size) kv.push([L_('Size', 'Tamaño'), bdM2_(f.size)]); if (f.view) kv.push([L_('View', 'Vista'), bdPick_('view', f.view)]);
+    if (f.furnished) kv.push([L_('Furniture', 'Muebles'), bdPick_('furnished', f.furnished)]);
+    yn('parking', 'Parking included', 'Estacionamiento incluido'); yn('garageInc', 'Garage included', 'Cochera incluida'); yn('pets', 'Pets allowed', 'Se aceptan mascotas');
+    if (f.hoa) kv.push([L_('HOA / maintenance per month', 'Mantenimiento mensual'), bdE_(f.hoa)]);
+    if (a.cat === 'condoRent') {
+      if (f.term) kv.push([L_('Rental term', 'Tipo de renta'), bdPick_('term', f.term)]);
+      if (bdTx_(a, 'avail')) kv.push([L_('Available', 'Disponible'), bdE_(bdTx_(a, 'avail'))]);
+      if (f.minStay) kv.push([L_('Minimum stay', 'Estancia mínima'), bdE_(f.minStay)]);
+      if (bdTx_(a, 'utils')) kv.push([L_('Utilities included', 'Servicios incluidos'), bdE_(bdTx_(a, 'utils'))]);
+    }
+  }
+  if (kv.length) h += '<div class="bd-kv">' + kv.map(function (x) { return '<b>' + bdE_(x[0]) + '</b><span>' + x[1] + '</span>'; }).join('') + '</div>';
+  if (bdTx_(a, 'details')) h += '<div class="bd-det">' + (typeof linkHtml_ === 'function' ? linkHtml_(bdTx_(a, 'details')) : bdE_(bdTx_(a, 'details'))) + '</div>';
+  var dig = String(f.phone || '').replace(/\D/g, ''), wa = dig.length === 10 ? '52' + dig : dig;
+  h += '<div class="bd-who">👤 ' + bdE_(a.who) + ' · ' + L_('Unit ', 'Depto. ') + bdE_(a.unit) + '<span class="sp"></span>' +
+    (dig ? '<a class="wa" href="https://wa.me/' + wa + '" target="_blank" rel="noopener">💬 WhatsApp</a><a href="tel:' + bdE_(f.phone) + '">📞 ' + L_('Call', 'Llamar') + '</a>' : '') + '</div>';
+  h += '<div class="bd-bar" style="margin-top:12px"><button type="button" class="bd-b blue" data-a="fav" data-v="' + a.id + '">' + (bdIsFav_(a.id) ? '♥ ' + L_('Saved to favorites', 'En favoritos') : '♡ ' + L_('Save to favorites', 'Guardar en favoritos')) + '</button>' +
+    (a.edit ? '<button type="button" class="bd-b" data-a="edit" data-v="' + a.id + '">✏️ ' + L_('Edit', 'Editar') + '</button><button type="button" class="bd-b red" data-a="del" data-v="' + a.id + '">🗑️ ' + L_('Remove', 'Quitar') + '</button>' : '') + '</div>';
+  return h + '</div>';
+}
+
+/* ---------- My posts & favorites (favorites are private) ---------- */
+function bdMineHtml_(m) {
+  var mine = BD_.ads.filter(function (a) { return a.mine; }), favs = BD_.ads.filter(function (a) { return bdIsFav_(a.id); });
+  var h = bdUp_(L_('Owners\' Board', 'Tablero de propietarios')) + m + '<div class="bd-sec-h">📋 ' + L_('My posts', 'Mis anuncios') + '</div>';
+  h += mine.length ? mine.map(function (a) {
+    var c = bdCat_(a.cat), pic = bdThumb_(a);
+    return '<div class="bd-mine"><div class="th"' + (pic ? ' style="background-image:url(\'' + pic + '\')"' : '') + '>' + (pic ? '' : c.ico) + '</div><div class="tx">' + bdE_(bdTx_(a, 'title')) +
+      '<small>' + bdE_(L_(c.en, c.es)) + ' · ' + L_('Posted ', 'Publicado ') + bdDate_(a.posted) + '</small></div>' +
+      '<button type="button" class="bd-b sm" data-a="ad" data-v="' + a.id + '">' + L_('View', 'Ver') + '</button><button type="button" class="bd-b sm" data-a="edit" data-v="' + a.id + '">✏️ ' + L_('Edit', 'Editar') + '</button>' +
+      '<button type="button" class="bd-b sm red" data-a="del" data-v="' + a.id + '">🗑️ ' + L_('Remove', 'Quitar') + '</button></div>';
+  }).join('') : '<div class="bd-empty">' + L_('You haven\'t posted anything yet.', 'Aún no has publicado nada.') + '</div>';
+  h += '<div class="bd-bar"><button type="button" class="bd-b go" data-a="new">+ ' + L_('Post an ad', 'Publicar un anuncio') + '</button></div>';
+  h += '<div class="bd-sec-h">♥ ' + L_('My favorites', 'Mis favoritos') + '</div>';
+  return h + (favs.length ? '<div class="bd-grid">' + favs.map(bdCardHtml_).join('') + '</div>' : '<div class="bd-empty">' + L_('No favorites yet — tap ♡ on any ad. Only you can see your favorites.', 'Aún no hay favoritos — toca ♡ en cualquier anuncio. Solo tú ves tus favoritos.') + '</div>');
+}
+
+/* ---------- post / edit an ad ---------- */
+function bdNew_(cat) { bdGo_('edit'); BD_.w = { id: '', cat: cat || 'furniture', title: '', price: '', details: '', avail: '', utils: '', f: {}, ph: [], dirty: false }; bdRender_(true); }
+function bdEdit_(id) {
+  var a = bdAd_(id); if (!a) return;
+  var t = (a.t && a.t[a.lang]) || {};
+  bdGo_('edit');
+  BD_.w = { id: a.id, cat: a.cat, title: t.title || '', price: t.price || '', details: t.details || '', avail: t.avail || '', utils: t.utils || '', f: JSON.parse(JSON.stringify(a.f || {})),
+    ph: (a.ph || []).map(function (p) { return { id: p }; }), lang: a.lang, dirty: false };
+  bdRender_(true);
+}
+function bdSel_(name, list, v, blank) {
+  return '<select data-w="f.' + name + '">' + (blank ? '<option value="">' + bdE_(L_('—', '—')) + '</option>' : '') + (BD_PICK_[list] || []).map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === v ? ' selected' : '') + '>' + bdE_(L_(o[1], o[2])) + '</option>'; }).join('') + '</select>';
+}
+function bdIn_(path, v, type, ph) { return '<input type="' + (type || 'text') + '" data-w="' + path + '" value="' + bdE_(v || '') + '"' + (ph ? ' placeholder="' + bdE_(ph) + '"' : '') + (type === 'number' ? ' inputmode="decimal" step="any" min="0"' : '') + '>'; }
+function bdLab_(t, inner) { return '<label>' + bdE_(t) + inner + '</label>'; }
+function bdEditHtml_(m) {
+  var w = BD_.w; if (!w) return bdUp_() + m;
+  var c = bdCat_(w.cat), f = w.f, h = bdUp_() + m + '<div class="bd-sheet"><div class="bd-h" style="margin-top:0">' + (w.id ? '✏️ ' + L_('Edit your ad', 'Editar tu anuncio') : '📌 ' + L_('Post an ad', 'Publicar un anuncio')) + '</div>';
+  if (w.lang && w.lang !== NB.lang) h += '<div class="bd-msg">' + L_('This ad was written in Spanish — edit it in Spanish; it is translated for everyone else when you save.', 'Este anuncio se escribió en inglés — edítalo en inglés; se traduce para los demás al guardar.') + '</div>';
+  h += '<div class="bd-form">' + bdLab_(L_('Category', 'Categoría'), '<select data-w="cat">' + BD_CATS_.map(function (x) { return '<option value="' + x.k + '"' + (x.k === w.cat ? ' selected' : '') + '>' + x.ico + ' ' + bdE_(L_(x.en, x.es)) + '</option>'; }).join('') + '</select>') +
+    bdLab_(L_('Title *', 'Título *'), bdIn_('title', w.title, 'text', c.post ? L_('e.g. 2BR ocean view, Tower B', 'ej. 2 rec. vista al mar, Torre B') : L_('e.g. Rattan sofa + 2 chairs', 'ej. Sofá de ratán + 2 sillas'))) +
+    bdLab_(L_('Price', 'Precio'), bdIn_('price', w.price, 'text', w.cat === 'condoRent' ? L_('e.g. $1,600 USD / month', 'ej. $28,000 MXN al mes') : L_('e.g. $6,500 MXN or Free', 'ej. $6,500 MXN o Gratis')));
+  if (w.cat === 'garage') {
+    h += '<fieldset class="bd-fs"><legend>' + L_('Garage (covered, enclosed, ground floor)', 'Cochera (techada, cerrada, planta baja)') + '</legend><div class="bd-g2">' +
+      bdLab_(L_('Length (m)', 'Largo (m)'), bdIn_('f.len', f.len, 'number')) + bdLab_(L_('Width (m)', 'Ancho (m)'), bdIn_('f.wid', f.wid, 'number')) + bdLab_(L_('Height clearance (m)', 'Altura libre (m)'), bdIn_('f.hgt', f.hgt, 'number')) +
+      bdLab_(L_('Tower', 'Torre'), bdSel_('tower', 'tower', f.tower, true)) + bdLab_(L_('Power outlet', 'Contacto eléctrico'), bdSel_('power', 'yn', f.power, true)) + '</div></fieldset>';
+  } else if (c.post) {
+    h += '<fieldset class="bd-fs"><legend>' + L_('The condo', 'El condominio') + '</legend><div class="bd-g2">' +
+      bdLab_(L_('Tower', 'Torre'), bdSel_('tower', 'tower', f.tower, true)) + bdLab_(L_('Floor', 'Piso'), bdIn_('f.floor', f.floor)) + bdLab_(L_('Unit #', 'Depto. #'), bdIn_('f.unitNo', f.unitNo)) +
+      bdLab_(L_('Bedrooms', 'Recámaras'), bdIn_('f.beds', f.beds, 'number')) + bdLab_(L_('Bathrooms', 'Baños'), bdIn_('f.baths', f.baths, 'number')) + bdLab_(L_('Size (m²)', 'Tamaño (m²)'), bdIn_('f.size', f.size, 'number')) +
+      bdLab_(L_('View', 'Vista'), bdSel_('view', 'view', f.view, true)) + bdLab_(L_('Furniture', 'Muebles'), bdSel_('furnished', 'furnished', f.furnished, true)) +
+      bdLab_(L_('Parking included', 'Estacionamiento incluido'), bdSel_('parking', 'yn', f.parking, true)) + bdLab_(L_('Garage included', 'Cochera incluida'), bdSel_('garageInc', 'yn', f.garageInc, true)) +
+      bdLab_(L_('Pets allowed', 'Se aceptan mascotas'), bdSel_('pets', 'yn', f.pets, true)) + bdLab_(L_('HOA / maintenance per month', 'Mantenimiento mensual'), bdIn_('f.hoa', f.hoa)) + '</div>';
+    if (w.cat === 'condoRent') h += '<div class="bd-g2">' + bdLab_(L_('Rental term', 'Tipo de renta'), bdSel_('term', 'term', f.term, true)) + bdLab_(L_('Available (dates)', 'Disponible (fechas)'), bdIn_('avail', w.avail)) +
+      bdLab_(L_('Minimum stay', 'Estancia mínima'), bdIn_('f.minStay', f.minStay)) + bdLab_(L_('Utilities included', 'Servicios incluidos'), bdIn_('utils', w.utils)) + '</div>';
+    h += '</fieldset>';
+  }
+  h += bdLab_(L_('Details', 'Detalles'), '<textarea data-w="details">' + bdE_(w.details) + '</textarea>') +
+    bdLab_(L_('Phone / WhatsApp (optional)', 'Teléfono / WhatsApp (opcional)'), bdIn_('f.phone', f.phone, 'tel'));
+  h += '<fieldset class="bd-fs"><legend>📷 ' + L_('Photos', 'Fotos') + (w.ph.length ? ' (' + w.ph.length + ')' : '') + '</legend>' +
+    '<div style="font-weight:700;font-size:.9rem">' + L_('Add as many as you like. Tap ★ to choose the cover photo (otherwise the first one is the cover).', 'Agrega todas las que quieras. Toca ★ para elegir la foto de portada (si no, la primera es la portada).') + '</div>' +
+    (w.ph.length ? '<div class="bd-phs">' + w.ph.map(function (p, i) {
+      var src = p.src || bdDrive_(p.id, 300);
+      return '<div class="it' + (i === 0 ? ' cv' : '') + '" style="background-image:url(\'' + src + '\')"><button type="button" class="st" data-a="cover" data-v="' + i + '" aria-label="' + bdE_(L_('Make cover photo', 'Hacer portada')) + '">★</button>' +
+        '<button type="button" class="x" data-a="rmph" data-v="' + i + '" aria-label="' + bdE_(L_('Remove photo', 'Quitar foto')) + '">✕</button>' + (i === 0 ? '<em>' + L_('Cover', 'Portada') + '</em>' : '') + '</div>';
+    }).join('') + '</div>' : '') +
+    (BD_.up ? '<div class="bd-msg">' + L_('Uploading photos… ', 'Subiendo fotos… ') + BD_.up + L_(' left', ' restantes') + '</div>' : '') +
+    '<div class="bd-bar" style="margin:0"><button type="button" class="bd-b blue" data-a="addph">🖼️ ' + L_('Add photos', 'Agregar fotos') + '</button><button type="button" class="bd-b blue" data-a="camph">📸 ' + L_('Take a photo', 'Tomar foto') + '</button></div></fieldset>';
+  h += '<div class="bd-bar"><button type="button" class="bd-b go" data-a="save"' + (BD_.up || BD_.busy ? ' disabled' : '') + '>' + (BD_.busy ? L_('Saving…', 'Guardando…') : (w.id ? L_('Save changes', 'Guardar cambios') : L_('Post it!', '¡Publicar!'))) + '</button>' +
+    '<button type="button" class="bd-b" data-a="back">' + L_('Cancel', 'Cancelar') + '</button></div></div></div>';
+  return h;
+}
+function bdChange_(e) {
+  var el = e.target, p = el && el.getAttribute && el.getAttribute('data-w'), w = BD_.w; if (!p || !w) return;
+  if (p.indexOf('f.') === 0) w.f[p.slice(2)] = el.value; else w[p] = el.value;
+  w.dirty = true;
+  if (p === 'cat') { BD_.keepY = true; bdRender_(); }
+}
+function bdInputSync_() { // keep typed text when something redraws the form
+  var ov = document.getElementById('bdOv'), w = BD_.w; if (!ov || !w) return;
+  Array.prototype.forEach.call(ov.querySelectorAll('[data-w]'), function (el) { var p = el.getAttribute('data-w'); if (p.indexOf('f.') === 0) w.f[p.slice(2)] = el.value; else w[p] = el.value; });
+}
+function bdPickFiles_(cam) {
+  var i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; if (cam) i.setAttribute('capture', 'environment'); else i.multiple = true;
+  i.style.display = 'none'; document.body.appendChild(i);
+  i.onchange = function () { var fs = Array.prototype.slice.call(i.files || []); i.remove(); if (fs.length) bdUpload_(fs); };
+  i.click();
+}
+function bdUpload_(files) {
+  var w = BD_.w; if (!w) return;
+  bdInputSync_(); BD_.up += files.length; w.dirty = true; BD_.keepY = true; bdRender_();
+  var next = function () {
+    var f = files.shift(); if (!f) return;
+    var done = function () { BD_.up = Math.max(0, BD_.up - 1); if (BD_.w === w) { bdInputSync_(); BD_.keepY = true; bdRender_(); } next(); };
+    var bad = function () { BD_.msg = L_('One photo could not be added. Please try again.', 'No se pudo agregar una foto. Intenta de nuevo.'); BD_.err = true; done(); };
+    flyerShrink_(f, function (b64) {
+      flyerShrink_(f, function (th) {
+        nbRun_('bdPhoto', [NB.token, NB.dev, b64], function (r) {
+          if (!r || !r.ok) { bad(); return; }
+          w.ph.push({ id: r.id, src: 'data:image/jpeg;base64,' + th, th: th.length <= 48000 ? th : '' }); done();
+        }, bad);
+      }, bad, 360);
+    }, bad, 1280);
+  };
+  next();
+}
+function bdSave_() {
+  var w = BD_.w; if (!w || BD_.busy || BD_.up) return;
+  bdInputSync_();
+  if (!String(w.title || '').trim()) { BD_.msg = L_('Please add a title.', 'Agrega un título.'); BD_.err = true; BD_.keepY = false; bdRender_(true); return; }
+  BD_.busy = true; BD_.msg = ''; BD_.keepY = true; bdRender_();
+  var rec = { id: w.id, cat: w.cat, lang: w.lang || (NB.lang === 'es' ? 'es' : 'en'), title: w.title, price: w.price, details: w.details, avail: w.avail, utils: w.utils, f: w.f,
+    ph: w.ph.map(function (p) { return p.id; }), thumb: w.ph[0] && w.ph[0].th ? w.ph[0].th : '' };
+  nbRun_('bdSave', [NB.token, NB.dev, rec], function (r) {
+    BD_.busy = false;
+    if (!r || !r.ok) { BD_.msg = L_('Could not save. Please try again.', 'No se pudo guardar. Intenta de nuevo.'); BD_.err = true; BD_.keepY = true; bdRender_(); return; }
+    bdTake_(r); BD_.w = null; // the form is done (Back from the ad goes where you were before the form)
+    var tp = BD_.stack[BD_.stack.length - 1]; if (tp && tp.view === 'ad' && tp.id === r.id) BD_.stack.pop();
+    BD_.view = 'ad'; BD_.id = r.id; BD_.ix = 0; BD_.msg = w.id ? L_('Saved.', 'Guardado.') : L_('Your ad is posted!', '¡Tu anuncio está publicado!'); BD_.err = false;
+    bdRender_(true);
+  }, function () { BD_.busy = false; BD_.msg = L_('Could not save. Please try again.', 'No se pudo guardar. Intenta de nuevo.'); BD_.err = true; BD_.keepY = true; bdRender_(); });
+}
+function bdDel_(id) {
+  var a = bdAd_(id); if (!a || !confirm(L_('Remove this ad and its photos?', '¿Quitar este anuncio y sus fotos?'))) return;
+  nbRun_('bdRemove', [NB.token, NB.dev, id], function (r) {
+    if (!r || !r.ok) { BD_.msg = L_('Could not remove it. Please try again.', 'No se pudo quitar. Intenta de nuevo.'); BD_.err = true; bdRender_(); return; }
+    bdTake_(r); if (BD_.view === 'ad') { bdBack_(); } BD_.msg = L_('Ad removed.', 'Anuncio eliminado.'); BD_.err = false; bdRender_();
+  });
+}
+function bdFav_(id) {
+  var on = !bdIsFav_(id);
+  if (on) BD_.fav.push(id); else BD_.fav = BD_.fav.filter(function (x) { return x !== id; });
+  BD_.keepY = true; bdRender_();
+  nbRun_('bdFav', [NB.token, NB.dev, id, on], function (r) { if (r && r.ok) { BD_.fav = r.fav || []; if (BD_.open) { BD_.keepY = true; bdRender_(); } } });
+}
+function bdClick_(e) {
+  var b = e.target.closest && e.target.closest('[data-a]'); if (!b) return;
+  var a = b.getAttribute('data-a'), v = b.getAttribute('data-v');
+  if (a === 'fav') { e.stopPropagation(); bdFav_(v); return; }
+  if (a === 'back') bdBack_();
+  else if (a === 'cat') bdGo_('cat', v);
+  else if (a === 'ad') bdGo_('ad', v);
+  else if (a === 'mine') bdGo_('mine');
+  else if (a === 'new') bdNew_(v || (BD_.view === 'cat' ? BD_.cat : ''));
+  else if (a === 'edit') bdEdit_(v);
+  else if (a === 'del') bdDel_(v);
+  else if (a === 'pic') { var n = (bdAd_(BD_.id) || {}).ph || []; BD_.ix = (Number(v) + n.length) % Math.max(1, n.length); BD_.keepY = true; bdRender_(); }
+  else if (a === 'addph') bdPickFiles_(false);
+  else if (a === 'camph') bdPickFiles_(true);
+  else if (a === 'cover' && BD_.w) { bdInputSync_(); var p = BD_.w.ph.splice(Number(v), 1)[0]; if (p) BD_.w.ph.unshift(p); BD_.w.dirty = true; BD_.keepY = true; bdRender_(); }
+  else if (a === 'rmph' && BD_.w) { bdInputSync_(); BD_.w.ph.splice(Number(v), 1); BD_.w.dirty = true; BD_.keepY = true; bdRender_(); }
+  else if (a === 'save') bdSave_();
+}
+
+/* ---------- load (background at sign-in + page load) ---------- */
+function bdTake_(r) { BD_.ads = r.ads || []; BD_.fav = r.fav || []; BD_.admin = !!r.admin; BD_.at = Date.now(); BD_.key = bdTok_(); BD_.err = false; }
+function bdFetch_(bg) {
+  if (!bdLive_()) { BD_.ads = null; BD_.key = ''; return; }
+  if (bg && BD_.ads && BD_.key === bdTok_() && Date.now() - BD_.at < 5 * 60000) return;
+  if (BD_.loading) return;
+  BD_.loading = true;
+  var key = bdTok_(), fail = function () { BD_.loading = false; if (!bg && !BD_.ads) { BD_.msg = L_('Could not load. Please try again.', 'No se pudo cargar. Intenta de nuevo.'); BD_.err = true; bdRender_(); } };
+  google.script.run.withSuccessHandler(function (r) { // quiet call (device copy first, then a version check)
+    BD_.loading = false;
+    if (!r || !r.ok) { fail(); return; }
+    if (key !== bdTok_()) return;
+    bdTake_(r);
+    if (BD_.open && BD_.view !== 'edit') { BD_.keepY = true; bdRender_(); }
+  }).withFailureHandler(fail).bdGet(key, NB.dev);
+}
+function bdSoon_(ms) {
+  if (BD_.key && BD_.key !== bdTok_()) { BD_.ads = null; BD_.fav = []; BD_.key = ''; }
+  clearTimeout(BD_.st); BD_.st = setTimeout(function () { bdFetch_(true); }, ms || 3000);
+}
+function bdBoot_() { if (window.__bdBooted) return; window.__bdBooted = true; bdSoon_(10000); }
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bdBoot_); else bdBoot_();
 </script>
 
 <style>
