@@ -7187,6 +7187,7 @@ function mAccPlace_() {
     tab.querySelector('.m-head').setAttribute('aria-expanded', String(!!mOpen_[t.id]));
   });
   document.querySelectorAll('#mNewsNav .btn').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-cat') === mNewsCat_); });
+  if (typeof aphCalSync_ === 'function') aphCalSync_(); // app Home: admin Calendar (p_app_homecal)
 }
 
 function mTap_(id) {
@@ -14051,7 +14052,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '754', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '755', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16520,7 +16521,7 @@ function appUnhost_(keepPlaces) {
   if (!keep.length && typeof mAccPlace_ === 'function') { try { mAccPlace_(); } catch (e) {} }
 }
 // The phone layout (mMove_) leaves a card alone while the app holds it.
-function appOwns_(el) { return APP_.on && !!el && APP_HOSTED_.some(function (h) { return h.el === el; }); }
+function appOwns_(el) { return APP_.on && !!el && (APP_HOSTED_.some(function (h) { return h.el === el; }) || !!(el.parentNode && el.parentNode.id === 'apCalSlot')); } // + admin Calendar on Home (p_app_homecal)
 
 /* ---------------- Places = Nearby Locations full screen ---------------- */
 function appPlaces_(then) {
@@ -16686,6 +16687,7 @@ function appHomeRender_() {
   set('apWkAll', escapeHtml_(L_('View all ›', 'Ver todo ›')));
   set('apWeek', aphWeekHtml_());
   if (typeof wxaRedraw_ === 'function') wxaRedraw_(); // app-feel Weather screen open: show the new forecast (p_app_wx)
+  if (typeof aphCalSync_ === 'function') aphCalSync_(); // admin Calendar under the Today panel (p_app_homecal)
 }
 var APH_WAVE_ = "<svg class='ap-wave' viewBox='0 0 32 32' aria-hidden='true'><path d='M1 31C1 21 6 11 16 7.5C23 5 29.5 8 30.5 13.5C31.2 17.5 28 19.5 25.6 18.2C23.4 17 24.6 13.6 21.8 13C17 12 13.6 18.5 14.6 24.5C15.2 28 17.5 30 19 31Z' fill='#2E8FDA'/><path d='M4 31C4 23.5 8 16 14.5 12.5C11.5 17 10.8 24.5 14 31Z' fill='#1B5FA6'/><path d='M7.5 31C8 25 10 20 12.6 17' fill='none' stroke='#8ED3F7' stroke-width='1.1' stroke-linecap='round'/><path d='M3.5 27C4.5 21 7.5 15.5 12 12' fill='none' stroke='#8ED3F7' stroke-width='1' stroke-linecap='round'/><path d='M16 7.5C23 5 29.5 8 30.5 13.5C31.2 17.5 28 19.5 25.6 18.2C27.6 17.6 28.4 15.2 27 13C25 10 20.5 9.6 17 11.5C14.8 12.6 12.6 14.6 11 16.8C12 12.6 13.6 9 16 7.5Z' fill='#fff'/><circle cx='19' cy='7.2' r='1.6' fill='#fff'/><circle cx='22.6' cy='6' r='1.8' fill='#fff'/><circle cx='26.4' cy='6.6' r='1.7' fill='#fff'/><circle cx='29.2' cy='9' r='1.5' fill='#fff'/><path d='M25.6 18.2C25 19.6 24.6 21 25 22.4' fill='none' stroke='#fff' stroke-width='1.2' stroke-linecap='round'/><circle cx='25.2' cy='24.4' r='0.9' fill='#fff'/><circle cx='28.4' cy='21' r='0.8' fill='#fff'/><path d='M17 31C18.5 27 22 25.6 25.5 26.8C28 27.6 29.6 29.4 30.5 31Z' fill='#5BB6EC'/><path d='M18.6 28.6C20.6 26.6 23.6 26.2 26.2 27.2C27.6 27.8 28.8 28.8 29.6 30' fill='none' stroke='#fff' stroke-width='1.2' stroke-linecap='round'/></svg>"; // detailed curling wave (Nov 22, 2026)
 /* ---- 👁 Home picture <-> header thumbnail (Dec 1, 2026) ---- */
@@ -16996,6 +16998,38 @@ function aphWeekHtml_() {
 function appAddEvent_() {
   if (typeof evFormToggle_ === 'function') evFormToggle_(true);
   var f = document.getElementById('evForm'); if (f) setTimeout(function () { f.scrollIntoView({ block: 'start', behavior: 'smooth' }); var t = document.getElementById('evFTitle'); if (t) t.focus(); }, 60);
+}
+</script>
+
+<style>
+/* ============ App Home: admin Calendar under the picture (Dec 3, 2026, user) ============
+ * Admin (not Standard/Test view) gets the Calendar card open on Home, right under the Today panel (Weather), like the
+ * classic phone page had it. It also stays in Me > ADMIN > Calendar (that screen borrows the same card and gives it back). */
+#apCalW{margin:12px 0 0}
+#apCalW .ap-sec{margin-top:0}
+#apCalW #calendarCard{margin:6px 0 0}
+body:not(.nb-admin) #apCalW,body.cfg-h-calendar #apCalW{display:none!important}
+</style>
+<script>
+function aphCalSync_() {
+  if (typeof APP_ === 'undefined' || !APP_.on) return;
+  var today = document.getElementById('apToday'), cc = document.getElementById('calendarCard');
+  if (!today || !cc) return;
+  var w = document.getElementById('apCalW');
+  if (!w) {
+    w = document.createElement('div'); w.id = 'apCalW';
+    w.innerHTML = '<div class="ap-sec"><h2 id="apCalH"></h2></div><div id="apCalSlot"></div>';
+    today.parentNode.insertBefore(w, today.nextSibling);
+  }
+  var hd = document.getElementById('apCalH'), t = '\u{1F3E1} ' + L_('Our Calendar', 'Nuestro calendario');
+  if (hd && hd.textContent !== t) hd.textContent = t;
+  if (typeof NB === 'undefined' || NB.role !== 'admin') return; // Standard/Test/neighbors: CSS hides the slot
+  var slot = document.getElementById('apCalSlot');
+  var held = typeof APP_HOSTED_ !== 'undefined' && APP_HOSTED_.some(function (h) { return h.el === cc; }); // Me > Calendar has it right now
+  if (!held && cc.parentNode !== slot) {
+    if (cc.parentNode && typeof mRemember_ === 'function') { try { mRemember_(cc); } catch (e) {} }
+    slot.appendChild(cc);
+  }
 }
 </script>
 
