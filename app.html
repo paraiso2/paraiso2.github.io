@@ -15,7 +15,7 @@
      A different sign-in on this device (mzToken) clears every kept copy. Safety check (smoke.py) enforces the list. */
   var KEEP = { getDiningData: 1, getDiningRefreshInfo: 1, getPlacesRefreshStatus: 1, nbHelpInfo: 1, nbGetLayoutDefault: 1,
     palGet: 1, stfGet: 1, ctList: 1, cwInfo: 1, gaInfo: 1, getNeighborReviews: 1, nbFavoriteCounts: 1, nbEventAccess: 1,
-    nbUnitData: 1, nsMine: 1, qaSummary: 1, nbDeployInfo: 1, getOurCalendar: 1, palFlyImgs: 1, ownGet: 1, drvGet: 1, bdGet: 1, bdThumbs: 1 };
+    nbUnitData: 1, nsMine: 1, qaSummary: 1, nbDeployInfo: 1, getOurCalendar: 1, palFlyImgs: 1, ownGet: 1, drvGet: 1, bdGet: 1, bdThumbs: 1, fltGet: 1 };
   // LIVE = reads that stay fresh on purpose (admin alerts, live conversations, one-off history pop-ups). Every read the page
   // makes must be in SAVED, KEEP or LIVE - the safety check stops a deploy with a new read that isn't sorted.
   var LIVE = { getTickerSummary: 1, nbAdminData: 1, nbFlyerHistory: 1, nbReenableStatus: 1, palLog: 1, qaGet: 1, qaModData: 1, usgLog: 1 };
@@ -912,6 +912,7 @@ var TKBG_ = [
   ['cruise', '#crUp', 760, '#93c5fd,#67e8f9,#a7f3d0', '#1e3a8a,#155e75,#064e3b', '🚢⚓🌊🐬🧭🏝️'],
   ['ft', '#ftOv', 1160, '#fdba74,#fda4af,#d8b4fe', '#7c2d12,#881337,#581c87', '✨🎉🌴⭐🎈🌺'],
   ['ftd', '#ftdOv', 760, '#fde68a,#fdba74,#a5f3fc', '#713f12,#7c2d12,#164e63', '✨💡🌴📱🧭⭐'], // one feature's own page (p_features, Dec 1, 2026)
+  ['flt', '#fltOv', 1000, '#7dd3fc,#fdba74,#f9a8d4', '#0c4a6e,#7c2d12,#831843', '✈️🌴🛬☀️🧳🌺'], // Flight Tracker (p_flt, Dec 4, 2026)
   ['usage', '#usgOv', 1160, '#93c5fd,#a5f3fc,#bbf7d0', '#1e3a8a,#164e63,#14532d', '📊📈👥🌴📅☀️'],
   ['nf', '#nfOv.nf-full', 760, '#fda4af,#f9a8d4,#fde68a', '#881337,#831843,#713f12', '❤️💖⭐🏠🌺🥰'],
   ['loc', 'body.loc-full #diningView,#appScr[data-scr="places"],#appScr[data-scr="place"],#appScr[data-scr="placeAdd"],#appScr[data-scr="fav"]', 1160,
@@ -2172,6 +2173,7 @@ function nbAfterAuth_() {
   if (typeof stfSoon_ === 'function') stfSoon_(4500); // Stellar Staff! (admin): same (p_staff)
   if (typeof drvSoon_ === 'function') drvSoon_(6000); // My drivers (owners): same, loads in the background (p_drivers)
   if (typeof ownSoon_ === 'function') ownSoon_(5000); // Owner's page (owners/admin; Office for the La Palapa editor): same (p_own_page)
+  if (typeof fltSoon_ === 'function') fltSoon_(8000); // Flight Tracker (admin preview): same (p_flt)
   if (typeof bdSoon_ === 'function') bdSoon_(7000); // Owner's Market (admin preview): same (p_own_market)
   if (typeof flSoon_ === 'function') flSoon_(3000); // Lists: load in the background after sign-in / sign-out (p_lists)
 }
@@ -10410,7 +10412,7 @@ function tipBoot_() {
   setTimeout(function () { tipInit_(0); }, 0);
   // Re-label and re-render when the dashboard language changes.
   try {
-    new MutationObserver(function () { tipSyncBtns_(); if (TIP_.open) tipRender_(); if (typeof busLang_ === 'function') busLang_(); if (typeof crLang_ === 'function') crLang_(); if (typeof funLang_ === 'function') funLang_(); if (typeof gaLang_ === 'function') gaLang_(); if (typeof skyLang_ === 'function') skyLang_(); if (typeof palLang_ === 'function') palLang_(); if (typeof stfLang_ === 'function') stfLang_(); if (typeof ownLang_ === 'function') ownLang_(); if (typeof bdLang_ === 'function') bdLang_(); })
+    new MutationObserver(function () { tipSyncBtns_(); if (TIP_.open) tipRender_(); if (typeof busLang_ === 'function') busLang_(); if (typeof crLang_ === 'function') crLang_(); if (typeof funLang_ === 'function') funLang_(); if (typeof gaLang_ === 'function') gaLang_(); if (typeof skyLang_ === 'function') skyLang_(); if (typeof palLang_ === 'function') palLang_(); if (typeof stfLang_ === 'function') stfLang_(); if (typeof ownLang_ === 'function') ownLang_(); if (typeof bdLang_ === 'function') bdLang_(); if (typeof fltLang_ === 'function') fltLang_(); })
       .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   } catch (e) {}
   // Staying just below the tickers is handled by tkCoverPlace_ (p_shared).
@@ -11410,7 +11412,7 @@ function cfgCss_() {
   '\nbody.cfg-tip-calc #tipOv .tp-two>*:not(.tp-calc){display:none !important}' +
   '\nbody.cfg-tip-calc #tipOv .tp-two{display:block !important}' +
   '\n.container,.tip-ov>*,#appLf>*,.nf-card,.nb-overlay>*,.rate-hist-card,#bdCpL>.sh{zoom:var(--mz-tz,1)}' +
-  '\n.ft-ov>*,.cfg-ov>*,.ch-ov>*,.fly-ov>*,.np-ov>*,.cr-ov>*,.appi-ov>*,.pal-pop>*,#qaOv>*,#evhAbOv>*,#palBioOv>*,#palPickOv>*,.nb-paused{zoom:var(--mz-tz,1)}' + // Dec 1, 2026: every pop-up follows text size too (Features, Configure, Chat, flyers, Cruise, install, Q&A, Palapa)
+  '\n.ft-ov>*,.cfg-ov>*,.ch-ov>*,.fly-ov>*,.np-ov>*,.cr-ov>*,.appi-ov>*,.pal-pop>*,#qaOv>*,#evhAbOv>*,#palBioOv>*,#palPickOv>*,.flt-pop>*,.nb-paused{zoom:var(--mz-tz,1)}' + // Dec 1, 2026: every pop-up follows text size too (Features, Configure, Chat, flyers, Cruise, install, Q&A, Palapa)
   '\nbody .ch-box{height:min(calc(88vh / var(--mz-tz,1)),820px)}body .appi-box{max-height:calc(92vh / var(--mz-tz,1));box-sizing:border-box}body .np-box{max-height:calc(85vh / var(--mz-tz,1))}body .cr-ov .cr-sh{max-height:calc(86vh / var(--mz-tz,1))}body.app-on #nbOverlay .nb-card{max-height:calc(94vh / var(--mz-tz,1))}' + // zoomed boxes: screen-height limits divided by the text size so they still fit the screen
   '\n#hlpPop{font-size:calc(14px * var(--mz-tz,1));width:min(calc(280px * var(--mz-tz,1)),92vw)}' + // help balloons: bigger text, same placement // Nov 22, 2026: every full-screen panel (app screens, Bus, Getting Around, Cruise, Fun) + app Places, not just Tipping
   '\n.cfg-empty{display:none !important}' +
@@ -14055,7 +14057,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '756', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '757', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -15308,7 +15310,7 @@ var USG_IDLE_CAP = 5 * 60000; // v537 time per section: at most 5 min counted be
 var USG_GAP = 30 * 60000;
 // Extra places on top of the Configure sections (checked first: more specific).
 var USG_SECS = [
-  ['tipping', '#tipOv,#tipBtnD,#tipBtnM,.tip-wrap-m'], ['bus', '#busOv,#busBtnD,#busBtnM,.bus-wrap-m'], ['cruise', '#crOv,#crUp,#crBtnD,#crBtnM,#crHz,#crTomPop,.ap-t[data-k="cruise"]'], ['fun', '#funOv,#funBtnD,#funBtnM,.ap-t[data-k="fun"]'], ['sky', '#skyOv,#skyBtnD,#skyBtnM,.ap-t[data-k="sky"]'], ['ga', '#gaOv,#gaBtnD,#gaBtnM,.ap-t[data-k="ga"]'], ['drivers', '#drvOv'], ['board', '#bdOv'],
+  ['tipping', '#tipOv,#tipBtnD,#tipBtnM,.tip-wrap-m'], ['bus', '#busOv,#busBtnD,#busBtnM,.bus-wrap-m'], ['cruise', '#crOv,#crUp,#crBtnD,#crBtnM,#crHz,#crTomPop,.ap-t[data-k="cruise"]'], ['fun', '#funOv,#funBtnD,#funBtnM,.ap-t[data-k="fun"]'], ['sky', '#skyOv,#skyBtnD,#skyBtnM,.ap-t[data-k="sky"]'], ['ga', '#gaOv,#gaBtnD,#gaBtnM,.ap-t[data-k="ga"]'], ['drivers', '#drvOv'], ['board', '#bdOv'], ['flights', '#fltOv'],
   ['acctGuide', '#agOv'], ['ownerGuide', '#ogOv'], ['favorites', '#nfOv,#nfBtn'], ['configure', '#cfgOv,#cfgBtn'], ['chat', '#chatOv,#chatBtn'],
   ['contractors', '#appScr[data-scr="contractors"],#appScr[data-scr="ct"],#appScr[data-scr="ctAdd"],#appScr[data-scr="ctEdit"]'], ['addPlace', '#appScr[data-scr="placeAdd"]'],
   ['guides', '#appScr[data-scr="stone"],#appScr[data-scr="tv"]'], ['appPlaces', '#appScr[data-scr="places"],#appScr[data-scr="place"]'],
@@ -15321,7 +15323,7 @@ var USG_ACT = { ctAdd: 'contractorAdd', apAdd: 'placeAdd', nbSetFavorite: 'favor
   nbSignIn: 'signIn', nbCreateAccount: 'newAccount', nbChatInit: 'chatOpen' };
 var USG_NAMES = {
   contractors: ['Contractors', 'Contratistas'], addPlace: ['Add a place', 'Agregar un lugar'], guides: ['Stone Island / TV guides', 'Guías Isla / TV'], appHome: ['App Home & tabs', 'Inicio y barra (app)'], appPlaces: ['Places (app)', 'Lugares (app)'], appEvents: ['Events (app)', 'Eventos (app)'], appNews: ['News (app)', 'Noticias (app)'], appWeather: ['Weather (app)', 'Clima (app)'], appContacts: ['Contacts (app)', 'Contactos (app)'], appFav: ['Favorites (app)', 'Favoritos (app)'],
-  acctGuide: ['Account guide', 'Guía de cuenta'], ownerGuide: ["Owner's Guide", 'Guía para propietarios'], board: ["Owner's Market", 'Mercado de propietarios'],
+  acctGuide: ['Account guide', 'Guía de cuenta'], ownerGuide: ["Owner's Guide", 'Guía para propietarios'], board: ["Owner's Market", 'Mercado de propietarios'], flights: ['Flight Tracker', 'Rastreador de vuelos'],
   tipping: ['Tipping Guide', 'Guía de propinas'], bus: ['Bus Routes', 'Rutas de camión'], cruise: ['Cruise Ships', 'Cruceros'], fun: ['Fun Places', 'Lugares divertidos'], ga: ['Getting Around', 'Cómo moverse'], drivers: ['My drivers', 'Mis choferes'], sky: ['Sky Calendar', 'Calendario del cielo'], favorites: ['Neighbor Favorites', 'Favoritos de vecinos'],
   configure: ['Configure', 'Configurar'], chat: ['Chat', 'Chat'], features: ['Features', 'Funciones'], eventQa: ['Event Q&A', 'Preguntas de eventos'],
   safety: ['Safety ticker', 'Barra de seguridad'], signIn: ['Sign in / account', 'Cuenta'], paradise: ['Paradise ticker', 'Barra Paraiso'],
@@ -23367,7 +23369,7 @@ function ownHubHtml_() {
   var L = L_;
   // Tile order (user, Dec 3, 2026): Owner's Guide, Owner's Market, Stellar Staff!; any tile not listed follows in the order added.
   var ord = ['guide', 'board', 'staff'], pos = function (t) { var i = ord.indexOf(t.k); return i < 0 ? ord.length + OWN_TILES_.indexOf(t) : i; };
-  var tiles = OWN_TILES_.slice().sort(function (a, b) { return pos(a) - pos(b); });
+  var tiles = OWN_TILES_.filter(function (t) { return !t.show || t.show(); }).sort(function (a, b) { return pos(a) - pos(b); });
   return '<div class="own-hub">' + appGridHtml_(tiles.map(function (t) {
     return { k: 'own-' + t.k + (t.img && typeof NB !== 'undefined' && NB.lang === 'es' ? '-es' : ''), lk: 'own', ico: t.ico, label: L(t.en, t.es), n: typeof t.n === 'function' ? t.n() : (t.n || ''), color: t.img ? "url('" + t.img + "') center top/cover no-repeat #1e3a8a" : (typeof aphArt_ === 'function' ? aphArt_(t.art) : '#7c3aed'), js: t.js };
   }), 'art g3') + '<p class="own-hubnote">' + L('More owner sections coming soon.', 'Pronto más secciones para propietarios.') + '</p></div>';
@@ -25855,6 +25857,550 @@ function bdBoot_() {
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bdBoot_); else bdBoot_();
 </script>
 
+<!-- FLIGHT TRACKER (flt_ family, Dec 4, 2026; ADMIN PREVIEW). Pieces, in page order: p_flt_style (look) -> p_flt_views (cards, add form,
+     example, admin keys box) -> p_flt (state, tile, open/close, clicks, saving, alerts pop-up, background load). Server: flt.gs + flt_check.gs -->
+<style>
+/* ============ Flight Tracker / Rastreador de vuelos ============
+   Full-screen #fltOv (tip-ov tk-cover = follows Text size; side doodles = TKBG_ 'flt' in p_shared). Look: "Paradise Arrivals" -
+   sky-to-sunset header, boarding-pass flight cards with a tear line, a little plane gliding along the route bar.
+   Text: dark blue on light, white/pale yellow on dark - never gray on gray, never black. */
+#fltOv{padding:0}
+.flt-col{max-width:1000px;margin:0 auto;padding:0 14px 48px;color:#15336e;font-family:'Nunito Sans',sans-serif}
+[data-theme="dark"] .flt-col{color:#e0f2fe}
+.flt-hero{position:relative;border-radius:20px;overflow:hidden;margin:8px 0 14px;padding:20px 16px 18px;text-align:center;color:#fff;
+  background:radial-gradient(circle at 85% 18%,#fde68a 0 34px,rgba(253,224,71,.35) 35px,transparent 70px),linear-gradient(180deg,#0ea5e9 0%,#38bdf8 45%,#fb923c 88%,#f472b6 100%)}
+.flt-hero .cl{position:absolute;background:#fff;border-radius:30px;opacity:.85;height:16px}
+.flt-hero .cl::before{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;left:10px;top:-10px}
+.flt-hero .pl{position:absolute;top:22%;left:-40px;font-size:1.7rem;animation:fltFly 11s linear infinite;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
+@keyframes fltFly{0%{transform:translate(0,10px) rotate(4deg)}50%{transform:translate(55vw,-6px) rotate(-2deg)}100%{transform:translate(110vw,8px) rotate(4deg)}}
+@media (prefers-reduced-motion:reduce){.flt-hero .pl{animation:none;left:8%}}
+.flt-hero h2{position:relative;margin:4px 0 0;font-family:'Pacifico',cursive;font-weight:400;font-size:2.2rem;line-height:1.25;color:#fff;text-shadow:0 3px 0 #0c4a6e,0 6px 14px rgba(0,0,0,.3)}
+.flt-hero .sb{position:relative;font-weight:800;font-size:1.02rem;margin-top:4px;text-shadow:0 1px 3px rgba(12,74,110,.9)}
+.flt-hero .pv{display:inline-block;margin-top:8px;background:#c2410c;color:#fff;border-radius:999px;padding:2px 12px;font-weight:800;font-size:.85rem;border:2px solid #fde68a}
+
+.flt-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:0 0 16px}
+.flt-b{border:0;border-radius:14px;padding:11px 18px;font:800 1rem 'Nunito Sans',sans-serif;cursor:pointer;background:#e0f2fe;color:#15336e;box-shadow:0 3px 0 #7dd3fc;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.flt-b.go{background:#f97316;color:#fff;box-shadow:0 4px 0 #9a3412,0 0 0 3px #fff;font-size:1.08rem}
+.flt-b.blue{background:#1d4ed8;color:#fff;box-shadow:0 3px 0 #1e3a8a}
+.flt-b.red{background:#b91c1c;color:#fff;box-shadow:0 3px 0 #7f1d1d}
+.flt-b.sm{padding:7px 12px;font-size:.92rem;border-radius:11px}
+.flt-b[disabled]{opacity:.55;cursor:not-allowed}
+[data-theme="dark"] .flt-b:not(.go):not(.blue):not(.red){background:#0c4a6e;color:#e0f2fe;box-shadow:0 3px 0 #082f49}
+.flt-msg{border-radius:12px;padding:10px 14px;margin:0 0 12px;font-weight:800;background:#dcfce7;color:#14532d;border:2px solid #16a34a}
+.flt-msg.err{background:#fee2e2;color:#7f1d1d;border-color:#dc2626}
+.flt-empty{text-align:center;font-weight:800;font-size:1.05rem;background:#fffbeb;border:2px dashed #fb923c;border-radius:18px;padding:18px 14px;margin:0 0 16px;color:#15336e}
+[data-theme="dark"] .flt-empty{background:#1e293b;color:#fde68a}
+.flt-empty .big{font-size:2.4rem;line-height:1.1}
+/* ---- boarding-pass card ---- */
+.flt-card{position:relative;background:#fffdf7;border-radius:20px;box-shadow:0 8px 22px rgba(12,74,110,.22);margin:0 0 18px;overflow:hidden;color:#15336e;border:2px solid #bae6fd}
+[data-theme="dark"] .flt-card{background:#f8fafc}
+.flt-card.ex{border:3px dashed #f97316}
+.flt-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 16px;background:linear-gradient(90deg,#0369a1,#0ea5e9);color:#fff}
+.flt-top .air{font-weight:900;font-size:1.15rem}
+.flt-top .no{font-family:'Baloo 2','Nunito Sans',sans-serif;font-weight:800;font-size:1.5rem;letter-spacing:.5px;background:rgba(255,255,255,.18);border-radius:10px;padding:0 10px}
+.flt-top .dt{margin-left:auto;font-weight:800;color:#fef3c7}
+.flt-tag{display:inline-block;border-radius:999px;padding:3px 12px;font-weight:900;font-size:.95rem;border:2px solid #fff;transform:rotate(-2deg)}
+.flt-tag.s-wait{background:#e0f2fe;color:#0c4a6e}.flt-tag.s-air{background:#22c55e;color:#fff}.flt-tag.s-soon{background:#f97316;color:#fff}
+.flt-tag.s-land{background:#16a34a;color:#fff}.flt-tag.s-late{background:#facc15;color:#713f12}.flt-tag.s-bad{background:#dc2626;color:#fff}.flt-tag.s-done{background:#a855f7;color:#fff}
+.flt-op{padding:6px 16px 0;font-weight:800;color:#1d4ed8}
+.flt-route{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;padding:14px 16px 6px}
+.flt-ap{min-width:0}
+.flt-ap.r{text-align:right}
+.flt-ap .c{font-family:'Baloo 2','Nunito Sans',sans-serif;font-size:2rem;font-weight:800;line-height:1;color:#0c4a6e}
+.flt-ap .n{font-weight:800;font-size:.95rem;overflow-wrap:anywhere}
+.flt-ap .t{font-weight:900;font-size:1.25rem;margin-top:4px}
+.flt-ap .t small{display:block;font-size:.72rem;font-weight:800;color:#0369a1;text-transform:uppercase;letter-spacing:.4px}
+.flt-ap .was{font-weight:700;font-size:.88rem;color:#9a3412;text-decoration:line-through}
+.flt-ap .k{font-weight:800;font-size:.8rem;text-transform:uppercase;letter-spacing:.5px;color:#0369a1}
+.flt-track{position:relative;width:min(34vw,260px);height:34px}
+.flt-track::before{content:"";position:absolute;left:0;right:0;top:50%;border-top:3px dashed #7dd3fc}
+.flt-track .p{position:absolute;top:50%;transform:translate(-50%,-55%);font-size:1.55rem;transition:left .8s ease;filter:drop-shadow(0 2px 1px rgba(0,0,0,.2))}
+.flt-track .e{position:absolute;top:50%;width:12px;height:12px;border-radius:50%;background:#0ea5e9;transform:translate(-50%,-50%);border:2px solid #fff}
+.flt-track .e.r{left:100%;background:#f97316}
+.flt-tear{border-top:3px dashed #bae6fd;margin:10px 0 0;position:relative}
+.flt-tear::before,.flt-tear::after{content:"";position:absolute;top:-13px;width:22px;height:22px;border-radius:50%;background:var(--bg-color,#f0f9ff)}
+.flt-tear::before{left:-13px}.flt-tear::after{right:-13px}
+.flt-facts{display:flex;flex-wrap:wrap;gap:8px 18px;padding:10px 16px 0;font-weight:800}
+.flt-facts span b{color:#0369a1;margin-right:4px}
+.flt-note{margin:10px 16px 0;padding:8px 12px;border-radius:12px;background:#fef3c7;border-left:5px solid #f59e0b;font-weight:700;white-space:pre-line;overflow-wrap:anywhere}
+.flt-lim{margin:10px 16px 0;padding:8px 12px;border-radius:12px;background:#ffedd5;border:2px solid #fb923c;font-weight:800;color:#7c2d12}
+.flt-links{display:flex;flex-wrap:wrap;gap:8px;padding:12px 16px 4px}
+.flt-links a,.flt-links button{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:7px 13px;font:800 .92rem 'Nunito Sans',sans-serif;text-decoration:none;cursor:pointer;border:2px solid #0ea5e9;background:#fff;color:#0c4a6e}
+.flt-links .star{background:#0ea5e9;color:#fff;border-color:#0369a1}
+.flt-acts{display:flex;flex-wrap:wrap;gap:8px;padding:8px 16px 0}
+.flt-src{padding:10px 16px 12px;font-size:.84rem;font-weight:800;color:#0369a1}
+.flt-when{padding:6px 16px 0;font-weight:700;font-size:.9rem;color:#1e40af}
+/* ---- add / edit form ---- */
+.flt-form{background:#fffdf7;border-radius:20px;padding:16px;box-shadow:0 8px 22px rgba(12,74,110,.2);color:#15336e;border:2px solid #bae6fd;margin:0 0 18px}
+[data-theme="dark"] .flt-form{background:#f8fafc}
+.flt-form h3{margin:0 0 4px;font-family:'Baloo 2','Nunito Sans',sans-serif;font-size:1.5rem;color:#0c4a6e}
+.flt-hint{font-weight:800;color:#c2410c;margin:0 0 12px;font-size:1.02rem}
+.flt-lbl{display:block;font-weight:900;margin:14px 0 6px;color:#0c4a6e}
+.flt-lbl small{font-weight:700;color:#1d4ed8}
+.flt-in{width:100%;box-sizing:border-box;border:2px solid #7dd3fc;border-radius:12px;padding:11px 12px;font:800 1.05rem 'Nunito Sans',sans-serif;color:#15336e;background:#fff}
+.flt-in:focus{outline:3px solid #fdba74;border-color:#f97316}
+.flt-in.num{font-family:'Baloo 2','Nunito Sans',sans-serif;font-size:1.45rem;letter-spacing:2px;max-width:220px}
+.flt-in.date{max-width:240px}
+.flt-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
+.flt-chips{display:flex;flex-wrap:wrap;gap:8px}
+.flt-chip{border:2px solid #7dd3fc;background:#fff;color:#15336e;border-radius:999px;padding:7px 12px;font:800 .95rem 'Nunito Sans',sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.flt-chip .cd{background:#e0f2fe;border-radius:6px;padding:0 5px;font-size:.82rem;color:#0c4a6e}
+.flt-chip.on{background:#0ea5e9;border-color:#0369a1;color:#fff}.flt-chip.on .cd{background:rgba(255,255,255,.25);color:#fff}
+.flt-air-q{margin-top:8px;max-width:360px}
+.flt-warn{margin:16px 0 0;padding:10px 14px;border-radius:14px;background:#fff7ed;border:2px solid #fb923c;font-weight:800;color:#7c2d12}
+.flt-more{margin-top:14px;border-top:2px dashed #bae6fd;padding-top:6px}
+.flt-more>summary{cursor:pointer;font-weight:900;color:#1d4ed8;font-size:1.02rem;padding:6px 0}
+.flt-ck{display:flex;flex-wrap:wrap;gap:8px 16px}
+.flt-ck label{display:inline-flex;align-items:center;gap:6px;font-weight:800;cursor:pointer}
+.flt-ck input{width:20px;height:20px;accent-color:#f97316}
+.flt-full{border-radius:14px;padding:12px 14px;margin:0 0 14px;background:#ede9fe;border:2px solid #8b5cf6;color:#3b0764;font-weight:800}
+/* ---- example ---- */
+.flt-steps{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:0 0 12px}
+.flt-steps .flt-chip.on{background:#f97316;border-color:#9a3412}
+.flt-exnote{text-align:center;font-weight:800;margin:0 0 10px;color:#c2410c}
+/* ---- admin box ---- */
+.flt-adm{background:#eef2ff;border:2px solid #6366f1;border-radius:18px;padding:14px 16px;margin:18px 0 0;color:#1e1b4b}
+.flt-adm h3{margin:0 0 6px;color:#312e81;font-size:1.25rem}
+.flt-adm .ok{color:#15803d;font-weight:900}.flt-adm .bad{color:#b91c1c;font-weight:900}
+.flt-meter{height:14px;border-radius:8px;background:#c7d2fe;overflow:hidden;margin:4px 0 8px}
+.flt-meter>i{display:block;height:100%;background:linear-gradient(90deg,#22c55e,#facc15 70%,#ef4444)}
+.flt-adm table{width:100%;border-collapse:collapse;font-size:.9rem;margin-top:6px}
+.flt-adm td{padding:5px 6px;border-top:1px solid #c7d2fe;vertical-align:top;font-weight:700}
+.flt-adm a{color:#1d4ed8;font-weight:800}
+/* ---- big alert pop-up (must be dismissed) ---- */
+.flt-pop{position:fixed;inset:0;z-index:100050;background:rgba(12,40,80,.55);display:flex;align-items:center;justify-content:center;padding:16px}
+.flt-pop>.bx{max-width:440px;width:100%;background:#fffdf7;border-radius:22px;border:4px solid #f97316;box-shadow:0 18px 40px rgba(0,0,0,.35);padding:18px 18px 16px;text-align:center;color:#15336e;max-height:calc(90vh / var(--mz-tz,1));overflow:auto}
+.flt-pop .ic{font-size:2.8rem;line-height:1;animation:fltWob 1.2s ease-in-out infinite}
+@keyframes fltWob{50%{transform:rotate(-8deg) scale(1.08)}}
+.flt-pop h3{margin:6px 0 8px;font-family:'Baloo 2','Nunito Sans',sans-serif;font-size:1.5rem;color:#9a3412}
+.flt-pop p{font-weight:800;font-size:1.08rem;margin:0 0 10px}
+.flt-pop .n{font-weight:800;font-size:.9rem;color:#1d4ed8;margin-bottom:10px}
+/* phones (last, so these win): compact - no wasted space */
+@media(max-width:600px){.flt-hero h2{font-size:1.75rem}.flt-hero{padding:14px 10px 12px;margin-bottom:10px;background:radial-gradient(circle at 94% 10%,#fde68a 0 18px,rgba(253,224,71,.35) 19px,transparent 40px),linear-gradient(180deg,#0ea5e9 0%,#38bdf8 45%,#fb923c 88%,#f472b6 100%)}
+  .flt-hero .cl{display:none}
+  .flt-route{gap:6px;padding:10px 12px 4px}.flt-track{width:22vw}.flt-ap .c{font-size:1.6rem}.flt-ap .t{font-size:1.1rem}
+  .flt-top{padding:10px 12px;gap:6px 8px}.flt-top .no{font-size:1.3rem}.flt-facts,.flt-when,.flt-src,.flt-acts{padding-left:12px;padding-right:12px}
+  .flt-links{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 12px 2px}
+  .flt-links a,.flt-links button{justify-content:center;text-align:center;padding:7px 6px;font-size:.84rem;border-radius:12px}
+  .flt-links .star{grid-column:1/-1}
+  .flt-chips{display:grid;grid-template-columns:1fr 1fr;gap:6px}.flt-chip{justify-content:space-between;text-align:left;padding:7px 9px;font-size:.88rem;border-radius:12px}.flt-form{padding:12px}.flt-note,.flt-lim{margin:8px 12px 0}}
+</style>
+
+<script>
+/* ============ Flight Tracker screens (Dec 4, 2026): home list, one flight card, add/edit form, example, admin keys box ============
+ * Built as HTML strings, drawn by fltRender_ (p_flt). Clicks: data-a attributes handled in fltClick_ (p_flt). */
+var FLT_TZ_ = 'America/Mazatlan';
+function fltE_(t) { return escapeHtml_(t); }
+function fltL_() { return typeof NB !== 'undefined' && NB.lang === 'es' ? 'es-MX' : 'en-US'; }
+function fltTm_(ms) { if (!ms || ms < 1e10) return ''; try { return new Date(ms).toLocaleTimeString(fltL_(), { hour: 'numeric', minute: '2-digit', timeZone: FLT_TZ_ }); } catch (e) { return ''; } }
+function fltDy_(ymd) { var m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return fltE_(ymd); try { return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString(fltL_(), { weekday: 'short', month: 'short', day: 'numeric' }); } catch (e) { return fltE_(ymd); } }
+function fltWhen_(ms) { if (!ms) return ''; try { return new Date(ms).toLocaleString(fltL_(), { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: FLT_TZ_ }); } catch (e) { return ''; } }
+function fltHm_(hhmm) { // departure airport's own clock "08:30" -> 8:30 AM
+  var m = String(hhmm || '').match(/^(\d{2}):(\d{2})$/); if (!m) return '';
+  if (fltL_() === 'es-MX') return Number(m[1]) + ':' + m[2];
+  var h = Number(m[1]); return (h % 12 || 12) + ':' + m[2] + (h < 12 ? ' AM' : ' PM');
+}
+function fltAir_(code) { var a = (FLT_.airlines || []).filter(function (x) { return x.code === code; })[0]; return a || null; }
+function fltAirName_(f) { var a = f.air || fltAir_(f.code); return a ? a.name : f.code; }
+
+/* ---------- where the flight is (status sticker, plane position) ---------- */
+function fltStage_(f) {
+  var d = f.d || {}, now = Date.now(), eta = d.act || d.est || d.sch || 0, late = eta && d.sch ? Math.round((eta - d.sch) / 60000) : 0, air = /Departed|EnRoute|Approaching/.test(d.st || '');
+  var S = function (cls, en, es, p) { return { cls: cls, t: L_(en, es), p: p, late: late }; };
+  if (f.state === 'notfound' || d.end === 'gone') return S('s-bad', '🔍 Not found', '🔍 No encontrado', 0);
+  if (d.end === 'cancel') return S('s-bad', '❌ Cancelled', '❌ Cancelado', 0);
+  if (d.end === 'divert') return S('s-bad', '⚠️ Diverted', '⚠️ Desviado', 0.6);
+  if (d.end === 'landed' || d.st === 'Arrived') return S('s-land', '🛬 Landed! 🌴', '🛬 ¡Aterrizó! 🌴', 1);
+  if (d.end === 'est') return S('s-done', '🛬 Arrived (estimated)', '🛬 Llegó (estimado)', 1);
+  if (d.end === 'stale') return S('s-done', 'No final update', 'Sin actualización final', 0);
+  if (!d.at) return S('s-wait', '⏳ Waiting for first check', '⏳ Esperando la primera revisión', 0);
+  var dep = d.dep && d.dep.act > 1e10 ? d.dep.act : 0, p = air ? (dep && eta > dep ? Math.min(0.95, Math.max(0.06, (now - dep) / (eta - dep))) : 0.5) : 0;
+  if (air && eta && eta - now <= 35 * 60000) return S('s-soon', '🌴 Landing soon!', '🌴 ¡Aterriza pronto!', Math.max(p, 0.85));
+  if (air) return late >= (f.delay || 15) ? S('s-late', '✈️ In the air · late', '✈️ En el aire · tarde', p) : S('s-air', '✈️ In the air', '✈️ En el aire', p);
+  if (late >= (f.delay || 15) || d.st === 'Delayed') return S('s-late', '⏳ Delayed', '⏳ Retrasado', 0);
+  return S('s-wait', '✨ On time', '✨ A tiempo', 0);
+}
+
+/* ---------- one flight card (boarding pass) ---------- */
+function fltLinks_(f) {
+  var d = f.d || {}, a = f.air || fltAir_(f.code) || {}, id = f.code + f.num, L = L_, x = [];
+  var dd = d.dep && d.dep.act > 1e10 ? new Date(d.dep.act).toISOString().slice(0, 10) : (d.dep && d.dep.sch > 1e10 ? new Date(d.dep.sch - 6 * 3600000).toISOString().slice(0, 10) : f.date); // departure day (rough when only the UTC time is known)
+  var ym = dd.split('-'), link = a.link ? a.link.replace(/\{code\}/g, f.code).replace(/\{num\}/g, f.num).replace(/\{date\}/g, f.date).replace(/\{dd\}/g, dd)
+    .replace(/\{y\}/g, ym[0]).replace(/\{m\}/g, String(Number(ym[1]))).replace(/\{d\}/g, String(Number(ym[2]))) : '';
+  var mx = !!(d.mx || a.mx), fa = '<a ' + (mx ? 'class="star" ' : '') + 'href="https://www.flightaware.com/live/flight/' + id + '" target="_blank" rel="noopener">🗺️ ' + L('FlightAware live map', 'Mapa en vivo FlightAware') + '</a>';
+  if (mx) x.push(fa);
+  if (link) x.push('<a class="star" href="' + fltE_(link) + '" target="_blank" rel="noopener">✈️ ' + fltE_(a.name || f.code) + ' ' + L('flight status', 'estado del vuelo') + '</a>');
+  else if (a.page) x.push('<a href="' + fltE_(a.page) + '" target="_blank" rel="noopener">✈️ ' + fltE_(a.name || f.code) + ' ' + L('status page', 'página de estado') + '</a><button type="button" data-a="copy" data-v="' + id + '">📋 ' + L('Copy flight number', 'Copiar número de vuelo') + '</button>');
+  x.push('<a href="https://www.google.com/search?q=' + encodeURIComponent(id + ' flight status') + '" target="_blank" rel="noopener">🔎 Google</a>');
+  if (!mx) x.push(fa);
+  x.push('<a href="' + fltE_(((FLT_.oma || [])[fltL_() === 'es-MX' ? 1 : 0]) || '') + '" target="_blank" rel="noopener">🛬 ' + L('MZT airport arrivals', 'Llegadas aeropuerto MZT') + '</a>');
+  return '<div class="flt-links">' + x.join('') + '</div>';
+}
+function fltCardHtml_(f, ex) {
+  var d = f.d || {}, s = fltStage_(f), L = L_, dep = d.dep || {}, eta = d.act || d.est || d.sch;
+  var h = '<article class="flt-card' + (ex ? ' ex' : '') + '"><div class="flt-top"><span class="air">' + fltE_(fltAirName_(f)) + '</span><span class="no">' + fltE_(f.code + ' ' + f.num) + '</span>' +
+    '<span class="flt-tag ' + s.cls + '">' + fltE_(s.t) + '</span><span class="dt">📅 ' + fltDy_(f.date) + '</span></div>';
+  if (d.op) h += '<div class="flt-op">🔁 ' + L('Operated as ', 'Operado como ') + fltE_(d.op) + '</div>';
+  var depT = fltHm_(dep.estL || dep.schL), arrWas = d.sch && eta && Math.abs(eta - d.sch) >= 5 * 60000 ? fltTm_(d.sch) : '';
+  h += '<div class="flt-route"><div class="flt-ap"><div class="k">' + L('From', 'Desde') + '</div><div class="c">' + fltE_(dep.iata || '···') + '</div>' + (dep.city ? '<div class="n">' + fltE_(dep.city) + '</div>' : '') +
+    (depT ? '<div class="t">' + depT + '<small>' + L('their time', 'hora de allá') + '</small></div>' : '') + '</div>' +
+    '<div class="flt-track" aria-hidden="true"><span class="e" style="left:0"></span><span class="e r"></span><span class="p" style="left:' + Math.round(s.p * 100) + '%">✈️</span></div>' +
+    '<div class="flt-ap r"><div class="k">' + L('Lands in', 'Llega a') + '</div><div class="c">MZT</div><div class="n">Mazatlán 🌴</div>' +
+    (eta ? '<div class="t">' + fltTm_(eta) + '</div>' : '') + (arrWas ? '<div class="was">' + arrWas + '</div>' : '') + '</div></div>';
+  var fx = [];
+  if (s.late >= 5 && !d.end) fx.push('<span><b>⏳</b>' + L('About ' + s.late + ' min late', 'Unos ' + s.late + ' min tarde') + '</span>');
+  if (d.term) fx.push('<span><b>' + L('Terminal', 'Terminal') + '</b>' + fltE_(d.term) + '</span>');
+  if (d.gate) fx.push('<span><b>' + L('Gate', 'Puerta') + '</b>' + fltE_(d.gate) + '</span>');
+  if (d.belt) fx.push('<span><b>🧳 ' + L('Bags', 'Equipaje') + '</b>' + fltE_(d.belt) + '</span>');
+  if (fx.length) h += '<div class="flt-facts">' + fx.join('') + '</div>';
+  if (!ex && f.state === 'active') h += '<div class="flt-when">' + (d.at ? '🔄 ' + L('Last checked ', 'Última revisión ') + fltWhen_(d.at) : '') + (f.next ? (d.at ? ' · ' : '') + '⏭️ ' + L('Next check ', 'Próxima revisión ') + fltWhen_(f.next) : '') + '</div>';
+  if (d.err && !ex) h += '<div class="flt-when">⚠️ ' + L('Last try had no answer - we\'ll try again soon.', 'El último intento no tuvo respuesta; lo intentaremos pronto.') + '</div>';
+  if (d.mx || (f.air && f.air.mx)) h += '<div class="flt-lim">📡 ' + L('Live updates are limited for this flight (Mexican domestic flights report less). The FlightAware map is your best friend here.', 'Las actualizaciones en vivo son limitadas para este vuelo (los vuelos nacionales reportan menos). El mapa de FlightAware es tu mejor aliado.') + '</div>';
+  if (f.notes) h += '<div class="flt-note">📝 ' + fltE_(f.notes) + '</div>';
+  h += '<div class="flt-tear"></div>' + fltLinks_(f);
+  if (!ex) h += '<div class="flt-acts">' + (f.state === 'active' ? '<button type="button" class="flt-b sm" data-a="edit" data-v="' + f.id + '">✏️ ' + L('Edit', 'Editar') + '</button>' : '') +
+    '<button type="button" class="flt-b sm red" data-a="del" data-v="' + f.id + '">' + (f.state === 'active' ? '🗑️ ' + L('Stop tracking', 'Dejar de seguir') : '✓ ' + L('Clear', 'Quitar')) + '</button></div>';
+  return h + '<div class="flt-src">' + (ex ? L('Example only - made-up data. ', 'Solo un ejemplo con datos inventados. ') : '') + 'Flight data: AeroDataBox</div></article>';
+}
+
+/* ---------- home ---------- */
+function fltHero_() {
+  return '<div class="flt-hero"><span class="cl" style="width:70px;left:8%;top:30%"></span><span class="cl" style="width:90px;right:12%;top:62%"></span><span class="pl">✈️</span>' +
+    '<h2>' + L_('Paradise Arrivals', 'Llegadas al Paraíso') + '</h2><div class="sb">' + L_('Track family & friends flying into Mazatlán 🌴', 'Sigue a familia y amigos que vuelan a Mazatlán 🌴') + '</div>' +
+    (FLT_.live ? '' : '<span class="pv">' + L_('Admin preview', 'Vista de admin') + '</span>') + '</div>';
+}
+function fltHomeHtml_(m) {
+  var L = L_, fl = (FLT_.flights || []).filter(function (f) { return f.state !== 'removed'; }), act = fl.filter(function (f) { return f.state === 'active'; }).length, h = fltHero_() + m;
+  var room = act < FLT_.cap;
+  if (FLT_.full && room) h += '<div class="flt-full">🧳 ' + L('Tracking is full this month - it reopens ', 'El seguimiento está lleno este mes; se reabre el ') + fltDy_(FLT_.reopen) + '. ' +
+    L('Meanwhile, FlightAware is free:', 'Mientras tanto, FlightAware es gratis:') + ' <a href="https://www.flightaware.com/live/airport/MMMZ" target="_blank" rel="noopener">flightaware.com</a></div>';
+  h += '<div class="flt-bar">' + (room && !FLT_.full ? '<button type="button" class="flt-b go" data-a="add">➕ ' + L('Track a flight', 'Seguir un vuelo') + '</button>' : '') +
+    '<button type="button" class="flt-b" data-a="ex">👀 ' + L('See an example', 'Ver un ejemplo') + '</button></div>';
+  if (!room) h += '<p class="flt-exnote">' + fltCapTxt_(FLT_.cap) + '</p>';
+  if (!fl.length) h += '<div class="flt-empty"><div class="big">🧳✈️🌴</div>' + L('No flights yet. Add the flight that lands in Mazatlán and we\'ll watch it for you!', 'Aún no hay vuelos. Agrega el vuelo que llega a Mazatlán y lo vigilamos por ti.') + '</div>';
+  fl.sort(function (a, b) { return (a.state === 'active' ? 0 : 1) - (b.state === 'active' ? 0 : 1) || String(a.date).localeCompare(b.date); }).forEach(function (f) { h += fltCardHtml_(f); });
+  if (FLT_.admin) h += fltAdminHtml_();
+  return h;
+}
+
+/* ---------- add / edit form ---------- */
+var FLT_MZT_ = ['WS', 'AC', 'F8', 'AS', 'AA', 'UA', 'DL', 'AM', 'Y4', 'VB']; // MZT airlines first (spec order)
+function fltFormHtml_(m) {
+  var w = FLT_.w, L = L_, today = fltToday_(), last = fltToday_(30), ed = !!w.id;
+  var air = (FLT_.airlines || []), q = (w.q || '').toLowerCase();
+  var chips = FLT_MZT_.map(fltAir_).filter(Boolean).concat(air.filter(function (a) { return FLT_MZT_.indexOf(a.code) < 0; }))
+    .filter(function (a) { return q ? true : (FLT_MZT_.indexOf(a.code) >= 0 || a.code === w.code); }).filter(function (a) { return !q || a.name.toLowerCase().indexOf(q) >= 0 || a.code.toLowerCase() === q || a.code === w.code; });
+  var h = fltHero_() + m + '<div class="flt-form"><h3>' + (ed ? '✏️ ' + L('Change this flight', 'Cambiar este vuelo') : '➕ ' + L('Track a flight', 'Seguir un vuelo')) + '</h3>' +
+    '<p class="flt-hint">🛬 ' + L('Enter the flight that lands in Mazatlán', 'Ingresa el vuelo que aterriza en Mazatlán') + '</p>' +
+    '<label class="flt-lbl">1. ' + L('Airline', 'Aerolínea') + '</label><div class="flt-chips">' + chips.map(function (a) {
+      return '<button type="button" class="flt-chip' + (a.code === w.code ? ' on' : '') + '" data-a="air" data-v="' + a.code + '">' + fltE_(a.name) + ' <span class="cd">' + a.code + '</span></button>';
+    }).join('') + (q && !chips.length && /^[a-z0-9]{2}$/.test(q) ? '<button type="button" class="flt-chip" data-a="air" data-v="' + q.toUpperCase() + '">' + L('Use code ', 'Usar código ') + q.toUpperCase() + '</button>' : '') + '</div>' +
+    '<input class="flt-in flt-air-q" id="fltAirQ" type="search" placeholder="🔎 ' + L('Other airline (name or code)', 'Otra aerolínea (nombre o código)') + '" value="' + fltE_(w.q || '') + '" autocomplete="off">' +
+    '<div class="flt-row"><div><label class="flt-lbl" for="fltNum">2. ' + L('Flight number', 'Número de vuelo') + ' <small>' + L('(numbers only)', '(solo números)') + '</small></label>' +
+    '<input class="flt-in num" id="fltNum" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="2394" value="' + fltE_(w.num || '') + '"></div>' +
+    '<div><label class="flt-lbl" for="fltDate">3. ' + L('Arrival date in Mazatlán', 'Fecha de llegada a Mazatlán') + '</label>' +
+    '<input class="flt-in date" id="fltDate" type="date" min="' + today + '" max="' + last + '" value="' + fltE_(w.date || '') + '"></div></div>' +
+    '<div class="flt-warn">⚠️ ' + L('Please double-check the flight number and date. We can\'t confirm the flight until the day before it lands.', 'Revisa bien el número de vuelo y la fecha. No podemos confirmar el vuelo hasta el día antes de que aterrice.') + '</div>' +
+    '<details class="flt-more"' + (w.more ? ' open' : '') + '><summary>⚙️ ' + L('More options (notes, alerts, email)', 'Más opciones (notas, alertas, correo)') + '</summary>' +
+    '<label class="flt-lbl" for="fltNotes">📝 ' + L('Notes', 'Notas') + ' <small>' + L('(who\'s coming, pickup plans…)', '(quién viene, planes para recogerlos…)') + '</small></label>' +
+    '<textarea class="flt-in" id="fltNotes" rows="3" maxlength="1000">' + fltE_(w.notes || '') + '</textarea>' +
+    '<label class="flt-lbl" for="fltDelay">⏳ ' + L('Tell me when it\'s late by at least', 'Avísame cuando lleve de retraso al menos') + '</label>' +
+    '<select class="flt-in" id="fltDelay" style="max-width:220px">' + [10, 15, 20, 30, 45, 60, 90, 120].map(function (n) { return '<option value="' + n + '"' + (Number(w.delay || 15) === n ? ' selected' : '') + '>' + n + ' min</option>'; }).join('') + '</select>' +
+    '<label class="flt-lbl">🔔 ' + L('Which alerts?', '¿Qué alertas?') + '</label><div class="flt-ck">' + [['chg', '❌ Cancelled, diverted, new time or number', '❌ Cancelado, desviado, nueva hora o número'], ['delay', '⏳ Delays', '⏳ Retrasos'],
+      ['off', '🛫 Took off', '🛫 Despegó'], ['soon', '🌴 Landing in ~30 min', '🌴 Aterriza en ~30 min'], ['land', '🛬 Landed', '🛬 Aterrizó']].map(function (k) {
+      return '<label><input type="checkbox" data-al="' + k[0] + '"' + ((w.alerts || {})[k[0]] === 0 ? '' : ' checked') + '>' + L(k[1], k[2]) + '</label>'; }).join('') + '</div>' +
+    '<label class="flt-lbl">✉️ ' + L('Email the alerts to (up to 2)', 'Enviar las alertas por correo a (hasta 2)') + '</label>' +
+    '<div class="flt-row"><input class="flt-in" id="fltEm1" type="email" autocomplete="email" style="max-width:320px" value="' + fltE_((w.emails || [])[0] || '') + '" placeholder="' + L('email (optional)', 'correo (opcional)') + '">' +
+    '<input class="flt-in" id="fltEm2" type="email" style="max-width:320px" value="' + fltE_((w.emails || [])[1] || '') + '" placeholder="' + L('second email (optional)', 'segundo correo (opcional)') + '"></div></details>' +
+    '<div class="flt-bar" style="margin-top:16px;justify-content:flex-start"><button type="button" class="flt-b go" data-a="save"' + (FLT_.busy ? ' disabled' : '') + '>' + (FLT_.busy ? '⏳ ' + L('Saving…', 'Guardando…') : (ed ? '✓ ' + L('Save changes', 'Guardar cambios') : '✈️ ' + L('Start tracking', 'Empezar a seguir'))) + '</button>' +
+    '<button type="button" class="flt-b" data-a="home">' + L('Cancel', 'Cancelar') + '</button></div></div>';
+  return h;
+}
+function fltToday_(add) { var d = new Date(Date.now() + (add || 0) * 86400000); try { return d.toLocaleDateString('en-CA', { timeZone: FLT_TZ_ }); } catch (e) { return d.toISOString().slice(0, 10); } }
+
+/* ---------- See an example (made-up data, no flight units used) ---------- */
+var FLT_EX_STEPS_ = [['wait', '📅 Booked', '📅 Reservado'], ['off', '🛫 Took off', '🛫 Despegó'], ['late', '⏳ Running late', '⏳ Con retraso'], ['soon', '🌴 Landing soon', '🌴 Aterriza pronto'], ['land', '🛬 Landed', '🛬 Aterrizó']];
+function fltExFlight_(k) {
+  var now = Date.now(), sch = now + 3 * 3600000, f = { id: 'ex', code: 'WS', num: '2394', date: fltToday_(), state: 'active', delay: 15, notes: L_('Grandma & Grandpa 💛 - pick up at the arrivals door, bring the beach hats!', 'Los abuelos 💛 - recogerlos en la puerta de llegadas, ¡lleven los sombreros de playa!'),
+    air: { name: 'WestJet', mx: false, page: 'https://www.westjet.com/en-ca/flights/status' }, d: { at: now, st: 'Expected', sch: sch, est: sch, term: 'A', dep: { iata: 'YYC', city: 'Calgary', schL: '08:30' } } };
+  var d = f.d;
+  if (k === 'off' || k === 'late' || k === 'soon') { d.st = 'EnRoute'; d.dep.act = now - 60 * 60000; d.dep.estL = '08:34'; }
+  if (k === 'late') { d.est = sch + 40 * 60000; d.dep.act = now - 30 * 60000; d.dep.estL = '09:12'; }
+  if (k === 'soon') { d.est = now + 25 * 60000; d.dep.act = now - 4 * 3600000; d.gate = '2'; }
+  if (k === 'land') { d.st = 'Arrived'; d.end = 'landed'; d.act = now - 10 * 60000; d.est = d.act; d.dep.act = now - 4.3 * 3600000; d.gate = '2'; d.belt = 'C'; }
+  return f;
+}
+function fltExHtml_() {
+  var k = FLT_.ex || 'wait', L = L_;
+  return fltHero_() + '<p class="flt-exnote">👀 ' + L('Tap through the stages to see how a flight looks as it travels. (Made-up flight - nothing is checked.)', 'Toca las etapas para ver cómo se ve un vuelo en camino. (Vuelo inventado: no se revisa nada.)') + '</p>' +
+    '<div class="flt-steps">' + FLT_EX_STEPS_.map(function (s) { return '<button type="button" class="flt-chip' + (s[0] === k ? ' on' : '') + '" data-a="exs" data-v="' + s[0] + '">' + L(s[1], s[2]) + '</button>'; }).join('') + '</div>' +
+    fltCardHtml_(fltExFlight_(k), true) + '<div class="flt-bar"><button type="button" class="flt-b go" data-a="add">➕ ' + L('Track a real flight', 'Seguir un vuelo real') + '</button></div>';
+}
+
+/* ---------- admin: Flight data keys + usage + settings + airline links ---------- */
+function fltAdminHtml_() {
+  var u = FLT_.use || {}, k = FLT_.keys || {}, c = FLT_.cfg || {}, ch = k.chk || null, L = L_, pct = function (a, b) { return Math.min(100, Math.round(100 * (a || 0) / (b || 1))); };
+  var chk = ch ? (ch.wait ? '⏳ ' + L('Checking the keys in about a minute…', 'Revisando las claves en un minuto…') : '🔑 ' + L('Key check ', 'Revisión de claves ') + fltWhen_(ch.at) + ': AeroDataBox ' + (ch.adb === 'ok' ? '<span class="ok">✓ OK</span>' : '<span class="bad">' + fltE_(ch.adb || '—') + '</span>') +
+    ' · Aviationstack ' + (ch.avs === 'ok' ? '<span class="ok">✓ OK</span>' : '<span class="bad">' + fltE_(ch.avs || '—') + '</span>')) : '';
+  return '<section class="flt-adm"><h3>🛡️ ' + L('Flight data keys (admin only)', 'Claves de datos de vuelos (solo admin)') + '</h3>' +
+    '<label class="flt-lbl" for="fltK1">AeroDataBox (RapidAPI) key ' + (k.adb ? '<span class="ok">' + L('saved ', 'guardada ') + fltE_(k.adb) + '</span>' : '<span class="bad">' + L('not saved yet', 'aún no guardada') + '</span>') + '</label>' +
+    '<input class="flt-in" id="fltK1" type="password" autocomplete="off" placeholder="' + L('Paste the X-RapidAPI-Key here', 'Pega aquí la X-RapidAPI-Key') + '">' +
+    '<label class="flt-lbl" for="fltK2">Aviationstack key ' + (k.avs ? '<span class="ok">' + L('saved ', 'guardada ') + fltE_(k.avs) + '</span>' : '<span class="bad">' + L('not saved yet', 'aún no guardada') + '</span>') + '</label>' +
+    '<input class="flt-in" id="fltK2" type="password" autocomplete="off" placeholder="' + L('Paste the Aviationstack access key here', 'Pega aquí la access key de Aviationstack') + '">' +
+    '<div class="flt-bar" style="justify-content:flex-start;margin:10px 0 4px"><button type="button" class="flt-b blue" data-a="keys">💾 ' + L('Save keys', 'Guardar claves') + '</button>' +
+    '<button type="button" class="flt-b sm" data-a="keyshow">👁 ' + L('Show/hide', 'Mostrar/ocultar') + '</button></div>' +
+    '<div style="font-weight:700;font-size:.9rem">' + L('Leave a box empty to keep the saved key; type a single - to remove it. Saving runs one quick test of each key (1 unit + 1 request).', 'Deja vacía una casilla para conservar la clave guardada; escribe un solo - para quitarla. Al guardar se hace una prueba rápida de cada clave (1 unidad + 1 consulta).') + '</div>' +
+    (chk ? '<p>' + chk + '</p>' : '') +
+    '<h3 style="margin-top:12px">📊 ' + L('This month', 'Este mes') + ' <small>(' + L('renews ', 'se renueva ') + fltDy_(u.next) + ')</small></h3>' +
+    '<div>AeroDataBox: ' + (u.adb || 0) + ' / ' + (u.adbMax || 400) + ' ' + L('units', 'unidades') + ' · ' + L('new tracking pauses at 85%', 'nuevo seguimiento se pausa al 85%') + '</div><div class="flt-meter"><i style="width:' + pct(u.adb, u.adbMax) + '%"></i></div>' +
+    '<div>Aviationstack (' + L('backup', 'respaldo') + '): ' + (u.avs || 0) + ' / ' + (u.avsMax || 100) + ' ' + L('requests', 'consultas') + '</div><div class="flt-meter"><i style="width:' + pct(u.avs, u.avsMax) + '%"></i></div>' +
+    (u.err ? '<p class="bad">⚠️ ' + fltE_(u.err) + '</p>' : '') + (FLT_.mailLeft != null ? '<div>✉️ ' + L('Emails left today (whole dashboard): ', 'Correos restantes hoy (todo el panel): ') + FLT_.mailLeft + ' / 100</div>' : '') +
+    '<h3 style="margin-top:12px">⚙️ ' + L('Settings', 'Ajustes') + '</h3><div class="flt-row">' +
+    '<label>' + L('Flights per person', 'Vuelos por persona') + '<br><input class="flt-in" id="fltCap" type="number" min="1" max="10" style="max-width:110px" value="' + (c.cap || 1) + '"></label>' +
+    '<label>' + L('Units renew on day', 'Las unidades se renuevan el día') + '<br><input class="flt-in" id="fltRenew" type="number" min="1" max="28" style="max-width:110px" value="' + (c.renew || 1) + '"></label>' +
+    '<button type="button" class="flt-b sm blue" data-a="cfg">💾 ' + L('Save settings', 'Guardar ajustes') + '</button></div>' +
+    '<h3 style="margin-top:12px">🎟️ ' + L('More flights for one unit', 'Más vuelos para una unidad') + '</h3><div style="font-weight:700;font-size:.9rem">' + L('When someone asks for more, give their unit its own limit. Set it to 0 to go back to the everyone limit.', 'Cuando alguien pida más, dale a su unidad su propio límite. Pon 0 para volver al límite general.') + '</div>' +
+    '<div class="flt-row"><label>' + L('Unit', 'Unidad') + '<br><input class="flt-in" id="fltUnit" style="max-width:130px" placeholder="205B" autocomplete="off"></label>' +
+    '<label>' + L('Flights at once', 'Vuelos a la vez') + '<br><input class="flt-in" id="fltUnitCap" type="number" min="0" max="10" style="max-width:110px" value="2"></label>' +
+    '<button type="button" class="flt-b sm blue" data-a="ucap">💾 ' + L('Save for this unit', 'Guardar para esta unidad') + '</button></div>' +
+    (Object.keys(c.units || {}).length ? '<table>' + Object.keys(c.units).sort().map(function (un) { return '<tr><td><b>' + fltE_(un) + '</b></td><td>' + c.units[un] + ' ' + L('flights at once', 'vuelos a la vez') + '</td><td><button type="button" class="flt-b sm red" data-a="ucapx" data-v="' + fltE_(un) + '">' + L('Back to normal', 'Volver a normal') + '</button></td></tr>'; }).join('') + '</table>' : '') +
+    '<h3 style="margin-top:12px">🔗 ' + L('Airline links', 'Enlaces de aerolíneas') + '</h3><div style="font-weight:700;font-size:.9rem">' + L('Edit them in the FlightAirlines tab of the dashboard sheet.', 'Edítalos en la pestaña FlightAirlines de la hoja del panel.') + '</div>' +
+    '<table>' + (FLT_.airTested || []).map(function (a) { return '<tr><td><b>' + fltE_(a.code) + '</b> ' + fltE_(a.name) + '</td><td>' + (a.link ? '🎯 ' + L('direct link', 'enlace directo') : a.page ? '📄 ' + L('status page', 'página de estado') : '—') + '</td><td>' + fltE_(a.tested) + '</td></tr>'; }).join('') + '</table></section>';
+}
+</script>
+
+<script>
+/* ============ Flight Tracker / Rastreador de vuelos - core (Dec 4, 2026; ADMIN PREVIEW) ============
+ * Spec: memory "Flight Tracker build spec". Arrivals into Mazatlán only. Opened from the Owner's Page hub (tile 'flights' pushed onto
+ * OWN_TILES_, shown only while fltOk_() - admin + Standard view during the preview; FLT_LIVE_ true later opens it to owners, with
+ * FLT_OPEN in flt.gs). Full-screen #fltOv; views (FLT_.view): home (cards), form (add/edit), ex (See an example). Phone Back = one step.
+ * Server: flt.gs (fltGet KEEP read, fltSave, fltRemove, fltSeen, fltKeys, fltSetCfg) - page calls never fetch flight data.
+ * ALERTS: fltGet returns my alerts of the last 3 days. Unseen Big ones -> pop-up #fltPop that must be dismissed (fltPopShow_), on ANY
+ *   screen; small ones (took off, landing soon, landed) -> a short toast. Both marked seen (fltSeen + this device's FLT_.seenIds).
+ *   Fresh data arrives: page load + sign-in (fltSoon_), live update 'flights' (LV_ADM_LOADERS in p_live_push), app back in view. */
+var FLT_LIVE_ = false; // Dec 4, 2026: admin preview
+var FLT_ = { open: false, view: 'home', flights: null, alerts: [], airlines: [], cap: 1, full: false, reopen: '', oma: [], admin: false, live: false,
+  w: null, ex: 'wait', busy: false, msg: '', err: false, at: 0, key: '', loading: false, popQ: [], seenIds: {} };
+function fltTok_() { return (typeof NB !== 'undefined' && NB.token) || ''; }
+function fltOk_() { return typeof ownOk_ === 'function' && ownOk_() && (FLT_LIVE_ || NB.role === 'admin' || !!NB.std); }
+
+/* ---------- the tile on the Owner's Page (hidden for everyone else during the preview) ---------- */
+if (typeof APH_ART_ !== 'undefined') APH_ART_.flights = ['#38bdf8', '#f97316', "<g fill='#fff'><path d='M18 70 L96 40 L104 46 L62 66 L66 88 L58 90 L48 70 L28 78 Z'/></g><circle cx='96' cy='22' r='10' fill='#fde68a'/>"];
+if (typeof OWN_TILES_ !== 'undefined') OWN_TILES_.push({ k: 'flights', art: 'flights', ico: '✈️', en: 'Paradise Arrivals', es: 'Llegadas al Paraíso', js: 'fltOpen_()', show: fltOk_,
+  n: function () { var a = (FLT_.flights || []).filter(function (f) { return f.state === 'active'; }).length; return a ? L_(a + ' tracked', a + ' en seguimiento') : L_('Flight tracker', 'Rastreador de vuelos'); } });
+
+/* ---------- open / close / views ---------- */
+function fltOpen_() {
+  if (FLT_.open || !fltOk_()) return;
+  FLT_.open = true; FLT_.view = 'home'; FLT_.msg = '';
+  if (typeof appFonts_ === 'function') appFonts_();
+  if (typeof dkFonts_ === 'function') dkFonts_();
+  if (typeof tkBgCss_ === 'function') tkBgCss_();
+  var ov = document.createElement('div'); ov.id = 'fltOv'; ov.className = 'tip-ov tk-cover'; ov.setAttribute('data-nt', '1');
+  document.body.appendChild(ov); document.body.classList.add('tip-lock');
+  ov.addEventListener('click', fltClick_); ov.addEventListener('input', fltInput_); ov.addEventListener('paste', fltPaste_);
+  if (typeof tkCoverPlace_ === 'function') tkCoverPlace_();
+  tkBackOpen_('flt', fltBack_);
+  if (FLT_.flights && FLT_.key !== fltTok_()) FLT_.flights = null;
+  fltRender_(true);
+  if (!FLT_.flights || Date.now() - FLT_.at > 60000) fltFetch_(false);
+}
+function fltClose_() {
+  if (!FLT_.open) return;
+  FLT_.open = false; FLT_.view = 'home'; FLT_.w = null; tkBackDone_('flt');
+  var ov = document.getElementById('fltOv'); if (ov) ov.remove();
+  if (typeof ownUnlock_ === 'function' && typeof OWN_ !== 'undefined' && OWN_.open) ownUnlock_(); else document.body.classList.remove('tip-lock');
+}
+function fltOwnPg_() { if (FLT_.view === 'form' && FLT_.w && FLT_.w.dirty && !confirm(L_('Leave without saving?', '¿Salir sin guardar?'))) return; fltClose_(); }
+function fltGo_(v) { FLT_.view = v; FLT_.msg = ''; tkStep_(); fltRender_(true); }
+function fltBack_() { // phone Back: form/example -> home -> close
+  if (FLT_.view === 'home') { fltClose_(); return; }
+  if (FLT_.view === 'form' && FLT_.w && FLT_.w.dirty && !confirm(L_('Leave without saving?', '¿Salir sin guardar?'))) { tkBackOpen_('flt', fltBack_); return; }
+  FLT_.view = 'home'; FLT_.w = null; FLT_.msg = ''; tkBackOpen_('flt', fltBack_); fltRender_(true);
+}
+function fltLang_() { if (FLT_.open) { if (FLT_.view === 'form') fltSync_(); fltRender_(); } }
+function fltRender_(top) {
+  var ov = document.getElementById('fltOv'); if (!ov) return;
+  var y = ov.scrollTop, m = FLT_.msg ? '<div class="flt-msg' + (FLT_.err ? ' err' : '') + '">' + fltE_(FLT_.msg) + '</div>' : '', body;
+  if (!FLT_.flights) body = fltHero_() + m + '<div class="flt-empty">' + (FLT_.err && FLT_.msg ? '' : '✈️ ' + L_('Loading…', 'Cargando…')) + '</div>';
+  else if (FLT_.view === 'form' && FLT_.w) body = fltFormHtml_(m);
+  else if (FLT_.view === 'ex') body = fltExHtml_();
+  else body = fltHomeHtml_(m);
+  ov.innerHTML = tkBackHtml_('fltClose_()', 'fltBackBar', typeof ownUpOpt_ === 'function' ? ownUpOpt_('fltOwnPg_()') : null) + '<div class="flt-col">' + body + '</div>';
+  ov.scrollTop = top ? 0 : y;
+}
+function fltFlash_(t, err) { FLT_.msg = t; FLT_.err = !!err; fltRender_(); clearTimeout(FLT_.mt); FLT_.mt = setTimeout(function () { FLT_.msg = ''; if (FLT_.open && FLT_.view === 'home') fltRender_(); }, 7000); }
+
+/* ---------- clicks + typing ---------- */
+function fltClick_(e) {
+  var b = e.target.closest && e.target.closest('[data-a]'); if (!b) return;
+  var a = b.getAttribute('data-a'), v = b.getAttribute('data-v');
+  if (a === 'add') fltNew_();
+  else if (a === 'ex') { FLT_.ex = 'wait'; fltGo_('ex'); }
+  else if (a === 'exs') { FLT_.ex = v; fltRender_(); }
+  else if (a === 'home') fltBack_();
+  else if (a === 'air' && FLT_.w) { fltSync_(); FLT_.w.code = v; FLT_.w.q = ''; FLT_.w.dirty = true; fltRender_(); }
+  else if (a === 'save') fltSave_();
+  else if (a === 'edit') fltEdit_(v);
+  else if (a === 'del') fltDel_(v);
+  else if (a === 'copy') fltCopy_(v);
+  else if (a === 'keys') fltKeys_();
+  else if (a === 'keyshow') ['fltK1', 'fltK2'].forEach(function (id) { var i = document.getElementById(id); if (i) i.type = i.type === 'password' ? 'text' : 'password'; });
+  else if (a === 'cfg') fltCfgSave_();
+  else if (a === 'ucap') fltCfgSave_({ unit: (document.getElementById('fltUnit') || {}).value, unitCap: (document.getElementById('fltUnitCap') || {}).value });
+  else if (a === 'ucapx') fltCfgSave_({ unit: v, unitCap: 0 });
+}
+function fltInput_(e) {
+  var t = e.target; if (!FLT_.w || !t) return;
+  FLT_.w.dirty = true;
+  if (t.id === 'fltAirQ') { fltSync_(); FLT_.w.q = t.value; fltRender_(); var q = document.getElementById('fltAirQ'); if (q) { q.focus(); try { q.setSelectionRange(q.value.length, q.value.length); } catch (er) {} } }
+  else if (t.id === 'fltNum') fltNumFix_(t);
+}
+// "WS2242", "ws 2242" or "WS-2242" in the number box -> airline filled in, number kept
+function fltNumFix_(t) {
+  var raw = String(t.value || '').toUpperCase().replace(/[\s\-]/g, ''), m = raw.match(/^([A-Z][A-Z0-9]|[0-9][A-Z])(\d{1,4})$/);
+  if (m) { fltSync_(); FLT_.w.code = m[1]; FLT_.w.num = m[2]; fltRender_(); var n = document.getElementById('fltNum'); if (n) n.focus(); return; }
+  var d = raw.replace(/\D/g, '').slice(0, 4); if (t.value !== d && !/[A-Z]/.test(raw)) t.value = d;
+}
+function fltPaste_(e) { if (e.target && e.target.id === 'fltNum') setTimeout(function () { fltNumFix_(e.target); }, 0); }
+function fltSync_() { // form boxes -> FLT_.w (before any redraw)
+  var w = FLT_.w; if (!w) return;
+  var g = function (id) { var el = document.getElementById(id); return el ? el.value : null; }, v;
+  if ((v = g('fltNum')) !== null) w.num = v; if ((v = g('fltDate')) !== null) w.date = v; if ((v = g('fltNotes')) !== null) w.notes = v;
+  if ((v = g('fltDelay')) !== null) w.delay = Number(v); if ((v = g('fltAirQ')) !== null) w.q = v;
+  var e1 = g('fltEm1'), e2 = g('fltEm2'); if (e1 !== null) w.emails = [e1, e2 || ''].map(function (x) { return String(x || '').trim(); }).filter(Boolean);
+  var more = document.querySelector('#fltOv .flt-more'); if (more) w.more = more.open;
+  document.querySelectorAll('#fltOv [data-al]').forEach(function (c) { w.alerts[c.getAttribute('data-al')] = c.checked ? 1 : 0; });
+}
+
+/* ---------- add / edit / remove ---------- */
+function fltNew_() {
+  if (!FLT_.flights) return;
+  var act = FLT_.flights.filter(function (f) { return f.state === 'active'; }).length;
+  if (act >= FLT_.cap) { fltFlash_(fltCapTxt_(FLT_.cap), true); return; }
+  FLT_.w = { code: '', num: '', date: '', notes: '', delay: 15, alerts: { chg: 1, delay: 1, off: 1, soon: 1, land: 1 }, emails: FLT_.email ? [FLT_.email] : [], q: '', dirty: false };
+  fltGo_('form');
+}
+function fltEdit_(id) {
+  var f = (FLT_.flights || []).filter(function (x) { return x.id === id; })[0]; if (!f) return;
+  FLT_.w = { id: f.id, code: f.code, num: f.num, date: f.date, notes: f.notes, delay: f.delay, alerts: JSON.parse(JSON.stringify(f.alerts || {})), emails: (f.emails || []).slice(), q: '', dirty: false, more: true };
+  fltGo_('form');
+}
+function fltSave_() {
+  fltSync_(); var w = FLT_.w, L = L_; if (!w || FLT_.busy) return;
+  var bad = !w.code ? L('Pick the airline.', 'Elige la aerolínea.') : !/^\d{1,4}$/.test(String(w.num)) ? L('Type the flight number (1 to 4 numbers).', 'Escribe el número de vuelo (de 1 a 4 números).') :
+    !w.date || w.date < fltToday_() || w.date > fltToday_(30) ? L('Pick the arrival date (today up to 30 days ahead).', 'Elige la fecha de llegada (de hoy hasta 30 días).') : '';
+  if (bad) { FLT_.msg = bad; FLT_.err = true; fltRender_(true); return; }
+  FLT_.busy = true; fltRender_();
+  nbRun_('fltSave', [fltTok_(), NB.dev, { id: w.id || '', code: w.code, num: w.num, date: w.date, notes: w.notes, delay: w.delay, alerts: w.alerts, emails: w.emails }], function (r) {
+    FLT_.busy = false;
+    if (!r || !r.ok) { FLT_.msg = fltErr_(r); FLT_.err = true; fltRender_(true); return; }
+    FLT_.view = 'home'; FLT_.w = null; FLT_.err = false;
+    FLT_.msg = w.id ? L('Saved! ✈️', '¡Guardado! ✈️') : L('You\'re all set! ✈️ We\'ll start checking the day before it lands.', '¡Listo! ✈️ Empezaremos a revisarlo el día antes de que aterrice.');
+    fltFetch_(false, true); fltRender_(true);
+  }, function (r) { FLT_.busy = false; FLT_.msg = fltErr_(r); FLT_.err = true; fltRender_(); });
+}
+function fltErr_(r) {
+  var e = r && r.error, L = L_;
+  return e === 'CAP' ? fltCapTxt_(r.cap || FLT_.cap) :
+    e === 'FULL' ? L('Tracking is full this month - it reopens ', 'El seguimiento está lleno este mes; se reabre el ') + fltDy_(r.reopen) + '.' :
+    e === 'DATE' ? L('That date doesn\'t work - pick today up to 30 days ahead.', 'Esa fecha no sirve: elige de hoy hasta 30 días.') :
+    e === 'EMAIL' ? L('One of the emails doesn\'t look right.', 'Uno de los correos no se ve bien.') :
+    e === 'NUM' ? L('Type the flight number (1 to 4 numbers).', 'Escribe el número de vuelo (de 1 a 4 números).') :
+    e === 'SIGNIN' ? L('Please sign in again.', 'Vuelve a iniciar sesión.') : L('Could not save. Please try again.', 'No se pudo guardar. Intenta de nuevo.');
+}
+function fltCapTxt_(n) { return n === 1 ? L_('You can track 1 flight at a time - stop tracking it to add another.', 'Puedes seguir 1 vuelo a la vez; deja de seguirlo para agregar otro.') : L_('You can track ' + n + ' flights at a time.', 'Puedes seguir ' + n + ' vuelos a la vez.'); }
+function fltDel_(id) {
+  var f = (FLT_.flights || []).filter(function (x) { return x.id === id; })[0]; if (!f) return;
+  if (f.state === 'active' && !confirm(L_('Stop tracking ' + f.code + ' ' + f.num + '?', '¿Dejar de seguir ' + f.code + ' ' + f.num + '?'))) return;
+  FLT_.flights = FLT_.flights.filter(function (x) { return x.id !== id; }); fltRender_();
+  nbRun_('fltRemove', [fltTok_(), NB.dev, id], function () { fltFetch_(false, true); }, function () { fltFetch_(false, true); });
+}
+function fltCopy_(t) {
+  var done = function () { if (typeof appiToast_ === 'function') appiToast_(L_('Copied ' + t, 'Copiado ' + t)); };
+  try { navigator.clipboard.writeText(t).then(done, function () { prompt(L_('Copy this:', 'Copia esto:'), t); }); } catch (e) { prompt(L_('Copy this:', 'Copia esto:'), t); }
+}
+function fltKeys_() {
+  var a = (document.getElementById('fltK1') || {}).value || '', b = (document.getElementById('fltK2') || {}).value || '';
+  if (!a.trim() && !b.trim()) { fltFlash_(L_('Paste a key first.', 'Pega primero una clave.'), true); return; }
+  nbRun_('fltKeys', [fltTok_(), NB.dev, a, b], function (r) {
+    if (!r || !r.ok) { fltFlash_(L_('Keys not saved.', 'Claves no guardadas.'), true); return; }
+    fltFlash_(L_('Keys saved 🔑 - checking them in about a minute.', 'Claves guardadas 🔑 - se revisan en un minuto.'));
+    fltFetch_(false, true); setTimeout(function () { fltFetch_(false, true); }, 90000);
+  }, function () { fltFlash_(L_('Keys not saved.', 'Claves no guardadas.'), true); });
+}
+function fltCfgSave_(w) { // no w = the general settings; w = {unit, unitCap} = one unit's own limit
+  var g = function (id) { return (document.getElementById(id) || {}).value; };
+  if (w && !String(w.unit || '').trim()) { fltFlash_(L_('Type the unit first.', 'Escribe primero la unidad.'), true); return; }
+  nbRun_('fltSetCfg', [fltTok_(), NB.dev, w || { cap: g('fltCap'), renew: g('fltRenew') }], function (r) {
+    if (r && r.ok) { FLT_.cfg = r.cfg; fltFlash_(L_('Settings saved.', 'Ajustes guardados.')); fltFetch_(false, true); } else fltFlash_(L_('Not saved.', 'No se guardó.'), true);
+  });
+}
+
+/* ---------- alerts: big pop-up (must be dismissed) + small toasts ---------- */
+function fltAlerts_() {
+  var seen = FLT_.seenIds, big = [], small = [], ids = [];
+  (FLT_.alerts || []).forEach(function (a) {
+    if (a.seen || seen[a.id]) return;
+    if (a.big) big.push(a); else small.push(a);
+  });
+  small.forEach(function (a) { seen[a.id] = 1; ids.push(a.id); if (typeof appiToast_ === 'function') appiToast_(L_(a.en, a.es)); });
+  if (ids.length) fltMarkSeen_(ids);
+  big.forEach(function (a) { if (!FLT_.popQ.some(function (q) { return q.id === a.id; })) FLT_.popQ.push(a); });
+  fltPopShow_();
+}
+function fltPopShow_() {
+  if (document.getElementById('fltPop') || !FLT_.popQ.length) return;
+  var a = FLT_.popQ[0], ic = { cancel: '❌', divert: '⚠️', time: '🕑', newnum: '🔁', delay: '⏳', notfound: '🔍' }[a.k] || '✈️';
+  var p = document.createElement('div'); p.id = 'fltPop'; p.className = 'flt-pop'; p.setAttribute('role', 'alertdialog'); p.setAttribute('data-nt', '1');
+  p.innerHTML = '<div class="bx"><div class="ic">' + ic + '</div><h3>' + L_('Flight update!', '¡Novedad de tu vuelo!') + '</h3><p>' + fltE_(L_(a.en, a.es)) + '</p>' +
+    '<div class="n">' + fltWhen_(a.at) + (FLT_.popQ.length > 1 ? ' · ' + L_((FLT_.popQ.length - 1) + ' more', (FLT_.popQ.length - 1) + ' más') : '') + '</div>' +
+    '<div class="flt-bar"><button type="button" class="flt-b go" data-x="ok">👍 ' + L_('Got it', 'Entendido') + '</button>' +
+    (fltOk_() && !FLT_.open ? '<button type="button" class="flt-b" data-x="see">✈️ ' + L_('See my flights', 'Ver mis vuelos') + '</button>' : '') + '</div></div>';
+  p.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-x]'); if (!b) return; // a tap outside does NOT close it (must be dismissed)
+    FLT_.popQ.shift(); FLT_.seenIds[a.id] = 1; fltMarkSeen_([a.id]); p.remove(); tkBackDone_('fltPop');
+    if (b.getAttribute('data-x') === 'see') { if (typeof ownOpen_ === 'function' && typeof OWN_ !== 'undefined' && !OWN_.open) ownOpen_(); fltOpen_(); }
+    setTimeout(fltPopShow_, 250);
+  });
+  document.body.appendChild(p);
+  tkBackOpen_('fltPop', function () { tkBackOpen_('fltPop', function () {}); }); // phone Back doesn't dismiss it either
+}
+function fltMarkSeen_(ids) { try { nbRun_('fltSeen', [fltTok_(), NB.dev, ids], function () {}, function () {}); } catch (e) {} }
+
+/* ---------- load (background at sign-in + page load; live 'flights' update; app back in view) ---------- */
+function fltTake_(r) {
+  ['flights', 'alerts', 'airlines', 'cap', 'full', 'reopen', 'oma', 'admin', 'live', 'use', 'keys', 'cfg', 'airTested', 'mailLeft', 'email'].forEach(function (k) { if (r[k] !== undefined) FLT_[k] = r[k]; });
+  FLT_.at = Date.now(); FLT_.key = fltTok_(); FLT_.err = false;
+}
+function fltFetch_(bg, force) {
+  if (!fltOk_()) { FLT_.flights = null; FLT_.key = ''; return; }
+  if (bg && !force && FLT_.flights && FLT_.key === fltTok_() && Date.now() - FLT_.at < 60000) return;
+  if (FLT_.loading) return;
+  FLT_.loading = true;
+  var key = fltTok_(), fail = function () { FLT_.loading = false; if (!bg && !FLT_.flights) { FLT_.msg = L_('Could not load. Please try again.', 'No se pudo cargar. Intenta de nuevo.'); FLT_.err = true; fltRender_(); } };
+  google.script.run.withSuccessHandler(function (r) { // quiet KEEP read (device copy first, then a version check)
+    FLT_.loading = false;
+    if (!r || !r.ok) { fail(); return; }
+    if (key !== fltTok_()) return;
+    fltTake_(r);
+    if (FLT_.open && FLT_.view !== 'form') fltRender_();
+    if (typeof ownRender_ === 'function' && typeof OWN_ !== 'undefined' && OWN_.open && OWN_.view === 'hub') ownRender_(); // tile count
+    fltAlerts_();
+  }).withFailureHandler(fail).fltGet(key, NB.dev);
+}
+function fltSoon_(ms) {
+  if (FLT_.key && FLT_.key !== fltTok_()) { FLT_.flights = null; FLT_.alerts = []; FLT_.key = ''; FLT_.popQ = []; }
+  clearTimeout(FLT_.st); FLT_.st = setTimeout(function () { fltFetch_(true); }, ms || 3000);
+}
+function fltBoot_() {
+  if (window.__fltBooted) return; window.__fltBooted = true;
+  fltSoon_(9000);
+  document.addEventListener('visibilitychange', function () { if (!document.hidden && fltOk_() && Date.now() - FLT_.at > 5 * 60000) fltFetch_(true, true); });
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fltBoot_); else fltBoot_();
+</script>
+
 <style>
 /* ============ English rating (Dec 2, 2026, ADMIN PREVIEW) - drivers (My drivers) + staff (Stellar Staff / La Palapa staff) ============
    Speech bubbles: 3 levels (A little English / Chats easily / Speaks well). Drivers: each owner votes; the row/card shows a heart inside
@@ -27581,7 +28127,8 @@ var LV_LOADERS = {
 };
 var LV_ADM_LOADERS = {
   admin: function () { if (typeof nbLoadAdmin_ === 'function') nbLoadAdmin_(); },     // Help/Requests, sign-ups, Neighbor Access
-  cal: function () { if (typeof loadOurCalendar === 'function') loadOurCalendar(); }
+  cal: function () { if (typeof loadOurCalendar === 'function') loadOurCalendar(); },
+  flights: function () { if (typeof fltFetch_ === 'function') fltFetch_(true, true); } // Flight Tracker (flt_check.gs stamps it after each check)
 };
 
 function lvAdmin_() { return typeof NB !== 'undefined' && NB.role === 'admin' && !!NB.token && !NB.test; }
