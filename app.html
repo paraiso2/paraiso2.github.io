@@ -6686,6 +6686,7 @@ function renderOurCalendar_(data) {
             L_('Show more', 'Ver más') + ' (' + (list.length - shown.length) + ')</button>';
     }
     box.innerHTML = html;
+    if (typeof aphThumbSync_ === 'function') aphThumbSync_(); // phone header Calendar tile (p_app_homecal)
 }
 
 function calView_(all) { CAL_.all = !!all; CAL_.more = false; renderOurCalendar_(); }
@@ -11237,7 +11238,8 @@ var CFG_MASTER = [
   { key: 'paradise', grp: 'tickers',   en: 'Paradise ticker',              es: 'Barra Paraiso',                 kind: 'section', hide: ['#goodBar'], c: ['hidden', 'expanded'], p: ['hidden', 'expanded'] },
   { key: 'homePic', grp: 'homepic', en: 'Picture', es: 'Foto', kind: 'homepic', hide: [] }, // Nov 25, 2026: phone app Home picture (p_app_evpic)
   { key: 'heroSize', grp: 'eyes', en: 'Picture size', es: 'Tamaño de la foto', kind: 'herosize', hide: [] },
-  { key: 'todaySize', grp: 'eyes', en: 'Today panel', es: 'Panel de Hoy', kind: 'herosize', hide: [] }, // Dec 1, 2026: weather/converter/sunset/tide/moon panel; small = tile in the header (p_app_home)
+  { key: 'todaySize', grp: 'eyes', en: 'Today panel', es: 'Panel de Hoy', kind: 'herosize', hide: [] },
+  { key: 'calSize', grp: 'eyes', en: 'Calendar on Home', es: 'Calendario en Inicio', kind: 'herosize', hide: [], admin: true }, // Dec 3, 2026: admin Calendar on the phone Home; small = tile in the header (p_app_homecal) // Dec 1, 2026: weather/converter/sunset/tide/moon panel; small = tile in the header (p_app_home)
   { key: 'conv', grp: 'conv', en: 'Currency converter', es: 'Convertidor de moneda', kind: 'conv', hide: [] }, // Dec 1, 2026: US $ / CAN $ / both -> pesos (aphPxHtml_) // Dec 1, 2026: big, or a thumbnail in the header (👁 on the photo, aphMini_ in p_app_home)
   { key: 'futureEv', grp: 'tickers',   en: 'Future events in Paradise ticker', es: 'Eventos futuros en la barra Paraiso', kind: 'button', hide: [] }, // Nov 18, 2026: your favorited (and admin-shown) upcoming events
   { key: 'calendar', grp: 'sections',   en: 'Calendar',                     es: 'Calendario',                    kind: 'section', hide: ['#calDrop', '#calBtn', '#mTab_calendar'], admin: true, p: ['hidden', 'expanded'] },
@@ -11501,6 +11503,7 @@ function cfgApply_(lay, collapse) {
     if (typeof gnTick_ === 'function') { try { gnTick_(true); } catch (e) {} }
   }
   if (typeof evpCfg_ === 'function') evpCfg_(lay); // phone Home picture choice (p_app_evpic)
+  if (b.classList.contains('ap-cmini') !== (lay.calSize === 'small')) { b.classList.toggle('ap-cmini', lay.calSize === 'small'); if (typeof appTopRender_ === 'function') appTopRender_(); } // admin Calendar on Home size (p_app_homecal)
   if (b.classList.contains('ap-tmini') !== (lay.todaySize === 'small')) { b.classList.toggle('ap-tmini', lay.todaySize === 'small'); if (typeof appTopRender_ === 'function') appTopRender_(); } // Today panel size (p_app_home)
   if (b.getAttribute('data-conv') !== lay.conv) { b.setAttribute('data-conv', lay.conv); if (typeof appHomeSoon_ === 'function') appHomeSoon_(); } // converter rows (p_app_home)
   if (b.classList.contains('ap-mini') !== (lay.heroSize === 'small')) { b.classList.toggle('ap-mini', lay.heroSize === 'small'); if (typeof appTopRender_ === 'function') appTopRender_(); } // Home picture size (p_app_home)
@@ -11994,7 +11997,7 @@ function cfgDoSave_() {
 }
 // Reset layout (Nov 21, 2026: asked first via cfgResetAsk_). Layout only: sections, buttons, Tipping, phone order.
 // Kept: text size and the future-events switch (CFG_KEEP) and everything stored outside the layout.
-var CFG_KEEP = ['futureEv', 'textsize', 'homePic', 'heroSize', 'todaySize', 'conv'];
+var CFG_KEEP = ['futureEv', 'textsize', 'homePic', 'heroSize', 'todaySize', 'calSize', 'conv'];
 function cfgReset_(devs) {
   if (!devs || !devs.length) return;
   CFG.resetAsk = null;
@@ -14052,7 +14055,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '755', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '756', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16703,7 +16706,8 @@ function aphTe_() { return '<span class="te">' + APH_EYE_.replace(/width="22" he
 function aphThumbHtml_() { // header tiles, eye badge top-right on both
   return (aphMiniOn_('pic') ? '<button type="button" class="ap-thumb" onclick="aphShrink_(\'pic\',false)" aria-label="' + escapeHtml_(L_('Show the big picture again', 'Ver la foto grande otra vez')) + '">' +
       '<img src="' + escapeHtml_(aphThumbSrc_()) + '" alt="">' + aphTe_() + '</button>' : '') +
-    (aphMiniOn_('today') ? '<button type="button" class="ap-thumb ap-tdt" onclick="aphShrink_(\'today\',false)" aria-label="' + escapeHtml_(L_('Show the Today panel', 'Ver el panel de Hoy')) + '">' + aphTdtIn_() + '</button>' : '');
+    (aphMiniOn_('today') ? '<button type="button" class="ap-thumb ap-tdt" onclick="aphShrink_(\'today\',false)" aria-label="' + escapeHtml_(L_('Show the Today panel', 'Ver el panel de Hoy')) + '">' + aphTdtIn_() + '</button>' : '') +
+    (typeof aphCalTileHtml_ === 'function' ? aphCalTileHtml_() : ''); // admin Calendar tile (p_app_homecal)
 }
 function aphTdtIn_() { // Today tile: temperature, peso rate (their converter choice), sunset
   var w = typeof lastWx_ !== 'undefined' ? lastWx_ : null, u = aphF_(), cv = aphCv_();
@@ -16716,6 +16720,7 @@ function aphTdtIn_() { // Today tile: temperature, peso rate (their converter ch
 function aphThumbSync_() {
   var i = document.querySelector('#appTop .ap-thumb img'), s = aphThumbSrc_(); if (i && i.getAttribute('src') !== s) i.setAttribute('src', s);
   var d = document.querySelector('#appTop .ap-tdt'); if (d) { var h = aphTdtIn_(); if (d._v !== h) { d._v = h; d.innerHTML = h; } }
+  var c = document.querySelector('#appTop .ap-ctl'); if (c && typeof aphCalTileIn_ === 'function') { var hc = aphCalTileIn_(); if (c._v !== hc) { c._v = hc; c.innerHTML = hc; } } // p_app_homecal
 }
 // Tap 👁 (on=true) or a header tile (on=false). Applies now and saves to the person's phone layout (account, or this browser when signed out).
 function aphShrink_(which, on) {
@@ -17004,13 +17009,19 @@ function appAddEvent_() {
 <style>
 /* ============ App Home: admin Calendar under the picture (Dec 3, 2026, user) ============
  * Admin (not Standard/Test view) gets the Calendar card open on Home, right under the Today panel (Weather), like the
- * classic phone page had it. It also stays in Me > ADMIN > Calendar (that screen borrows the same card and gives it back). */
+ * classic phone page had it. It also stays in Me > ADMIN > Calendar (that screen borrows the same card and gives it back).
+ * 👁 shrinks it into a header tile like the Today panel (Configure calSize big/small, body.ap-cmini); tapping the tile brings it back. */
 #apCalW{margin:12px 0 0}
-#apCalW .ap-sec{margin-top:0}
+#apCalW .ap-sec{margin-top:0;display:flex;align-items:center;justify-content:space-between;gap:8px}
+#apCalW .ap-sec .ap-eye{position:static;width:40px;height:40px;flex:0 0 auto}
 #apCalW #calendarCard{margin:6px 0 0}
-body:not(.nb-admin) #apCalW,body.cfg-h-calendar #apCalW{display:none!important}
+body:not(.nb-admin) #apCalW,body.cfg-h-calendar #apCalW,body.app-on.ap-cmini #apCalW{display:none!important}
+#appTop .ap-ctl{flex:0 1 84px;min-width:66px;background:#2E5FA8;color:#fff;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;padding:4px 6px 4px 8px;font-weight:800;font-size:13px;line-height:1.2;text-align:left;font-family:inherit}
+#appTop .ap-ctl b{font-size:15px;line-height:1.1}
+#appTop .ap-ctl span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
 </style>
 <script>
+if (typeof APH_SHR_ !== 'undefined') APH_SHR_.cal = ['calSize', 'ap-cmini'];
 function aphCalSync_() {
   if (typeof APP_ === 'undefined' || !APP_.on) return;
   var today = document.getElementById('apToday'), cc = document.getElementById('calendarCard');
@@ -17018,7 +17029,7 @@ function aphCalSync_() {
   var w = document.getElementById('apCalW');
   if (!w) {
     w = document.createElement('div'); w.id = 'apCalW';
-    w.innerHTML = '<div class="ap-sec"><h2 id="apCalH"></h2></div><div id="apCalSlot"></div>';
+    w.innerHTML = '<div class="ap-sec"><h2 id="apCalH"></h2>' + (typeof aphEyeHtml_ === 'function' ? aphEyeHtml_('cal') : '') + '</div><div id="apCalSlot"></div>';
     today.parentNode.insertBefore(w, today.nextSibling);
   }
   var hd = document.getElementById('apCalH'), t = '\u{1F3E1} ' + L_('Our Calendar', 'Nuestro calendario');
@@ -17030,6 +17041,22 @@ function aphCalSync_() {
     if (cc.parentNode && typeof mRemember_ === 'function') { try { mRemember_(cc); } catch (e) {} }
     slot.appendChild(cc);
   }
+}
+// Header tile (admin only, while shrunk): next plan - Mazatlán ones first, else anything on the calendar.
+function aphCalTileHtml_() {
+  if (!document.body.classList.contains('ap-cmini') || typeof NB === 'undefined' || NB.role !== 'admin' || document.body.classList.contains('cfg-h-calendar')) return '';
+  return '<button type="button" class="ap-thumb ap-ctl" onclick="aphShrink_(\'cal\',false)" aria-label="' + escapeHtml_(L_('Show the Calendar', 'Ver el calendario')) + '">' + aphCalTileIn_() + '</button>';
+}
+function aphCalTileIn_() {
+  var te = typeof aphTe_ === 'function' ? aphTe_() : '';
+  var d = typeof CAL_ !== 'undefined' ? CAL_.d : null, items = (d && d.items) || [];
+  var nx = items.filter(function (i) { return i.maz; })[0] || items[0];
+  if (!d) return '<b>\u{1F3E1} …</b>' + te;
+  if (!nx) return '<b>\u{1F3E1}</b><span>' + escapeHtml_(L_('No plans', 'Sin planes')) + '</span>' + te;
+  var loc = L_('en-US', 'es-MX'), dt = calDate_(nx.day), td = calDayStr_(new Date()), tm = calDayStr_(new Date(Date.now() + 86400000));
+  var day = nx.day === td ? L_('Today', 'Hoy') : nx.day === tm ? L_('Tmrw', 'Mañana') : dt.toLocaleDateString(loc, { month: 'short', day: 'numeric' });
+  var tm2 = nx.allDay ? L_('All day', 'Todo el día') : String(nx.time || '').replace(':00', '').replace(/\s+/g, ''); // 3:00 PM -> 3PM (narrow tile)
+  return '<b>\u{1F3E1}</b><span>' + escapeHtml_(day) + '</span><span>' + escapeHtml_(tm2) + '</span>' + te;
 }
 </script>
 
