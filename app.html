@@ -1368,6 +1368,7 @@ function tapBusyStart_() { // called by nbRun_: returns a "done" function, or nu
        the phone app's bottom tab bar hides and the page runs to the bottom of the screen.
      - tk-crit-up: a critical alert is out while any page is open -> ONLY the red safety bar sits fixed on top of the page
        (was: the page dropped below the whole header + both tickers). Paradise bar hidden meanwhile.
+     - Phones: no side pictures on any page (.pal-sd palm strips hidden; themed pages already have none on phones).
      tkCoverPlace_ (p_shared) calls tkPageSync_ and uses the bar's height as the page top. -->
 <style>
 body.tk-page #appTabs{display:none!important}
@@ -1375,6 +1376,8 @@ body.app-on.tk-page .tk-cover{bottom:0!important}
 body.tk-crit-up #tkStick{position:fixed!important;top:0;left:0;right:0;z-index:255;margin:0!important;padding:6px max(8px,calc(50vw - 580px));background:var(--bg-color);box-sizing:border-box}
 body.app-on.tk-crit-up #tkStick{background:var(--ap-bg)}
 body.tk-crit-up #goodBar,body.tk-crit-up #gpPanel{display:none!important}
+/* Dec 4, 2026 (user): no side pictures on phones - the palm strips beside Owner's Page, La Palapa, Stellar Staff!, guides */
+@media(max-width:600px){html body .pal-sd{display:none!important}}
 body.tk-crit-up #tickerBar{margin-bottom:0!important}body.tk-crit-up #tickerPanel{margin:6px 0 0!important}
 </style>
 <script>
@@ -14101,7 +14104,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '759', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '760', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
