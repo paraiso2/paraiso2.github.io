@@ -887,8 +887,9 @@ function tkCoverPlace_() {
   // Nov 29, 2026: every page covers the tickers too (most room for the page) - EXCEPT while a critical alert is out
   // (critical within 1 mile, or a hurricane/tropical storm headed here: uiCritIds_ in p_settings_saved, the same rule
   // that brings a hidden safety ticker back). Then pages sit below the tickers again so the alert shows over everything.
-  var w = document.getElementById('tkStick'), top = 0;
-  if (w && w.offsetParent !== null && tkCritOn_()) top = Math.max(0, Math.round(w.getBoundingClientRect().bottom));
+  // Dec 4, 2026: pages take the whole screen; during a critical alert only the safety bar sits fixed on top (p_tk_page)
+  var w = document.getElementById('tkStick'), top = 0, crit = typeof tkPageSync_ === 'function' ? tkPageSync_() : tkCritOn_();
+  if (w && crit && w.offsetHeight > 0) top = Math.round(w.getBoundingClientRect().height);
   for (var i = 0; i < els.length; i++) els[i].style.top = top + 'px';
   if (TKC_.on) return;
   TKC_.on = true; // watchers start the first time a panel opens
@@ -1359,6 +1360,49 @@ function tapBusyStart_() { // called by nbRun_: returns a "done" function, or nu
   function done() { clearTimeout(t); if (el._tapW) return; if (el.disabled && el.isConnected) { tapWatch_(el); return; } el.classList.remove('tap-busy'); }
   return done;
 }
+</script>
+
+<!-- PAGES TAKE THE WHOLE SCREEN (Dec 4, 2026, user: "All things that open as a page should be the only thing viewable").
+     Loads right after p_shared (uses pageWatch_, tkCritOn_, tkCoverPlace_).
+     - tk-page: a Back-to-Dashboard page is open (.tip-ov.tk-cover, not the phone app's own tab screens #appScr) ->
+       the phone app's bottom tab bar hides and the page runs to the bottom of the screen.
+     - tk-crit-up: a critical alert is out while any page is open -> ONLY the red safety bar sits fixed on top of the page
+       (was: the page dropped below the whole header + both tickers). Paradise bar hidden meanwhile.
+     tkCoverPlace_ (p_shared) calls tkPageSync_ and uses the bar's height as the page top. -->
+<style>
+body.tk-page #appTabs{display:none!important}
+body.app-on.tk-page .tk-cover{bottom:0!important}
+body.tk-crit-up #tkStick{position:fixed!important;top:0;left:0;right:0;z-index:255;margin:0!important;padding:6px max(8px,calc(50vw - 580px));background:var(--bg-color);box-sizing:border-box}
+body.app-on.tk-crit-up #tkStick{background:var(--ap-bg)}
+body.tk-crit-up #goodBar,body.tk-crit-up #gpPanel{display:none!important}
+body.tk-crit-up #tickerBar{margin-bottom:0!important}body.tk-crit-up #tickerPanel{margin:6px 0 0!important}
+</style>
+<script>
+var TKP_ = { w: 0 };
+function tkPageOpen_() {
+  var c = document.querySelectorAll('.tip-ov.tk-cover');
+  for (var i = 0; i < c.length; i++) if (c[i].id !== 'appScr') return true;
+  return false;
+}
+// sets/clears the two body classes (only writes on change); returns true while the critical alert sits on top
+function tkPageSync_() {
+  var b = document.body.classList, pg = tkPageOpen_(), any = !!document.querySelector('.tk-cover');
+  var crit = any && typeof tkCritOn_ === 'function' && tkCritOn_();
+  if (b.contains('tk-page') !== pg) b.toggle('tk-page', pg);
+  if (b.contains('tk-crit-up') !== crit) b.toggle('tk-crit-up', crit);
+  return crit;
+}
+// pages closing (any way: Back bar, phone Back, code) - batched, one check per 150 ms at most
+(function tkPageInit_() {
+  var go = function () {
+    if (typeof pageWatch_ !== 'function') return;
+    pageWatch_(function () {
+      if (TKP_.w) return;
+      TKP_.w = setTimeout(function () { TKP_.w = 0; if (document.querySelector('.tk-cover') && typeof tkCoverPlace_ === 'function') tkCoverPlace_(); else tkPageSync_(); }, 150);
+    });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else setTimeout(go, 0);
+})();
 </script>
 
 <style>
@@ -14057,7 +14101,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '758', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '759', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
