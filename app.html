@@ -14057,7 +14057,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '757', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '758', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -23260,7 +23260,7 @@ window.addEventListener('load', stfBoot_);
 .own-hero{position:relative;border-radius:16px;overflow:hidden;margin:8px 0 12px;padding:20px 16px 16px;text-align:center;color:#fff;
   background:radial-gradient(circle at 12% 20%,rgba(253,224,71,.35),transparent 40%),radial-gradient(circle at 88% 80%,rgba(253,224,71,.3),transparent 45%),linear-gradient(160deg,#1e3a8a,#1d4ed8 55%,#0e7490)}
 .own-hero .cr{font-size:2rem;line-height:1}
-.own-hero .own-lk{line-height:1;margin:4px 0 0}
+.own-hero .own-lk{position:absolute;top:10px;right:12px;line-height:1;margin:0;z-index:1} /* Dec 4, 2026 (user): lock in the banner's top-right corner */
 .own-hero h2{margin:2px 0 0;font-family:'Pacifico',cursive;font-weight:400;font-size:2.2rem;line-height:1.25;color:#fde047;text-shadow:0 3px 0 #1e3a8a,0 6px 14px rgba(0,0,0,.35)}
 .own-hero .sb{font-weight:800;font-size:1.02rem;margin-top:4px;color:#fff}
 .own-hero .ak{vertical-align:middle;margin-left:4px}
@@ -25867,17 +25867,15 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 #fltOv{padding:0}
 .flt-col{max-width:1000px;margin:0 auto;padding:0 14px 48px;color:#15336e;font-family:'Nunito Sans',sans-serif}
 [data-theme="dark"] .flt-col{color:#e0f2fe}
-.flt-hero{position:relative;border-radius:20px;overflow:hidden;margin:8px 0 14px;padding:20px 16px 18px;text-align:center;color:#fff;
-  background:radial-gradient(circle at 85% 18%,#fde68a 0 34px,rgba(253,224,71,.35) 35px,transparent 70px),linear-gradient(180deg,#0ea5e9 0%,#38bdf8 45%,#fb923c 88%,#f472b6 100%)}
-.flt-hero .cl{position:absolute;background:#fff;border-radius:30px;opacity:.85;height:16px}
-.flt-hero .cl::before{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;left:10px;top:-10px}
-.flt-hero .pl{position:absolute;top:22%;left:-40px;font-size:1.7rem;animation:fltFly 11s linear infinite;filter:drop-shadow(0 3px 2px rgba(0,0,0,.25))}
-@keyframes fltFly{0%{transform:translate(0,10px) rotate(4deg)}50%{transform:translate(55vw,-6px) rotate(-2deg)}100%{transform:translate(110vw,8px) rotate(4deg)}}
-@media (prefers-reduced-motion:reduce){.flt-hero .pl{animation:none;left:8%}}
-.flt-hero h2{position:relative;margin:4px 0 0;font-family:'Pacifico',cursive;font-weight:400;font-size:2.2rem;line-height:1.25;color:#fff;text-shadow:0 3px 0 #0c4a6e,0 6px 14px rgba(0,0,0,.3)}
-.flt-hero .sb{position:relative;font-weight:800;font-size:1.02rem;margin-top:4px;text-shadow:0 1px 3px rgba(12,74,110,.9)}
-.flt-hero .pv{display:inline-block;margin-top:8px;background:#c2410c;color:#fff;border-radius:999px;padding:2px 12px;font-weight:800;font-size:.85rem;border:2px solid #fde68a}
-
+.flt-hero{position:relative;border-radius:20px;overflow:hidden;margin:8px 0 14px;background:#1e293b;box-shadow:0 8px 22px rgba(12,74,110,.25);line-height:0}
+.flt-hero img{display:block;width:100%;height:auto;aspect-ratio:1376/768;object-fit:cover}
+.flt-hero .es{line-height:1.3;background:rgba(22,48,107,.92);color:#fff3d6;font-weight:900;text-align:center;padding:7px 6px;font-size:1.02rem}
+.flt-hero .pv{position:absolute;top:10px;right:10px;line-height:1.3;background:#c2410c;color:#fff;border-radius:999px;padding:2px 12px;font-weight:800;font-size:.85rem;border:2px solid #fde68a}
+/* Owner's Page tile = the same picture (like Stellar Staff!): English hides the label (it's in the picture), Spanish shows a bar */
+#ownOv .ap-t[data-k^="own-flights"]{justify-content:flex-end;padding:0;overflow:hidden;text-shadow:none;aspect-ratio:1.79;min-height:0;min-width:0;width:100%}
+#ownOv .ap-t[data-k^="own-flights"]>span:first-child{display:none}
+#ownOv .ap-t[data-k="own-flights"] .ap-tx{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#ownOv .ap-t[data-k="own-flights-es"] .ap-tx{width:100%;background:rgba(22,48,107,.92);color:#fff3d6;padding:6px 4px}
 .flt-bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;margin:0 0 16px}
 .flt-b{border:0;border-radius:14px;padding:11px 18px;font:800 1rem 'Nunito Sans',sans-serif;cursor:pointer;background:#e0f2fe;color:#15336e;box-shadow:0 3px 0 #7dd3fc;display:inline-flex;align-items:center;gap:6px;text-decoration:none}
 .flt-b.go{background:#f97316;color:#fff;box-shadow:0 4px 0 #9a3412,0 0 0 3px #fff;font-size:1.08rem}
@@ -25976,8 +25974,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .flt-pop p{font-weight:800;font-size:1.08rem;margin:0 0 10px}
 .flt-pop .n{font-weight:800;font-size:.9rem;color:#1d4ed8;margin-bottom:10px}
 /* phones (last, so these win): compact - no wasted space */
-@media(max-width:600px){.flt-hero h2{font-size:1.75rem}.flt-hero{padding:14px 10px 12px;margin-bottom:10px;background:radial-gradient(circle at 94% 10%,#fde68a 0 18px,rgba(253,224,71,.35) 19px,transparent 40px),linear-gradient(180deg,#0ea5e9 0%,#38bdf8 45%,#fb923c 88%,#f472b6 100%)}
-  .flt-hero .cl{display:none}
+@media(max-width:600px){.flt-hero{margin-bottom:10px;border-radius:14px}.flt-hero .pv{top:6px;right:6px;font-size:.75rem}
   .flt-route{gap:6px;padding:10px 12px 4px}.flt-track{width:22vw}.flt-ap .c{font-size:1.6rem}.flt-ap .t{font-size:1.1rem}
   .flt-top{padding:10px 12px;gap:6px 8px}.flt-top .no{font-size:1.3rem}.flt-facts,.flt-when,.flt-src,.flt-acts{padding-left:12px;padding-right:12px}
   .flt-links{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:10px 12px 2px}
@@ -26064,9 +26061,9 @@ function fltCardHtml_(f, ex) {
 }
 
 /* ---------- home ---------- */
-function fltHero_() {
-  return '<div class="flt-hero"><span class="cl" style="width:70px;left:8%;top:30%"></span><span class="cl" style="width:90px;right:12%;top:62%"></span><span class="pl">✈️</span>' +
-    '<h2>' + L_('Paradise Arrivals', 'Llegadas al Paraíso') + '</h2><div class="sb">' + L_('Track family & friends flying into Mazatlán 🌴', 'Sigue a familia y amigos que vuelan a Mazatlán 🌴') + '</div>' +
+function fltHero_() { // user's picture (it already says Paradise Arrivals / Flight Tracker in English); Spanish adds a name bar
+  return '<div class="flt-hero"><img src="' + FLT_IMG_ + 'hero.jpg?v=1" alt="' + fltE_(L_('Paradise Arrivals - Flight Tracker', 'Llegadas al Paraíso - Rastreador de vuelos')) + '">' +
+    (typeof NB !== 'undefined' && NB.lang === 'es' ? '<div class="es">Llegadas al Paraíso · Rastreador de vuelos</div>' : '') +
     (FLT_.live ? '' : '<span class="pv">' + L_('Admin preview', 'Vista de admin') + '</span>') + '</div>';
 }
 function fltHomeHtml_(m) {
@@ -26090,7 +26087,7 @@ function fltFormHtml_(m) {
   var air = (FLT_.airlines || []), q = (w.q || '').toLowerCase();
   var chips = FLT_MZT_.map(fltAir_).filter(Boolean).concat(air.filter(function (a) { return FLT_MZT_.indexOf(a.code) < 0; }))
     .filter(function (a) { return q ? true : (FLT_MZT_.indexOf(a.code) >= 0 || a.code === w.code); }).filter(function (a) { return !q || a.name.toLowerCase().indexOf(q) >= 0 || a.code.toLowerCase() === q || a.code === w.code; });
-  var h = fltHero_() + m + '<div class="flt-form"><h3>' + (ed ? '✏️ ' + L('Change this flight', 'Cambiar este vuelo') : '➕ ' + L('Track a flight', 'Seguir un vuelo')) + '</h3>' +
+  var h = m + '<div class="flt-form"><h3>' + (ed ? '✏️ ' + L('Change this flight', 'Cambiar este vuelo') : '➕ ' + L('Track a flight', 'Seguir un vuelo')) + '</h3>' +
     '<p class="flt-hint">🛬 ' + L('Enter the flight that lands in Mazatlán', 'Ingresa el vuelo que aterriza en Mazatlán') + '</p>' +
     '<label class="flt-lbl">1. ' + L('Airline', 'Aerolínea') + '</label><div class="flt-chips">' + chips.map(function (a) {
       return '<button type="button" class="flt-chip' + (a.code === w.code ? ' on' : '') + '" data-a="air" data-v="' + a.code + '">' + fltE_(a.name) + ' <span class="cd">' + a.code + '</span></button>';
@@ -26178,6 +26175,7 @@ function fltAdminHtml_() {
  * ALERTS: fltGet returns my alerts of the last 3 days. Unseen Big ones -> pop-up #fltPop that must be dismissed (fltPopShow_), on ANY
  *   screen; small ones (took off, landing soon, landed) -> a short toast. Both marked seen (fltSeen + this device's FLT_.seenIds).
  *   Fresh data arrives: page load + sign-in (fltSoon_), live update 'flights' (LV_ADM_LOADERS in p_live_push), app back in view. */
+var FLT_IMG_ = 'https://paraiso2.github.io/flt/'; // user's Paradise Arrivals picture (Dec 4, 2026): site/flt/hero.jpg 1376x768 + tile.jpg 800x447
 var FLT_LIVE_ = false; // Dec 4, 2026: admin preview
 var FLT_ = { open: false, view: 'home', flights: null, alerts: [], airlines: [], cap: 1, full: false, reopen: '', oma: [], admin: false, live: false,
   w: null, ex: 'wait', busy: false, msg: '', err: false, at: 0, key: '', loading: false, popQ: [], seenIds: {} };
@@ -26186,8 +26184,8 @@ function fltOk_() { return typeof ownOk_ === 'function' && ownOk_() && (FLT_LIVE
 
 /* ---------- the tile on the Owner's Page (hidden for everyone else during the preview) ---------- */
 if (typeof APH_ART_ !== 'undefined') APH_ART_.flights = ['#38bdf8', '#f97316', "<g fill='#fff'><path d='M18 70 L96 40 L104 46 L62 66 L66 88 L58 90 L48 70 L28 78 Z'/></g><circle cx='96' cy='22' r='10' fill='#fde68a'/>"];
-if (typeof OWN_TILES_ !== 'undefined') OWN_TILES_.push({ k: 'flights', art: 'flights', ico: '✈️', en: 'Paradise Arrivals', es: 'Llegadas al Paraíso', js: 'fltOpen_()', show: fltOk_,
-  n: function () { var a = (FLT_.flights || []).filter(function (f) { return f.state === 'active'; }).length; return a ? L_(a + ' tracked', a + ' en seguimiento') : L_('Flight tracker', 'Rastreador de vuelos'); } });
+if (typeof OWN_TILES_ !== 'undefined') OWN_TILES_.push({ k: 'flights', art: 'flights', img: FLT_IMG_ + 'tile.jpg?v=1', ico: '✈️', en: 'Paradise Arrivals', es: 'Llegadas al Paraíso', js: 'fltOpen_()', show: fltOk_,
+  n: function () { var a = (FLT_.flights || []).filter(function (f) { return f.state === 'active'; }).length; return a ? L_(a + ' tracked', a + ' en seguimiento') : ''; } });
 
 /* ---------- open / close / views ---------- */
 function fltOpen_() {
