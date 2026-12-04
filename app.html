@@ -12230,7 +12230,7 @@ function chatListen_() {
   var db = CH.db, add = function (u) { CH.unsub.push(u); };
   add(db.doc('mine/' + CH.pid).onSnapshot(function (d) {
     var m = d.exists ? d.data() : {};
-    CH.mine = { st: m.st || {}, fav: m.fav || {}, snd: m.snd };
+    CH.mine = { st: m.st || {}, fav: m.fav || {}, snd: m.snd, flN: Number(m.flN) || 0, flS: Number(m.flS) || 0 }; // flN/flS = 📝 Lists count (p_lists flBadge_)
     chatChanged_();
   }, chatErr_));
   add(db.collection('people').onSnapshot(function (q) {
@@ -12286,9 +12286,10 @@ function chatUnread_(c) {
 function chatMine_(c) { if (CH.limited && c.type === 'everyone') return false; return c.type !== 'event' && chatIsMember_(c) && (c.type !== 'everyone' || chatSt_(c.id).f || c.by === CH.pid); }
 function chatBadge_() {
   var n = 0, all = 0;
-  Object.keys(CH.convs).forEach(function (k) { var c = CH.convs[k]; if (chatUnread_(c)) { all++; if (c.type !== 'event') n++; } });
+  Object.keys(CH.convs).forEach(function (k) { var c = CH.convs[k]; if (chatUnread_(c)) { all++; if (c.type !== 'event' && String(c.id).indexOf('lists_') !== 0) n++; } }); // 📝 Lists notes count on the Lists button instead
   var b = document.getElementById('chatBadge');
   if (b) { b.textContent = n; b.style.display = n ? '' : 'none'; }
+  if (typeof flBadge_ === 'function') flBadge_();
   chatTitle_(all);
 }
 function chatTitle_(n) { if (n === CH.flashN) return; CH.flashN = n; chatToTop_({ mp: 'title', n: n }); }
@@ -13758,8 +13759,8 @@ var HELP_TIPS = [
     en: ['Suggestions/Help', 'Send an idea or ask for help. The admin gets it right away.'],
     es: ['Sugerencias/Ayuda', 'Envía una idea o pide ayuda. El administrador la recibe al momento.'] },
   { k: 'chat', c: '#29a3d6', ico: '💬', sel: ['#chatBtn'], at: 'in',
-    en: ['Chat', 'Message the dashboard admin anytime. Turn messaging and notifications on or off in Chat ⚙.'],
-    es: ['Chat', 'Escribe al administrador cuando quieras. Activa o apaga mensajes y notificaciones en Chat ⚙.'] },
+    en: ['Chat', 'Message the dashboard admin anytime. The red number = chats with messages you haven\'t read. Turn messaging and notifications on or off in Chat ⚙.'],
+    es: ['Chat', 'Escribe al administrador cuando quieras. El número rojo = chats con mensajes sin leer. Activa o apaga mensajes y notificaciones en Chat ⚙.'] },
   { k: 'msgadmin', c: '#29a3d6', ico: '✉️', sel: ['#maBtn'], at: 'in',
     en: ['Message Admin', 'Send the admin a chat message in one tap. Not signed in? It opens Sign in first.'],
     es: ['Mensaje al admin', 'Envía un mensaje de chat al administrador con un toque. ¿Sin sesión? Primero abre Entrar.'] },
@@ -14050,7 +14051,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '752', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '753', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -14907,7 +14908,7 @@ El número del botón Cruceros cuenta solo los barcos que no han salido, así qu
 • One shared group of your own (like "Baseball"), so personal lists stay private.
 • The Office group for everyone in the Office.
 
-Tap the group header to see members and its purpose, invite people (they get a chat message right away), quit, or (owners) remove someone or delete the group; members get copies.
+Tap the group header to see members and its purpose, invite people (they get a chat message right away, and a red number on their 📝 Lists button until they open Lists), quit, or (owners) remove someone or delete the group; members get copies.
 
 In a shared group, whoever makes a list picks who can see it. Items show who added them; only the adder or group owner can change an item, but anyone can check it off.
 
@@ -14917,7 +14918,7 @@ Sections, sorting, hiding checked items, undo, English/Spanish and offline all w
 • Un grupo compartido propio (como "Béisbol"), para que tus listas personales sigan privadas.
 • El grupo Oficina para todos los de la Oficina.
 
-Toca el encabezado del grupo para ver miembros y propósito, invitar (reciben un mensaje de chat al momento), salir o (dueños) quitar a alguien o borrar el grupo; los miembros reciben copias.
+Toca el encabezado del grupo para ver miembros y propósito, invitar (reciben un mensaje de chat al momento y un número rojo en su botón 📝 Listas hasta que abran Listas), salir o (dueños) quitar a alguien o borrar el grupo; los miembros reciben copias.
 
 En un grupo compartido, quien crea una lista elige quién la ve. Cada artículo muestra quién lo agregó; solo esa persona o el dueño del grupo lo cambian, pero cualquiera puede marcarlo.
 
@@ -15082,8 +15083,8 @@ Un código sirve 10 minutos y en un solo dispositivo.`] },
       d: ['Anything saved stays on that device only.', 'Lo que guardes se queda solo en ese dispositivo.'] },
     { i: '💬', t: ['Chat & Message Admin', 'Chat y mensaje al admin'], go: 'msgAdmin',
       s: ['Signed in, message the admin anytime, with notifications if you want them.', 'Con sesión iniciada, escríbele al admin cuando quieras, con avisos si los quieres.'],
-      d: ['✉️ Message Admin (in the Me tab on phones) reopens your latest chat with the admin, or starts one. Not signed in? It takes you to Sign in first. Neighbor-to-neighbor chat may be turned on later.',
-          '✉️ Mensaje al admin (en Yo en el teléfono) reabre tu último chat con el admin o empieza uno. ¿Sin sesión? Te lleva primero a Iniciar sesión. El chat entre vecinos podría activarse después.'] },
+      d: ['✉️ Message Admin (in the Me tab on phones) reopens your latest chat with the admin, or starts one. A red number on 💬 Chat (the 🔔 bell on phones) shows how many chats have messages you have not read yet. Not signed in? It takes you to Sign in first. Neighbor-to-neighbor chat may be turned on later.',
+          '✉️ Mensaje al admin (en Yo en el teléfono) reabre tu último chat con el admin o empieza uno. Un número rojo en 💬 Chat (la campana 🔔 en el teléfono) muestra cuántos chats tienen mensajes sin leer. ¿Sin sesión? Te lleva primero a Iniciar sesión. El chat entre vecinos podría activarse después.'] },
     { i: '💡', t: ['Help & Suggestions', 'Ayuda y sugerencias'], lk: 'in', go: 'sughelp',
       s: ['Send an idea or ask for help right from the dashboard; the admin gets it right away.', 'Manda una idea o pide ayuda desde el tablero; el admin la recibe al momento.'],
       d: ['The button says Sending… right away, then ✓ Sent. On phones the box sits at the top so the keyboard never covers it.', 'El botón dice Enviando… al instante y luego ✓ Enviado. En el teléfono el cuadro queda arriba para que el teclado no lo tape.'] }
@@ -15960,11 +15961,27 @@ function flCan_() { // Nov 29, 2026: every signed-in owner, co-owner and Office 
 function flBtnHtml_() { // computer header + classic phone header (nbRenderHeader_ in p_nb_core)
   if (!flCan_()) return '';
   return '<button type="button" class="dark-toggle" id="flBtn" data-nt="1" onclick="flOpen_()" title="' +
-    escapeHtml_(L_('Shopping, meds and to-do lists', 'Listas de compras, medicinas y pendientes')) + '">\u{1F4DD} <span>' + escapeHtml_(L_('Lists', 'Listas')) + '</span>' + (typeof akHtml_ === 'function' ? akHtml_('own') : '') + '</button>';
+    escapeHtml_(L_('Shopping, meds and to-do lists', 'Listas de compras, medicinas y pendientes')) + '">\u{1F4DD} <span>' + escapeHtml_(L_('Lists', 'Listas')) + '</span>' + (typeof akHtml_ === 'function' ? akHtml_('own') : '') + flBadgeHtml_() + '</button>';
 }
 function flLinkHtml_() { // app-style phone top (appTopRender_ in p_app_shell)
   if (!flCan_()) return '';
-  return '<button type="button" class="ft-link" onclick="flOpen_()">\u{1F4DD} ' + escapeHtml_(L_('Lists', 'Listas')) + (typeof akHtml_ === 'function' ? akHtml_('own') : '') + '</button>';
+  return '<button type="button" class="ft-link" onclick="flOpen_()">\u{1F4DD} ' + escapeHtml_(L_('Lists', 'Listas')) + (typeof akHtml_ === 'function' ? akHtml_('own') : '') + flBadgeHtml_() + '</button>';
+}
+/* Dec 3, 2026 LISTS COUNT: how many times someone added you to a list group since you last opened Lists. The count lives in
+ * the chat database (mine/{pid}.flN, added by flNotify_ in lists_auth.gs; flS = already seen) and arrives with chat's live
+ * listener (CH.mine in p_chat), so no extra server reads. Opening Lists sets flS = flN and marks the 📝 Lists chat note read. */
+function flNewN_() { return (typeof CH === 'undefined' || !CH.mine) ? 0 : Math.max(0, (CH.mine.flN || 0) - (CH.mine.flS || 0)); }
+function flBadgeHtml_() { var n = flNewN_(); return '<span class="nb-badge fl-badge" data-nt="1"' + (n ? '' : ' style="display:none"') + '>' + n + '</span>'; }
+function flBadge_() { // called by chatBadge_ (p_chat) whenever chat data changes
+  var n = flNewN_();
+  document.querySelectorAll('.fl-badge').forEach(function (b) { b.textContent = n; b.style.display = n ? '' : 'none'; });
+}
+function flSeen_() {
+  if (typeof CH === 'undefined' || !CH.mine || !CH.db) return;
+  var cid = 'lists_' + String(CH.pid || '').replace(/[^A-Za-z0-9_\-]/g, '_'), c = CH.convs[cid];
+  if ((CH.mine.flN || 0) > (CH.mine.flS || 0)) { CH.mine.flS = CH.mine.flN; chatMineSet_({ flS: CH.mine.flN }); }
+  if (c && chatUnread_(c)) chatStSet_(cid, { r: Date.now() });
+  flBadge_();
 }
 function flMsg_(en, es) {
   var ov = document.getElementById('flOv'); if (!ov) return;
@@ -16025,6 +16042,7 @@ function flOpen_() {
   document.body.classList.add('ft-lock');
   tkCoverPlace_();
   tkBackOpen_('fl', function () { flClose_(); });
+  flSeen_(); // clears the 📝 Lists count
 }
 /* Nov 29, 2026 list groups: admin "📝 List Groups" button (Neighbor Access card, p_nb_admin) opens Lists on its admin page
    (every group, owner, members, lists, purpose; manage; history). Already loaded: a message to the app; otherwise ?adm=1. */
