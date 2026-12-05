@@ -18,7 +18,7 @@
     nbUnitData: 1, nsMine: 1, qaSummary: 1, nbDeployInfo: 1, getOurCalendar: 1, palFlyImgs: 1, ownGet: 1, drvGet: 1, bdGet: 1, bdThumbs: 1, fltGet: 1, ossGet: 1, vaPhones: 1 };
   // LIVE = reads that stay fresh on purpose (admin alerts, live conversations, one-off history pop-ups). Every read the page
   // makes must be in SAVED, KEEP or LIVE - the safety check stops a deploy with a new read that isn't sorted.
-  var LIVE = { getTickerSummary: 1, nbAdminData: 1, nbFlyerHistory: 1, nbReenableStatus: 1, palLog: 1, qaGet: 1, qaModData: 1, usgLog: 1 };
+  var LIVE = { ossNotices: 1, getTickerSummary: 1, nbAdminData: 1, nbFlyerHistory: 1, nbReenableStatus: 1, palLog: 1, qaGet: 1, qaModData: 1, usgLog: 1 };
   var DC = 'mp-data', dcOk = typeof caches !== 'undefined' && !!caches.open, dcReady = Promise.resolve();
   try { // another person signed in on this device: their kept copies go away
     var tk = localStorage.getItem('mzToken') || '';
@@ -914,7 +914,7 @@ var TKBG_ = [
   ['ft', '#ftOv', 1160, '#fdba74,#fda4af,#d8b4fe', '#7c2d12,#881337,#581c87', '✨🎉🌴⭐🎈🌺'],
   ['ftd', '#ftdOv', 760, '#fde68a,#fdba74,#a5f3fc', '#713f12,#7c2d12,#164e63', '✨💡🌴📱🧭⭐'], // one feature's own page (p_features, Dec 1, 2026)
   ['flt', '#fltOv', 1000, '#7dd3fc,#fdba74,#f9a8d4', '#0c4a6e,#7c2d12,#831843', '✈️🌴🛬☀️🧳🌺'], // Flight Tracker (p_flt, Dec 4, 2026)
-  ['oss', '#ossOv', 760, '#fde68a,#fdba74,#a5f3fc', '#713f12,#7c2d12,#164e63', '💡🌴❤️🏝️✨💬'], // Suggestions + Property Suggestions (p_own_sugg, Dec 5, 2026)
+  ['oss', '#ossOv,#ossmOv', 760, '#fde68a,#fdba74,#a5f3fc', '#713f12,#7c2d12,#164e63', '💡🌴❤️🏝️✨💬'], // Suggestions + Property Suggestions (p_own_sugg, Dec 5, 2026)
   ['usage', '#usgOv', 1160, '#93c5fd,#a5f3fc,#bbf7d0', '#1e3a8a,#164e63,#14532d', '📊📈👥🌴📅☀️'],
   ['nf', '#nfOv.nf-full', 760, '#fda4af,#f9a8d4,#fde68a', '#881337,#831843,#713f12', '❤️💖⭐🏠🌺🥰'],
   ['loc', 'body.loc-full #diningView,#appScr[data-scr="places"],#appScr[data-scr="place"],#appScr[data-scr="placeAdd"],#appScr[data-scr="fav"]', 1160,
@@ -3321,6 +3321,8 @@ if (dcN) addBadge('⚠️ ' + dcN + (es ? (dcN === 1 ? ' acceso señuelo' : ' ac
       '<button class="btn" type="button" data-help="' + escapeHtml_(x.id) + '" onclick="nbAdminClose_(this)">Done</button></div>';
   });
   var helpH = h; h = '';
+  if (sg.board && typeof ossMgrHostHtml_ === 'function') h = ossMgrHostHtml_(); // Dec 5, 2026: Manage suggestions (p_own_sugg_mgr; boards in own_sugg.gs)
+  else {
   h += '<p data-nt="1" style="margin-top:10px"><strong>' + (es ? 'Sugerencias' : 'Suggestions') + '</strong>' + (sg.open.length ? ' <span class="nb-badge">' + sg.open.length + ' ' + (es ? 'nuevas' : 'new') + '</span>' : '') + '</p>';
   if (!sg.open.length) h += '<p class="evsub" data-nt="1">' + (es ? 'No hay sugerencias nuevas.' : 'No new suggestions.') + '</p>';
   sg.open.forEach(function (x) { h += sugHtml_(x, true); });
@@ -3337,6 +3339,7 @@ if (dcN) addBadge('⚠️ ' + dcN + (es ? (dcN === 1 ? ' acceso señuelo' : ' ac
     h += '</details>';
   }
   if (sg.report.length && typeof sugReportHtml_ === 'function') h += sugReportHtml_(sg.report);
+  }
   var sugH = h; h = '';
   if (d.pending && d.pending.length) {
     h += '<p style="margin-top:10px"><strong><span>Sign-ups waiting for approval</span></strong></p>';
@@ -3414,6 +3417,7 @@ if (typeof nbReqPin_ === 'function') nbReqPin_(d); // open help/suggestions -> R
 var rb = document.getElementById('nbReqBody');
 // Computers: under the tickers each bucket is one thin bar (count + newest item); click to open it (p_nb_live nbReqBarsHtml_)
 if (rb) { rb.innerHTML = (typeof nbReqBarsHtml_ === 'function' && rb.closest('#nbReqTop') && !(typeof mOn_ !== 'undefined' && mOn_)) ? nbReqBarsHtml_(bkt) : reqH; b.innerHTML = h; } else b.innerHTML = reqH + h;
+if (typeof ossMgrPaint_ === 'function') ossMgrPaint_(); // fill the Manage suggestions spots just drawn
 if (typeof mAccBadges_ === 'function') mAccBadges_(d, sysL.length + helpN + sg.open.length + ((d.pending || []).length) + ((typeof flyerReqCount_ === 'function') ? flyerReqCount_(d) : 0));
 }
 
@@ -11975,7 +11979,7 @@ function cfgCss_() {
   '\nbody.cfg-tip-calc #tipOv .tp-two>*:not(.tp-calc){display:none !important}' +
   '\nbody.cfg-tip-calc #tipOv .tp-two{display:block !important}' +
   '\n.container,.tip-ov>*,#appLf>*,.nf-card,.nb-overlay>*,.rate-hist-card,#bdCpL>.sh{zoom:var(--mz-tz,1)}' +
-  '\n.ft-ov>*,.cfg-ov>*,.ch-ov>*,.fly-ov>*,.np-ov>*,.cr-ov>*,.appi-ov>*,.pal-pop>*,#qaOv>*,#evhAbOv>*,#palBioOv>*,#palPickOv>*,.flt-pop>*,.nb-paused,#vaBar{zoom:var(--mz-tz,1)}' + // Dec 1, 2026: every pop-up follows text size too (Features, Configure, Chat, flyers, Cruise, install, Q&A, Palapa)
+  '\n.ft-ov>*,.cfg-ov>*,.ch-ov>*,.fly-ov>*,.np-ov>*,.cr-ov>*,.appi-ov>*,.pal-pop>*,#qaOv>*,#evhAbOv>*,#palBioOv>*,#palPickOv>*,.flt-pop>*,.nb-paused,#vaBar,#osnCard{zoom:var(--mz-tz,1)}' + // Dec 1, 2026: every pop-up follows text size too (Features, Configure, Chat, flyers, Cruise, install, Q&A, Palapa)
   '\nbody .ch-box{height:min(calc(88vh / var(--mz-tz,1)),820px)}body .appi-box{max-height:calc(92vh / var(--mz-tz,1));box-sizing:border-box}body .np-box{max-height:calc(85vh / var(--mz-tz,1))}body .cr-ov .cr-sh{max-height:calc(86vh / var(--mz-tz,1))}body.app-on #nbOverlay .nb-card{max-height:calc(94vh / var(--mz-tz,1))}' + // zoomed boxes: screen-height limits divided by the text size so they still fit the screen
   '\n#hlpPop{font-size:calc(14px * var(--mz-tz,1));width:min(calc(280px * var(--mz-tz,1)),92vw)}' + // help balloons: bigger text, same placement // Nov 22, 2026: every full-screen panel (app screens, Bus, Getting Around, Cruise, Fun) + app Places, not just Tipping
   '\n.cfg-empty{display:none !important}' +
@@ -15268,8 +15272,8 @@ var HELP_TIPS = [
     en: ['Configure', 'Pick which sections show and whether they open expanded, separately for phone and computer. Also language, dark/light colors, the weather background, show or hide either ticker (the safety one returns for an emergency alert), and miles or km for distances. Changes save by themselves when you\'re signed in.'],
     es: ['Configurar', 'Elige qué secciones se ven y si abren expandidas, por separado en teléfono y computadora. También idioma, colores oscuros/claros, el fondo del clima, mostrar u ocultar cada barra (la de seguridad vuelve con una alerta de emergencia) y millas o km para las distancias. Se guarda solo cuando has iniciado sesión.'] },
   { k: 'sughelp', c: '#f5b301', ico: '💡', sel: ['#nbHdr button[onclick*="sughelp"]'], at: 'in',
-    en: ['Suggestions/Help', 'Send an idea or ask for help. The admin gets it right away.'],
-    es: ['Sugerencias/Ayuda', 'Envía una idea o pide ayuda. El administrador la recibe al momento.'] },
+    en: ['Suggestions/Help', 'Send an idea or ask for help. The admin gets it right away, and you\'ll see an update card when your idea is updated.'],
+    es: ['Sugerencias/Ayuda', 'Envía una idea o pide ayuda. El administrador la recibe al momento y verás una tarjeta de novedad cuando tu idea se actualice.'] },
   { k: 'chat', c: '#29a3d6', ico: '💬', sel: ['#chatBtn'], at: 'in',
     en: ['Chat', 'Your chats with the admin and neighbors. The red number = chats with messages you haven\'t read. Phone notifications and quiet hours are in Chat ⚙; hold a chat to mute it.'],
     es: ['Chat', 'Tus chats con el administrador y los vecinos. El número rojo = chats con mensajes sin leer. Los avisos del teléfono y las horas de silencio están en Chat ⚙; mantén presionado un chat para silenciarlo.'] },
@@ -15379,8 +15383,8 @@ var HELP_TIPS = [
     en: ['Usage (admin)', 'Who uses the dashboard and how: visits, times, devices and sections, per unit and user. Admin visits are never counted.'],
     es: ['Uso (admin)', 'Quién usa el tablero y cómo: visitas, horarios, dispositivos y secciones, por unidad y usuario. Las visitas de admin no se cuentan.'] },
   { k: 'requests', c: '#29a3d6', ico: '🛟', sel: { c: ['#nbReqTop > h2', '#nbReqCard h2'], p: ['#nbReqTop > h2', '#mTab_requests .m-head'] }, at: 'in', admin: true,
-    en: ['Requests/Help (admin)', 'Suggestions and help requests from neighbors. While any are open this jumps under the tickers; mark each done or not accepted to clear it (it\'s kept).'],
-    es: ['Solicitudes/Ayuda (admin)', 'Sugerencias y pedidos de ayuda de vecinos. Mientras haya alguno abierto sube debajo de los avisos; márcalos como hechos o no aceptados para quitarlos (se guardan).'] }
+    en: ['Requests/Help (admin)', 'Help requests and new suggestions from neighbors. While any are open this jumps under the tickers; suggestions are handled in Manage suggestions (Rejected, On hold, In progress, Completed).'],
+    es: ['Solicitudes/Ayuda (admin)', 'Pedidos de ayuda y sugerencias nuevas de vecinos. Mientras haya alguno abierto sube debajo de los avisos; las sugerencias se manejan en Administrar sugerencias (Rechazada, En espera, En proceso, Completada).'] }
 ];
 var HELP = { on: false, style: 'balloon', btns: 'phone', open: null, timer: null, seen: {}, shut: null, hov: null,
   // Computers (real mouse): tips open on hover and close when the mouse leaves. Phones: tap to open/close.
@@ -15563,7 +15567,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '778', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '779', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16613,7 +16617,7 @@ Un código sirve 10 minutos y en un solo dispositivo.`] },
           '• Avisos: en la app, los mensajes sin leer siempre se cuentan. En Chat ⚙ eliges avisos del teléfono y horas de silencio; Silenciar detiene los avisos de un chat. Los anuncios del admin aparecen como una tarjeta arriba de tu lista de chats.'] },
     { i: '💡', t: ['Help & Suggestions', 'Ayuda y sugerencias'], lk: 'in', go: 'sughelp',
       s: ['Send an idea or ask for help right from the dashboard; the admin gets it right away.', 'Manda una idea o pide ayuda desde el tablero; el admin la recibe al momento.'],
-      d: ['The button says Sending… right away, then ✓ Sent. On phones the box sits at the top so the keyboard never covers it.', 'El botón dice Enviando… al instante y luego ✓ Enviado. En el teléfono el cuadro queda arriba para que el teclado no lo tape.'] }
+      d: ['The button says Sending… right away, then ✓ Sent. On phones the box sits at the top so the keyboard never covers it. Ideas also show (without your name) on the owners\' Website Suggestions board, and an update card appears on your dashboard each time the admin updates yours.', 'El botón dice Enviando… al instante y luego ✓ Enviado. En el teléfono el cuadro queda arriba para que el teclado no lo tape. Las ideas también aparecen (sin tu nombre) en el tablero Sugerencias del sitio de los propietarios, y una tarjeta de novedad aparece en tu panel cada vez que el administrador actualiza la tuya.'] }
   ] },
   { i: '⚙️', c: '#34495e', en: 'Settings & help', es: 'Ajustes y ayuda', items: [
     { i: '🌐', t: ['English or Español', 'English o Español'], go: 'cfg',
@@ -26472,8 +26476,9 @@ function ogHtml_() {
       [],
       [L('Tap ♥ on the ideas you like. The heart count helps show what owners want most.', 'Toca ♥ en las ideas que te gustan. El conteo de corazones ayuda a ver lo que más quieren los propietarios.'),
        L('<b>+ New suggestion:</b> before you post, similar ideas already on the board are shown, so you can heart one instead.', '<b>+ Nueva sugerencia:</b> antes de publicar se muestran ideas parecidas que ya están en el tablero, para que puedas darle corazón a una.'),
-       L('Comment on any open or in-progress idea. <b>Nobody sees who wrote a suggestion or comment</b> except the admin.', 'Comenta cualquier idea abierta o en progreso. <b>Nadie ve quién escribió una sugerencia o comentario</b>, excepto el administrador.'),
-       L('Tabs: <b>Open</b>, <b>In Progress</b> and <b>Completed</b>. Completed ideas keep the date they were suggested and the date they were finished.', 'Pestañas: <b>Abiertas</b>, <b>En progreso</b> y <b>Completadas</b>. Las completadas conservan la fecha en que se sugirieron y la fecha en que se terminaron.'),
+       L('Comment on any new, on-hold or in-progress idea. <b>Nobody sees who wrote a suggestion or comment</b> except the admin.', 'Comenta cualquier idea nueva, en espera o en proceso. <b>Nadie ve quién escribió una sugerencia o comentario</b>, excepto el administrador.'),
+       L('Tabs: <b>New</b>, <b>In progress</b>, <b>On hold</b> and <b>History</b>. History shows completed ideas (with the date suggested, the date finished and the release number) and rejected ones with the reason.', 'Pestañas: <b>Nuevas</b>, <b>En proceso</b>, <b>En espera</b> e <b>Historial</b>. El Historial muestra las ideas completadas (con la fecha en que se sugirieron, la fecha en que se terminaron y el número de versión) y las rechazadas con su motivo.'),
+       L('Website Suggestions also holds every suggestion sent with the <b>Suggestions/Help</b> button. When the admin updates your suggestion, an update card shows on your dashboard; <b>🔔 Updated</b> marks it on the board.', 'Sugerencias del sitio también incluye todas las sugerencias enviadas con el botón <b>Sugerencias/Ayuda</b>. Cuando el administrador actualiza tu sugerencia, aparece una tarjeta de novedad en tu panel; <b>🔔 Actualizada</b> la marca en el tablero.'),
        L('Everything shows in each reader\'s language.', 'Todo se ve en el idioma de cada lector.')],
       [['ownSugg', 'Open Website Suggestions', 'Abrir Sugerencias del sitio'], ['propSugg', 'Open Property Suggestions', 'Abrir Sugerencias de la propiedad']]],
     ['lists', '📝', L('Lists', 'Listas'),
@@ -28129,7 +28134,8 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .oss-tabs button.on{background:#f59e0b;color:#15336e}
 .oss-tabs button.on.prog{background:#2dd4bf;color:#083344}
 .oss-tabs button.on.done{background:#4ade80;color:#14532d}
-.oss-tabs button.on.no{background:#fca5a5;color:#7f1d1d}
+.oss-tabs button.on.hold{background:#fb923c;color:#431407}
+.oss-tabs button.on.hist{background:#93c5fd;color:#15336e}
 .oss-sort{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px;font-weight:700;font-size:.92rem;flex-wrap:wrap}
 .oss-msg{border-radius:12px;padding:10px 14px;margin:0 0 12px;font-weight:800;background:#dcfce7;color:#14532d;border:2px solid #16a34a}
 .oss-msg.err{background:#fee2e2;color:#7f1d1d;border-color:#dc2626}
@@ -28145,7 +28151,11 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .oss-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
 .oss-row{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:.85rem;font-weight:700}
 .oss-st{font-size:.78rem;font-weight:900;padding:2px 9px;border-radius:999px}
-.oss-st.open{background:#fde68a;color:#713f12}.oss-st.prog{background:#99f6e4;color:#134e4a}.oss-st.done{background:#bbf7d0;color:#14532d}.oss-st.no{background:#fecaca;color:#7f1d1d}
+.oss-st.open{background:#fde68a;color:#713f12}.oss-st.prog{background:#99f6e4;color:#134e4a}.oss-st.done{background:#bbf7d0;color:#14532d}.oss-st.no{background:#fecaca;color:#7f1d1d}.oss-st.hold{background:#fed7aa;color:#7c2d12}
+.oss-rel{background:#dbeafe;color:#1e3a8a;border-radius:999px;padding:1px 9px;font-weight:900;font-size:.82rem}
+.oss-ru{background:#dc2626;color:#fff;border-radius:999px;padding:1px 9px;font-weight:900;font-size:.8rem}
+.oss-why{background:#fee2e2;color:#7f1d1d;border-radius:10px;padding:6px 10px;font-weight:800;font-size:.92rem;margin-top:4px}
+.oss-dates span.c.no{background:#fee2e2;color:#991b1b}
 .oss-tt{font-weight:900;font-size:1.05rem;line-height:1.3;overflow-wrap:anywhere}
 .oss-cc{font-size:.88rem;font-weight:800;color:#1d4ed8}
 .oss-who{font-size:.85rem;font-weight:800;color:#9a3412}
@@ -28206,7 +28216,11 @@ function ossDy_(ms) {
   if (d.getFullYear() !== new Date().getFullYear()) o.year = 'numeric';
   try { return d.toLocaleDateString(ossLg_() === 'es' ? 'es-MX' : 'en-US', o); } catch (e) { return d.toDateString(); }
 }
-function ossStNm_(st) { return { open: L_('Open', 'Abierta'), prog: L_('In Progress', 'En proceso'), done: L_('Completed', 'Completada'), no: L_('Not accepted', 'No aceptada') }[st] || ''; }
+function ossStNm_(st) { return { open: L_('New', 'Nueva'), hold: L_('On hold', 'En espera'), prog: L_('In progress', 'En proceso'), done: L_('Completed', 'Completada'), no: L_('Rejected', 'Rechazada') }[st] || ''; }
+function ossLive_(x) { return x.st === 'open' || x.st === 'hold' || x.st === 'prog'; } // hearts + comments
+function ossWhyTx_(x) { return x.why ? (x.why[ossLg_()] || x.why.en || x.why.es || '') : ''; }
+function ossRelH_(x) { return x.rel ? '<span class="oss-rel">🚀 ' + L_('Release', 'Versión') + ' ' + ossE_(x.rel) + '</span>' : ''; }
+function ossRuH_(x) { return x.ru ? '<span class="oss-ru">🔔 ' + L_('Updated', 'Actualizada') + '</span>' : ''; }
 function ossName_() { return OSS_.kind === 'prop' ? L_('Property Suggestions', 'Sugerencias para la propiedad') : L_('Website Suggestions', 'Sugerencias para el sitio web'); }
 function ossHero_() {
   return '<div class="oss-hero"><img src="' + OSS_IMG_[OSS_.kind] + '.jpg?v=2" alt="' + ossE_(ossName_()) + '">' +
@@ -28215,16 +28229,15 @@ function ossHero_() {
 }
 function ossMine_() { return (OSS_.items || []).filter(function (x) { return x.kind === OSS_.kind; }); }
 function ossByTab_(tab) {
-  var l = ossMine_().filter(function (x) { return x.st === tab; });
-  if (tab === 'done') return l.sort(function (a, b) { return b.closed - a.closed; });
-  if (tab === 'no') return l.sort(function (a, b) { return b.upd - a.upd; });
+  var l = ossMine_().filter(function (x) { return tab === 'hist' ? (x.st === 'done' || x.st === 'no') : x.st === tab; });
+  if (tab === 'hist') return l.sort(function (a, b) { return (b.closed || b.upd) - (a.closed || a.upd); });
   return l.sort(OSS_.sort === 'new' ? function (a, b) { return b.posted - a.posted; } : function (a, b) { return b.hearts - a.hearts || b.posted - a.posted; });
 }
 function ossWhoH_(x) { // admin only: who wrote it
   return OSS_.admin && x.unit ? '<span class="oss-who">👤 ' + ossE_(x.unit + ' · ' + x.user + (x.who && x.who !== x.user ? ' (' + x.who + ')' : '')) + '</span>' : '';
 }
 function ossHeartBtn_(x, big) {
-  var can = x.st === 'open' || x.st === 'prog';
+  var can = ossLive_(x);
   if (big) return can ? '<button type="button" class="oss-hbig' + (x.hm ? '' : ' off') + '" data-a="heart" data-v="' + x.id + '"><span style="color:#e11d48;font-size:1.4rem">' + (x.hm ? '♥' : '♡') + '</span> ' + x.hearts + ' · ' +
     (x.hm ? L_('You support this', 'Apoyas esta idea') : L_('Tap to support', 'Toca para apoyar')) + '</button>' : '';
   return '<button type="button" class="oss-ht' + (x.hm ? '' : ' off') + (can ? '' : ' ro') + '"' + (can ? ' data-a="heart" data-v="' + x.id + '"' : ' tabindex="-1"') +
@@ -28233,33 +28246,35 @@ function ossHeartBtn_(x, big) {
 
 /* ---------- the list ---------- */
 function ossListHtml_(m) {
-  var L = L_, cnt = function (t) { return ossMine_().filter(function (x) { return x.st === t; }).length; };
-  var tabs = [['open', L('Open', 'Abiertas')], ['prog', L('In Progress', 'En proceso')], ['done', L('Completed', 'Completadas')]];
-  if (OSS_.admin) tabs.push(['no', L('Not accepted', 'No aceptadas')]);
+  var L = L_, cnt = function (t) { return ossByTab_(t).length; };
+  var tabs = [['open', L('New', 'Nuevas')], ['prog', L('In progress', 'En proceso')], ['hold', L('On hold', 'En espera')], ['hist', L('History', 'Historial')]];
   var h = ossHero_() + m + '<div class="oss-top"><h2>' + ossE_(ossName_()) + (typeof akHtml_ === 'function' ? ' ' + akHtml_('own') : '') + '</h2>' +
-    '<button type="button" class="oss-b go" data-a="new">＋ ' + L('New suggestion', 'Nueva sugerencia') + '</button></div>' +
+    '<span style="display:flex;gap:8px;flex-wrap:wrap">' + (OSS_.admin && typeof ossMgrOpen_ === 'function' ? '<button type="button" class="oss-b blue" data-a="mgr">🛠 ' + L('Manage', 'Administrar') + '</button>' : '') +
+    '<button type="button" class="oss-b go" data-a="new">＋ ' + L('New suggestion', 'Nueva sugerencia') + '</button></span></div>' +
     '<div class="oss-tabs" role="tablist">' + tabs.map(function (t) {
       return '<button type="button" role="tab" class="' + t[0] + (OSS_.tab === t[0] ? ' on' : '') + '" data-a="tab" data-v="' + t[0] + '">' + ossE_(t[1]) + ' · ' + cnt(t[0]) + '</button>';
     }).join('') + '</div>';
   var list = ossByTab_(OSS_.tab);
-  if (OSS_.tab === 'open' || OSS_.tab === 'prog') {
+  if (OSS_.tab !== 'hist') {
     h += '<div class="oss-sort"><span>' + L('Sort:', 'Ordenar:') + ' <button type="button" class="oss-b sm' + (OSS_.sort !== 'new' ? ' on' : '') + '" data-a="sort" data-v="hearts">♥ ' + L('Most hearts', 'Más corazones') + '</button> ' +
       '<button type="button" class="oss-b sm' + (OSS_.sort === 'new' ? ' on' : '') + '" data-a="sort" data-v="new">' + L('Newest', 'Más nuevas') + '</button></span>' +
       '<span>' + L('Tap ♡ to support an idea', 'Toca ♡ para apoyar una idea') + '</span></div>';
   }
-  if (OSS_.tab === 'done' && list.length) h += '<div class="oss-thanks"><span style="font-size:1.8rem">✅</span><div><b>' + L(list.length + (list.length === 1 ? ' owner idea made real' : ' owner ideas made real'), list.length + (list.length === 1 ? ' idea de propietarios hecha realidad' : ' ideas de propietarios hechas realidad')) + '</b><br>' +
+  var nDone = list.filter(function (x) { return x.st === 'done'; }).length;
+  if (OSS_.tab === 'hist' && nDone) h += '<div class="oss-thanks"><span style="font-size:1.8rem">✅</span><div><b>' + L(nDone + (nDone === 1 ? ' idea made real' : ' ideas made real'), nDone + (nDone === 1 ? ' idea hecha realidad' : ' ideas hechas realidad')) + '</b><br>' +
     L('Thank you for helping make Paraiso II better!', '¡Gracias por ayudar a mejorar Paraiso II!') + '</div></div>';
-  if (!list.length) h += '<div class="oss-empty">' + ({ open: L('No open suggestions yet - be the first! 💡', 'Aún no hay sugerencias abiertas: ¡sé el primero! 💡'), prog: L('Nothing in progress right now.', 'Nada en proceso por ahora.'),
-    done: L('Completed suggestions will show here.', 'Aquí se verán las sugerencias completadas.'), no: L('None.', 'Ninguna.') })[OSS_.tab] + '</div>';
+  if (!list.length) h += '<div class="oss-empty">' + ({ open: L('No new suggestions - be the first! 💡', 'No hay sugerencias nuevas: ¡sé el primero! 💡'), prog: L('Nothing in progress right now.', 'Nada en proceso por ahora.'),
+    hold: L('Nothing on hold.', 'Nada en espera.'), hist: L('Completed and rejected suggestions will show here.', 'Aquí se verán las sugerencias completadas y rechazadas.') })[OSS_.tab] + '</div>';
   list.forEach(function (x) { h += ossCardHtml_(x); });
   return h;
 }
 function ossCardHtml_(x) {
   var L = L_, t = ossTx_(x.t), n = (x.cm || []).length;
-  var mid = '<div class="oss-row"><span class="oss-st ' + x.st + '">' + ossStNm_(x.st) + '</span>' + (x.mine ? '<span>' + L('Yours', 'Tuya') + '</span>' : '') + ossWhoH_(x) + '</div>' +
+  var mid = '<div class="oss-row"><span class="oss-st ' + x.st + '">' + ossStNm_(x.st) + '</span>' + ossRuH_(x) + (x.mine ? '<span>' + L('Yours', 'Tuya') + '</span>' : '') + ossWhoH_(x) + '</div>' +
     '<div class="oss-tt">' + ossE_(t.title) + '</div>';
-  if (x.st === 'done') mid += '<div class="oss-dates"><span>' + L('Requested', 'Solicitada') + ' <b>' + ossDy_(x.posted) + '</b></span><span class="c">' + L('Completed', 'Completada') + ' <b>' + ossDy_(x.closed) + '</b></span></div>' +
-    (ossNoteTx_(x.note) ? '<div style="font-size:.92rem;font-weight:600">' + ossE_(ossNoteTx_(x.note)) + '</div>' : '');
+  if (x.st === 'done' || x.st === 'no') mid += '<div class="oss-dates"><span>' + L('Requested', 'Solicitada') + ' <b>' + ossDy_(x.posted) + '</b></span><span class="c' + (x.st === 'no' ? ' no' : '') + '">' + ossStNm_(x.st) + ' <b>' + ossDy_(x.closed) + '</b></span>' + (x.st === 'done' ? ossRelH_(x) : '') + '</div>' +
+    (x.st === 'no' && ossWhyTx_(x) ? '<div class="oss-why">' + L('Reason: ', 'Motivo: ') + ossE_(ossWhyTx_(x)) + '</div>' : '') +
+    (ossNoteTx_(x.note) ? '<div style="font-size:.92rem;font-weight:700">' + ossE_(ossNoteTx_(x.note)) + '</div>' : '');
   else mid += '<div class="oss-row"><span>' + L('Asked', 'Pedida') + ' ' + ossDy_(x.posted) + '</span><span class="oss-cc">💬 ' + L(n + (n === 1 ? ' comment' : ' comments'), n + (n === 1 ? ' comentario' : ' comentarios')) + '</span></div>';
   return '<div class="oss-card" data-a="one" data-v="' + x.id + '">' + ossHeartBtn_(x) + '<div class="oss-mid">' + mid + '</div></div>';
 }
@@ -28268,14 +28283,16 @@ function ossCardHtml_(x) {
 function ossOneHtml_(m) {
   var L = L_, x = ossMine_().filter(function (q) { return q.id === OSS_.sel; })[0];
   if (!x) return m + '<div class="oss-empty">' + L('This suggestion is no longer here.', 'Esta sugerencia ya no está.') + '</div>';
-  var t = ossTx_(x.t), open = x.st === 'open' || x.st === 'prog', note = ossNoteTx_(x.note);
+  var t = ossTx_(x.t), open = ossLive_(x), note = ossNoteTx_(x.note), why = ossWhyTx_(x);
   var h = '<button type="button" class="oss-b sm" data-a="list" style="margin:8px 0 10px">‹ ' + ossE_(ossName_()) + '</button>' + m +
     '<div class="oss-one"><div class="oss-row"><span class="oss-st ' + x.st + '">' + ossStNm_(x.st) + '</span><span>' + L('Asked', 'Pedida') + ' ' + ossDy_(x.posted) +
-    (x.st === 'done' ? ' · ' + L('Completed', 'Completada') + ' ' + ossDy_(x.closed) : '') + ' · ' + (x.mine ? L('by you', 'por ti') : L('by an owner', 'por un propietario')) + '</span>' + ossWhoH_(x) + '</div>' +
+    (x.st === 'done' || x.st === 'no' ? ' · ' + ossStNm_(x.st) + ' ' + ossDy_(x.closed) : '') + ' · ' + (x.mine ? L('by you', 'por ti') : L('by a neighbor', 'por un vecino')) + '</span>' + ossWhoH_(x) + '</div>' +
     '<h3>' + ossE_(t.title) + '</h3>' + (t.details ? '<p>' + ossE_(t.details) + '</p>' : '') +
+    (x.st === 'no' && why ? '<div class="oss-why">' + L('Rejected - reason: ', 'Rechazada - motivo: ') + ossE_(why) + '</div>' : '') +
+    (x.st === 'done' && x.rel ? '<div class="oss-row">' + ossRelH_(x) + '</div>' : '') +
     (note ? '<div class="oss-note"><span>🛠️</span><span>' + L('Update: ', 'Novedad: ') + ossE_(note) + '</span></div>' : '') +
     ossHeartBtn_(x, true) + (x.st === 'done' ? '<div class="oss-row">♥ ' + x.hearts + ' ' + L('owners supported this', 'propietarios la apoyaron') + '</div>' : '') +
-    (OSS_.admin ? ossAdmHtml_(x) : '') + '</div>';
+    (OSS_.admin && typeof ossMgrCardActs_ === 'function' ? '<div class="oss-adm">' + ossMgrCardActs_(x) + '</div>' : '') + '</div>';
   var cm = x.cm || [];
   h += '<div class="oss-h3"><h4>' + L('Comments', 'Comentarios') + ' (' + cm.length + ')</h4><span style="font-size:.85rem;font-weight:700">' + L('Newest first', 'Lo más nuevo primero') + '</span></div>';
   if (open) h += '<div class="oss-add"><label for="ossCmt" style="position:absolute;left:-9999px">' + L('Add a comment', 'Agrega un comentario') + '</label>' +
@@ -28292,15 +28309,6 @@ function ossOneHtml_(m) {
   });
   return h;
 }
-function ossAdmHtml_(x) {
-  var L = L_, sts = ['open', 'prog', 'done', 'no'];
-  return '<div class="oss-adm"><div class="lb">🛡️ ' + L('Admin: status', 'Admin: estado') + '</div><div class="bt">' + sts.map(function (s) {
-    return '<button type="button" class="oss-b sm' + (x.st === s ? ' on' : '') + '" data-a="st" data-v="' + s + '"' + (OSS_.busy ? ' disabled' : '') + '>' + ossStNm_(s) + '</button>';
-  }).join('') + '</div><div class="lb">' + L('Update line owners see (optional)', 'Línea de novedad para propietarios (opcional)') + '</div>' +
-    '<input id="ossNote" class="oss-in" maxlength="300" value="' + ossE_(ossNoteTx_(x.note)) + '" placeholder="' + ossE_(L('e.g. Quotes requested from 2 vendors', 'p. ej. Se pidieron cotizaciones a 2 proveedores')) + '">' +
-    '<div class="bt"><button type="button" class="oss-b sm blue" data-a="note"' + (OSS_.busy ? ' disabled' : '') + '>' + L('Save update', 'Guardar novedad') + '</button></div></div>';
-}
-
 /* ---------- new suggestion ---------- */
 function ossNewHtml_(m) {
   var L = L_, w = OSS_.w || {};
@@ -28318,7 +28326,7 @@ function ossNewHtml_(m) {
 function ossFold_(t) { return String(t || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
 function ossSimHtml_(q) {
   var ws = ossFold_(q).split(/[^a-z0-9ñ]+/).filter(function (w) { return w.length >= 4; }); if (!ws.length) return '';
-  var hits = ossMine_().filter(function (x) { return x.st === 'open' || x.st === 'prog'; }).map(function (x) {
+  var hits = ossMine_().filter(ossLive_).map(function (x) {
     var hay = ossFold_([x.t.en && x.t.en.title, x.t.es && x.t.es.title, x.t.en && x.t.en.details, x.t.es && x.t.es.details].join(' ')), n = 0;
     ws.forEach(function (w) { if (hay.indexOf(w) >= 0 || (w.length > 4 && hay.indexOf(w.replace(/e?s$/, '')) >= 0)) n++; });
     return { x: x, n: n };
@@ -28339,7 +28347,7 @@ function ossSimHtml_(q) {
  * Server: own_sugg.gs - ossGet (KEEP read: device copy first, then a version check), ossSave, ossHeart, ossComment, ossAdminSet.
  * Background load: ossSoon_ from page load + nbAfterAuth_ (p_nb_signin). Language: p_tipping watcher -> ossLang_. */
 var OSS_LIVE_ = true; // Dec 5, 2026: open to every owner
-var OSS_ = { open: false, kind: 'own', view: 'list', tab: 'open', sort: 'hearts', items: null, admin: false, live: false, sel: '', w: null, busy: false, msg: '', err: false, at: 0, key: '', loading: false };
+var OSS_ = { open: false, kind: 'own', view: 'list', tab: 'open', sort: 'hearts', items: null, admin: false, live: false, sel: '', w: null, busy: false, msg: '', err: false, at: 0, key: '', loading: false, pend: 0 };
 function ossTok_() { return (typeof NB !== 'undefined' && NB.token) || ''; }
 function ossOk_() { return typeof ownOk_ === 'function' && ownOk_() && (OSS_LIVE_ || NB.role === 'admin' || !!NB.std); }
 
@@ -28347,8 +28355,9 @@ function ossOk_() { return typeof ownOk_ === 'function' && ownOk_() && (OSS_LIVE
 if (typeof OWN_TILES_ !== 'undefined') {
   var ossTileN_ = function (k) { return function () {
     if (!ossOk_()) return L_('Coming soon', 'Próximamente');
-    var n = (OSS_.items || []).filter(function (x) { return x.kind === k && x.st === 'open'; }).length;
-    return n ? L_(n + ' open', n + (n === 1 ? ' abierta' : ' abiertas')) : '';
+    var l = (OSS_.items || []).filter(function (x) { return x.kind === k; }), u = l.filter(function (x) { return x.ru; }).length, n = l.filter(function (x) { return x.st === 'open'; }).length;
+    if (u) return '🔔 ' + L_(u + (u === 1 ? ' update' : ' updates'), u + (u === 1 ? ' novedad' : ' novedades'));
+    return n ? L_(n + ' new', n + (n === 1 ? ' nueva' : ' nuevas')) : '';
   }; };
   OWN_TILES_.push({ k: 'sugg', img: OSS_IMG_.own + '-tile.jpg?v=2', ico: '💡', en: 'Website Suggestions', es: 'Sugerencias para el sitio web', js: "ossTile_('own')", n: ossTileN_('own') });
   OWN_TILES_.push({ k: 'prop', img: OSS_IMG_.prop + '-tile.jpg?v=1', ico: '🏝️', en: 'Property Suggestions', es: 'Sugerencias para la propiedad', js: "ossTile_('prop')", n: ossTileN_('prop') });
@@ -28409,14 +28418,14 @@ function ossClick_(e) {
   var a = b.getAttribute('data-a'), v = b.getAttribute('data-v');
   if (a === 'tab') { OSS_.tab = v; ossRender_(); }
   else if (a === 'sort') { OSS_.sort = v; ossRender_(); }
-  else if (a === 'one') { ossSync_(); if (OSS_.view === 'new' && ossDirty_() && !confirm(L_('Leave without posting?', '¿Salir sin publicar?'))) return; OSS_.sel = v; OSS_.w = null; ossGo_('one'); }
+  else if (a === 'one') { ossSync_(); if (OSS_.view === 'new' && ossDirty_() && !confirm(L_('Leave without posting?', '¿Salir sin publicar?'))) return; OSS_.sel = v; OSS_.w = null; ossSeenOne_(v); ossGo_('one'); }
+  else if (a === 'mgr') { ossClose_(); ossMgrOpen_(OSS_.kind); }
+  else if (a && a.indexOf('m-') === 0 && typeof ossMgrClick_ === 'function') ossMgrClick_(b, e);
   else if (a === 'list') ossBack_();
   else if (a === 'new') { OSS_.w = { title: '', details: '' }; ossGo_('new'); }
   else if (a === 'heart') { e.stopPropagation(); ossHeart_(v); }
   else if (a === 'post') ossPost_();
   else if (a === 'cmt') ossCmt_();
-  else if (a === 'st') ossAdm_({ st: v });
-  else if (a === 'note') ossAdm_({ note: (document.getElementById('ossNote') || {}).value || '', lang: ossLg_() });
   else if (a === 'delc') { if (confirm(L_('Remove this comment?', '¿Quitar este comentario?'))) ossAdm_({ delc: v }); }
 }
 function ossInput_(e) {
@@ -28430,7 +28439,18 @@ function ossSync_() { // form boxes -> OSS_.w (before any redraw)
 }
 
 /* ---------- actions (every answer = the whole view) ---------- */
-function ossTake_(r) { OSS_.items = r.items || []; OSS_.admin = !!r.admin; OSS_.live = !!r.live; OSS_.at = Date.now(); OSS_.key = ossTok_(); OSS_.err = false; }
+function ossTake_(r) {
+  if (OSS_.pend > 0) return; // an instant change is still on its way: keep what is on screen (the last answer brings everything)
+  OSS_.items = r.items || []; OSS_.admin = !!r.admin; OSS_.live = !!r.live; OSS_.at = Date.now(); OSS_.key = ossTok_(); OSS_.err = false;
+  if (typeof ossMgrPaint_ === 'function') ossMgrPaint_();
+}
+// The asker opened their updated item: the notice is done (board 🔔 + dashboard notice)
+function ossSeenOne_(id) {
+  var x = (OSS_.items || []).filter(function (q) { return q.id === id; })[0];
+  if (!x || !x.ru) return;
+  x.ru = 0; if (typeof ossNoteDrop_ === 'function') ossNoteDrop_(id);
+  nbRun_('ossSeen', [ossTok_(), NB.dev, [id]], function () {}, function () {});
+}
 function ossErr_(r) {
   var e = r && r.error, L = L_;
   if (e === 'LIMIT') { var t = new Date(r.again || Date.now()); return L('You can post ' + r.per + ' suggestions a day. You can post again at ', 'Puedes publicar ' + r.per + ' sugerencias al día. Podrás volver a publicar a las ') + t.toLocaleTimeString(ossLg_() === 'es' ? 'es-MX' : 'en-US', { timeZone: 'America/Mazatlan', hour: 'numeric', minute: '2-digit' }) + '.'; }
@@ -28465,14 +28485,7 @@ function ossCmt_() {
     ossTake_(r); ossFlash_(L_('Comment posted.', 'Comentario publicado.'));
   }, function (r) { OSS_.busy = false; ossRender_(); var c = document.getElementById('ossCmt'); if (c) c.value = txt; ossFlash_(ossErr_(r), true); });
 }
-function ossAdm_(op) {
-  if (OSS_.busy || !OSS_.admin) return; OSS_.busy = true; ossRender_();
-  nbRun_('ossAdminSet', [ossTok_(), NB.dev, OSS_.sel, op], function (r) {
-    OSS_.busy = false;
-    if (!r || !r.ok) { ossFlash_(ossErr_(r), true); return; }
-    ossTake_(r); ossFlash_(L_('Saved.', 'Guardado.'));
-  }, function (r) { OSS_.busy = false; ossFlash_(ossErr_(r), true); });
-}
+function ossAdm_(op) { if (OSS_.admin && typeof ossAct_ === 'function') ossAct_(OSS_.sel, op); } // comment removal (instant, p_own_sugg_mgr)
 
 /* ---------- load (background at sign-in + page load) ---------- */
 function ossFetch_(bg, force) {
@@ -28492,13 +28505,259 @@ function ossFetch_(bg, force) {
 }
 function ossSoon_(ms) {
   if (OSS_.key && OSS_.key !== ossTok_()) { OSS_.items = null; OSS_.key = ''; }
-  clearTimeout(OSS_.st); OSS_.st = setTimeout(function () { ossFetch_(true); }, ms || 3000);
+  clearTimeout(OSS_.st); OSS_.st = setTimeout(function () { ossFetch_(true); if (typeof ossNoteLoad_ === 'function') ossNoteLoad_(); }, ms || 3000);
 }
 function ossBoot_() {
   if (window.__ossBooted) return; window.__ossBooted = true;
   ossSoon_(9500);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ossBoot_); else ossBoot_();
+</script>
+
+<style>
+/* ============ Manage suggestions (admin, Dec 5, 2026) - look from the mockup the user approved in chat ============
+   Dark: navy cards, bright text. Light: cream cards, dark-blue text. Never gray on gray, never black. Sizes in rem/em (Text size). */
+#ossmOv{padding:0}
+.ossm{max-width:760px;margin:0 auto;padding:0 14px 48px;color:#15336e;font-family:'Nunito Sans',sans-serif}
+[data-theme="dark"] .ossm{color:#e0f2fe}
+.ossm-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0 8px}
+.ossm-hd h2{margin:0;font-family:'Baloo 2','Nunito Sans',sans-serif;font-size:1.7rem;font-weight:800;color:#c2410c}
+[data-theme="dark"] .ossm-hd h2{color:#fdba74}
+.ossm-ch{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 12px}
+.ossm-ch button{border:3px solid transparent;border-radius:999px;padding:7px 15px;font:800 .98rem 'Nunito Sans',sans-serif;cursor:pointer;min-height:42px}
+.ossm-ch button.on{border-color:#1d4ed8;box-shadow:0 0 0 2px #fff inset}
+[data-theme="dark"] .ossm-ch button.on{border-color:#7dd3fc;box-shadow:none}
+.ossm-k button{background:#dbeafe;color:#15336e}.ossm-k button.on{background:#1d4ed8;color:#fff}
+[data-theme="dark"] .ossm-k button{background:#0c4a6e;color:#e0f2fe}[data-theme="dark"] .ossm-k button.on{background:#1e3a8a;color:#fff}
+.ossm-f .open{background:#f59e0b;color:#15336e}.ossm-f .prog{background:#2dd4bf;color:#083344}.ossm-f .hold{background:#fb923c;color:#431407}.ossm-f .hist{background:#93c5fd;color:#15336e}
+.ossm-card{background:#fffdf7;border:2px solid #bae6fd;border-radius:18px;padding:14px 16px;margin:0 0 12px}
+[data-theme="dark"] .ossm-card{background:#16305f;border-color:#1e4b8f}
+.ossm-r{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:.9rem;font-weight:700}
+.ossm-who{color:#1d4ed8}[data-theme="dark"] .ossm-who{color:#bae6fd}
+.ossm-hc{margin-left:auto;color:#be123c;font-weight:800}[data-theme="dark"] .ossm-hc{color:#fda4af}
+.ossm-tt{font-size:1.12rem;font-weight:900;margin:8px 0 2px}
+.ossm-dt{font-size:.95rem;font-weight:600;white-space:pre-wrap;margin:2px 0 4px}
+.ossm-acts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.ossm-acts button{border:3px solid transparent;border-radius:13px;padding:10px 4px;font:800 .95rem 'Nunito Sans',sans-serif;cursor:pointer;color:#fff;min-height:46px}
+.ossm-acts .no{background:#dc2626}.ossm-acts .hold{background:#ea580c}.ossm-acts .prog{background:#0d9488}.ossm-acts .done{background:#16a34a}
+.ossm-acts button.on{border-color:#fde047;box-shadow:0 0 0 2px #15336e inset}
+@media (max-width:560px){.ossm-acts{grid-template-columns:repeat(2,minmax(0,1fr))}.ossm-ch{gap:6px}.ossm-ch button{padding:5px 11px;font-size:.9rem;min-height:38px}.ossm-hd h2{font-size:1.45rem}}
+.ossm-more{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.ossm-more button{border:0;border-radius:11px;padding:7px 12px;font:800 .9rem 'Nunito Sans',sans-serif;cursor:pointer;background:#e0f2fe;color:#15336e;min-height:38px}
+[data-theme="dark"] .ossm-more button{background:#0c4a6e;color:#e0f2fe}
+.ossm-ed{border-radius:13px;padding:12px;margin-top:10px;background:#e0f2fe;color:#15336e}
+.ossm-ed.no{background:#fee2e2;color:#7f1d1d}
+[data-theme="dark"] .ossm-ed{background:#0c3b66;color:#e0f2fe}[data-theme="dark"] .ossm-ed.no{background:#4c0d0d;color:#fecaca}
+.ossm-ed label{display:block;font-weight:900;font-size:.95rem;margin-bottom:6px}
+.ossm-ed input{width:100%;box-sizing:border-box;border:2px solid #93c5fd;border-radius:10px;padding:9px 10px;font:700 1rem 'Nunito Sans',sans-serif;background:#fff7ed;color:#1e3a8a}
+.ossm-ed .bt{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.ossm-ed .bt button{border:0;border-radius:10px;padding:8px 16px;font:800 .95rem 'Nunito Sans',sans-serif;cursor:pointer;min-height:40px}
+.ossm-ed .sv{background:#1d4ed8;color:#fff}.ossm-ed.no .sv{background:#dc2626}.ossm-ed .cx{background:#1e3a8a;color:#e0f2fe}
+.ossm-ed .er{color:#dc2626;font-weight:900;font-size:.9rem;margin-top:6px}[data-theme="dark"] .ossm-ed .er{color:#fca5a5}
+.ossm-ln{margin-top:6px;font-weight:800;font-size:.92rem}
+.ossm-empty{text-align:center;padding:26px 10px;font-weight:800;font-size:1.05rem}
+.oss-adm .ossm-acts{margin-top:4px}
+</style>
+<script>
+/* ============ Manage suggestions (admin, Dec 5, 2026) ============
+ * Shown in the admin Suggestions page (Admin HQ computer page + phone admin: host div .ossm-host from p_nb_admin) and full screen
+ * (#ossmOv, from the board's 🛠 Manage button). Data = OSS_.items (ossGet, admin view = both boards, everything).
+ * Buttons: ✕ Rejected (asks for a reason first) · ⏸ On hold · 🛠 In progress · ✓ Completed (then an optional release box, pre-filled).
+ * Any status can be changed any time (rejected ones come back). Extras: ✏️ Update line, 🚀 Release, 💬 Message (chatMsgTo_), ↗ Open on board, ↺ Back to New.
+ * INSTANT (user rule): ossAct_ changes the screen first, then saves in the background; on a failure it reloads and says so.
+ * Every change leaves an update notice for the person who asked (own_sugg.gs d.ru -> p_own_sugg_note). */
+var OSM_ = { kind: 'own', f: 'open', ed: null, v: '', err: '' };
+function ossmL_(x) { return OSS_.items ? OSS_.items.filter(function (q) { return q.kind === OSM_.kind && (OSM_.f === 'hist' ? (q.st === 'done' || q.st === 'no') : q.st === OSM_.f); }) : []; }
+function ossmCnt_(k, f) { return (OSS_.items || []).filter(function (q) { return q.kind === k && (f === 'hist' ? (q.st === 'done' || q.st === 'no') : (!f || q.st === f)); }).length; }
+function ossmSince_(x) {
+  if (x.st === 'hold' || x.st === 'prog') return ' · ' + L_('since', 'desde') + ' ' + ossDy_(x.upd);
+  if (x.st === 'done' || x.st === 'no') return ' · ' + ossDy_(x.closed || x.upd);
+  return '';
+}
+// The action rows - shared with the board's one-suggestion view (admin box)
+function ossMgrCardActs_(x) {
+  var L = L_, id = ossE_(x.id), b = function (st, ic, t) { return '<button type="button" class="' + st + (x.st === st ? ' on' : '') + '" data-a="m-st" data-v="' + st + '" data-id="' + id + '">' + (x.st === st ? '✓ ' : ic + ' ') + t + '</button>'; };
+  var h = '<div class="ossm-acts">' + b('no', '✕', L('Rejected', 'Rechazada')) + b('hold', '⏸', L('On hold', 'En espera')) + b('prog', '🛠', L('In progress', 'En proceso')) + b('done', '✓', L('Completed', 'Completada')) + '</div>';
+  h += '<div class="ossm-more"><button type="button" data-a="m-ed" data-v="note" data-id="' + id + '">✏️ ' + L('Update line', 'Línea de novedad') + '</button>' +
+    (x.st === 'done' ? '<button type="button" data-a="m-ed" data-v="rel" data-id="' + id + '">🚀 ' + L('Release', 'Versión') + '</button>' : '') +
+    (x.st === 'no' ? '<button type="button" data-a="m-ed" data-v="why" data-id="' + id + '">✕ ' + L('Edit reason', 'Editar motivo') + '</button>' : '') +
+    (x.unit && typeof chatMsgTo_ === 'function' ? '<button type="button" data-a="m-chat" data-id="' + id + '">💬 ' + L('Message', 'Mensaje') + '</button>' : '') +
+    (OSS_.open ? '' : '<button type="button" data-a="m-open" data-id="' + id + '">↗ ' + L('Open on board', 'Abrir en el tablero') + '</button>') +
+    (x.st !== 'open' ? '<button type="button" data-a="m-st" data-v="open" data-id="' + id + '">↺ ' + L('Back to New', 'Volver a Nueva') + '</button>' : '') + '</div>';
+  var e = OSM_.ed;
+  if (e && e.id === x.id) {
+    var lb = { why: L('Why is this rejected? (required - owners see it)', '¿Por qué se rechaza? (obligatorio - los propietarios lo ven)'),
+      rel: L('Release (version) that finished it', 'Versión que la terminó'), note: L('Update line owners see (optional)', 'Línea de novedad para propietarios (opcional)') }[e.m];
+    var ph = { why: L('Already done in another feature', 'Ya se hizo en otra función'), rel: '712', note: L('Being built now', 'Se está construyendo') }[e.m];
+    h += '<div class="ossm-ed' + (e.m === 'why' ? ' no' : '') + '"><label for="ossmIn">' + ossE_(lb) + '</label>' +
+      '<input id="ossmIn" maxlength="' + (e.m === 'rel' ? 12 : 300) + '" value="' + ossE_(OSM_.v) + '" placeholder="' + ossE_(ph) + '"' + (e.m === 'rel' ? ' inputmode="numeric"' : '') + '>' +
+      (OSM_.err ? '<div class="er">' + ossE_(OSM_.err) + '</div>' : '') +
+      '<div class="bt"><button type="button" class="sv" data-a="m-save">' + (e.m === 'why' ? L('Save rejection', 'Guardar rechazo') : L('Save', 'Guardar')) + '</button>' +
+      '<button type="button" class="cx" data-a="m-cx">' + (e.m === 'rel' ? L('Skip', 'Omitir') : L('Cancel', 'Cancelar')) + '</button></div></div>';
+  }
+  return h;
+}
+function ossMgrBody_() {
+  var L = L_;
+  if (!OSS_.items) return '<div class="ossm"><div class="ossm-empty">💡 ' + L('Loading…', 'Cargando…') + '</div></div>';
+  var kc = function (k, t) { var n = ossmCnt_(k, 'open'); return '<button type="button" class="' + (OSM_.kind === k ? 'on' : '') + '" data-a="m-kind" data-v="' + k + '">' + t + (n ? ' · ' + n + ' ' + L('new', 'nuevas') : '') + '</button>'; };
+  var fc = function (f, t) { return '<button type="button" class="' + f + (OSM_.f === f ? ' on' : '') + '" data-a="m-f" data-v="' + f + '">' + t + ' · ' + ossmCnt_(OSM_.kind, f) + '</button>'; };
+  var h = '<div class="ossm"><div class="ossm-hd"><h2>💡 ' + L('Manage suggestions', 'Administrar sugerencias') + '</h2><div class="ossm-ch ossm-k" style="margin:0">' +
+    kc('own', L('Website', 'Sitio web')) + kc('prop', L('Property', 'Propiedad')) + '</div></div>' +
+    '<div class="ossm-ch ossm-f">' + fc('open', L('New', 'Nuevas')) + fc('prog', L('In progress', 'En proceso')) + fc('hold', L('On hold', 'En espera')) + fc('hist', '📜 ' + L('History', 'Historial')) + '</div>';
+  var l = ossmL_().sort(function (a, b) { return OSM_.f === 'hist' ? (b.closed || b.upd) - (a.closed || a.upd) : b.posted - a.posted; });
+  if (!l.length) h += '<div class="ossm-empty">' + ({ open: L('No new suggestions. 🌴', 'No hay sugerencias nuevas. 🌴'), prog: L('Nothing in progress.', 'Nada en proceso.'), hold: L('Nothing on hold.', 'Nada en espera.'), hist: L('No history yet.', 'Aún no hay historial.') })[OSM_.f] + '</div>';
+  l.forEach(function (x) {
+    var t = ossTx_(x.t), note = ossNoteTx_(x.note), why = ossWhyTx_(x);
+    h += '<div class="ossm-card"><div class="ossm-r"><span class="oss-st ' + x.st + '">' + ossStNm_(x.st) + ossE_(ossmSince_(x)) + '</span>' +
+      '<span class="ossm-who">👤 ' + ossE_((x.unit || '?') + ' · ' + (x.who || x.user || '')) + '</span><span>' + L('Asked', 'Pedida') + ' ' + ossDy_(x.posted) + '</span>' +
+      '<span class="ossm-hc">♥ ' + x.hearts + ' · 💬 ' + (x.cm || []).length + '</span></div>' +
+      '<div class="ossm-tt">' + ossE_(t.title) + '</div>' + (t.details ? '<div class="ossm-dt">' + ossE_(t.details) + '</div>' : '') +
+      (x.st === 'no' && why ? '<div class="oss-why">' + L('Reason: ', 'Motivo: ') + ossE_(why) + '</div>' : '') +
+      (x.st === 'done' && x.rel ? '<div class="ossm-ln">' + ossRelH_(x) + (x.relA ? '' : ' <span style="font-size:.85rem">' + L('(from the deploy log)', '(del registro de versiones)') + '</span>') + '</div>' : '') +
+      (note ? '<div class="ossm-ln">🛠️ ' + ossE_(note) + '</div>' : '') +
+      ossMgrCardActs_(x) + '</div>';
+  });
+  return h + '</div>';
+}
+function ossMgrHostHtml_() { // admin panel redraws (every live check) keep the typed text and the cursor
+  if (document.activeElement && document.activeElement.id === 'ossmIn') OSM_.focus = true;
+  ossmSync_(); return '<div class="ossm-host" data-nt="1" onclick="ossMgrHostClick_(event)">' + ossMgrBody_() + '</div>'; }
+function ossMgrPaint_() {
+  var hs = document.querySelectorAll('.ossm-host, #ossmOv .ossm-wrap');
+  if (!hs.length) return;
+  var foc = document.activeElement && document.activeElement.id === 'ossmIn';
+  ossmSync_();
+  var html = ossMgrBody_();
+  hs.forEach(function (el) { el.innerHTML = html; });
+  if (!OSS_.items && typeof ossFetch_ === 'function') ossFetch_(false);
+  if (foc || (OSM_.ed && OSM_.focus)) { OSM_.focus = false; var i = document.getElementById('ossmIn'); if (i) { i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch (e) {} } }
+}
+function ossmSync_() { var i = document.getElementById('ossmIn'); if (i && OSM_.ed) OSM_.v = i.value; }
+function ossRepaintAll_() { ossMgrPaint_(); if (OSS_.open && OSS_.view !== 'new' && typeof ossRender_ === 'function') ossRender_(); }
+function ossMgrHostClick_(e) { var b = e.target.closest && e.target.closest('[data-a]'); if (b) ossMgrClick_(b, e); }
+function ossmItem_(id) { return (OSS_.items || []).filter(function (q) { return q.id === id; })[0]; }
+function ossMgrClick_(b, e) {
+  var a = b.getAttribute('data-a'), v = b.getAttribute('data-v'), id = b.getAttribute('data-id') || (OSM_.ed && OSM_.ed.id), x = id ? ossmItem_(id) : null;
+  if (e && e.stopPropagation) e.stopPropagation();
+  ossmSync_();
+  if (a === 'm-kind') { OSM_.kind = v; OSM_.ed = null; ossMgrPaint_(); }
+  else if (a === 'm-f') { OSM_.f = v; OSM_.ed = null; ossMgrPaint_(); }
+  else if (a === 'm-st' && x) {
+    if (v === 'no') { if (x.st === 'no') return; ossmEdit_(x, 'why'); return; }
+    if (v === x.st) return;
+    OSM_.ed = null; ossAct_(x.id, { st: v });
+    if (v === 'done') ossmEdit_(x, 'rel');
+  }
+  else if (a === 'm-ed' && x) ossmEdit_(x, v);
+  else if (a === 'm-cx') { OSM_.ed = null; OSM_.err = ''; ossRepaintAll_(); }
+  else if (a === 'm-save' && OSM_.ed) {
+    var ed = OSM_.ed, val = String(OSM_.v || '').trim();
+    if (ed.m === 'why' && val.length < 2) { OSM_.err = L_('Enter a reason first.', 'Escribe un motivo primero.'); OSM_.focus = true; ossRepaintAll_(); return; }
+    OSM_.ed = null; OSM_.err = '';
+    if (ed.m === 'why') ossAct_(ed.id, { st: 'no', why: val, lang: ossLg_() });
+    else if (ed.m === 'rel') ossAct_(ed.id, { rel: val });
+    else ossAct_(ed.id, { note: val, lang: ossLg_() });
+  }
+  else if (a === 'm-chat' && x) chatMsgTo_(x.unit, x.who || x.user, L_('Your suggestion: ', 'Tu sugerencia: ') + ossTx_(x.t).title);
+  else if (a === 'm-open' && x) { ossMgrClose_(); ossOpen_(x.kind); OSS_.sel = x.id; OSS_.view = 'one'; ossRender_(true); }
+}
+function ossmEdit_(x, m) {
+  var pre = m === 'why' ? ossWhyTx_(x) : m === 'note' ? ossNoteTx_(x.note) : (x.rel || String((window.VER_INFO_ || {}).v || ''));
+  OSM_.ed = { id: x.id, m: m }; OSM_.v = pre; OSM_.err = ''; OSM_.focus = true; ossRepaintAll_();
+}
+// INSTANT: screen first, save in the background
+function ossAct_(id, op) {
+  var x = ossmItem_(id), now = Date.now();
+  if (op.delc) { (OSS_.items || []).forEach(function (q) { q.cm = (q.cm || []).filter(function (c) { return c.id !== op.delc; }); }); }
+  else if (!x) return;
+  else {
+    if (op.st) { x.st = op.st; x.closed = op.st === 'done' || op.st === 'no' ? now : 0; x.why = op.st === 'no' ? { en: op.why, es: op.why } : null; }
+    if (op.note !== undefined) x.note = op.note ? { en: op.note, es: op.note } : null;
+    if (op.rel !== undefined) { x.rel = String(op.rel || '').replace(/^v(?=\d)/i, ''); x.relA = x.rel ? 1 : 0; }
+    x.upd = now;
+  }
+  OSS_.pend = (OSS_.pend || 0) + 1; ossRepaintAll_();
+  var fail = function (r) {
+    OSS_.pend = Math.max(0, OSS_.pend - 1);
+    var t = r && r.error === 'WHY' ? L_('A reason is needed to reject.', 'Se necesita un motivo para rechazar.') : L_('That change did not save. Reloading…', 'Ese cambio no se guardó. Recargando…');
+    if (typeof appiToast_ === 'function') appiToast_(t); else alert(t);
+    ossFetch_(false, true);
+  };
+  nbRun_('ossAdminSet', [ossTok_(), NB.dev, id, op], function (r) {
+    if (!r || !r.ok) { fail(r); return; }
+    OSS_.pend = Math.max(0, OSS_.pend - 1); ossTake_(r); ossRepaintAll_();
+  }, fail);
+}
+/* ---------- full screen (from the board's 🛠 Manage button) ---------- */
+function ossMgrOpen_(k) {
+  if (document.getElementById('ossmOv')) return;
+  OSM_.kind = k === 'prop' ? 'prop' : 'own'; OSM_.ed = null;
+  if (typeof tkBgCss_ === 'function') tkBgCss_();
+  var ov = document.createElement('div'); ov.id = 'ossmOv'; ov.className = 'tip-ov tk-cover'; ov.setAttribute('data-nt', '1');
+  ov.innerHTML = tkBackHtml_('ossMgrClose_()', 'ossmBackBar') + '<div class="ossm-wrap"></div>';
+  document.body.appendChild(ov); document.body.classList.add('tip-lock');
+  ov.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-a^="m-"]'); if (b) ossMgrClick_(b, e); });
+  if (typeof tkCoverPlace_ === 'function') tkCoverPlace_();
+  tkBackOpen_('ossm', ossMgrClose_);
+  ossMgrPaint_();
+  if (!OSS_.items || Date.now() - OSS_.at > 60000) ossFetch_(false);
+}
+function ossMgrClose_() {
+  var ov = document.getElementById('ossmOv'); if (!ov) return;
+  ov.remove(); tkBackDone_('ossm'); OSM_.ed = null;
+  if (!document.querySelector('.tip-ov')) document.body.classList.remove('tip-lock');
+}
+</script>
+
+<style>
+/* Suggestion update notice (Dec 5, 2026): a card on the dashboard - no push. Dark-blue card, bright text, rem sizes (Text size). */
+#osnCard{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99980;width:calc(100% - 24px);max-width:520px;box-sizing:border-box;
+  background:#16305f;color:#e0f2fe;border:3px solid #fdba74;border-radius:18px;padding:14px 16px;box-shadow:0 10px 30px rgba(6,18,40,.45);font-family:'Nunito Sans',sans-serif}
+#osnCard .hd{display:flex;justify-content:space-between;gap:8px;font-weight:900;color:#fdba74;font-size:1rem}
+#osnCard .tt{font-weight:900;font-size:1.08rem;color:#fff;margin:6px 0 4px}
+#osnCard .ln{font-weight:700;font-size:.95rem;margin-top:4px;color:#fff3d6}
+#osnCard .bt{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+#osnCard .bt button{border:0;border-radius:11px;padding:9px 16px;font:800 .98rem 'Nunito Sans',sans-serif;cursor:pointer;min-height:42px}
+#osnCard .go{background:#16a34a;color:#fff}#osnCard .ok{background:#0c4a6e;color:#e0f2fe}
+</style>
+<script>
+/* ============ Suggestion update notices (Dec 5, 2026) ============
+ * Every admin change to someone's suggestion (status, reason, update line, release) or a comment from someone else sets d.ru in
+ * own_sugg.gs. The person who asked - owner or guest - gets this card on the dashboard (never a push) after page load / sign-in
+ * (ossSoon_ -> ossNoteLoad_). Open (owners: goes to the item on the board) or Got it both clear it (ossSeen). */
+var OSN_ = { list: [], board: 0 };
+function ossNoteLoad_() {
+  if (typeof NB === 'undefined' || !NB.token) { OSN_.list = []; ossNoteShow_(); return; }
+  var key = NB.token;
+  google.script.run.withSuccessHandler(function (r) {
+    if (!r || !r.ok || key !== NB.token) return;
+    OSN_.list = r.list || []; OSN_.board = r.board; ossNoteShow_();
+  }).withFailureHandler(function () {}).ossNotices(key, NB.dev);
+}
+function ossNoteDrop_(id) { OSN_.list = OSN_.list.filter(function (x) { return x.id !== id; }); ossNoteShow_(); }
+function ossNoteShow_() {
+  var old = document.getElementById('osnCard'); if (old) old.remove();
+  var x = OSN_.list[0]; if (!x) return;
+  var lg = typeof ossLg_ === 'function' ? ossLg_() : 'en', t = (x.t && (x.t[lg] || x.t.en || x.t.es)) || {}, tx = function (o) { return o ? (o[lg] || o.en || o.es || '') : ''; };
+  var ln = '';
+  if (x.st === 'no' && tx(x.why)) ln += '<div class="ln">' + L_('Reason: ', 'Motivo: ') + ossE_(tx(x.why)) + '</div>';
+  if (x.st === 'done' && x.rel) ln += '<div class="ln">🚀 ' + L_('Released in version ', 'Publicada en la versión ') + ossE_(x.rel) + '</div>';
+  if (tx(x.note)) ln += '<div class="ln">🛠️ ' + ossE_(tx(x.note)) + '</div>';
+  var el = document.createElement('div'); el.id = 'osnCard'; el.setAttribute('data-nt', '1'); el.setAttribute('role', 'status');
+  el.innerHTML = '<div class="hd"><span>💡 ' + L_('Update on your suggestion', 'Novedad sobre tu sugerencia') + '</span>' + (OSN_.list.length > 1 ? '<span>1 / ' + OSN_.list.length + '</span>' : '') + '</div>' +
+    '<div class="tt">' + ossE_(t.title || '') + '</div><span class="oss-st ' + ossE_(x.st) + '">' + ossE_(ossStNm_(x.st)) + '</span>' + ln +
+    '<div class="bt">' + (OSN_.board ? '<button type="button" class="go" data-k="go">' + L_('Open', 'Abrir') + '</button>' : '') +
+    '<button type="button" class="ok" data-k="ok">' + L_('Got it', 'Entendido') + '</button></div>';
+  el.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-k]'); if (!b) return;
+    var id = x.id; ossNoteDrop_(id);
+    var it = (OSS_.items || []).filter(function (q) { return q.id === id; })[0]; if (it) it.ru = 0;
+    nbRun_('ossSeen', [NB.token, NB.dev, [id]], function () {}, function () {});
+    if (b.getAttribute('data-k') === 'go' && typeof ossOpen_ === 'function') { ossOpen_(x.kind); OSS_.sel = id; OSS_.view = 'one'; if (OSS_.open) ossRender_(true); }
+  });
+  document.body.appendChild(el);
+}
 </script>
 
 <style>
