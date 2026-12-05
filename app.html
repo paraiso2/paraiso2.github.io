@@ -14104,7 +14104,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '763', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '764', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -15971,9 +15971,13 @@ function rnmClose_() { var o = document.getElementById('rnPop'); if (o) o.remove
 </script>
 
 <!-- p_rnm_units: 🏢 Units table inside 📇 Who's who (admin only, Dec 4, 2026). Server unit_info.gs (d.unitInfo from nbAdminData).
-     Every unit of the building: sizes (condo / terrace / balcony / total m², share %), names TownSq shows, the dashboard accounts
-     and their real names. ⚠️ = TownSq name and dashboard real name share no word. Computer: table; phones: one card per unit. -->
+     Every unit (Tower A, Tower B, the 6 cabañas CAB1-6): sizes (condo / terrace / balcony / total m²), share % of P2 and of its tower, 2026-27
+     insurance + refund (MXN), PH upper/lower note, names TownSq shows, the dashboard accounts
+     and their real names. ⚠️ = TownSq name and an owner's real name share no word (guests not compared). Computer: table; phones: one card per unit. -->
 <style>
+.rnu-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.rnu-tb .sub{display:block;font-weight:600;font-size:.85rem;white-space:normal}
+.rnu-tb td.t{min-width:9em}
 .rnu-tb{width:100%;border-collapse:collapse;font-size:.92rem;margin:4px 0 8px}
 .rnu-tb th{text-align:left;padding:6px 6px;border-bottom:2px solid var(--primary);color:var(--primary);font-weight:800;white-space:nowrap}
 .rnu-tb td{padding:6px 6px;border-bottom:1px solid var(--border-color);vertical-align:top;color:#1e3a8a}
@@ -16003,7 +16007,9 @@ function rnuClash_(tsq, real) {
   var a = {}; tsq.forEach(function (n) { rnuWords_(n).forEach(function (w) { a[w] = 1; }); });
   return !real.some(function (n) { return rnuWords_(n).some(function (w) { return a[w]; }); });
 }
-function rnuNum_(v, dec) { return v === undefined || v === null || v === '' ? '—' : Number(v).toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
+function rnuGrp_(k) { return /^CAB/.test(k) ? 'C' : k.slice(-1); }
+function rnuLbl_(k) { return /^CAB/.test(k) ? L_('Cabaña ', 'Cabaña ') + k.slice(3) : k; }
+function rnuNum_(v, dec) { return v === undefined || v === null || v === '' ? '—' : Number(v).toLocaleString(undefined, { minimumFractionDigits: Math.min(dec, 2), maximumFractionDigits: dec }); }
 
 function rnmUnitsHtml_(d, us) {
   var ui = d && d.unitInfo; if (!ui) return '';
@@ -16011,30 +16017,34 @@ function rnmUnitsHtml_(d, us) {
   us.forEach(function (u) { (acc[u.unit] = acc[u.unit] || []).push(u); });
   var units = (ui.units || []).slice();
   Object.keys(acc).concat(Object.keys(tq), Object.keys(sz)).forEach(function (k) { if (units.indexOf(k) === -1) units.push(k); });
-  units = units.filter(function (k) { return /[AB]$/.test(k); });
-  units.sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); });
+  units = units.filter(function (k) { return /[AB]$/.test(k) || /^CAB\d$/.test(k); });
+  units.sort(function (a, b) { var pa = /^PH/.test(a), pb = /^PH/.test(b); return pa !== pb ? (pa ? 1 : -1) : a.localeCompare(b, undefined, { numeric: true }); }); // penthouses last, like the list
   var clashes = 0;
   RNM_.ug = RNM_.ug || {};
-  var cols = have ? [[L_('Condo m²', 'Depto m²'), 'c', 2], [L_('Terrace m²', 'Terraza m²'), 't', 2], [L_('Balcony m²', 'Balcón m²'), 'b', 2], [L_('Total m²', 'Total m²'), 'tot', 2], [L_('Share %', 'Indiviso %'), 'p', 4]] : [];
+  var cols = have ? [[L_('Condo m²', 'Depto m²'), 'c', 2], [L_('Terrace m²', 'Terraza m²'), 't', 2], [L_('Balcony m²', 'Balcón m²'), 'b', 2], [L_('Total m²', 'Total m²'), 'tot', 2], [L_('Share % (P2)', 'Indiviso % (P2)'), 'p', 6], [L_('Tower %', 'Torre %'), 'pt', 6],
+    [L_('Insurance 26-27 MXN', 'Seguro 26-27 MXN'), 'ins', 2], [L_('Refund MXN', 'Devolución MXN'), 'ref', 2]] : [];
   var body = function (tower) {
-    var list = units.filter(function (k) { return k.slice(-1) === tower; });
-    var h = '<table class="rnu-tb"><thead><tr><th>' + escapeHtml_(L_('Unit', 'Unidad')) + '</th>' +
+    var list = units.filter(function (k) { return rnuGrp_(k) === tower; });
+    if (!list.length) return '';
+    var h = '<div class="rnu-wrap"><table class="rnu-tb"><thead><tr><th>' + escapeHtml_(L_('Unit', 'Unidad')) + '</th>' +
       cols.map(function (c) { return '<th>' + escapeHtml_(c[0]) + '</th>'; }).join('') +
       '<th>' + escapeHtml_(L_('TownSq name', 'Nombre en TownSq')) + '</th><th>' + escapeHtml_(L_('Dashboard accounts', 'Cuentas del dashboard')) + '</th></tr></thead><tbody>';
     list.forEach(function (k) {
       var s = sz[k] || {}, t = tq[k] || [], a = acc[k] || [];
-      var real = a.map(function (u) { return u._rn; }).filter(String);
+      var real = a.filter(function (u) { return u.kind !== 'guest'; }).map(function (u) { return u._rn; }).filter(String); // TownSq lists owners, so guests aren't compared
       var bad = rnuClash_(t, real); if (bad) clashes++;
-      h += '<tr><td class="u" data-nt="1">' + escapeHtml_(k) + (bad ? ' <span class="rnu-warn" title="' + escapeHtml_(L_('TownSq name and real name do not match', 'El nombre de TownSq y el nombre real no coinciden')) + '">⚠️</span>' : '') + '</td>' +
+      h += '<tr><td class="u" data-nt="1">' + escapeHtml_(rnuLbl_(k)) + (bad ? ' <span class="rnu-warn" title="' + escapeHtml_(L_('TownSq name and real name do not match', 'El nombre de TownSq y el nombre real no coinciden')) + '">⚠️</span>' : '') +
+        (s.who ? '<span class="sub">' + escapeHtml_(L_('On the insurance list: ', 'En la lista de seguros: ') + s.who) + '</span>' : '') +
+        (s.note ? '<span class="sub">' + escapeHtml_(s.note) + '</span>' : '') + '</td>' +
         cols.map(function (c) { return '<td class="n" data-nt="1" data-l="' + escapeHtml_(c[0]) + '">' + rnuNum_(s[c[1]], c[2]) + '</td>'; }).join('') +
         '<td class="t" data-nt="1" data-l="TownSq">' + (t.length ? escapeHtml_(t.join(', ')) : '<span class="none">—</span>') + '</td>' +
         '<td class="t" data-nt="1" data-l="' + escapeHtml_(L_('Dashboard', 'Dashboard')) + '">' + (a.length ? a.map(function (u) {
           return '<span class="acc">' + escapeHtml_(u.name) + (u._rn ? ' → <strong>' + escapeHtml_(u._rn) + '</strong>' : '') + (u.kind === 'guest' ? ' (' + escapeHtml_(L_('guest', 'huésped')) + ')' : '') + '</span>';
         }).join('') : '<span class="none">—</span>') + '</td></tr>';
     });
-    return h + '</tbody></table>';
+    return h + '</tbody></table></div>';
   };
-  var inner = [['A', L_('Tower A', 'Torre A')], ['B', L_('Tower B', 'Torre B')]].map(function (g) {
+  var inner = [['A', L_('Tower A', 'Torre A')], ['B', L_('Tower B', 'Torre B')], ['C', L_('Cabañas', 'Cabañas')]].map(function (g) {
     return '<details class="rnm-grp"' + (RNM_.ug[g[0]] ? ' open' : '') + ' ontoggle="RNM_.ug[\'' + g[0] + '\']=this.open"><summary data-nt="1"><strong>' + escapeHtml_(g[1]) + '</strong></summary>' + body(g[0]) + '</details>';
   }).join('');
   var note = (clashes ? '<p class="rnu-note rnu-warn" data-nt="1">⚠️ ' + clashes + ' ' + escapeHtml_(L_('unit(s) where the TownSq name and the real name don’t match', 'unidad(es) donde el nombre de TownSq y el nombre real no coinciden')) + '</p>' : '') +
