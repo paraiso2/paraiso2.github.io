@@ -15571,7 +15571,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '783', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '784', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16434,6 +16434,8 @@ Tap the group header to see members and its purpose, invite people (they get a c
 
 In a shared group, whoever makes a list picks who can see it. Items show who added them; only the adder or group owner can change an item, but anyone can check it off.
 
+💬 Chat: every list in a shared group has its own chat, and each item can have its own talk (tap + talk next to it). Send text, emojis, photos and links, or tap 🎤 to type by voice. No notifications unless the sender marks a message ❗ Urgent; new messages show as red numbers on 📝 Lists, the list, 💬 Chat and the item. 🔍 searches the list's chats as you type.
+
 Sections, sorting, hiding checked items, undo, English/Spanish and offline all work. The ⓘ button has a Quick guide.`,
           `Abre en la última lista que usaste. Las listas van en grupos:
 • Un grupo personal (como "Joe's"), privado hasta que invites a alguien.
@@ -16443,6 +16445,8 @@ Sections, sorting, hiding checked items, undo, English/Spanish and offline all w
 Toca el encabezado del grupo para ver miembros y propósito, invitar (reciben un mensaje de chat al momento y un número rojo en su botón 📝 Listas hasta que abran Listas), salir o (dueños) quitar a alguien o borrar el grupo; los miembros reciben copias.
 
 En un grupo compartido, quien crea una lista elige quién la ve. Cada artículo muestra quién lo agregó; solo esa persona o el dueño del grupo lo cambian, pero cualquiera puede marcarlo.
+
+💬 Chat: cada lista de un grupo compartido tiene su propio chat, y cada artículo puede tener su plática (toca + plática junto a él). Envía texto, emojis, fotos y enlaces, o toca 🎤 para dictar. Sin notificaciones, salvo que quien envía marque un mensaje ❗ Urgente; los mensajes nuevos salen como números rojos en 📝 Listas, la lista, 💬 Chat y el artículo. 🔍 busca en los chats de la lista mientras escribes.
 
 Secciones, orden, ocultar marcados, deshacer, inglés/español y sin conexión funcionan. El botón ⓘ tiene una Guía rápida.`] }
   ] },
@@ -17601,7 +17605,14 @@ function flLinkHtml_() { // app-style phone top (appTopRender_ in p_app_shell)
 /* Dec 3, 2026 LISTS COUNT: how many times someone added you to a list group since you last opened Lists. The count lives in
  * the chat database (mine/{pid}.flN, added by flNotify_ in lists_auth.gs; flS = already seen) and arrives with chat's live
  * listener (CH.mine in p_chat), so no extra server reads. Opening Lists sets flS = flN and marks the 📝 Lists chat note read. */
-function flNewN_() { return (typeof CH === 'undefined' || !CH.mine) ? 0 : Math.max(0, (CH.mine.flN || 0) - (CH.mine.flS || 0)); }
+function flNewN_() { return ((typeof CH === 'undefined' || !CH.mine) ? 0 : Math.max(0, (CH.mine.flN || 0) - (CH.mine.flS || 0))) + (FL_.cu || 0); }
+/* Dec 5, 2026 LIST & ITEM CHAT: the Lists app (kept loaded in the hidden panel) sends its unread chat
+ * count {fl:'unread', n}; it adds to the Lists count and drops as the messages are read there (not when Lists is opened). */
+window.addEventListener('message', function (e) {
+  var d = e.data;
+  if (!d || d.fl !== 'unread' || e.origin !== 'https://drgnlvrs.github.io') return;
+  FL_.cu = Math.max(0, Number(d.n) || 0); flBadge_();
+});
 function flBadgeHtml_() { var n = flNewN_(); return '<span class="nb-badge fl-badge" data-nt="1"' + (n ? '' : ' style="display:none"') + '>' + n + '</span>'; }
 function flBadge_() { // called by chatBadge_ (p_chat) whenever chat data changes
   var n = flNewN_();
@@ -17649,6 +17660,7 @@ function flBuild_(hidden) {
       flMsg_('Lists could not open. Please sign in again and try once more.', 'No se pudieron abrir las listas. Vuelve a iniciar sesión e inténtalo otra vez.'); return;
     }
     var f = document.createElement('iframe'); f.className = 'fl-frame'; f.title = L_('Lists', 'Listas');
+    f.allow = 'microphone'; // Dec 5, 2026: the chat's voice-to-text (the browser's own speech typing)
     f.src = FL_URL + '?embed=1&lang=' + key.split('|')[0] + '&mode=' + key.split('|')[1] + (FL_.adm ? '&adm=1' : '') + '#h=' + r.h;
     FL_.adm = false;
     var m = o.querySelector('.fl-msg'); if (m) m.remove();
