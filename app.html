@@ -10046,7 +10046,7 @@ function flyerHist_() {
  *   ffxPrep_       before an event picture upload (p_app_evhero): measure (flyerFixRead), clean, then save
  *   ffxSoon_       admin, once per visit in the background: cleans pictures saved before Dec 5 (flyerFixNext/flyerFixSave)
  * Phone photos already come in the right way up from the camera (the browser applies the photo's own rotation). */
-var FFX_ = { bg: false, max: 1600, steps: 0 };
+var FFX_ = { bg: false, max: 1600, steps: 0, ver: 2 }; // ver = FLYFIX_VER in flyer_fix.gs (old-picture job only runs from the matching page)
 function ffxImg_(b64, done, fail) {
   var img = new Image();
   img.onload = function () { done(img); };
@@ -10210,13 +10210,13 @@ function ffxSoon_(ms) {
   FFX_.bg = true;
   var step = function () {
     if (!evIsAdmin_() || ++FFX_.steps > 30) return; // at most 60 pictures per visit
-    nbRun_('flyerFixNext', [NB.token, NB.dev], function (r) {
+    nbRun_('flyerFixNext', [NB.token, NB.dev, FFX_.ver], function (r) {
       var list = (r && r.ok && !r.done && r.items) || [], i = 0;
       if (!list.length) return;
       var next = function () {
         var it = list[i++];
         if (!it) { setTimeout(step, 2000); return; }
-        ffxClean_(it.b64, it.fix, function (nb) { nbRun_('flyerFixSave', [NB.token, it.fid, nb || '', NB.dev], next, next); });
+        ffxClean_(it.b64, it.fix, function (nb) { nbRun_('flyerFixSave', [NB.token, it.fid, nb || '', NB.dev, FFX_.ver], next, next); });
       };
       next();
     }, ffxNoop_);
@@ -14295,7 +14295,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '767', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '768', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
