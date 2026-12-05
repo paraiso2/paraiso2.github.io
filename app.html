@@ -1478,6 +1478,135 @@ window.addEventListener('scroll', akHide_, true);
 </script>
 
 <style>
+/* ===== ADMIN "VIEW AS" (Dec 5, 2026) - see the script below ===== */
+#vaBar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:6px;
+  background:#6a1b9a;color:#fff;border:2px solid #ffd54f;border-radius:999px;padding:4px 5px 4px 12px;box-shadow:0 4px 16px rgba(0,0,0,.45);font-weight:700;font-size:.95rem;white-space:nowrap;max-width:calc(100vw - 16px);box-sizing:border-box}
+#vaBar .va-who{background:none;border:0;color:#fff;font:inherit;font-weight:800;cursor:pointer;padding:2px 2px;overflow:hidden;text-overflow:ellipsis}
+#vaBar .va-back{background:#fff;color:#1e3a8a;border:0;border-radius:999px;padding:6px 12px;font-weight:800;font-size:.9rem;cursor:pointer}
+body.va-on{padding-top:calc(env(safe-area-inset-top,0px) + 50px)!important}
+#vaOv{z-index:2147483001}
+#vaOv .va-h{margin:0 0 4px;font-size:1.15rem;color:var(--text-main)}
+#vaOv .va-note{margin:0 0 12px;font-size:.92rem;font-weight:600;color:var(--text-main)}
+#vaOv .va-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;border-radius:10px;border:2px solid var(--border-color);background:var(--card-bg);color:var(--text-main);font:inherit;cursor:pointer}
+#vaOv .va-opt b{display:block;font-size:1.02rem}
+#vaOv .va-opt span.va-d{display:block;font-size:.88rem;font-weight:600;opacity:.95}
+#vaOv .va-opt .va-i{font-size:1.5rem;line-height:1}
+#vaOv .va-opt.va-on{border-color:#6a1b9a;box-shadow:0 0 0 2px #6a1b9a inset}
+#vaOv .va-admin{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
+#vaOv .va-x{margin-top:4px;width:100%}
+.dark-toggle.va-btn{font-weight:700}
+</style>
+<script>
+/* ======================= Admin "View as" (Dec 5, 2026) =======================
+ * Admin only: see the dashboard exactly as a Signed-out visitor, a Guest, an Owner or Office staff sees it,
+ * without signing out. The admin device key is kept in memory (VA_.saved); views use the admin key plus a
+ * suffix the server turns into that kind of person (nbSession_ in neighbors.gs: .vgst / .vown / .vofc -> s.va).
+ * Signed out = no key at all (NB.preview). Looking only: nothing is saved on this device (nbSet_ skips while
+ * NB.va), account settings never change (nbEditPrefs_ -> VIEW), chat stays off, usage isn't counted.
+ * Way back: the purple bar's "Back to Admin" button; a refresh / reopening the app also comes back as admin
+ * (this browser's saved settings are put back from the mzStdSnap copy by nbStdRestoreStore_ in nbInit_).
+ * Not the same as the older Standard view (tap the unit number): that one saves for real and still shows
+ * admin-preview features. Hooks: nbSet_/nbForget_/nbRenderHeader_ (p_nb_core), Me tab (p_app_me), ap-adm row (p_app_shell).
+ * ========================================================================== */
+var VA_ = { saved: null };
+var VA_MODES_ = [
+  { k: 'out', i: '\u{1F6AA}', t: ['Signed out', 'Sin sesión'], d: ['A visitor who has not signed in', 'Un visitante que no ha iniciado sesión'] },
+  { k: 'gst', i: '\u{1F9F3}', t: ['Guest', 'Invitado'], d: ['A guest of unit 103A', 'Un invitado de la unidad 103A'] },
+  { k: 'own', i: '\u{1F3E0}', t: ['Owner', 'Propietario'], d: ['A regular owner (unit 103A), no admin extras', 'Un propietario normal (unidad 103A), sin extras de admin'] },
+  { k: 'ofc', i: '\u{1F3E2}', t: ['Office', 'Oficina'], d: ['Condo office staff, like Klau', 'Personal de la oficina, como Klau'] }
+];
+function vaMode_(k) { for (var i = 0; i < VA_MODES_.length; i++) if (VA_MODES_[i].k === k) return VA_MODES_[i]; return null; }
+// Admin (not in Test mode) or already in a view.
+function vaOk_() { return typeof NB !== 'undefined' && (!!NB.va || (NB.role === 'admin' && !!NB.token && !NB.test && !NB.local) || (!!NB.std && !NB.test)); }
+// The "👁 View as" button (computer header + phone admin row/Me tab).
+function vaBtnHtml_(cls) {
+  if (!vaOk_() || NB.va) return '';
+  return '<button type="button" class="' + (cls || 'dark-toggle va-btn') + '" onclick="vaMenu_()" title="' +
+    escapeHtml_(L_('See the dashboard as a signed-out visitor, a guest, an owner or Office staff', 'Ver el panel como visitante sin sesión, invitado, propietario u oficina')) + '">\u{1F441}️ ' +
+    escapeHtml_(L_('View as', 'Ver como')) + '</button>';
+}
+function vaClose_() { var o = document.getElementById('vaOv'); if (o) o.remove(); }
+function vaMenu_() {
+  if (!vaOk_()) return;
+  vaClose_();
+  var cur = NB.va || '', h = '<div class="nb-card" role="dialog" aria-modal="true"><h3 class="va-h">\u{1F441}️ ' + escapeHtml_(L_('View the dashboard as…', 'Ver el panel como…')) + '</h3>' +
+    '<p class="va-note">' + escapeHtml_(L_('For looking only - make real changes from your admin view. Chat is off while viewing.', 'Solo para mirar: haz cambios reales desde tu vista de admin. El chat se apaga mientras miras.')) + '</p>';
+  VA_MODES_.forEach(function (m) {
+    h += '<button type="button" class="va-opt' + (cur === m.k ? ' va-on' : '') + '" onclick="vaSet_(\'' + m.k + '\')"><span class="va-i">' + m.i + '</span><span><b>' +
+      escapeHtml_(L_(m.t[0], m.t[1])) + (cur === m.k ? ' ✓' : '') + '</b><span class="va-d">' + escapeHtml_(L_(m.d[0], m.d[1])) + '</span></span></button>';
+  });
+  if (cur) h += '<button type="button" class="va-opt va-admin" onclick="vaSet_(\'\')"><span class="va-i">\u{1F6E1}️</span><span><b>' + escapeHtml_(L_('Back to my admin view', 'Volver a mi vista de admin')) + '</b></span></button>';
+  h += '<button type="button" class="btn va-x" onclick="vaClose_()">' + escapeHtml_(L_('Close', 'Cerrar')) + '</button></div>';
+  var o = document.createElement('div');
+  o.id = 'vaOv'; o.className = 'nb-overlay';
+  o.innerHTML = h;
+  o.addEventListener('click', function (e) { if (e.target === o) vaClose_(); });
+  document.body.appendChild(o);
+}
+// Settings a viewer keeps from the admin's (look, language, text size) - layouts start as anyone else's would.
+function vaLook_(p) {
+  var out = {}, keep = ['theme', 'lang', 'units', 'textsize'];
+  p = p || {};
+  keep.forEach(function (k) { if (p.hasOwnProperty(k)) out[k] = JSON.parse(JSON.stringify(p[k])); });
+  return out;
+}
+// k: 'out' | 'gst' | 'own' | 'ofc', or '' = back to admin.
+function vaSet_(k) {
+  k = k || '';
+  vaClose_();
+  if (k === (NB.va || '')) return;
+  if (!NB.va) { // leaving the admin view: remember it (memory only) and this browser's saved settings
+    if (NB.std) nbToggleStd_(); // from Standard view, step back to admin first
+    if (NB.role !== 'admin' || !NB.token || NB.test) return;
+    VA_.saved = { token: NB.token, role: NB.role, unit: NB.unit, name: NB.name, kind: NB.kind, primary: NB.primary,
+      prefs: JSON.parse(JSON.stringify(NB.prefs || {})) };
+    try {
+      var snap = {};
+      for (var i = 0; i < localStorage.length; i++) { var key = localStorage.key(i); snap[key] = localStorage.getItem(key); }
+      sessionStorage.setItem('mzStdSnap', JSON.stringify(snap));
+    } catch (e) {}
+  }
+  var s = VA_.saved;
+  if (!s) return;
+  if (typeof nbClosePanel_ === 'function') nbClosePanel_();
+  NB.reviews = {}; NB.unitWaiting = 0; NB.rank = '';
+  if (!k) { // back to admin, exactly as before
+    NB.va = ''; NB.preview = false;
+    NB.token = s.token; NB.role = s.role; NB.unit = s.unit; NB.name = s.name; NB.kind = s.kind; NB.primary = s.primary; NB.prefs = s.prefs;
+    VA_.saved = null;
+    if (typeof nbStdRestoreStore_ === 'function') nbStdRestoreStore_(null);
+  } else {
+    NB.va = k;
+    if (k === 'out') { NB.preview = true; NB.token = ''; NB.role = ''; NB.unit = ''; NB.name = ''; NB.kind = ''; NB.prefs = {}; }
+    else {
+      NB.preview = false;
+      NB.token = s.token + (k === 'gst' ? '.vgst' : k === 'own' ? '.vown' : '.vofc');
+      NB.role = 'neighbor'; NB.name = k === 'gst' ? 'Guest' : k === 'own' ? 'Owner' : 'Office'; // shown like a user ID (Welcome, …)
+      NB.unit = k === 'ofc' ? 'OFFICE' : '103A';
+      NB.kind = k === 'gst' ? 'guest' : 'owner';
+      NB.prefs = vaLook_(s.prefs);
+    }
+  }
+  vaBar_();
+  nbSave_(); // body classes + header (nothing is written to the device while NB.va is set)
+  try { nbApplyAccountLook_(NB.prefs); } catch (e) {}
+  nbAfterAuth_();
+  try { window.scrollTo(0, 0); } catch (e) {}
+}
+// The purple bar on top while viewing: who you're seeing as (tap to switch) + Back to Admin.
+function vaBar_() {
+  var b = document.getElementById('vaBar');
+  document.body.classList.toggle('va-on', !!NB.va);
+  if (!NB.va) { if (b) b.remove(); return; }
+  var m = vaMode_(NB.va);
+  if (!b) { b = document.createElement('div'); b.id = 'vaBar'; b.setAttribute('data-nt', '1'); b.setAttribute('role', 'status'); document.body.appendChild(b); }
+  b.innerHTML = '<button type="button" class="va-who" onclick="vaMenu_()" title="' + escapeHtml_(L_('Switch to another view', 'Cambiar a otra vista')) + '">\u{1F441}️ ' +
+    escapeHtml_(L_('Viewing as', 'Viendo como') + ': ' + (m ? L_(m.t[0], m.t[1]) : '')) + ' ▾</button>' +
+    '<button type="button" class="va-back" onclick="vaSet_(\'\')">\u{1F6E1}️ ' + escapeHtml_(L_('Back to Admin', 'Volver a Admin')) + '</button>';
+}
+</script>
+
+<style>
 /* ---------- Neighbor access + language (see neighbors.gs) ---------- */
 .nb-admin-only{display:none}
 .nb-std-on{outline:2px dashed var(--primary);outline-offset:1px}
@@ -1605,7 +1734,8 @@ document.documentElement.lang = NB.lang;
   // Save button removed (Nov 19, 2026): language/colors/background save themselves in ⚙️ Configure.
 })();
 
-function nbSet_(k, v) { if (NB.preview || NB.test) return; try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
+function nbSet_(k, v) { if (NB.preview || NB.test || NB.va) return; // NB.va = admin View as (p_nb_viewas): nothing saved on the device
+  try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
 function nbSave_() {
   if (!NB.std) { // Standard view is never saved on the device: a refresh comes back as admin
   nbSet_('mzToken', NB.token); nbSet_('mzRole', NB.role); nbSet_('mzUnit', NB.unit); nbSet_('mzName', NB.name); nbSet_('mzKind', NB.kind || '');
@@ -1617,6 +1747,7 @@ nbRenderHeader_();
 if (typeof mAccPlace_ === 'function') mAccPlace_(); // phones: show/hide the admin row
 }
 function nbForget_() {
+  if (NB.va) return; // admin View as: a looking-only key must never drop the view (Back to Admin does that)
   NB.token = ''; NB.role = ''; NB.unit = ''; NB.name = ''; NB.kind = ''; NB.prefs = {}; NB.reviews = {};
   nbSave_();
 }
@@ -1672,7 +1803,8 @@ acct = (NB.test
   ? '<span class="dark-toggle nb-unit-lbl">' + escapeHtml_('\u{1F3E0} Unit ' + nbShowUnit_(NB.unit)) + '</span>'
   : '<button type="button" class="dark-toggle nb-unit-lbl" onclick="nbToggleStd_()" title="' + escapeHtml_(nbTx_('Admin view. Tap to see the standard view.')) + '">' + escapeHtml_('\u{1F3E0} Unit ' + nbShowUnit_(NB.unit)) + '</button>') +
 '<button type="button" class="dark-toggle nb-mode-btn' + (NB.test ? ' nb-test-on' : '') + '" aria-pressed="' + (!!NB.test) +
-'" title="' + escapeHtml_(L_('Test mode: a throwaway test unit with owner features; everything in it is wiped when you turn it off', 'Modo prueba: una unidad de prueba desechable con funciones de propietario; todo se borra al apagarlo')) + '" onclick="nbSetMode_(NB.test ? \'standard\' : \'test\')">' + escapeHtml_('\u{1F9EA} ' + (NB.test ? L_('Test mode: ON', 'Modo prueba: SÍ') : L_('Test mode: off', 'Modo prueba: no'))) + '</button>'; // Dec 3, 2026: was "Standard"/"Test" (easy to mix up with the Standard view)
+'" title="' + escapeHtml_(L_('Test mode: a throwaway test unit with owner features; everything in it is wiped when you turn it off', 'Modo prueba: una unidad de prueba desechable con funciones de propietario; todo se borra al apagarlo')) + '" onclick="nbSetMode_(NB.test ? \'standard\' : \'test\')">' + escapeHtml_('\u{1F9EA} ' + (NB.test ? L_('Test mode: ON', 'Modo prueba: SÍ') : L_('Test mode: off', 'Modo prueba: no'))) + '</button>' +
+(typeof vaBtnHtml_ === 'function' ? vaBtnHtml_() : ''); // 👁 View as: signed out / guest / owner / Office (p_nb_viewas) // Dec 3, 2026: was "Standard"/"Test" (easy to mix up with the Standard view)
   } else if (NB.role === 'neighbor') {
     var wait = Number(NB.unitWaiting) || 0; // sign-ups this owner can approve
     acct = '<button type="button" class="dark-toggle" onclick="nbOpenPanel_()">' + escapeHtml_('\u{1F3E0} Unit ' + nbShowUnit_(NB.unit) + ' · ' + NB.name) +
@@ -1690,7 +1822,7 @@ acct = (NB.test
     // ✉️ Message Admin (Nov 21, 2026): everyone but admin / test modes; signed out it opens Sign in (chatMsgAdmin_ in p_chat)
     (!NB.test && !NB.local && (NB.std || NB.role !== 'admin') ? '<button type="button" class="dark-toggle" id="maBtn" data-nt="1" onclick="chatMsgAdmin_()" title="' +
       escapeHtml_(L_('Send the admin a chat message', 'Envía un mensaje de chat al administrador')) + '">\u2709\uFE0F <span>' + escapeHtml_(L_('Message Admin', 'Mensaje al admin')) + '</span></button>' : '') +
-    (NB.role && !NB.test ? '<button type="button" class="dark-toggle" onclick="nbSignOutTap_(this)" title="Sign out on this device">\u{1F6AA} <span>' + escapeHtml_(nbSignLbl_(false)) + '</span></button>' : '');
+    (NB.role && !NB.test && !NB.va ? '<button type="button" class="dark-toggle" onclick="nbSignOutTap_(this)" title="Sign out on this device">\u{1F6AA} <span>' + escapeHtml_(nbSignLbl_(false)) + '</span></button>' : '');
   if (typeof chatHdr_ === 'function') chatHdr_(box); // 💬 Chat button + start chat (p_chat)
   if (typeof akRefresh_ === 'function') akRefresh_(); // access locks open/close with sign-in (p_locks)
   if (typeof appSync_ === 'function') appSync_(); // app-style phone layout header/Home (p_app_shell)
@@ -3339,7 +3471,7 @@ function nbApplyAccountLook_(p) {
     }
   }
   // Dec 1, 2026: an account that never picked a language is asked once, right after signing in (nbLangAsk_)
-  if (!(p.lang === 'es' || p.lang === 'en') && NB.token && !NB.test && !NB.preview && !NB.std) nbLangAsk_();
+  if (!(p.lang === 'es' || p.lang === 'en') && NB.token && !NB.test && !NB.preview && !NB.std && !NB.va) nbLangAsk_(); // not in admin View as (p_nb_viewas)
   if (typeof cautionAccountSync_ === 'function') cautionAccountSync_();
   if (p.ui && typeof uiSetFrom_ === 'function') try { uiSetFrom_(p.ui); } catch (e) {} // tickers hidden, background (p_settings_saved)
   if (typeof evFavFromAccount_ === 'function') try { evFavFromAccount_(p); } catch (e) {} // events "Favorites only" (p_events_favorites)
@@ -11652,7 +11784,7 @@ function cfgCss_() {
   '\nbody.cfg-tip-calc #tipOv .tp-two>*:not(.tp-calc){display:none !important}' +
   '\nbody.cfg-tip-calc #tipOv .tp-two{display:block !important}' +
   '\n.container,.tip-ov>*,#appLf>*,.nf-card,.nb-overlay>*,.rate-hist-card,#bdCpL>.sh{zoom:var(--mz-tz,1)}' +
-  '\n.ft-ov>*,.cfg-ov>*,.ch-ov>*,.fly-ov>*,.np-ov>*,.cr-ov>*,.appi-ov>*,.pal-pop>*,#qaOv>*,#evhAbOv>*,#palBioOv>*,#palPickOv>*,.flt-pop>*,.nb-paused{zoom:var(--mz-tz,1)}' + // Dec 1, 2026: every pop-up follows text size too (Features, Configure, Chat, flyers, Cruise, install, Q&A, Palapa)
+  '\n.ft-ov>*,.cfg-ov>*,.ch-ov>*,.fly-ov>*,.np-ov>*,.cr-ov>*,.appi-ov>*,.pal-pop>*,#qaOv>*,#evhAbOv>*,#palBioOv>*,#palPickOv>*,.flt-pop>*,.nb-paused,#vaBar{zoom:var(--mz-tz,1)}' + // Dec 1, 2026: every pop-up follows text size too (Features, Configure, Chat, flyers, Cruise, install, Q&A, Palapa)
   '\nbody .ch-box{height:min(calc(88vh / var(--mz-tz,1)),820px)}body .appi-box{max-height:calc(92vh / var(--mz-tz,1));box-sizing:border-box}body .np-box{max-height:calc(85vh / var(--mz-tz,1))}body .cr-ov .cr-sh{max-height:calc(86vh / var(--mz-tz,1))}body.app-on #nbOverlay .nb-card{max-height:calc(94vh / var(--mz-tz,1))}' + // zoomed boxes: screen-height limits divided by the text size so they still fit the screen
   '\n#hlpPop{font-size:calc(14px * var(--mz-tz,1));width:min(calc(280px * var(--mz-tz,1)),92vw)}' + // help balloons: bigger text, same placement // Nov 22, 2026: every full-screen panel (app screens, Bus, Getting Around, Cruise, Fun) + app Places, not just Tipping
   '\n.cfg-empty{display:none !important}' +
@@ -14297,7 +14429,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '771', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '772', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16625,7 +16757,7 @@ function appTopRender_() {
       (typeof ftOpen_ === 'function' ? '<button type="button" class="ap-circ ap-q" onclick="ftOpen_()" aria-label="' + escapeHtml_(L_('Features', 'Funciones')) + '">?</button>' : '') + '</div>' + // Dec 1, 2026: ? = Features (p_features)
     '<div class="ap-ic">' + (typeof aphThumbHtml_ === 'function' ? aphThumbHtml_() : '') + '</div>' + // shrunk Home picture + Today tiles (p_app_home)
     (adm ? '<div class="ap-adm"><button type="button" class="ft-link ft-adm" onclick="ftOpen_(\'admin\')">🛡️ ' + escapeHtml_(L_('Admin features', 'Funciones de admin')) + '</button>' +
-      appVerHtml_() + '<button type="button" class="ap-vw" onclick="nbToggleStd_()">' + escapeHtml_(NB.std ? L_('Standard view → Admin', 'Vista estándar → Admin') : L_('Admin view → Standard', 'Vista admin → Estándar')) + '</button></div>' : '') +
+      appVerHtml_() + '<button type="button" class="ap-vw" onclick="nbToggleStd_()">' + escapeHtml_(NB.std ? L_('Standard view → Admin', 'Vista estándar → Admin') : L_('Admin view → Standard', 'Vista admin → Estándar')) + '</button>' + (typeof vaBtnHtml_ === 'function' ? vaBtnHtml_('ap-vw') : '') + '</div>' : '') + // 👁 View as (p_nb_viewas)
     (appVerOn_() && APP_.verOpen ? '<div class="ap-verd">' + escapeHtml_(VER_INFO_.desc) + '</div>' : '');
   appWelPut_(t);
   appTopFit_(t);
@@ -17980,6 +18112,7 @@ APP_SCR.me = {
       h += '<div class="ap-card ap-me"><div class="ap-av" data-nt="1">' + escapeHtml_(u.slice(0, 4)) + '</div><div style="flex:1;min-width:0"><b data-nt="1">' + escapeHtml_(u) + '</b>' +
         '<span data-nt="1">' + escapeHtml_(NB.name || '') + '</span><br><span>' + escapeHtml_(role + (tw ? ' · ' + tw : '')) + '</span></div>' +
         ((NB.role === 'admin' && !NB.test) ? '<button type="button" class="ap-sw" onclick="nbToggleStd_()">' + escapeHtml_(NB.std ? L_('Standard', 'Estándar') : 'Admin') + '</button>' : '') + '</div>';
+      if (typeof vaBtnHtml_ === 'function' && vaBtnHtml_()) h += '<div class="ap-card">' + vaBtnHtml_('ap-act') + '</div>'; // 👁 View as (admin; p_nb_viewas)
     } else {
       h += '<div class="ap-card"><p style="margin:0 0 10px">' + escapeHtml_(L_('Sign in to save favorites, rate places and contractors, and add events.', 'Entra para guardar favoritos, calificar lugares y contratistas y agregar eventos.')) + '</p>' +
         '<button type="button" class="ap-act" onclick="nbOpenPanel_()">' + escapeHtml_(L_('Sign in', 'Entrar')) + '</button></div>';
@@ -18009,7 +18142,7 @@ APP_SCR.me = {
         apmRow_('refresh', L_('Last Data Refresh', 'Última actualización'), "appOpen_('refresh')") +
         apmRow_('🛡️', L_('Admin features', 'Funciones de admin'), "ftOpen_('admin')") + '</div>';
     }
-    if (signed && !NB.test && !NB.std) h += '<button type="button" class="ap-out" onclick="nbSignOutTap_(this)">\u{1F6AA} <span>' + escapeHtml_(L_('Sign out', 'Cerrar sesión')) + '</span></button>';
+    if (signed && !NB.test && !NB.std && !NB.va) h += '<button type="button" class="ap-out" onclick="nbSignOutTap_(this)">\u{1F6AA} <span>' + escapeHtml_(L_('Sign out', 'Cerrar sesión')) + '</span></button>';
     body.innerHTML = h;
   }
 };
