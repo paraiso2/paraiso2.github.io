@@ -3241,6 +3241,10 @@ function nbRenderAdmin_(d) {
   if (typeof rnmLoad_ === 'function') rnmLoad_(d); // admin-only real names (p_realnames)
   var es = NB.lang === 'es';
   var sg = d.suggestions || { open: [], closed: [], closedTotal: 0 };
+  if (sg.board && typeof OSS_ !== 'undefined' && OSS_.admin && OSS_.items) { // the board on this device may be newer (instant changes): an item it knows is acknowledged never counts as new
+    var ossSt = {}; OSS_.items.forEach(function (x) { ossSt[x.id] = x.st; });
+    sg.open = (sg.open || []).filter(function (x) { return !ossSt[x.id] || ossSt[x.id] === 'open'; });
+  }
   sg.hold = sg.hold || []; sg.report = sg.report || [];
   if (typeof sugCss_ === 'function') sugCss_();
   var sysL = (d.help || []).filter(function (x) { return x.topic === 'system'; }); // System alerts = their own bucket (Nov 28, 2026)
@@ -15567,7 +15571,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '779', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '780', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -28442,6 +28446,7 @@ function ossSync_() { // form boxes -> OSS_.w (before any redraw)
 function ossTake_(r) {
   if (OSS_.pend > 0) return; // an instant change is still on its way: keep what is on screen (the last answer brings everything)
   OSS_.items = r.items || []; OSS_.admin = !!r.admin; OSS_.live = !!r.live; OSS_.at = Date.now(); OSS_.key = ossTok_(); OSS_.err = false;
+  if (typeof ossAdmSync_ === 'function') ossAdmSync_();
   if (typeof ossMgrPaint_ === 'function') ossMgrPaint_();
 }
 // The asker opened their updated item: the notice is done (board 🔔 + dashboard notice)
@@ -28634,7 +28639,18 @@ function ossMgrPaint_() {
   if (foc || (OSM_.ed && OSM_.focus)) { OSM_.focus = false; var i = document.getElementById('ossmIn'); if (i) { i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch (e) {} } }
 }
 function ossmSync_() { var i = document.getElementById('ossmIn'); if (i && OSM_.ed) OSM_.v = i.value; }
-function ossRepaintAll_() { ossMgrPaint_(); if (OSS_.open && OSS_.view !== 'new' && typeof ossRender_ === 'function') ossRender_(); }
+// Admin counts follow the board at once (Dec 5, 2026, user rule): once a suggestion is acknowledged (any status but New) it stops
+// counting toward "need attention", the red banner, the Suggestions bar and pop-to-top - no waiting for the next admin refresh.
+function ossAdmSync_() {
+  if (!OSS_.admin || !OSS_.items || typeof NB === 'undefined' || !NB.lastAdmin || !NB.lastAdmin.suggestions || !NB.lastAdmin.suggestions.board) return;
+  var sh = function (x) { var t = x.t || {}; return { id: x.id, en: (t.en || {}).title || '', es: (t.es || {}).title || '', unit: x.unit }; };
+  var sg = NB.lastAdmin.suggestions, open = OSS_.items.filter(function (x) { return x.st === 'open'; }).map(sh), hold = OSS_.items.filter(function (x) { return x.st === 'hold'; }).map(sh);
+  var key = open.map(function (x) { return x.id; }).join() + '|' + hold.length;
+  if (OSS_.admKey === key) return; OSS_.admKey = key;
+  sg.open = open; sg.hold = hold;
+  if (typeof nbRenderAdmin_ === 'function') nbRenderAdmin_(NB.lastAdmin);
+}
+function ossRepaintAll_() { ossAdmSync_(); ossMgrPaint_(); if (OSS_.open && OSS_.view !== 'new' && typeof ossRender_ === 'function') ossRender_(); }
 function ossMgrHostClick_(e) { var b = e.target.closest && e.target.closest('[data-a]'); if (b) ossMgrClick_(b, e); }
 function ossmItem_(id) { return (OSS_.items || []).filter(function (q) { return q.id === id; })[0]; }
 function ossMgrClick_(b, e) {
