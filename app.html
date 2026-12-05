@@ -14104,7 +14104,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '762', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '763', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -15922,6 +15922,7 @@ function rnmAdminHtml_(d) {
     });
     h += '</details>';
   });
+  if (typeof rnmUnitsHtml_ === 'function') h += rnmUnitsHtml_(d, us); // 🏢 Units: sizes + TownSq names (p_rnm_units, Dec 4, 2026)
   h += '<div class="rnm-paste"><p style="margin:10px 0 0"><strong>' + escapeHtml_(L_('Paste a list', 'Pegar una lista')) + '</strong></p>' +
     '<p class="evsub" data-nt="1">' + escapeHtml_(L_('One per line, like: 303B Gow = Maria Lopez', 'Uno por línea, así: 303B Gow = María López')) + '</p>' +
     '<textarea id="rnPasteBox" data-nt="1" placeholder="303B Gow = Maria Lopez"></textarea>' +
@@ -15967,6 +15968,80 @@ function rnmEdit_(unit, id) {
   setTimeout(function () { var i = document.getElementById('rnInput'); if (i) i.focus(); }, 50);
 }
 function rnmClose_() { var o = document.getElementById('rnPop'); if (o) o.remove(); }
+</script>
+
+<!-- p_rnm_units: 🏢 Units table inside 📇 Who's who (admin only, Dec 4, 2026). Server unit_info.gs (d.unitInfo from nbAdminData).
+     Every unit of the building: sizes (condo / terrace / balcony / total m², share %), names TownSq shows, the dashboard accounts
+     and their real names. ⚠️ = TownSq name and dashboard real name share no word. Computer: table; phones: one card per unit. -->
+<style>
+.rnu-tb{width:100%;border-collapse:collapse;font-size:.92rem;margin:4px 0 8px}
+.rnu-tb th{text-align:left;padding:6px 6px;border-bottom:2px solid var(--primary);color:var(--primary);font-weight:800;white-space:nowrap}
+.rnu-tb td{padding:6px 6px;border-bottom:1px solid var(--border-color);vertical-align:top;color:#1e3a8a}
+[data-theme="dark"] .rnu-tb td{color:var(--text-main)}
+.rnu-tb td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.rnu-tb td.u{font-weight:800;white-space:nowrap}
+.rnu-tb .acc{display:block}
+.rnu-tb .none{font-weight:700;opacity:.85}
+.rnu-warn{color:#b45309;font-weight:800}
+[data-theme="dark"] .rnu-warn{color:#fcd34d}
+.rnu-note{font-weight:700;margin:4px 0}
+@media (max-width:700px){ /* phones: no narrow columns - one compact card per unit */
+  .rnu-tb thead{display:none}
+  .rnu-tb,.rnu-tb tbody,.rnu-tb tr,.rnu-tb td{display:block;width:auto}
+  .rnu-tb tr{border-bottom:1px solid var(--border-color);padding:6px 0}
+  .rnu-tb td{border:0;padding:1px 0}
+  .rnu-tb td.n{display:inline-block;text-align:left;margin-right:10px}
+  .rnu-tb td.n:before,.rnu-tb td.t:before{content:attr(data-l) ": ";font-weight:800}
+  .rnu-tb td.u{font-size:1.02rem}
+}
+</style>
+<script>
+function rnuWords_(s) { return String(s || '').toLowerCase().replace(/\(.*?\)/g, ' ').split(/[^a-záéíóúñü]+/).filter(function (w) { return w.length > 2 && w !== 'and'; }); }
+// true when both sides have a name and they share no word (e.g. TownSq "Ray" vs dashboard "Raymond" counts as different on purpose)
+function rnuClash_(tsq, real) {
+  if (!tsq.length || !real.length) return false;
+  var a = {}; tsq.forEach(function (n) { rnuWords_(n).forEach(function (w) { a[w] = 1; }); });
+  return !real.some(function (n) { return rnuWords_(n).some(function (w) { return a[w]; }); });
+}
+function rnuNum_(v, dec) { return v === undefined || v === null || v === '' ? '—' : Number(v).toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec }); }
+
+function rnmUnitsHtml_(d, us) {
+  var ui = d && d.unitInfo; if (!ui) return '';
+  var sz = ui.sizes || {}, tq = ui.tsq || {}, have = Object.keys(sz).length > 0, acc = {};
+  us.forEach(function (u) { (acc[u.unit] = acc[u.unit] || []).push(u); });
+  var units = (ui.units || []).slice();
+  Object.keys(acc).concat(Object.keys(tq), Object.keys(sz)).forEach(function (k) { if (units.indexOf(k) === -1) units.push(k); });
+  units = units.filter(function (k) { return /[AB]$/.test(k); });
+  units.sort(function (a, b) { return a.localeCompare(b, undefined, { numeric: true }); });
+  var clashes = 0;
+  RNM_.ug = RNM_.ug || {};
+  var cols = have ? [[L_('Condo m²', 'Depto m²'), 'c', 2], [L_('Terrace m²', 'Terraza m²'), 't', 2], [L_('Balcony m²', 'Balcón m²'), 'b', 2], [L_('Total m²', 'Total m²'), 'tot', 2], [L_('Share %', 'Indiviso %'), 'p', 4]] : [];
+  var body = function (tower) {
+    var list = units.filter(function (k) { return k.slice(-1) === tower; });
+    var h = '<table class="rnu-tb"><thead><tr><th>' + escapeHtml_(L_('Unit', 'Unidad')) + '</th>' +
+      cols.map(function (c) { return '<th>' + escapeHtml_(c[0]) + '</th>'; }).join('') +
+      '<th>' + escapeHtml_(L_('TownSq name', 'Nombre en TownSq')) + '</th><th>' + escapeHtml_(L_('Dashboard accounts', 'Cuentas del dashboard')) + '</th></tr></thead><tbody>';
+    list.forEach(function (k) {
+      var s = sz[k] || {}, t = tq[k] || [], a = acc[k] || [];
+      var real = a.map(function (u) { return u._rn; }).filter(String);
+      var bad = rnuClash_(t, real); if (bad) clashes++;
+      h += '<tr><td class="u" data-nt="1">' + escapeHtml_(k) + (bad ? ' <span class="rnu-warn" title="' + escapeHtml_(L_('TownSq name and real name do not match', 'El nombre de TownSq y el nombre real no coinciden')) + '">⚠️</span>' : '') + '</td>' +
+        cols.map(function (c) { return '<td class="n" data-nt="1" data-l="' + escapeHtml_(c[0]) + '">' + rnuNum_(s[c[1]], c[2]) + '</td>'; }).join('') +
+        '<td class="t" data-nt="1" data-l="TownSq">' + (t.length ? escapeHtml_(t.join(', ')) : '<span class="none">—</span>') + '</td>' +
+        '<td class="t" data-nt="1" data-l="' + escapeHtml_(L_('Dashboard', 'Dashboard')) + '">' + (a.length ? a.map(function (u) {
+          return '<span class="acc">' + escapeHtml_(u.name) + (u._rn ? ' → <strong>' + escapeHtml_(u._rn) + '</strong>' : '') + (u.kind === 'guest' ? ' (' + escapeHtml_(L_('guest', 'huésped')) + ')' : '') + '</span>';
+        }).join('') : '<span class="none">—</span>') + '</td></tr>';
+    });
+    return h + '</tbody></table>';
+  };
+  var inner = [['A', L_('Tower A', 'Torre A')], ['B', L_('Tower B', 'Torre B')]].map(function (g) {
+    return '<details class="rnm-grp"' + (RNM_.ug[g[0]] ? ' open' : '') + ' ontoggle="RNM_.ug[\'' + g[0] + '\']=this.open"><summary data-nt="1"><strong>' + escapeHtml_(g[1]) + '</strong></summary>' + body(g[0]) + '</details>';
+  }).join('');
+  var note = (clashes ? '<p class="rnu-note rnu-warn" data-nt="1">⚠️ ' + clashes + ' ' + escapeHtml_(L_('unit(s) where the TownSq name and the real name don’t match', 'unidad(es) donde el nombre de TownSq y el nombre real no coinciden')) + '</p>' : '') +
+    (have ? '' : '<p class="rnu-note" data-nt="1">' + escapeHtml_(L_('Unit sizes coming soon.', 'Medidas de las unidades próximamente.')) + '</p>') +
+    '<p class="rnu-note" data-nt="1" style="font-weight:600">' + escapeHtml_(L_('Sources: ', 'Fuentes: ') + (ui.src ? [ui.src.sizes, ui.src.tsq].join(' · ') : 'TownSq')) + '</p>';
+  return '<details class="rnm-grp"' + (RNM_.uo ? ' open' : '') + ' ontoggle="RNM_.uo=this.open"><summary data-nt="1">🏢 <strong>' + escapeHtml_(L_('Units: sizes & TownSq names', 'Unidades: medidas y nombres de TownSq')) + '</strong>' + (clashes ? ' <span class="rnu-warn">⚠️ ' + clashes + '</span>' : '') + '</summary>' + note + inner + '</details>';
+}
 </script>
 
 <!-- p_auth_log: admin "Sign-in problems" list in Neighbor Access (Nov 28, 2026). Data = d.authLog from nbAdminData
