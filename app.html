@@ -12675,6 +12675,7 @@ function chatPing_(c) {
   if (CH.mine.snd !== false && typeof nbChime_ === 'function') nbChime_();
 }
 function chatWho_(pid, unit, name) {
+  if (typeof chatPerson_ === 'function') return chatPerson_(pid, unit, name); // Admin / unit · user ID · real name (p_chat_who)
   var p = CH.people[pid] || {};
   var u = p.unit || unit || '?', n = p.name || name || '';
   return L_('Unit ', 'Unidad ') + u + ' · ' + (n && typeof rnmTxt_ === 'function' ? rnmTxt_(u, n, n) : n); // 👤 real name for admin (p_realnames)
@@ -12782,11 +12783,11 @@ function chatRow_(c, extra) {
   if (s.m) tag += '<span class="ch-tag">🔕</span>';
   var last = c.lastText ? (c.lastName ? c.lastName + ': ' : '') + chatClean_(c.lastText) : '';
   return '<div class="ch-row' + (un ? ' unread' : '') + '" onclick="chatOpenConv_(\'' + c.id + '\')"><div class="t">' + (un ? '<span class="ch-dot"></span>' : '') +
-    escapeHtml_(chatTitleOf_(c)) + tag + '<div class="s">' + escapeHtml_(extra || last) + '</div></div><div class="w">' + chatWhen_(c.lastAt || c.at) + '</div></div>';
+    escapeHtml_(chatTitleOf_(c)) + tag + (typeof chatWithLine_ === 'function' && chatWithLine_(c) ? '<div class="ch-w2">' + escapeHtml_(chatWithLine_(c)) + '</div>' : '') + '<div class="s">' + escapeHtml_(extra || last) + '</div></div><div class="w">' + chatWhen_(c.lastAt || c.at) + '</div></div>';
 }
 function chatMatch_(c) {
   var q = CH.q.trim().toLowerCase(); if (!q) return true;
-  var who = (c.members || []).map(function (p) { var x = CH.people[p] || {}; return (x.unit || '') + ' ' + (x.name || ''); }).join(' ');
+  var who = (c.members || []).map(function (p) { var x = CH.people[p] || {}; return (x.unit || '') + ' ' + (x.name || '') + ' ' + (typeof chatPerson_ === 'function' ? chatPerson_(p) : ''); }).join(' ');
   return (String(c.title || '') + ' ' + String(c.lastText || '') + ' ' + who).toLowerCase().indexOf(q) !== -1;
 }
 function chatRenderList_() {
@@ -13136,7 +13137,7 @@ function chatRenderConv_() {
   if (!c) { ov.innerHTML = '<div class="ch-box"><div class="ch-hd"><h3>…</h3><button type="button" class="ch-x" onclick="CH.view=\'list\';chatRender_()">✕</button></div></div>'; return; }
   var withAdm = (c.members || []).some(function (p) { return p === 'FAMILY' || p === 'COADMIN'; });
   var ro = !!c.readOnly || chatGone_(c) || (c.closed && !CH.admin) || (!CH.optIn && !CH.admin && !withAdm);
-  ov.innerHTML = '<div class="ch-box" role="dialog" data-nt="1"><div class="ch-hd" id="chatHead"></div><div id="chatActs"></div><div class="ch-mem" id="chatMem"></div><div id="chatAsk"></div>' +
+  ov.innerHTML = '<div class="ch-box" role="dialog" data-nt="1"><div class="ch-hd" id="chatHead"></div><div id="chatWith"></div><div id="chatActs"></div><div class="ch-mem" id="chatMem"></div><div id="chatAsk"></div>' +
     '<div class="ch-msgs" id="chatMsgs"></div>' +
     (ro ? '<div class="ch-send"><span class="ch-note">' + (c.closed ? L_('This topic is closed.', 'Este tema está cerrado.') : L_('Read only.', 'Solo lectura.')) + '</span></div>'
         : '<div class="ch-send"><textarea id="chatTx" rows="1" maxlength="2000" placeholder="' + escapeHtml_(L_('Write a message…', 'Escribe un mensaje…')) +
@@ -13150,6 +13151,7 @@ function chatRenderHead_() {
   hd.innerHTML = '<button type="button" class="ch-ib" onclick="' + back + '" aria-label="' + L_('Back', 'Atrás') + '">←</button><h3 title="' + escapeHtml_(c.title) + '">' + escapeHtml_(c.title) + '</h3>' +
     (CH.admin ? '<button type="button" class="ch-ib" title="' + L_('Edit title', 'Editar título') + '" onclick="chatAsk_(\'title\')">✎</button>' : '') +
     '<button type="button" class="ch-x" onclick="chatClose_()">✕</button>';
+  var cw = document.getElementById('chatWith'); if (cw) cw.innerHTML = typeof chatWithHtml_ === 'function' ? chatWithHtml_(c) : '';
   var s = chatSt_(c.id), fav = chatFav_().convs.indexOf(c.id) !== -1, b = [];
   if (c.type !== 'everyone') b.push('<button type="button" onclick="CH.memOpen=!CH.memOpen;chatRenderHead_()" class="' + (CH.memOpen ? 'on' : '') + '">\u{1F465} ' + L_('Members', 'Miembros') + ' (' + (c.members || []).length + ')</button>');
   if (c.type !== 'event') b.push('<button type="button" class="' + (fav ? 'on' : '') + '" onclick="chatFavConv_(\'' + c.id + '\')">' + (fav ? '★' : '☆') + ' ' + L_('Favorite', 'Favorito') + '</button>');
@@ -13172,7 +13174,7 @@ function chatRenderHead_() {
     mem.innerHTML = CH.memOpen ? (c.members || []).map(function (pid) {
       var p = CH.people[pid] || {}, left = (c.left || []).indexOf(pid) !== -1;
       var bu = hide.indexOf('u:' + p.unit) !== -1, bp = hide.indexOf('p:' + pid) !== -1;
-      return '<div><b>' + escapeHtml_(L_('Unit ', 'Unidad ') + (p.unit || '?')) + '</b> · ' + escapeHtml_(p.name || '') + (pid === CH.pid ? ' (' + L_('you', 'tú') + ')' : '') +
+      return '<div><b>' + escapeHtml_(typeof chatPerson_ === 'function' ? chatPerson_(pid) : L_('Unit ', 'Unidad ') + (p.unit || '?') + ' · ' + (p.name || '')) + '</b>' + (pid === CH.pid ? ' (' + L_('you', 'tú') + ')' : '') +
         (left ? ' <span class="ch-tag">' + L_('left', 'salió') + '</span>' : '') +
         (pid !== CH.pid && p.unit ? ' <button type="button" class="lnk" onclick="chatFavUnit_(\'' + escapeHtml_(p.unit) + '\')">' + (favU.indexOf(p.unit) !== -1 ? '★' : '☆') + ' ' + L_('unit', 'unidad') + '</button>' +
           ' <button type="button" class="lnk" onclick="chatBlock_(\'p:' + pid + '\',' + (!bp) + ')">' + (bp ? L_('Unblock user', 'Desbloquear usuario') : L_('Block user', 'Bloquear usuario')) + '</button>' +
@@ -13282,6 +13284,40 @@ function chatOpenFromPush_(cid) {
   CH.pendingOpen = null;
   if (c.type === 'event' && typeof evChatOpenConv_ === 'function') evChatOpenConv_(cid); else chatOpen_(cid);
 }
+</script>
+
+<!-- p_chat_who: who is in a chat (Dec 5, 2026, user: "chat with someone always shows the admin, their unit, userID and Names").
+     chatPerson_ = one person's label: admin people always read "Admin"; everyone else "Unit 303B · Iforget",
+     and for an admin viewer also the real name ("· Blain & Marlene Gowing"), whatever the 👤 Names/IDs switch says.
+     chatWithLine_ = the always-visible "With:" line under a conversation's title and on its list row (not Everyone topics).
+     Hooks in p_chat: chatWho_, chatRow_, chatRenderHead_ (header + Members list). -->
+<style>
+.ch-with{padding:6px 14px;border-bottom:1px solid var(--border-color);font-size:.88rem;font-weight:700;color:var(--primary);line-height:1.35}
+.ch-with .rn{color:#1d4ed8}
+[data-theme="dark"] .ch-with .rn{color:#93c5fd}
+.ch-row .ch-w2{font-size:.8rem;font-weight:700;color:var(--primary);margin-top:2px;white-space:normal}
+</style>
+<script>
+function chatPerson_(pid, unit, name) {
+  var p = (typeof CH !== 'undefined' && CH.people && CH.people[pid]) || {};
+  if (p.kind === 'admin' || pid === 'FAMILY' || pid === 'COADMIN') return L_('Admin', 'Admin');
+  var u = p.unit || unit || '?', n = p.name || name || '';
+  var s = L_('Unit ', 'Unidad ') + u + (n ? ' · ' + n : '');
+  var rn = n && typeof rnmName_ === 'function' ? rnmName_(u, n) : ''; // admin only (empty for everyone else)
+  return rn ? s + ' · ' + rn : s;
+}
+// "With: Admin, Unit 303B · Iforget · Blain & Marlene Gowing" - everyone in the conversation except me (admin is always listed).
+function chatWithLine_(c) {
+  if (!c || c.type === 'everyone') return '';
+  var mem = (c.members || []).slice();
+  var hasAdm = mem.some(function (p) { return p === 'FAMILY' || p === 'COADMIN' || ((CH.people[p] || {}).kind === 'admin'); });
+  var others = mem.filter(function (p) { return p !== CH.pid; }).map(function (p) { return chatPerson_(p); });
+  if (hasAdm && !CH.admin && others.indexOf(L_('Admin', 'Admin')) === -1) others.unshift(L_('Admin', 'Admin'));
+  if (CH.admin && hasAdm) others.unshift(L_('Admin (you)', 'Admin (tú)'));
+  var seen = {}; others = others.filter(function (x) { if (seen[x]) return false; seen[x] = 1; return true; });
+  return others.length ? L_('With: ', 'Con: ') + others.join(', ') : '';
+}
+function chatWithHtml_(c) { var t = chatWithLine_(c); return t ? '<div class="ch-with" data-nt="1">👥 ' + escapeHtml_(t) + '</div>' : ''; }
 </script>
 
 <!-- p_chat_events: Archived events group, un-favorite warnings for ended events (Nov 16, 2026).
@@ -14429,7 +14465,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '772', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '773', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
