@@ -15571,7 +15571,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '782', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '783', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -28657,9 +28657,19 @@ function ossMgrPaint_() {
   var html = ossMgrBody_();
   hs.forEach(function (el) { el.innerHTML = html; });
   if (!OSS_.items && typeof ossFetch_ === 'function') ossFetch_(false);
-  if (foc || (OSM_.ed && OSM_.focus)) { OSM_.focus = false; var i = document.getElementById('ossmIn'); if (i) { i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch (e) {} } }
+  if (foc || (OSM_.ed && OSM_.focus)) { OSM_.focus = false; var i = ossmEl_('ossmIn'); if (i) { i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch (e) {} } }
 }
-function ossmSync_() { var i = document.getElementById('ossmIn'); if (i && OSM_.ed) OSM_.v = i.value; }
+// The manager can be drawn in several spots at once (Admin HQ page, phone admin panel, full screen), so ids repeat: always use
+// the copy that is on screen / that the button belongs to - never just the first one in the page (Dec 5, 2026 fix).
+function ossmEl_(id, near) {
+  var box = near && near.closest && near.closest('.ossm-ed'), el = box && box.querySelector('#' + id);
+  if (el) return el;
+  var all = document.querySelectorAll('[id="' + id + '"]');
+  for (var i = 0; i < all.length; i++) if (all[i] === document.activeElement) return all[i];
+  for (var j = 0; j < all.length; j++) if (all[j].offsetParent !== null) return all[j];
+  return all[0] || null;
+}
+function ossmSync_(near) { var i = ossmEl_('ossmIn', near); if (i && OSM_.ed) OSM_.v = i.value; }
 // Admin counts follow the board at once (Dec 5, 2026, user rule): once a suggestion is acknowledged (any status but New) it stops
 // counting toward "need attention", the red banner, the Suggestions bar and pop-to-top - no waiting for the next admin refresh.
 function ossAdmSync_() {
@@ -28677,7 +28687,7 @@ function ossmItem_(id) { return (OSS_.items || []).filter(function (q) { return 
 function ossMgrClick_(b, e) {
   var a = b.getAttribute('data-a'), v = b.getAttribute('data-v'), id = b.getAttribute('data-id') || (OSM_.ed && OSM_.ed.id), x = id ? ossmItem_(id) : null;
   if (e && e.stopPropagation) e.stopPropagation();
-  ossmSync_();
+  ossmSync_(b);
   if (a === 'm-kind') { OSM_.kind = v; OSM_.ed = null; ossMgrPaint_(); }
   else if (a === 'm-f') { OSM_.f = v; OSM_.ed = null; ossMgrPaint_(); }
   else if (a === 'm-st' && x) {
@@ -28690,7 +28700,7 @@ function ossMgrClick_(b, e) {
   else if (a === 'm-cx') { OSM_.ed = null; OSM_.err = ''; ossRepaintAll_(); }
   else if (a === 'm-save' && OSM_.ed) {
     var ed = OSM_.ed, val = String(OSM_.v || '').trim();
-    if (ed.m === 'who') { var w = (document.getElementById('ossmWho') || {}).value; OSM_.ed = null; if (w && w !== (x && x.user)) ossAct_(ed.id, { who: w }); else ossRepaintAll_(); return; }
+    if (ed.m === 'who') { var w = (ossmEl_('ossmWho', b) || {}).value; OSM_.ed = null; if (w && w !== (x && x.user)) ossAct_(ed.id, { who: w }); else ossRepaintAll_(); return; }
     if (ed.m === 'why' && val.length < 2) { OSM_.err = L_('Enter a reason first.', 'Escribe un motivo primero.'); OSM_.focus = true; ossRepaintAll_(); return; }
     OSM_.ed = null; OSM_.err = '';
     if (ed.m === 'why') ossAct_(ed.id, { st: 'no', why: val, lang: ossLg_() });
