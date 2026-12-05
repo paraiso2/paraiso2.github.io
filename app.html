@@ -15571,7 +15571,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '781', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '782', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -28319,6 +28319,8 @@ function ossNewHtml_(m) {
   return '<button type="button" class="oss-b sm" data-a="list" style="margin:8px 0 10px">‹ ' + ossE_(ossName_()) + '</button>' + m +
     '<div class="oss-new"><img src="' + OSS_IMG_[OSS_.kind] + '.jpg?v=2" alt=""><div class="oss-pan">' +
     '<h3>' + L('Share your idea', 'Comparte tu idea') + '</h3><p class="tip">' + L('Other owners will see your idea, but never your name or unit.', 'Otros propietarios verán tu idea, pero nunca tu nombre ni tu unidad.') + '</p>' +
+    (OSS_.admin && typeof ossmWhoSel_ === 'function' ? '<label for="ossFor">' + L('For (someone told you another way?)', 'Para (¿te lo dijeron de otra forma?)') + '</label>' + ossmWhoSel_('ossFor', w.forUser || '', L('Me (admin)', 'Yo (admin)')) +
+      '<p class="tip" style="margin:-2px 0 4px">' + L('Pick the person and it becomes theirs: they get an update card now and every time it changes.', 'Elige a la persona y será suya: recibe una tarjeta de novedad ahora y cada vez que cambie.') + '</p>' : '') +
     '<label for="ossT">' + L('Title', 'Título') + '</label><input id="ossT" class="oss-in" maxlength="120" value="' + ossE_(w.title || '') + '" placeholder="' + ossE_(L('A short name for your idea', 'Un nombre corto para tu idea')) + '">' +
     '<div id="ossSim">' + ossSimHtml_(w.title) + '</div>' +
     '<label for="ossD">' + L('Tell us more', 'Cuéntanos más') + '</label><textarea id="ossD" class="oss-in" rows="5" maxlength="2000">' + ossE_(w.details || '') + '</textarea>' +
@@ -28440,6 +28442,7 @@ function ossSync_() { // form boxes -> OSS_.w (before any redraw)
   if (OSS_.view !== 'new' || !OSS_.w) return;
   var t = document.getElementById('ossT'), d = document.getElementById('ossD');
   if (t) OSS_.w.title = t.value; if (d) OSS_.w.details = d.value;
+  var f = document.getElementById('ossFor'); if (f) OSS_.w.forUser = f.value;
 }
 
 /* ---------- actions (every answer = the whole view) ---------- */
@@ -28459,6 +28462,7 @@ function ossSeenOne_(id) {
 function ossErr_(r) {
   var e = r && r.error, L = L_;
   if (e === 'LIMIT') { var t = new Date(r.again || Date.now()); return L('You can post ' + r.per + ' suggestions a day. You can post again at ', 'Puedes publicar ' + r.per + ' sugerencias al día. Podrás volver a publicar a las ') + t.toLocaleTimeString(ossLg_() === 'es' ? 'es-MX' : 'en-US', { timeZone: 'America/Mazatlan', hour: 'numeric', minute: '2-digit' }) + '.'; }
+  if (e === 'NOUSER') return L('That account was not found.', 'No se encontró esa cuenta.');
   return e === 'BASICS' ? L('Please give your idea a short title.', 'Ponle un título corto a tu idea.') : e === 'EMPTY' ? L('Write something first.', 'Escribe algo primero.') :
     e === 'CLOSED' ? L('Comments are closed for this suggestion.', 'Los comentarios están cerrados para esta sugerencia.') : e === 'SIGNIN' ? L('Please sign in again.', 'Vuelve a iniciar sesión.') :
     L('Could not save. Please try again.', 'No se pudo guardar. Intenta de nuevo.');
@@ -28467,7 +28471,7 @@ function ossPost_() {
   ossSync_(); var w = OSS_.w; if (!w || OSS_.busy) return;
   if (String(w.title || '').trim().length < 3) { OSS_.msg = ossErr_({ error: 'BASICS' }); OSS_.err = true; ossRender_(true); return; }
   OSS_.busy = true; ossRender_();
-  nbRun_('ossSave', [ossTok_(), NB.dev, { kind: OSS_.kind, lang: ossLg_(), title: w.title, details: w.details }], function (r) {
+  nbRun_('ossSave', [ossTok_(), NB.dev, { kind: OSS_.kind, lang: ossLg_(), title: w.title, details: w.details, forUser: OSS_.admin ? (w.forUser || '') : '' }], function (r) {
     OSS_.busy = false;
     if (!r || !r.ok) { OSS_.msg = ossErr_(r); OSS_.err = true; ossRender_(true); return; }
     ossTake_(r); OSS_.w = null; OSS_.view = 'list'; OSS_.tab = 'open'; OSS_.sort = 'new';
@@ -28579,6 +28583,20 @@ function ossmSince_(x) {
   if (x.st === 'done' || x.st === 'no') return ' · ' + ossDy_(x.closed || x.upd);
   return '';
 }
+// Admin: pick a person (accounts from the admin data, grouped by unit). sel = userId or ''.
+function ossmWhoSel_(id, sel, none) {
+  var us = (typeof NB !== 'undefined' && NB.lastAdmin && NB.lastAdmin.users) || [], by = {}, order = [];
+  us.forEach(function (u) { if (u.status !== 'Active' || u.merged) return; if (!by[u.unit]) { by[u.unit] = []; order.push(u.unit); } by[u.unit].push(u); });
+  var h = '<select id="' + id + '" class="oss-in">' + (none ? '<option value="">' + ossE_(none) + '</option>' : '');
+  if (!order.length) h += '<option value="" disabled>' + ossE_(L_('Loading people…', 'Cargando personas…')) + '</option>';
+  order.forEach(function (un) {
+    h += '<optgroup label="' + ossE_(L_('Unit ', 'Unidad ') + un) + '">' + by[un].map(function (u) {
+      var k = u.kind === 'guest' ? L_('guest', 'invitado') : u.rank === 'office' ? L_('office', 'oficina') : u.rank === 'co' ? L_('co-owner', 'copropietario') : L_('owner', 'propietario');
+      return '<option value="' + ossE_(u.id) + '"' + (u.id === sel ? ' selected' : '') + '>' + ossE_(un + ' · ' + (u.name || u.id) + ' (' + u.id + ', ' + k + ')') + '</option>';
+    }).join('') + '</optgroup>';
+  });
+  return h + '</select>';
+}
 // The action rows - shared with the board's one-suggestion view (admin box)
 function ossMgrCardActs_(x) {
   var L = L_, id = ossE_(x.id), b = function (st, ic, t) { return '<button type="button" class="' + st + (x.st === st ? ' on' : '') + '" data-a="m-st" data-v="' + st + '" data-id="' + id + '">' + (x.st === st ? '✓ ' : ic + ' ') + t + '</button>'; };
@@ -28586,6 +28604,7 @@ function ossMgrCardActs_(x) {
   h += '<div class="ossm-more"><button type="button" data-a="m-ed" data-v="note" data-id="' + id + '">✏️ ' + L('Update line', 'Línea de novedad') + '</button>' +
     (x.st === 'done' ? '<button type="button" data-a="m-ed" data-v="rel" data-id="' + id + '">🚀 ' + L('Release', 'Versión') + '</button>' : '') +
     (x.st === 'no' ? '<button type="button" data-a="m-ed" data-v="why" data-id="' + id + '">✕ ' + L('Edit reason', 'Editar motivo') + '</button>' : '') +
+    '<button type="button" data-a="m-ed" data-v="who" data-id="' + id + '">👤 ' + L('Who asked', 'Quién la pidió') + '</button>' +
     (x.unit && typeof chatMsgTo_ === 'function' ? '<button type="button" data-a="m-chat" data-id="' + id + '">💬 ' + L('Message', 'Mensaje') + '</button>' : '') +
     (OSS_.open ? '' : '<button type="button" data-a="m-open" data-id="' + id + '">↗ ' + L('Open on board', 'Abrir en el tablero') + '</button>') +
     (x.st !== 'open' ? '<button type="button" data-a="m-st" data-v="open" data-id="' + id + '">↺ ' + L('Back to New', 'Volver a Nueva') + '</button>' : '') + '</div>';
@@ -28594,6 +28613,8 @@ function ossMgrCardActs_(x) {
     var lb = { why: L('Why is this rejected? (required - owners see it)', '¿Por qué se rechaza? (obligatorio - los propietarios lo ven)'),
       rel: L('Release (version) that finished it', 'Versión que la terminó'), note: L('Update line owners see (optional)', 'Línea de novedad para propietarios (opcional)') }[e.m];
     var ph = { why: L('Already done in another feature', 'Ya se hizo en otra función'), rel: '712', note: L('Being built now', 'Se está construyendo') }[e.m];
+    if (e.m === 'who') return h + '<div class="ossm-ed"><label for="ossmWho">' + ossE_(L('Who asked? They get the update cards.', '¿Quién la pidió? Recibe las tarjetas de novedad.')) + '</label>' +
+      ossmWhoSel_('ossmWho', x.user) + '<div class="bt"><button type="button" class="sv" data-a="m-save">' + L('Save', 'Guardar') + '</button><button type="button" class="cx" data-a="m-cx">' + L('Cancel', 'Cancelar') + '</button></div></div>';
     h += '<div class="ossm-ed' + (e.m === 'why' ? ' no' : '') + '"><label for="ossmIn">' + ossE_(lb) + '</label>' +
       '<input id="ossmIn" maxlength="' + (e.m === 'rel' ? 12 : 300) + '" value="' + ossE_(OSM_.v) + '" placeholder="' + ossE_(ph) + '"' + (e.m === 'rel' ? ' inputmode="numeric"' : '') + '>' +
       (OSM_.err ? '<div class="er">' + ossE_(OSM_.err) + '</div>' : '') +
@@ -28669,6 +28690,7 @@ function ossMgrClick_(b, e) {
   else if (a === 'm-cx') { OSM_.ed = null; OSM_.err = ''; ossRepaintAll_(); }
   else if (a === 'm-save' && OSM_.ed) {
     var ed = OSM_.ed, val = String(OSM_.v || '').trim();
+    if (ed.m === 'who') { var w = (document.getElementById('ossmWho') || {}).value; OSM_.ed = null; if (w && w !== (x && x.user)) ossAct_(ed.id, { who: w }); else ossRepaintAll_(); return; }
     if (ed.m === 'why' && val.length < 2) { OSM_.err = L_('Enter a reason first.', 'Escribe un motivo primero.'); OSM_.focus = true; ossRepaintAll_(); return; }
     OSM_.ed = null; OSM_.err = '';
     if (ed.m === 'why') ossAct_(ed.id, { st: 'no', why: val, lang: ossLg_() });
@@ -28690,13 +28712,14 @@ function ossAct_(id, op) {
   else {
     if (op.st) { x.st = op.st; x.closed = op.st === 'done' || op.st === 'no' ? now : 0; x.why = op.st === 'no' ? { en: op.why, es: op.why } : null; }
     if (op.note !== undefined) x.note = op.note ? { en: op.note, es: op.note } : null;
+    if (op.who) { var u = ((NB.lastAdmin && NB.lastAdmin.users) || []).filter(function (q) { return q.id === op.who; })[0]; if (u) { x.unit = u.unit; x.user = u.id; x.who = u.name || u.id; } }
     if (op.rel !== undefined) { x.rel = String(op.rel || '').replace(/^v(?=\d)/i, ''); x.relA = x.rel ? 1 : 0; }
     x.upd = now;
   }
   OSS_.pend = (OSS_.pend || 0) + 1; ossRepaintAll_();
   var fail = function (r) {
     OSS_.pend = Math.max(0, OSS_.pend - 1);
-    var t = r && r.error === 'WHY' ? L_('A reason is needed to reject.', 'Se necesita un motivo para rechazar.') : L_('That change did not save. Reloading…', 'Ese cambio no se guardó. Recargando…');
+    var t = r && r.error === 'NOUSER' ? L_('That account was not found.', 'No se encontró esa cuenta.') : r && r.error === 'WHY' ? L_('A reason is needed to reject.', 'Se necesita un motivo para rechazar.') : L_('That change did not save. Reloading…', 'Ese cambio no se guardó. Recargando…');
     if (typeof appiToast_ === 'function') appiToast_(t); else alert(t);
     ossFetch_(false, true);
   };
