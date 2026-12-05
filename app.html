@@ -10041,7 +10041,7 @@ function flyerHist_() {
 /* ============ Picture clean-up on the person's own phone (Dec 5, 2026) - server side flyer_fix.gs ============
  * Every scanned flyer and uploaded event picture is saved the right way up, straightened (corners pulled square),
  * cropped to the flyer, then touched up (even brightness/contrast + a little sharpening). Gemini only measures
- * (fix = { rot, c: four corners as 0-1 fractions or [], tilt }); all picture work is done here, free.
+ * (fix = { rot, c: four corners as 0-1 fractions or [], tilt, box: visible flyer area when corners are cut off }); all picture work is done here, free.
  *   ffxAfterScan_  after a flyer scan (p_flyer, p_ev_split): clean copy replaces the saved photo (flyerFixPhoto)
  *   ffxPrep_       before an event picture upload (p_app_evhero): measure (flyerFixRead), clean, then save
  *   ffxSoon_       admin, once per visit in the background: cleans pictures saved before Dec 5 (flyerFixNext/flyerFixSave)
@@ -10138,6 +10138,15 @@ function ffxPlain_(img) {
   c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
   return c;
 }
+// Corners cut off: crop to the part of the photo the flyer covers (box = [left, top, right, bottom] as 0-1 fractions).
+function ffxBox_(img, b) {
+  if (!b || b.length !== 4) return null;
+  var w = img.naturalWidth, h = img.naturalHeight, x0 = b[0] * w, y0 = b[1] * h, bw = (b[2] - b[0]) * w, bh = (b[3] - b[1]) * h;
+  if (bw < 0.2 * w || bh < 0.2 * h || bw * bh > 0.92 * w * h) return null; // nothing worth trimming
+  var k = Math.min(1, FFX_.max / Math.max(bw, bh)), c = ffxCv_(bw * k, bh * k);
+  c.getContext('2d').drawImage(img, x0, y0, bw, bh, 0, 0, c.width, c.height);
+  return c;
+}
 // Small tilt (no corners visible): turn it level, then trim the empty wedges at the edges.
 function ffxTilt_(c, deg) {
   var a = -deg * Math.PI / 180, w = c.width, h = c.height, cs = Math.abs(Math.cos(a)), sn = Math.abs(Math.sin(a));
@@ -10177,7 +10186,7 @@ function ffxClean_(b64, fix, done) {
     try {
       fix = fix || {};
       var q = ffxQuad_(fix.c, img.naturalWidth, img.naturalHeight), c = q ? ffxWarp_(img, q) : null;
-      if (!c) { c = ffxPlain_(img); if (Math.abs(Number(fix.tilt) || 0) >= 0.7) c = ffxTilt_(c, Number(fix.tilt)); }
+      if (!c) { c = ffxBox_(img, fix.box) || ffxPlain_(img); if (Math.abs(Number(fix.tilt) || 0) >= 0.7) c = ffxTilt_(c, Number(fix.tilt)); }
       if (fix.rot === 90 || fix.rot === 180 || fix.rot === 270) c = ffxRot_(c, fix.rot);
       ffxEnhance_(c);
       done(c.toDataURL('image/jpeg', 0.86).split(',')[1]);
@@ -14286,7 +14295,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '766', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '767', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
