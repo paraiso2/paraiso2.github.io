@@ -2222,6 +2222,7 @@ function nbAfterAuth_() {
   if (typeof ownSoon_ === 'function') ownSoon_(5000); // Owner's page (owners/admin; Office for the La Palapa editor): same (p_own_page)
   if (typeof fltSoon_ === 'function') fltSoon_(8000); // Flight Tracker (admin preview): same (p_flt)
   if (typeof bdSoon_ === 'function') bdSoon_(7000); // Owner's Market (admin preview): same (p_own_market)
+  if (typeof ffxSoon_ === 'function') ffxSoon_(20000); // admin: one-time clean-up of old event pictures, in the background (p_flyer_fix)
   if (typeof flSoon_ === 'function') flSoon_(3000); // Lists: load in the background after sign-in / sign-out (p_lists)
 }
 
@@ -9682,7 +9683,7 @@ function flyerGo_(input) {
   var send = function (b64, b64b) {
     nbRun_('flyerScan', [NB.token, b64, NB.dev, flyerInfo_(), b64b || ''], function (r) {
       end();
-      if (r && r.ok) { flyerFill_(r); return; }
+      if (r && r.ok) { flyerFill_(r); if (typeof ffxAfterScan_ === 'function') ffxAfterScan_(r, b64); return; } // straighten/crop/touch up the saved photo (p_flyer_fix)
       var e = r && r.error;
       if (e === 'SIGNIN') { flyerMsg_(''); nbSignInExpired_(); return; }
       if (e === 'LIMIT') { if (EVA_.scan) { EVA_.scan.left = 0; flyerLeftShow_(); } flyerMsg_(flyerLimitTxt_(r.cap), 'err'); return; }
@@ -10036,6 +10037,186 @@ function flyerHist_() {
 }
 </script>
 
+<script>
+/* ============ Picture clean-up on the person's own phone (Dec 5, 2026) - server side flyer_fix.gs ============
+ * Every scanned flyer and uploaded event picture is saved the right way up, straightened (corners pulled square),
+ * cropped to the flyer, then touched up (even brightness/contrast + a little sharpening). Gemini only measures
+ * (fix = { rot, c: four corners as 0-1 fractions or [], tilt }); all picture work is done here, free.
+ *   ffxAfterScan_  after a flyer scan (p_flyer, p_ev_split): clean copy replaces the saved photo (flyerFixPhoto)
+ *   ffxPrep_       before an event picture upload (p_app_evhero): measure (flyerFixRead), clean, then save
+ *   ffxSoon_       admin, once per visit in the background: cleans pictures saved before Dec 5 (flyerFixNext/flyerFixSave)
+ * Phone photos already come in the right way up from the camera (the browser applies the photo's own rotation). */
+var FFX_ = { bg: false, max: 1600, steps: 0 };
+function ffxImg_(b64, done, fail) {
+  var img = new Image();
+  img.onload = function () { done(img); };
+  img.onerror = function () { fail(); };
+  img.src = 'data:image/jpeg;base64,' + b64;
+}
+function ffxCv_(w, h) { var c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w)); c.height = Math.max(1, Math.round(h)); return c; }
+function ffxDist_(a, b) { return Math.sqrt((a[0] - b[0]) * (a[0] - b[0]) + (a[1] - b[1]) * (a[1] - b[1])); }
+// Gemini's corners -> [TL, TR, BR, BL] in pixels, or null when they don't make a sensible flyer outline.
+function ffxQuad_(c, w, h) {
+  if (!c || c.length !== 4) return null;
+  var p = c.map(function (q) { return [q[0] * w, q[1] * h]; });
+  var cx = (p[0][0] + p[1][0] + p[2][0] + p[3][0]) / 4, cy = (p[0][1] + p[1][1] + p[2][1] + p[3][1]) / 4;
+  p.sort(function (a, b) { return Math.atan2(a[1] - cy, a[0] - cx) - Math.atan2(b[1] - cy, b[0] - cx); }); // clockwise on screen
+  var s = 0; for (var i = 1; i < 4; i++) if (p[i][0] + p[i][1] < p[s][0] + p[s][1]) s = i;
+  p = p.slice(s).concat(p.slice(0, s)); // start at top-left
+  var area = 0, sign = 0;
+  for (var k = 0; k < 4; k++) {
+    var a = p[k], b = p[(k + 1) % 4], d = p[(k + 2) % 4];
+    area += a[0] * b[1] - b[0] * a[1];
+    var cr = (b[0] - a[0]) * (d[1] - b[1]) - (b[1] - a[1]) * (d[0] - b[0]);
+    if (!sign) sign = cr > 0 ? 1 : -1; else if ((cr > 0 ? 1 : -1) !== sign) return null; // not convex
+    if (ffxDist_(a, b) < 0.15 * Math.min(w, h)) return null;
+  }
+  if (Math.abs(area) / 2 < 0.12 * w * h) return null; // too small to be the flyer
+  var corners = [[0, 0], [w, 0], [w, h], [0, h]], tol = 0.025 * Math.max(w, h);
+  if (p.every(function (q, j) { return ffxDist_(q, corners[j]) < tol; })) return null; // already fills the photo
+  return p;
+}
+// Solves for the 8 numbers that map the flat output rectangle back onto the slanted flyer in the photo.
+function ffxHomog_(src, dst) {
+  var A = [], i, j, k;
+  for (i = 0; i < 4; i++) {
+    var u = dst[i][0], v = dst[i][1], x = src[i][0], y = src[i][1];
+    A.push([u, v, 1, 0, 0, 0, -u * x, -v * x, x]);
+    A.push([0, 0, 0, u, v, 1, -u * y, -v * y, y]);
+  }
+  for (i = 0; i < 8; i++) {
+    var m = i; for (j = i + 1; j < 8; j++) if (Math.abs(A[j][i]) > Math.abs(A[m][i])) m = j;
+    var t = A[i]; A[i] = A[m]; A[m] = t;
+    if (Math.abs(A[i][i]) < 1e-9) return null;
+    for (j = 0; j < 8; j++) {
+      if (j === i) continue;
+      var f = A[j][i] / A[i][i];
+      for (k = i; k < 9; k++) A[j][k] -= f * A[i][k];
+    }
+  }
+  return A.map(function (r, n) { return r[8] / r[n]; });
+}
+// Straightens + crops the flyer out of the photo.
+// The flyer's real width/height ratio, undoing the camera's perspective (Zhang & He's whiteboard method); 0 = unknown.
+function ffxRatio_(q, w, h) {
+  var P = function (i) { return [q[i][0] - w / 2, q[i][1] - h / 2, 1]; }, m1 = P(0), m2 = P(1), m4 = P(2), m3 = P(3);
+  var X = function (a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; };
+  var Dt = function (a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; };
+  var c14 = X(m1, m4), k2 = Dt(c14, m3) / Dt(X(m2, m4), m3), k3 = Dt(c14, m2) / Dt(X(m3, m4), m2);
+  var n2 = [k2 * m2[0] - m1[0], k2 * m2[1] - m1[1], k2 - 1], n3 = [k3 * m3[0] - m1[0], k3 * m3[1] - m1[1], k3 - 1];
+  var r, den = n2[2] * n3[2], f2 = Math.abs(den) > 1e-9 ? -(n2[0] * n3[0] + n2[1] * n3[1]) / den : 0;
+  if (f2 > 0 && isFinite(f2)) r = Math.sqrt((n2[0] * n2[0] + n2[1] * n2[1] + n2[2] * n2[2] * f2) / (n3[0] * n3[0] + n3[1] * n3[1] + n3[2] * n3[2] * f2));
+  else r = Math.sqrt((n2[0] * n2[0] + n2[1] * n2[1]) / (n3[0] * n3[0] + n3[1] * n3[1]));
+  return (isFinite(r) && r > 0.2 && r < 5) ? r : 0;
+}
+function ffxWarp_(img, q) {
+  var W = Math.max(ffxDist_(q[0], q[1]), ffxDist_(q[3], q[2])), H = Math.max(ffxDist_(q[0], q[3]), ffxDist_(q[1], q[2]));
+  var r = ffxRatio_(q, img.naturalWidth, img.naturalHeight);
+  if (r) { if (W / H > r) H = W / r; else W = H * r; } // keep the longer side, fix the other to the real shape
+  var k = Math.min(1, FFX_.max / Math.max(W, H)); W = Math.round(W * k); H = Math.round(H * k);
+  var hm = ffxHomog_(q, [[0, 0], [W, 0], [W, H], [0, H]]);
+  if (!hm) return null;
+  var sw = img.naturalWidth, sh = img.naturalHeight, sc = ffxCv_(sw, sh), sx = sc.getContext('2d');
+  sx.drawImage(img, 0, 0);
+  var S = sx.getImageData(0, 0, sw, sh).data, out = ffxCv_(W, H), ox = out.getContext('2d'), O = ox.createImageData(W, H), D = O.data;
+  for (var v = 0; v < H; v++) {
+    for (var u = 0; u < W; u++) {
+      var z = hm[6] * u + hm[7] * v + 1, x = (hm[0] * u + hm[1] * v + hm[2]) / z, y = (hm[3] * u + hm[4] * v + hm[5]) / z;
+      x = Math.max(0, Math.min(sw - 1.001, x)); y = Math.max(0, Math.min(sh - 1.001, y));
+      var x0 = x | 0, y0 = y | 0, fx = x - x0, fy = y - y0, i0 = (y0 * sw + x0) * 4, i1 = i0 + sw * 4, o = (v * W + u) * 4;
+      for (var ch = 0; ch < 3; ch++) {
+        D[o + ch] = (S[i0 + ch] * (1 - fx) + S[i0 + 4 + ch] * fx) * (1 - fy) + (S[i1 + ch] * (1 - fx) + S[i1 + 4 + ch] * fx) * fy;
+      }
+      D[o + 3] = 255;
+    }
+  }
+  ox.putImageData(O, 0, 0);
+  return out;
+}
+function ffxPlain_(img) {
+  var w = img.naturalWidth, h = img.naturalHeight, k = Math.min(1, FFX_.max / Math.max(w, h)), c = ffxCv_(w * k, h * k);
+  c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+  return c;
+}
+// Small tilt (no corners visible): turn it level, then trim the empty wedges at the edges.
+function ffxTilt_(c, deg) {
+  var a = -deg * Math.PI / 180, w = c.width, h = c.height, cs = Math.abs(Math.cos(a)), sn = Math.abs(Math.sin(a));
+  var s = Math.min(w / (w * cs + h * sn), h / (w * sn + h * cs)), o = ffxCv_(w * s, h * s), x = o.getContext('2d');
+  x.translate(o.width / 2, o.height / 2); x.rotate(a); x.drawImage(c, -w / 2, -h / 2);
+  return o;
+}
+function ffxRot_(c, deg) {
+  var side = deg === 90 || deg === 270, o = ffxCv_(side ? c.height : c.width, side ? c.width : c.height), x = o.getContext('2d');
+  x.translate(o.width / 2, o.height / 2); x.rotate(deg * Math.PI / 180); x.drawImage(c, -c.width / 2, -c.height / 2);
+  return o;
+}
+// Even brightness/contrast (dark or washed-out photos stretched to a full range, colors kept) + light sharpening.
+function ffxEnhance_(c) {
+  var w = c.width, h = c.height, x = c.getContext('2d'), im = x.getImageData(0, 0, w, h), d = im.data, n = w * h, hist = new Array(256).fill(0), cnt = 0, i;
+  for (i = 0; i < n; i += 3) { var p = i * 4; hist[(d[p] * 0.299 + d[p + 1] * 0.587 + d[p + 2] * 0.114) | 0]++; cnt++; }
+  var lo = 0, hi = 255, acc = 0;
+  for (i = 0; i < 256; i++) { acc += hist[i]; if (acc > cnt * 0.005) { lo = i; break; } }
+  for (acc = 0, i = 255; i >= 0; i--) { acc += hist[i]; if (acc > cnt * 0.005) { hi = i; break; } }
+  var gain = hi > lo ? 255 / (hi - lo) : 1;
+  if (gain > 1.8) { gain = 1.8; lo = Math.max(0, (lo + hi) / 2 - 255 / 3.6); }
+  var lv = gain > 1.04;
+  var src = lv ? null : new Uint8ClampedArray(d);
+  if (lv) { for (i = 0; i < d.length; i += 4) { d[i] = (d[i] - lo) * gain; d[i + 1] = (d[i + 1] - lo) * gain; d[i + 2] = (d[i + 2] - lo) * gain; } src = new Uint8ClampedArray(d); }
+  var a = 0.18, row = w * 4;
+  for (var yy = 1; yy < h - 1; yy++) {
+    for (var xx = 1; xx < w - 1; xx++) {
+      var o = (yy * w + xx) * 4;
+      for (var ch = 0; ch < 3; ch++) { var v = src[o + ch]; d[o + ch] = v + a * (4 * v - src[o - 4 + ch] - src[o + 4 + ch] - src[o - row + ch] - src[o + row + ch]); }
+    }
+  }
+  x.putImageData(im, 0, 0);
+}
+// b64 JPEG + fix -> done(clean b64), or done('') when the picture couldn't be worked on (the original stays).
+function ffxClean_(b64, fix, done) {
+  ffxImg_(b64, function (img) {
+    try {
+      fix = fix || {};
+      var q = ffxQuad_(fix.c, img.naturalWidth, img.naturalHeight), c = q ? ffxWarp_(img, q) : null;
+      if (!c) { c = ffxPlain_(img); if (Math.abs(Number(fix.tilt) || 0) >= 0.7) c = ffxTilt_(c, Number(fix.tilt)); }
+      if (fix.rot === 90 || fix.rot === 180 || fix.rot === 270) c = ffxRot_(c, fix.rot);
+      ffxEnhance_(c);
+      done(c.toDataURL('image/jpeg', 0.86).split(',')[1]);
+    } catch (e) { done(''); }
+  }, function () { done(''); });
+}
+function ffxNoop_() {}
+function ffxAfterScan_(r, b64) {
+  if (!r || !r.scanId || !b64) return;
+  setTimeout(function () { // after the form is drawn, so it never slows the scan result
+    ffxClean_(b64, r.fix, function (nb) { if (nb) nbRun_('flyerFixPhoto', [NB.token, r.scanId, nb, NB.dev], ffxNoop_, ffxNoop_); });
+  }, 300);
+}
+function ffxPrep_(b64, done) {
+  var go = function (fix) { ffxClean_(b64, fix, function (nb) { done(nb || b64); }); };
+  nbRun_('flyerFixRead', [NB.token, b64, NB.dev], function (r) { go(r && r.ok ? r.fix : null); }, function () { go(null); });
+}
+// Admin, once per visit: old pictures, two at a time, until the server says all are done.
+function ffxSoon_(ms) {
+  if (FFX_.bg || typeof evIsAdmin_ !== 'function' || !evIsAdmin_()) return;
+  FFX_.bg = true;
+  var step = function () {
+    if (!evIsAdmin_() || ++FFX_.steps > 30) return; // at most 60 pictures per visit
+    nbRun_('flyerFixNext', [NB.token, NB.dev], function (r) {
+      var list = (r && r.ok && !r.done && r.items) || [], i = 0;
+      if (!list.length) return;
+      var next = function () {
+        var it = list[i++];
+        if (!it) { setTimeout(step, 2000); return; }
+        ffxClean_(it.b64, it.fix, function (nb) { nbRun_('flyerFixSave', [NB.token, it.fid, nb || '', NB.dev], next, next); });
+      };
+      next();
+    }, ffxNoop_);
+  };
+  setTimeout(step, ms || 20000);
+}
+setTimeout(function () { ffxSoon_(5000); }, 25000); // already signed in from an earlier visit
+</script>
+
 <style>
 /* ============ Split an event / Add a flyer / duplicates (Nov 28, 2026) - server side in ev_split.gs ============ */
 .evs-row{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;padding:8px 0;border-bottom:1px solid var(--border-color)}
@@ -10211,6 +10392,7 @@ function evFlyGo_(input) {
         fail(''); return;
       }
       if (EVA_.scan && !EVA_.scan.admin && EVA_.scan.left > 0) EVA_.scan.left--;
+      if (typeof ffxAfterScan_ === 'function') ffxAfterScan_(r, b64); // straighten/crop/touch up the saved photo (p_flyer_fix)
       var evs = r.events || [r.f || {}], ev = evs[0] || {}, es = NB.lang === 'es';
       var fill = { time: ev.time || '', endTime: ev.endTime || '', place: ev.place || '', link: ev.link || '',
         desc: es ? (ev.descEs || ev.descEn || '') : (ev.descEn || ev.descEs || ''), descEn: ev.descEn || '', descEs: ev.descEs || '' };
@@ -14104,7 +14286,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '765', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '766', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -14759,11 +14941,13 @@ Quien publicó el evento puede cambiar su imagen: subir una foto, pegar un enlac
       s: ['Take or choose a photo of a flyer and the event form fills itself in for you to check.', 'Toma o elige una foto de un volante y el formulario se llena solo para que lo revises.'],
       d: [`• A flyer with several events lists them first so you pick which to post. It counts as one scan (up to 3 a day).
 • Same flyer printed separately in English and Spanish? Tap 📷📷 English + Spanish flyers (or choose both photos at once). Both are read in one scan and each language is copied from its own flyer.
+• The saved flyer photo is turned the right way up, straightened, cropped to the flyer and touched up so it's easy to read. Event pictures you upload get the same treatment.
 • Anyone can open 🖼️ View flyer, translated when it's in the other language.
 • Flyers that mention Paraiso II get titles starting with "Paraiso II".
 • From October to December, a flyer with no year whose date falls in next year asks which year you mean.`,
           `• Un volante con varios eventos los muestra primero para que elijas cuáles publicar. Cuenta como un escaneo (hasta 3 al día).
 • ¿El mismo volante impreso por separado en inglés y español? Toca 📷📷 Volantes en inglés + español (o elige ambas fotos a la vez). Se leen en un solo escaneo y cada idioma se copia de su propio volante.
+• La foto del volante se guarda derecha, enderezada, recortada al volante y mejorada para que se lea fácil. Las fotos de eventos que subas reciben el mismo arreglo.
 • Cualquiera puede abrir 🖼️ Ver volante, traducido cuando está en el otro idioma.
 • Los volantes que mencionan Paraiso II llevan títulos que empiezan con "Paraiso II".
 • De octubre a diciembre, un volante sin año cuya fecha cae el año siguiente pregunta a qué año te refieres.`] },
@@ -19808,7 +19992,11 @@ function evhPhoto_(inp) {
   var f = inp.files && inp.files[0]; if (!f) return;
   if (typeof flyerShrink_ !== 'function') return evhMsg_(L_('Photo upload is not available.', 'No se puede subir la foto.'));
   evhMsg_(L_('Getting the photo ready…', 'Preparando la foto…'));
-  flyerShrink_(f, function (b64) { evhSave_('photo', b64); }, function () { evhMsg_(L_('That photo could not be read. Try another.', 'No se pudo leer esa foto. Prueba otra.')); });
+  flyerShrink_(f, function (b64) { // Dec 5, 2026: straightened, cropped and touched up first (p_flyer_fix)
+    if (typeof ffxPrep_ !== 'function') return evhSave_('photo', b64);
+    evhMsg_(L_('Straightening and touching up the photo…', 'Enderezando y mejorando la foto…'));
+    ffxPrep_(b64, function (clean) { evhSave_('photo', clean); });
+  }, function () { evhMsg_(L_('That photo could not be read. Try another.', 'No se pudo leer esa foto. Prueba otra.')); });
 }
 function evhSave_(kind, val) {
   var id = EVH_.open; if (!id) return;
