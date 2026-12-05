@@ -15563,7 +15563,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '776', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '777', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -26464,7 +26464,7 @@ function ogHtml_() {
        L('<b>Alerts:</b> a big pop-up for a cancellation, diversion, time change, new flight number or a delay past your limit; small notes for took off, landing soon and landed.', '<b>Avisos:</b> una ventana grande si se cancela, se desvía, cambia de hora o de número, o se retrasa más de tu límite; notas pequeñas al despegar, al estar por aterrizar y al aterrizar.'),
        L('Checks start the day of the flight and get more frequent as landing gets closer. Every time shown is <b>Mazatlán time</b>.', 'Las revisiones empiezan el día del vuelo y son más seguidas al acercarse el aterrizaje. Todas las horas son <b>hora de Mazatlán</b>.'),
        L('Each flight card links to the airline\'s status page, Google, the FlightAware live map and the Mazatlán airport arrivals board.', 'Cada tarjeta enlaza a la página de estado de la aerolínea, Google, el mapa en vivo de FlightAware y el tablero de llegadas del aeropuerto de Mazatlán.'),
-       L('<b>A limited number of flights can be tracked per unit, per month.</b> If you need more, message the admin. If tracking is full for the month, the page tells you when it reopens.', '<b>Se puede seguir un número limitado de vuelos por unidad, por mes.</b> Si necesitas más, escribe al administrador. Si el seguimiento está lleno este mes, la página te dice cuándo se reabre.'),
+       L('<b>A limited number of flights can be tracked per unit, per month.</b> Each flight counts once we start checking it, even if you later remove it or change the number or date, because the checks have already been used. If you need more, message the admin; the page tells you when more open.', '<b>Se puede seguir un número limitado de vuelos por unidad, por mes.</b> Cada vuelo cuenta en cuanto empezamos a revisarlo, aunque después lo quites o cambies el número o la fecha, porque las revisiones ya se usaron. Si necesitas más, escribe al administrador; la página te dice cuándo se abren más.'),
        L('<b>See an example</b> walks through a sample flight from start to landing.', '<b>Ver un ejemplo</b> muestra un vuelo de muestra desde el inicio hasta el aterrizaje.')],
       [['flights', 'Open Paradise Arrivals', 'Abrir Llegadas al Paraíso']]],
     ['sugg', '💡', L('Website and Property Suggestions', 'Sugerencias del sitio y de la propiedad'),
@@ -27684,12 +27684,12 @@ function fltHero_() { // user's picture (it already says Paradise Arrivals / Fli
 }
 function fltHomeHtml_(m) {
   var L = L_, fl = (FLT_.flights || []).filter(function (f) { return f.state !== 'removed'; }), act = fl.filter(function (f) { return f.state === 'active'; }).length, h = fltHero_() + m;
-  var room = act < FLT_.cap;
+  var room = fltLeftN_() > 0;
   if (FLT_.full && room) h += '<div class="flt-full">🧳 ' + L('Tracking is full this month - it reopens ', 'El seguimiento está lleno este mes; se reabre el ') + fltDy_(FLT_.reopen) + '. ' +
     L('Meanwhile, FlightAware is free:', 'Mientras tanto, FlightAware es gratis:') + ' <a href="https://www.flightaware.com/live/airport/MMMZ" target="_blank" rel="noopener">flightaware.com</a></div>';
   h += '<div class="flt-bar">' + (room && !FLT_.full ? '<button type="button" class="flt-b go" data-a="add">➕ ' + L('Track a flight', 'Seguir un vuelo') + '</button>' : '') +
     '<button type="button" class="flt-b" data-a="ex">👀 ' + L('See an example', 'Ver un ejemplo') + '</button></div>';
-  if (!room) h += '<p class="flt-exnote">' + fltCapTxt_(FLT_.cap) + '</p>';
+  if (!room) h += '<p class="flt-exnote">' + fltCapTxt_() + '</p>';
   if (!fl.length) h += '<div class="flt-empty"><div class="big">🧳✈️🌴</div>' + L('No flights yet. Add the flight that lands in Mazatlán and we\'ll watch it for you!', 'Aún no hay vuelos. Agrega el vuelo que llega a Mazatlán y lo vigilamos por ti.') + '</div>';
   fl.sort(function (a, b) { return (a.state === 'active' ? 0 : 1) - (b.state === 'active' ? 0 : 1) || String(a.date).localeCompare(b.date); }).forEach(function (f) { h += fltCardHtml_(f); });
   if (FLT_.admin) h += fltAdminHtml_();
@@ -27768,17 +27768,25 @@ function fltAdminHtml_() {
     '<div>AeroDataBox: ' + (u.adb || 0) + ' / ' + (u.adbMax || 400) + ' ' + L('units', 'unidades') + ' · ' + L('new tracking pauses at 85%', 'nuevo seguimiento se pausa al 85%') + '</div><div class="flt-meter"><i style="width:' + pct(u.adb, u.adbMax) + '%"></i></div>' +
     '<div>Aviationstack (' + L('backup', 'respaldo') + '): ' + (u.avs || 0) + ' / ' + (u.avsMax || 100) + ' ' + L('requests', 'consultas') + '</div><div class="flt-meter"><i style="width:' + pct(u.avs, u.avsMax) + '%"></i></div>' +
     (u.err ? '<p class="bad">⚠️ ' + fltE_(u.err) + '</p>' : '') + (FLT_.mailLeft != null ? '<div>✉️ ' + L('Emails left today (whole dashboard): ', 'Correos restantes hoy (todo el panel): ') + FLT_.mailLeft + ' / 100</div>' : '') +
+    fltUnitUseHtml_() +
     '<h3 style="margin-top:12px">⚙️ ' + L('Settings', 'Ajustes') + '</h3><div class="flt-row">' +
-    '<label>' + L('Flights per person', 'Vuelos por persona') + '<br><input class="flt-in" id="fltCap" type="number" min="1" max="10" style="max-width:110px" value="' + (c.cap || 1) + '"></label>' +
+    '<label>' + L('Flights per unit, per month', 'Vuelos por unidad, por mes') + '<br><input class="flt-in" id="fltCap" type="number" min="1" max="10" style="max-width:110px" value="' + (c.cap || 1) + '"></label>' +
     '<label>' + L('Units renew on day', 'Las unidades se renuevan el día') + '<br><input class="flt-in" id="fltRenew" type="number" min="1" max="28" style="max-width:110px" value="' + (c.renew || 1) + '"></label>' +
     '<button type="button" class="flt-b sm blue" data-a="cfg">💾 ' + L('Save settings', 'Guardar ajustes') + '</button></div>' +
-    '<h3 style="margin-top:12px">🎟️ ' + L('More flights for one unit', 'Más vuelos para una unidad') + '</h3><div style="font-weight:700;font-size:.9rem">' + L('When someone asks for more, give their unit its own limit. Set it to 0 to go back to the everyone limit.', 'Cuando alguien pida más, dale a su unidad su propio límite. Pon 0 para volver al límite general.') + '</div>' +
+    '<h3 style="margin-top:12px">🎟️ ' + L('More flights for one unit', 'Más vuelos para una unidad') + '</h3><div style="font-weight:700;font-size:.9rem">' + L('When someone asks for more, give their unit its own monthly limit. Set it to 0 to go back to the everyone limit.', 'Cuando alguien pida más, dale a su unidad su propio límite mensual. Pon 0 para volver al límite general.') + '</div>' +
     '<div class="flt-row"><label>' + L('Unit', 'Unidad') + '<br><input class="flt-in" id="fltUnit" style="max-width:130px" placeholder="205B" autocomplete="off"></label>' +
-    '<label>' + L('Flights at once', 'Vuelos a la vez') + '<br><input class="flt-in" id="fltUnitCap" type="number" min="0" max="10" style="max-width:110px" value="2"></label>' +
+    '<label>' + L('Flights per month', 'Vuelos por mes') + '<br><input class="flt-in" id="fltUnitCap" type="number" min="0" max="10" style="max-width:110px" value="2"></label>' +
     '<button type="button" class="flt-b sm blue" data-a="ucap">💾 ' + L('Save for this unit', 'Guardar para esta unidad') + '</button></div>' +
-    (Object.keys(c.units || {}).length ? '<table>' + Object.keys(c.units).sort().map(function (un) { return '<tr><td><b>' + fltE_(un) + '</b></td><td>' + c.units[un] + ' ' + L('flights at once', 'vuelos a la vez') + '</td><td><button type="button" class="flt-b sm red" data-a="ucapx" data-v="' + fltE_(un) + '">' + L('Back to normal', 'Volver a normal') + '</button></td></tr>'; }).join('') + '</table>' : '') +
+    (Object.keys(c.units || {}).length ? '<table>' + Object.keys(c.units).sort().map(function (un) { return '<tr><td><b>' + fltE_(un) + '</b></td><td>' + c.units[un] + ' ' + L('flights a month', 'vuelos al mes') + '</td><td><button type="button" class="flt-b sm red" data-a="ucapx" data-v="' + fltE_(un) + '">' + L('Back to normal', 'Volver a normal') + '</button></td></tr>'; }).join('') + '</table>' : '') +
     '<h3 style="margin-top:12px">🔗 ' + L('Airline links', 'Enlaces de aerolíneas') + '</h3><div style="font-weight:700;font-size:.9rem">' + L('Edit them in the FlightAirlines tab of the dashboard sheet.', 'Edítalos en la pestaña FlightAirlines de la hoja del panel.') + '</div>' +
     '<table>' + (FLT_.airTested || []).map(function (a) { return '<tr><td><b>' + fltE_(a.code) + '</b> ' + fltE_(a.name) + '</td><td>' + (a.link ? '🎯 ' + L('direct link', 'enlace directo') : a.page ? '📄 ' + L('status page', 'página de estado') : '—') + '</td><td>' + fltE_(a.tested) + '</td></tr>'; }).join('') + '</table></section>';
+}
+// Admin: flights each unit has used this month (counted on each flight's first check - removed or changed ones still count).
+function fltUnitUseHtml_() {
+  var L = L_, u = FLT_.unitUse || {}, ks = Object.keys(u).sort();
+  return '<h3 style="margin-top:12px">🧾 ' + L('Flights used by unit this month', 'Vuelos usados por unidad este mes') + '</h3>' +
+    (ks.length ? '<table>' + ks.map(function (k) { return '<tr><td><b>' + fltE_(k) + '</b></td><td>' + u[k] + ' / ' + ((FLT_.cfg && FLT_.cfg.units && FLT_.cfg.units[k]) || (FLT_.cfg && FLT_.cfg.cap) || 1) + '</td></tr>'; }).join('') + '</table>'
+      : '<div style="font-weight:700">' + L('None yet this month.', 'Ninguno este mes todavía.') + '</div>');
 }
 </script>
 
@@ -27897,7 +27905,7 @@ function fltSync_() { // form boxes -> FLT_.w (before any redraw)
 function fltNew_() {
   if (!FLT_.flights) return;
   var act = FLT_.flights.filter(function (f) { return f.state === 'active'; }).length;
-  if (act >= FLT_.cap) { fltFlash_(fltCapTxt_(FLT_.cap), true); return; }
+  if (fltLeftN_() <= 0) { fltFlash_(fltCapTxt_(), true); return; }
   FLT_.w = { code: '', num: '', date: '', notes: '', delay: 15, alerts: { chg: 1, delay: 1, off: 1, soon: 1, land: 1 }, emails: FLT_.email ? [FLT_.email] : [], q: '', dirty: false };
   fltGo_('form');
 }
@@ -27922,14 +27930,19 @@ function fltSave_() {
 }
 function fltErr_(r) {
   var e = r && r.error, L = L_;
-  return e === 'CAP' ? fltCapTxt_(r.cap || FLT_.cap) :
+  return e === 'CAP' ? fltCapTxt_(r.reopen) :
     e === 'FULL' ? L('Tracking is full this month - it reopens ', 'El seguimiento está lleno este mes; se reabre el ') + fltDy_(r.reopen) + '.' :
     e === 'DATE' ? L('That date doesn\'t work - pick today up to 30 days ahead.', 'Esa fecha no sirve: elige de hoy hasta 30 días.') :
     e === 'EMAIL' ? L('One of the emails doesn\'t look right.', 'Uno de los correos no se ve bien.') :
     e === 'NUM' ? L('Type the flight number (1 to 4 numbers).', 'Escribe el número de vuelo (de 1 a 4 números).') :
     e === 'SIGNIN' ? L('Please sign in again.', 'Vuelve a iniciar sesión.') : L('Could not save. Please try again.', 'No se pudo guardar. Intenta de nuevo.');
 }
-function fltCapTxt_(n) { return L_('Your unit has reached its flight limit for now. A limited number of flights can be tracked per unit, per month - message the admin if you need more.', 'Tu unidad llegó a su límite de vuelos por ahora. Se puede seguir un número limitado de vuelos por unidad, por mes; escribe al administrador si necesitas más.'); } // Dec 5, 2026 (user): never state the number
+function fltLeftN_() { return FLT_.left != null ? FLT_.left : FLT_.cap - (FLT_.flights || []).filter(function (f) { return f.state === 'active'; }).length; }
+function fltCapTxt_(reopen) { // Dec 5, 2026 (user): per unit, per month, counted when a flight uses our credits - never state the number
+  var d = reopen || FLT_.reopen;
+  return L_('Your unit has used its flights for this month. A limited number of flights can be tracked per unit, per month, and each one counts once we start checking it, even if it\'s later removed or changed.', 'Tu unidad ya usó sus vuelos de este mes. Se puede seguir un número limitado de vuelos por unidad, por mes, y cada uno cuenta en cuanto empezamos a revisarlo, aunque después se quite o se cambie.') +
+    (d && typeof fltDy_ === 'function' ? ' ' + L_('More open on ', 'Se abren más el ') + fltDy_(d) + '.' : '') + ' ' + L_('Message the admin if you need more sooner.', 'Escribe al administrador si necesitas más antes.');
+}
 function fltDel_(id) {
   var f = (FLT_.flights || []).filter(function (x) { return x.id === id; })[0]; if (!f) return;
   if (f.state === 'active' && !confirm(L_('Stop tracking ' + f.code + ' ' + f.num + '?', '¿Dejar de seguir ' + f.code + ' ' + f.num + '?'))) return;
@@ -27990,7 +28003,7 @@ function fltMarkSeen_(ids) { try { nbRun_('fltSeen', [fltTok_(), NB.dev, ids], f
 
 /* ---------- load (background at sign-in + page load; live 'flights' update; app back in view) ---------- */
 function fltTake_(r) {
-  ['flights', 'alerts', 'airlines', 'cap', 'full', 'reopen', 'oma', 'admin', 'live', 'use', 'keys', 'cfg', 'airTested', 'mailLeft', 'email'].forEach(function (k) { if (r[k] !== undefined) FLT_[k] = r[k]; });
+  ['flights', 'alerts', 'airlines', 'cap', 'left', 'unitUse', 'full', 'reopen', 'oma', 'admin', 'live', 'use', 'keys', 'cfg', 'airTested', 'mailLeft', 'email'].forEach(function (k) { if (r[k] !== undefined) FLT_[k] = r[k]; });
   FLT_.at = Date.now(); FLT_.key = fltTok_(); FLT_.err = false;
 }
 function fltFetch_(bg, force) {
