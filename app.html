@@ -14297,7 +14297,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '769', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '770', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -23698,8 +23698,9 @@ var OWN_TILES_ = [
 ];
 function ownHubHtml_() {
   var L = L_;
-  // Tile order (user, Dec 3, 2026): Owner's Guide, Owner's Market, Stellar Staff!; any tile not listed follows in the order added.
-  var ord = ['guide', 'board', 'staff'], pos = function (t) { var i = ord.indexOf(t.k); return i < 0 ? ord.length + OWN_TILES_.indexOf(t) : i; };
+  // Tile order (user, Dec 5, 2026): Owner's Guide, Owner's Market, Paradise Arrivals, Suggestions, Property Suggestions, Stellar Staff! last;
+  // any tile not listed follows in the order added.
+  var ord = ['guide', 'board', 'flights', 'sugg', 'prop', 'staff'], pos = function (t) { var i = ord.indexOf(t.k); return i < 0 ? ord.length + OWN_TILES_.indexOf(t) : i; };
   var tiles = OWN_TILES_.filter(function (t) { return !t.show || t.show(); }).sort(function (a, b) { return pos(a) - pos(b); });
   return '<div class="own-hub">' + appGridHtml_(tiles.map(function (t) {
     return { k: 'own-' + t.k + (t.img && typeof NB !== 'undefined' && NB.lang === 'es' ? '-es' : ''), lk: 'own', ico: t.ico, label: L(t.en, t.es), n: typeof t.n === 'function' ? t.n() : (t.n || ''), color: t.img ? "url('" + t.img + "') center top/cover no-repeat #1e3a8a" : (typeof aphArt_ === 'function' ? aphArt_(t.art) : '#7c3aed'), js: t.js };
@@ -26850,9 +26851,9 @@ function ossDy_(ms) {
   try { return d.toLocaleDateString(ossLg_() === 'es' ? 'es-MX' : 'en-US', o); } catch (e) { return d.toDateString(); }
 }
 function ossStNm_(st) { return { open: L_('Open', 'Abierta'), prog: L_('In Progress', 'En proceso'), done: L_('Completed', 'Completada'), no: L_('Not accepted', 'No aceptada') }[st] || ''; }
-function ossName_() { return OSS_.kind === 'prop' ? L_('Property Suggestions', 'Sugerencias para la propiedad') : L_('Suggestions', 'Sugerencias'); }
+function ossName_() { return OSS_.kind === 'prop' ? L_('Property Suggestions', 'Sugerencias para la propiedad') : L_('Website Suggestions', 'Sugerencias para el sitio web'); }
 function ossHero_() {
-  return '<div class="oss-hero"><img src="' + OSS_IMG_[OSS_.kind] + '.jpg?v=1" alt="' + ossE_(ossName_()) + '">' +
+  return '<div class="oss-hero"><img src="' + OSS_IMG_[OSS_.kind] + '.jpg?v=2" alt="' + ossE_(ossName_()) + '">' +
     (ossLg_() === 'es' ? '<div class="es">' + ossE_(ossName_()) + '</div>' : '') +
     (OSS_.live ? '' : '<span class="pv">' + L_('Admin preview', 'Vista de admin') + '</span>') + '</div>';
 }
@@ -26948,7 +26949,7 @@ function ossAdmHtml_(x) {
 function ossNewHtml_(m) {
   var L = L_, w = OSS_.w || {};
   return '<button type="button" class="oss-b sm" data-a="list" style="margin:8px 0 10px">‹ ' + ossE_(ossName_()) + '</button>' + m +
-    '<div class="oss-new"><img src="' + OSS_IMG_[OSS_.kind] + '.jpg?v=1" alt=""><div class="oss-pan">' +
+    '<div class="oss-new"><img src="' + OSS_IMG_[OSS_.kind] + '.jpg?v=2" alt=""><div class="oss-pan">' +
     '<h3>' + L('Share your idea', 'Comparte tu idea') + '</h3><p class="tip">' + L('Other owners will see your idea, but never your name or unit.', 'Otros propietarios verán tu idea, pero nunca tu nombre ni tu unidad.') + '</p>' +
     '<label for="ossT">' + L('Title', 'Título') + '</label><input id="ossT" class="oss-in" maxlength="120" value="' + ossE_(w.title || '') + '" placeholder="' + ossE_(L('A short name for your idea', 'Un nombre corto para tu idea')) + '">' +
     '<div id="ossSim">' + ossSimHtml_(w.title) + '</div>' +
@@ -26993,12 +26994,12 @@ if (typeof OWN_TILES_ !== 'undefined') {
     var n = (OSS_.items || []).filter(function (x) { return x.kind === k && x.st === 'open'; }).length;
     return n ? L_(n + ' open', n + (n === 1 ? ' abierta' : ' abiertas')) : '';
   }; };
-  OWN_TILES_.push({ k: 'sugg', img: OSS_IMG_.own + '-tile.jpg?v=1', ico: '💡', en: 'Suggestions', es: 'Sugerencias', js: "ossTile_('own')", n: ossTileN_('own') });
+  OWN_TILES_.push({ k: 'sugg', img: OSS_IMG_.own + '-tile.jpg?v=2', ico: '💡', en: 'Website Suggestions', es: 'Sugerencias para el sitio web', js: "ossTile_('own')", n: ossTileN_('own') });
   OWN_TILES_.push({ k: 'prop', img: OSS_IMG_.prop + '-tile.jpg?v=1', ico: '🏝️', en: 'Property Suggestions', es: 'Sugerencias para la propiedad', js: "ossTile_('prop')", n: ossTileN_('prop') });
 }
 function ossTile_(k) {
   if (ossOk_()) { ossOpen_(k); return; }
-  var t = k === 'prop' ? L_('Property Suggestions are coming soon!', '¡Las Sugerencias para la propiedad llegan pronto!') : L_('The new Suggestions are coming soon!', '¡Las nuevas Sugerencias llegan pronto!');
+  var t = k === 'prop' ? L_('Property Suggestions are coming soon!', '¡Las Sugerencias para la propiedad llegan pronto!') : L_('Website Suggestions are coming soon!', '¡Las Sugerencias para el sitio web llegan pronto!');
   if (typeof appiToast_ === 'function') appiToast_(t); else alert(t);
 }
 
