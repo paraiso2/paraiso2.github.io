@@ -14104,7 +14104,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '764', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '765', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -26150,7 +26150,7 @@ function fltStage_(f) {
 function fltLinks_(f) {
   var d = f.d || {}, a = f.air || fltAir_(f.code) || {}, id = f.code + f.num, L = L_, x = [];
   var dd = d.dep && d.dep.act > 1e10 ? new Date(d.dep.act).toISOString().slice(0, 10) : (d.dep && d.dep.sch > 1e10 ? new Date(d.dep.sch - 6 * 3600000).toISOString().slice(0, 10) : f.date); // departure day (rough when only the UTC time is known)
-  var ym = dd.split('-'), link = a.link ? a.link.replace(/\{code\}/g, f.code).replace(/\{num\}/g, f.num).replace(/\{date\}/g, f.date).replace(/\{dd\}/g, dd)
+  var ym = dd.split('-'), link = a.link ? a.link.replace(/\{code\}/g, f.code).replace(/\{num\}/g, f.num).replace(/\{date\}/g, f.date).replace(/\{dd\}/g, dd).replace(/\{ymd\}/g, dd.replace(/-/g, ''))
     .replace(/\{y\}/g, ym[0]).replace(/\{m\}/g, String(Number(ym[1]))).replace(/\{d\}/g, String(Number(ym[2]))) : '';
   var mx = !!(d.mx || a.mx), fa = '<a ' + (mx ? 'class="star" ' : '') + 'href="https://www.flightaware.com/live/flight/' + id + '" target="_blank" rel="noopener">🗺️ ' + L('FlightAware live map', 'Mapa en vivo FlightAware') + '</a>';
   if (mx) x.push(fa);
