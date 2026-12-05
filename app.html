@@ -14104,7 +14104,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '761', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '762', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -26039,11 +26039,7 @@ function fltL_() { return typeof NB !== 'undefined' && NB.lang === 'es' ? 'es-MX
 function fltTm_(ms) { if (!ms || ms < 1e10) return ''; try { return new Date(ms).toLocaleTimeString(fltL_(), { hour: 'numeric', minute: '2-digit', timeZone: FLT_TZ_ }); } catch (e) { return ''; } }
 function fltDy_(ymd) { var m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return fltE_(ymd); try { return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString(fltL_(), { weekday: 'short', month: 'short', day: 'numeric' }); } catch (e) { return fltE_(ymd); } }
 function fltWhen_(ms) { if (!ms) return ''; try { return new Date(ms).toLocaleString(fltL_(), { weekday: 'short', hour: 'numeric', minute: '2-digit', timeZone: FLT_TZ_ }); } catch (e) { return ''; } }
-function fltHm_(hhmm) { // departure airport's own clock "08:30" -> 8:30 AM
-  var m = String(hhmm || '').match(/^(\d{2}):(\d{2})$/); if (!m) return '';
-  if (fltL_() === 'es-MX') return Number(m[1]) + ':' + m[2];
-  var h = Number(m[1]); return (h % 12 || 12) + ':' + m[2] + (h < 12 ? ' AM' : ' PM');
-}
+function fltZ_() { return L_('Mazatlán time', 'hora de Mazatlán'); } // every time on the Flight Tracker is Mazatlán time and says so (Dec 4, 2026)
 function fltAir_(code) { var a = (FLT_.airlines || []).filter(function (x) { return x.code === code; })[0]; return a || null; }
 function fltAirName_(f) { var a = f.air || fltAir_(f.code); return a ? a.name : f.code; }
 
@@ -26085,19 +26081,19 @@ function fltCardHtml_(f, ex) {
   var h = '<article class="flt-card' + (ex ? ' ex' : '') + '"><div class="flt-top"><span class="air">' + fltE_(fltAirName_(f)) + '</span><span class="no">' + fltE_(f.code + ' ' + f.num) + '</span>' +
     '<span class="flt-tag ' + s.cls + '">' + fltE_(s.t) + '</span><span class="dt">📅 ' + fltDy_(f.date) + '</span></div>';
   if (d.op) h += '<div class="flt-op">🔁 ' + L('Operated as ', 'Operado como ') + fltE_(d.op) + '</div>';
-  var depT = fltHm_(dep.estL || dep.schL), arrWas = d.sch && eta && Math.abs(eta - d.sch) >= 5 * 60000 ? fltTm_(d.sch) : '';
+  var depT = fltTm_(dep.est || dep.sch), arrWas = d.sch && eta && Math.abs(eta - d.sch) >= 5 * 60000 ? fltTm_(d.sch) : '';
   h += '<div class="flt-route"><div class="flt-ap"><div class="k">' + L('From', 'Desde') + '</div><div class="c">' + fltE_(dep.iata || '···') + '</div>' + (dep.city ? '<div class="n">' + fltE_(dep.city) + '</div>' : '') +
-    (depT ? '<div class="t">' + depT + '<small>' + L('their time', 'hora de allá') + '</small></div>' : '') + '</div>' +
+    (depT ? '<div class="t">' + depT + '<small>' + fltZ_() + '</small></div>' : '') + '</div>' +
     '<div class="flt-track" aria-hidden="true"><span class="e" style="left:0"></span><span class="e r"></span><span class="p" style="left:' + Math.round(s.p * 100) + '%">✈️</span></div>' +
     '<div class="flt-ap r"><div class="k">' + L('Lands in', 'Llega a') + '</div><div class="c">MZT</div><div class="n">Mazatlán 🌴</div>' +
-    (eta ? '<div class="t">' + fltTm_(eta) + '</div>' : '') + (arrWas ? '<div class="was">' + arrWas + '</div>' : '') + '</div></div>';
+    (eta ? '<div class="t">' + fltTm_(eta) + '<small>' + fltZ_() + '</small></div>' : '') + (arrWas ? '<div class="was">' + arrWas + '</div>' : '') + '</div></div>';
   var fx = [];
   if (s.late >= 5 && !d.end) fx.push('<span><b>⏳</b>' + L('About ' + s.late + ' min late', 'Unos ' + s.late + ' min tarde') + '</span>');
   if (d.term) fx.push('<span><b>' + L('Terminal', 'Terminal') + '</b>' + fltE_(d.term) + '</span>');
   if (d.gate) fx.push('<span><b>' + L('Gate', 'Puerta') + '</b>' + fltE_(d.gate) + '</span>');
   if (d.belt) fx.push('<span><b>🧳 ' + L('Bags', 'Equipaje') + '</b>' + fltE_(d.belt) + '</span>');
   if (fx.length) h += '<div class="flt-facts">' + fx.join('') + '</div>';
-  if (!ex && f.state === 'active') h += '<div class="flt-when">' + (d.at ? '🔄 ' + L('Last checked ', 'Última revisión ') + fltWhen_(d.at) : '') + (f.next ? (d.at ? ' · ' : '') + '⏭️ ' + L('Next check ', 'Próxima revisión ') + fltWhen_(f.next) : '') + '</div>';
+  if (!ex && f.state === 'active') h += '<div class="flt-when">' + (d.at ? '🔄 ' + L('Last checked ', 'Última revisión ') + fltWhen_(d.at) : '') + (f.next ? (d.at ? ' · ' : '') + '⏭️ ' + L('Next check ', 'Próxima revisión ') + fltWhen_(f.next) : '') + ' (' + fltZ_() + ')</div>';
   if (d.err && !ex) h += '<div class="flt-when">⚠️ ' + L('Last try had no answer - we\'ll try again soon.', 'El último intento no tuvo respuesta; lo intentaremos pronto.') + '</div>';
   if (d.mx || (f.air && f.air.mx)) h += '<div class="flt-lim">📡 ' + L('Live updates are limited for this flight (Mexican domestic flights report less). The FlightAware map is your best friend here.', 'Las actualizaciones en vivo son limitadas para este vuelo (los vuelos nacionales reportan menos). El mapa de FlightAware es tu mejor aliado.') + '</div>';
   if (f.notes) h += '<div class="flt-note">📝 ' + fltE_(f.notes) + '</div>';
@@ -26166,10 +26162,10 @@ function fltToday_(add) { var d = new Date(Date.now() + (add || 0) * 86400000); 
 var FLT_EX_STEPS_ = [['wait', '📅 Booked', '📅 Reservado'], ['off', '🛫 Took off', '🛫 Despegó'], ['late', '⏳ Running late', '⏳ Con retraso'], ['soon', '🌴 Landing soon', '🌴 Aterriza pronto'], ['land', '🛬 Landed', '🛬 Aterrizó']];
 function fltExFlight_(k) {
   var now = Date.now(), sch = now + 3 * 3600000, f = { id: 'ex', code: 'WS', num: '2394', date: fltToday_(), state: 'active', delay: 15, notes: L_('Grandma & Grandpa 💛 - pick up at the arrivals door, bring the beach hats!', 'Los abuelos 💛 - recogerlos en la puerta de llegadas, ¡lleven los sombreros de playa!'),
-    air: { name: 'WestJet', mx: false, page: 'https://www.westjet.com/en-ca/flights/status' }, d: { at: now, st: 'Expected', sch: sch, est: sch, term: 'A', dep: { iata: 'YYC', city: 'Calgary', schL: '08:30' } } };
+    air: { name: 'WestJet', mx: false, page: 'https://www.westjet.com/en-ca/flights/status' }, d: { at: now, st: 'Expected', sch: sch, est: sch, term: 'A', dep: { iata: 'YYC', city: 'Calgary', sch: sch - 200 * 60000 } } };
   var d = f.d;
-  if (k === 'off' || k === 'late' || k === 'soon') { d.st = 'EnRoute'; d.dep.act = now - 60 * 60000; d.dep.estL = '08:34'; }
-  if (k === 'late') { d.est = sch + 40 * 60000; d.dep.act = now - 30 * 60000; d.dep.estL = '09:12'; }
+  if (k === 'off' || k === 'late' || k === 'soon') { d.st = 'EnRoute'; d.dep.act = now - 60 * 60000; d.dep.est = d.dep.sch + 4 * 60000; }
+  if (k === 'late') { d.est = sch + 40 * 60000; d.dep.act = now - 30 * 60000; d.dep.est = d.dep.sch + 42 * 60000; }
   if (k === 'soon') { d.est = now + 25 * 60000; d.dep.act = now - 4 * 3600000; d.gate = '2'; }
   if (k === 'land') { d.st = 'Arrived'; d.end = 'landed'; d.act = now - 10 * 60000; d.est = d.act; d.dep.act = now - 4.3 * 3600000; d.gate = '2'; d.belt = 'C'; }
   return f;
@@ -26184,7 +26180,7 @@ function fltExHtml_() {
 /* ---------- admin: Flight data keys + usage + settings + airline links ---------- */
 function fltAdminHtml_() {
   var u = FLT_.use || {}, k = FLT_.keys || {}, c = FLT_.cfg || {}, ch = k.chk || null, L = L_, pct = function (a, b) { return Math.min(100, Math.round(100 * (a || 0) / (b || 1))); };
-  var chk = ch ? (ch.wait ? '⏳ ' + L('Checking the keys in about a minute…', 'Revisando las claves en un minuto…') : '🔑 ' + L('Key check ', 'Revisión de claves ') + fltWhen_(ch.at) + ': AeroDataBox ' + (ch.adb === 'ok' ? '<span class="ok">✓ OK</span>' : '<span class="bad">' + fltE_(ch.adb || '—') + '</span>') +
+  var chk = ch ? (ch.wait ? '⏳ ' + L('Checking the keys in about a minute…', 'Revisando las claves en un minuto…') : '🔑 ' + L('Key check ', 'Revisión de claves ') + fltWhen_(ch.at) + ' (' + fltZ_() + '): AeroDataBox ' + (ch.adb === 'ok' ? '<span class="ok">✓ OK</span>' : '<span class="bad">' + fltE_(ch.adb || '—') + '</span>') +
     ' · Aviationstack ' + (ch.avs === 'ok' ? '<span class="ok">✓ OK</span>' : '<span class="bad">' + fltE_(ch.avs || '—') + '</span>')) : '';
   return '<section class="flt-adm"><h3>🛡️ ' + L('Flight data keys (admin only)', 'Claves de datos de vuelos (solo admin)') + '</h3>' +
     '<label class="flt-lbl" for="fltK1">AeroDataBox (RapidAPI) key ' + (k.adb ? '<span class="ok">' + L('saved ', 'guardada ') + fltE_(k.adb) + '</span>' : '<span class="bad">' + L('not saved yet', 'aún no guardada') + '</span>') + '</label>' +
@@ -26399,7 +26395,7 @@ function fltPopShow_() {
   var a = FLT_.popQ[0], ic = { cancel: '❌', divert: '⚠️', time: '🕑', newnum: '🔁', delay: '⏳', notfound: '🔍' }[a.k] || '✈️';
   var p = document.createElement('div'); p.id = 'fltPop'; p.className = 'flt-pop'; p.setAttribute('role', 'alertdialog'); p.setAttribute('data-nt', '1');
   p.innerHTML = '<div class="bx"><div class="ic">' + ic + '</div><h3>' + L_('Flight update!', '¡Novedad de tu vuelo!') + '</h3><p>' + fltE_(L_(a.en, a.es)) + '</p>' +
-    '<div class="n">' + fltWhen_(a.at) + (FLT_.popQ.length > 1 ? ' · ' + L_((FLT_.popQ.length - 1) + ' more', (FLT_.popQ.length - 1) + ' más') : '') + '</div>' +
+    '<div class="n">' + fltWhen_(a.at) + ' (' + fltZ_() + ')' + (FLT_.popQ.length > 1 ? ' · ' + L_((FLT_.popQ.length - 1) + ' more', (FLT_.popQ.length - 1) + ' más') : '') + '</div>' +
     '<div class="flt-bar"><button type="button" class="flt-b go" data-x="ok">👍 ' + L_('Got it', 'Entendido') + '</button>' +
     (fltOk_() && !FLT_.open ? '<button type="button" class="flt-b" data-x="see">✈️ ' + L_('See my flights', 'Ver mis vuelos') + '</button>' : '') + '</div></div>';
   p.addEventListener('click', function (e) {
