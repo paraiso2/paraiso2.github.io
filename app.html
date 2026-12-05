@@ -15,7 +15,7 @@
      A different sign-in on this device (mzToken) clears every kept copy. Safety check (smoke.py) enforces the list. */
   var KEEP = { getDiningData: 1, getDiningRefreshInfo: 1, getPlacesRefreshStatus: 1, nbHelpInfo: 1, nbGetLayoutDefault: 1,
     palGet: 1, stfGet: 1, ctList: 1, cwInfo: 1, gaInfo: 1, getNeighborReviews: 1, nbFavoriteCounts: 1, nbEventAccess: 1,
-    nbUnitData: 1, nsMine: 1, qaSummary: 1, nbDeployInfo: 1, getOurCalendar: 1, palFlyImgs: 1, ownGet: 1, drvGet: 1, bdGet: 1, bdThumbs: 1, fltGet: 1, ossGet: 1 };
+    nbUnitData: 1, nsMine: 1, qaSummary: 1, nbDeployInfo: 1, getOurCalendar: 1, palFlyImgs: 1, ownGet: 1, drvGet: 1, bdGet: 1, bdThumbs: 1, fltGet: 1, ossGet: 1, vaPhones: 1 };
   // LIVE = reads that stay fresh on purpose (admin alerts, live conversations, one-off history pop-ups). Every read the page
   // makes must be in SAVED, KEEP or LIVE - the safety check stops a deploy with a new read that isn't sorted.
   var LIVE = { getTickerSummary: 1, nbAdminData: 1, nbFlyerHistory: 1, nbReenableStatus: 1, palLog: 1, qaGet: 1, qaModData: 1, usgLog: 1 };
@@ -1535,6 +1535,8 @@ function vaMenu_() {
     h += '<button type="button" class="va-opt' + (cur === m.k ? ' va-on' : '') + '" onclick="vaSet_(\'' + m.k + '\')"><span class="va-i">' + m.i + '</span><span><b>' +
       escapeHtml_(L_(m.t[0], m.t[1])) + (cur === m.k ? ' ✓' : '') + '</b><span class="va-d">' + escapeHtml_(L_(m.d[0], m.d[1])) + '</span></span></button>';
   });
+  if (!cur && typeof vpOk_ === 'function' && vpOk_()) h += '<button type="button" class="va-opt" onclick="vpOpen_()"><span class="va-i">\u{1F4F1}</span><span><b>' + escapeHtml_(L_('Phone', 'Teléfono')) + '</b><span class="va-d">' +
+    escapeHtml_(L_('See it on an old or new iPhone, a Pixel or a Samsung, and switch between them', 'Míralo en un iPhone antiguo o nuevo, un Pixel o un Samsung, y cambia entre ellos')) + '</span></span></button>';
   if (cur) h += '<button type="button" class="va-opt va-admin" onclick="vaSet_(\'\')"><span class="va-i">\u{1F6E1}️</span><span><b>' + escapeHtml_(L_('Back to my admin view', 'Volver a mi vista de admin')) + '</b></span></button>';
   h += '<button type="button" class="btn va-x" onclick="vaClose_()">' + escapeHtml_(L_('Close', 'Cerrar')) + '</button></div>';
   var o = document.createElement('div');
@@ -1603,6 +1605,191 @@ function vaBar_() {
   b.innerHTML = '<button type="button" class="va-who" onclick="vaMenu_()" title="' + escapeHtml_(L_('Switch to another view', 'Cambiar a otra vista')) + '">\u{1F441}️ ' +
     escapeHtml_(L_('Viewing as', 'Viendo como') + ': ' + (m ? L_(m.t[0], m.t[1]) : '')) + ' ▾</button>' +
     '<button type="button" class="va-back" onclick="vaSet_(\'\')">\u{1F6E1}️ ' + escapeHtml_(L_('Back to Admin', 'Volver a Admin')) + '</button>';
+}
+</script>
+
+<style>
+/* ===== ADMIN 📱 PHONE PREVIEW (Dec 5, 2026) - see the script below ===== */
+#vpOv{position:fixed;inset:0;z-index:2147483002;display:flex;flex-direction:column;background:radial-gradient(circle at 50% 30%,#1e3a8a 0%,#0b1530 70%);color:#fff;font-family:inherit}
+#vpOv .vp-tb{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:10px 12px 6px;font-size:calc(15px * var(--mz-tz))}
+#vpOv .vp-h{font-weight:800;font-size:1.1em;margin-right:6px;white-space:nowrap}
+#vpOv .vp-c{border:2px solid #93c5fd;background:#1d4ed8;color:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-weight:800;cursor:pointer;line-height:1.15;text-align:center}
+#vpOv .vp-c small{display:block;font-size:.78em;font-weight:700}
+#vpOv .vp-c.on{background:#ffd54f;border-color:#ffd54f;color:#1e3a8a}
+#vpOv .vp-c.x{background:#fff;border-color:#fff;color:#1e3a8a}
+#vpOv .vp-seen{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;padding:0 12px 6px;font-size:calc(13px * var(--mz-tz));font-weight:700}
+#vpOv .vp-seen .vp-c{padding:4px 10px;font-size:1em;background:#0f766e;border-color:#5eead4}
+#vpOv .vp-seen .vp-c.on{background:#ffd54f;border-color:#ffd54f;color:#1e3a8a}
+#vpOv .vp-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px}
+#vpOv .vp-fit{position:relative}
+#vpOv .vp-dev{position:absolute;left:0;top:0;transform-origin:0 0;background:linear-gradient(145deg,#3b3f47,#15171b);box-shadow:0 0 0 2px #5b616b,0 24px 60px rgba(0,0,0,.6);box-sizing:content-box}
+#vpOv .vp-dev i.vp-k{position:absolute;background:#2a2d33;border-radius:3px}
+#vpOv .vp-scr{position:relative;overflow:hidden;background:#0b1530}
+#vpOv .vp-scr iframe{position:absolute;left:0;width:100%;border:0;display:block;background:#0b1530}
+#vpOv .vp-sb{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;color:#fff;font-weight:700;box-sizing:border-box;z-index:2;background:#0b1530}
+#vpOv .vp-sb svg{display:block}
+#vpOv .vp-isl{position:absolute;left:50%;transform:translateX(-50%);background:#000;border-radius:20px}
+#vpOv .vp-hole{position:absolute;left:50%;transform:translateX(-50%);background:#000;border-radius:50%;box-shadow:0 0 0 2px #1f2937}
+#vpOv .vp-hb{position:absolute;left:50%;transform:translateX(-50%);height:5px;border-radius:3px;background:#fff;opacity:.9;pointer-events:none;z-index:3}
+#vpOv .vp-nav{position:absolute;left:0;right:0;bottom:0;background:#0b1530;z-index:2}
+#vpOv .vp-home{position:absolute;left:50%;transform:translateX(-50%);border-radius:50%;border:3px solid #4b5563;background:#111318}
+#vpOv .vp-spk{position:absolute;left:50%;transform:translateX(-50%);height:6px;border-radius:3px;background:#2a2d33}
+#vpOv .vp-note{text-align:center;font-size:calc(13px * var(--mz-tz));font-weight:700;padding:0 12px 10px;color:#fde68a}
+</style>
+<script>
+/* ======================= Admin 📱 Phone preview (Dec 5, 2026) =======================
+ * From 👁️ View as > 📱 Phone (computer, admin only): the dashboard opens inside a drawn phone at that phone's real screen size,
+ * and the chips switch phones instantly - the page inside only changes size, so you stay on the same screen, scroll spot and pop-up.
+ * The phone is a live copy of the dashboard (app.html?vp=1, same sign-in); use View as inside it to see a guest/owner on a phone.
+ * iPhone edges copied like the real Mi Paraiso app: clock bar above the page (the site does the same) and the home-bar space sent
+ * with the same 'app' message the site sends (p_app_install appiEdges_ -> --mp-sab). Android: status bar + gesture bar outside the page.
+ * "Phones your people use" = vaPhones (usage_phones.gs) from the usage Screen column (iPhones + Androids), as extra chips.
+ * Admin-only code is tiny and draws nothing until opened; the vp=1 copy never messages the real site (p_app_install, p_chat).
+ * Phone sizes are CSS pixels (what the page lays out at), drawn smaller to fit the computer screen without changing the layout. */
+var VP_ = { on: false, k: 'new', seen: null, frame: null, tmr: [] };
+var VP_DEV_ = {
+  old: { t: ['Old iPhone', 'iPhone antiguo'], s: ['SE / 8', 'SE / 8'], os: 'ios', w: 375, h: 667, top: 20, bot: 0, look: 'home' },
+  'new': { t: ['New iPhone', 'iPhone nuevo'], s: ['15 / 16', '15 / 16'], os: 'ios', w: 393, h: 852, top: 59, bot: 34, look: 'island' },
+  pixel: { t: ['Pixel', 'Pixel'], s: ['Google', 'Google'], os: 'android', w: 412, h: 915, top: 28, bot: 16, look: 'pixel' },
+  sam: { t: ['Samsung', 'Samsung'], s: ['Galaxy', 'Galaxy'], os: 'android', w: 384, h: 832, top: 28, bot: 16, look: 'sam' }
+};
+// Bezel per look: [side, top, bottom, outer radius, screen radius]
+var VP_LOOK_ = { home: [18, 74, 74, 50, 4], island: [12, 12, 12, 58, 47], pixel: [10, 10, 10, 42, 32], sam: [8, 8, 8, 26, 20] };
+function vpIn_() { return /[?&]vp=1/.test(location.search); } // this page is the copy inside the phone
+function vpOk_() { return !vpIn_() && typeof vaOk_ === 'function' && vaOk_() && !NB.va && !(typeof M_ACC_MQ !== 'undefined' && M_ACC_MQ && M_ACC_MQ.matches); }
+function vpDev_(k) { return VP_DEV_[k] || (VP_.seen && VP_.seen[k]) || VP_DEV_['new']; }
+function vpSrc_() {
+  try { if (/\.github\.io$/.test(location.hostname)) return new URL('app.html?vp=1', location.href).href; } catch (e) {}
+  return (typeof MP_SITE_ !== 'undefined' ? MP_SITE_ : 'https://paraiso2.github.io/') + 'app.html?vp=1';
+}
+function vpOpen_() {
+  if (VP_.on || !vpOk_()) return;
+  if (typeof vaClose_ === 'function') vaClose_();
+  VP_.on = true;
+  var o = document.createElement('div'); o.id = 'vpOv'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
+  o.innerHTML = '<div class="vp-tb" id="vpTb"></div><div class="vp-seen" id="vpSeen"></div><div class="vp-stage" id="vpStage"><div class="vp-fit" id="vpFit"><div class="vp-dev" id="vpDev"></div></div></div><div class="vp-note" id="vpNote"></div>';
+  document.body.appendChild(o);
+  o.addEventListener('click', vpClick_);
+  window.addEventListener('resize', vpFit_);
+  if (typeof tkBackOpen_ === 'function') try { tkBackOpen_('vp', vpClose_); } catch (e) {}
+  vpTb_(); vpDraw_(true); vpSeenLoad_();
+}
+function vpClose_() {
+  if (!VP_.on) return;
+  VP_.on = false; VP_.frame = null; VP_.tmr.forEach(clearTimeout); VP_.tmr = [];
+  window.removeEventListener('resize', vpFit_);
+  if (typeof tkBackDone_ === 'function') try { tkBackDone_('vp'); } catch (e) {}
+  var o = document.getElementById('vpOv'); if (o) o.remove();
+}
+function vpClick_(e) {
+  var b = e.target.closest && e.target.closest('[data-vp]'); if (!b) return;
+  var k = b.getAttribute('data-vp');
+  if (k === 'x') { vpClose_(); return; }
+  if (k === VP_.k) return;
+  VP_.k = k; vpTb_(); vpDraw_(false);
+}
+function vpChip_(k, d) {
+  return '<button type="button" class="vp-c' + (VP_.k === k ? ' on' : '') + '" data-vp="' + k + '">' + escapeHtml_(L_(d.t[0], d.t[1])) + '<small>' + escapeHtml_(L_(d.s[0], d.s[1])) + '</small></button>';
+}
+function vpTb_() {
+  var tb = document.getElementById('vpTb'); if (!tb) return;
+  tb.innerHTML = '<span class="vp-h">📱 ' + escapeHtml_(L_('Phone preview', 'Vista de teléfono')) + '</span>' +
+    ['old', 'new', 'pixel', 'sam'].map(function (k) { return vpChip_(k, VP_DEV_[k]); }).join('') +
+    '<button type="button" class="vp-c x" data-vp="x">✕ ' + escapeHtml_(L_('Close', 'Cerrar')) + '</button>';
+  var sn = document.getElementById('vpSeen'); if (!sn) return;
+  var ks = VP_.seen ? Object.keys(VP_.seen) : [];
+  sn.innerHTML = ks.length ? '<span>' + escapeHtml_(L_('Phones your people use:', 'Teléfonos que usa tu gente:')) + '</span>' + ks.map(function (k) { return vpChip_(k, VP_.seen[k]); }).join('') : '';
+  var d = vpDev_(VP_.k), nt = document.getElementById('vpNote');
+  if (nt) nt.textContent = d.w + ' × ' + d.h + ' · ' + L_('Same sign-in as you. Use View as inside the phone to see a guest or owner.', 'Misma sesión que tú. Usa Ver como dentro del teléfono para ver a un invitado o propietario.');
+}
+// Drawn phone. The screen and its frame are made once (the dashboard loads once); switching phones only restyles them and
+// redraws the decoration around the frame - the frame is never moved, because moving an iframe reloads it.
+function vpDraw_(first) {
+  var dev = document.getElementById('vpDev'); if (!dev) return;
+  var d = vpDev_(VP_.k), L = VP_LOOK_[d.look] || VP_LOOK_.island;
+  if (first || !VP_.frame) {
+    dev.innerHTML = '<div id="vpKeys"></div><div class="vp-scr" id="vpScr"><div id="vpBars"></div></div>';
+    var fr = document.createElement('iframe'); fr.title = 'Phone preview'; fr.src = vpSrc_(); VP_.frame = fr;
+    fr.addEventListener('load', vpEdgesSoon_);
+    document.getElementById('vpScr').insertBefore(fr, document.getElementById('vpBars'));
+  }
+  dev.style.padding = L[1] + 'px ' + L[0] + 'px ' + L[2] + 'px';
+  dev.style.borderRadius = L[3] + 'px';
+  var scr = document.getElementById('vpScr');
+  scr.style.width = d.w + 'px'; scr.style.height = d.h + 'px'; scr.style.borderRadius = L[4] + 'px';
+  VP_.frame.style.top = d.top + 'px';
+  VP_.frame.style.height = (d.h - d.top - (d.os === 'android' ? d.bot : 0)) + 'px';
+  document.getElementById('vpKeys').innerHTML = vpKeys_(d, L);
+  document.getElementById('vpBars').innerHTML = vpBars_(d);
+  vpFit_();
+  if (!first) vpEdgesSoon_();
+}
+// Side buttons, and the old iPhone's speaker + round home button in the bezel.
+function vpKeys_(d, L) {
+  var W = d.w + 2 * L[0], H = d.h + L[1] + L[2], k = function (x, y, w, h) { return '<i class="vp-k" style="left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px"></i>'; };
+  var h = '';
+  if (d.os === 'ios') h += k(-4, H * 0.17, 4, 28) + k(-4, H * 0.25, 4, 52) + k(-4, H * 0.33, 4, 52) + k(W, H * 0.27, 4, 80);
+  else h += k(W, H * 0.22, 4, 56) + k(W, H * 0.34, 4, 96);
+  if (d.look === 'home') h += '<i class="vp-spk" style="top:' + (L[1] / 2 - 3) + 'px;width:52px"></i><i class="vp-home" style="bottom:' + (L[2] / 2 - 26) + 'px;width:46px;height:46px"></i>';
+  return h;
+}
+// Status bar (clock, island or camera hole, signal/wi-fi/battery) and the home bar or Android gesture bar.
+function vpBars_(d) {
+  var t = vpTime_(d.os), ios = d.os === 'ios', fs = ios ? (d.look === 'home' ? 12 : 16) : 13, pad = ios ? (d.look === 'home' ? 6 : 30) : 14;
+  var ico = '<span style="display:flex;gap:5px;align-items:center">' + vpSig_() + vpWifi_() + vpBat_(ios) + '</span>';
+  var h = '<div class="vp-sb" style="height:' + d.top + 'px;font-size:' + fs + 'px;padding:' + (d.look === 'island' ? '12px' : '0') + ' ' + pad + 'px 0">' +
+    '<span>' + t + '</span>' + ico + '</div>';
+  if (d.look === 'island') h += '<div class="vp-isl" style="top:11px;width:124px;height:36px;z-index:3"></div>';
+  if (!ios) h += '<div class="vp-hole" style="top:8px;width:12px;height:12px;z-index:3"></div>' +
+    '<div class="vp-nav" style="height:' + d.bot + 'px"></div><div class="vp-hb" style="bottom:6px;width:' + Math.round(d.w * 0.28) + 'px;height:4px"></div>';
+  else if (d.bot) h += '<div class="vp-hb" style="bottom:8px;width:' + Math.round(d.w * 0.35) + 'px"></div>';
+  return h;
+}
+function vpTime_(os) {
+  try {
+    var s = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Mazatlan' });
+    return s.replace(/\s?[AP]M$/, ''); // phones show the clock without AM/PM
+  } catch (e) { return '9:41'; }
+}
+function vpSig_() { return '<svg width="17" height="11" viewBox="0 0 17 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>'; }
+function vpWifi_() { return '<svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M1.5 4a9 9 0 0 1 12 0"/><path d="M4 6.6a5.4 5.4 0 0 1 7 0"/><circle cx="7.5" cy="9.3" r="1" fill="#fff" stroke="none"/></svg>'; }
+function vpBat_(ios) { return ios ? '<svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="#fff" opacity=".6"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#fff"/><rect x="23" y="4" width="1.6" height="4" rx=".8" fill="#fff" opacity=".6"/></svg>'
+  : '<svg width="9" height="14" viewBox="0 0 9 14"><rect x="2.5" y="0" width="4" height="2" fill="#fff"/><rect x="0" y="1.5" width="9" height="12.5" rx="1.5" fill="#fff"/></svg>'; }
+// Shrink the drawn phone to fit this computer screen (the page inside keeps the phone's real size).
+function vpFit_() {
+  var st = document.getElementById('vpStage'), fit = document.getElementById('vpFit'), dev = document.getElementById('vpDev');
+  if (!st || !fit || !dev) return;
+  var d = vpDev_(VP_.k), L = VP_LOOK_[d.look] || VP_LOOK_.island, W = d.w + 2 * L[0] + 8, H = d.h + L[1] + L[2] + 8;
+  var sc = Math.min(1, (st.clientWidth - 16) / W, (st.clientHeight - 16) / H); if (!(sc > 0)) sc = 1;
+  fit.style.width = Math.round(W * sc) + 'px'; fit.style.height = Math.round(H * sc) + 'px';
+  dev.style.transform = 'translate(' + 4 * sc + 'px,' + 4 * sc + 'px) scale(' + sc + ')';
+}
+// Tell the dashboard inside the phone its edges, exactly like the Mi Paraiso site does on a real phone. Sent a few times,
+// because the copy inside takes a moment to start listening.
+function vpEdgesSoon_() { VP_.tmr.forEach(clearTimeout); VP_.tmr = [0, 600, 2000, 4500].map(function (ms) { return setTimeout(vpEdges_, ms); }); }
+function vpEdges_() {
+  var f = VP_.frame; if (!VP_.on || !f || !f.contentWindow) return;
+  var d = vpDev_(VP_.k), ios = d.os === 'ios';
+  try {
+    f.contentWindow.postMessage({ mp: 'app', standalone: true, canPrompt: false, ios: ios, installed: false,
+      edges: { t: d.top, b: ios ? d.bot : 0, vh: d.h, sw: d.w, sh: d.h } }, '*');
+  } catch (e) {}
+}
+// Extra chips for the phone sizes people really use (admin read, kept on the device like other reads).
+function vpSeenLoad_() {
+  if (typeof nbRun_ !== 'function' || !NB.token) return;
+  try { nbRun_('vaPhones', [NB.token], function (r) {
+    if (!r || !r.ok || !r.list) return;
+    var seen = {}, known = function (e) { return ['old', 'new', 'pixel', 'sam'].some(function (k) { var d = VP_DEV_[k]; return d.os === e.os && d.w === e.w && d.h === e.h; }); };
+    r.list.forEach(function (e, i) {
+      if (known(e)) return;
+      var ios = e.os === 'ios', name = ios ? 'iPhone' : (e.models[0] || 'Android');
+      seen['u' + i] = { t: [name + ' ' + e.w + '×' + e.h, name + ' ' + e.w + '×' + e.h], s: [e.n + (e.n === 1 ? ' device' : ' devices'), e.n + (e.n === 1 ? ' equipo' : ' equipos')],
+        os: e.os, w: e.w, h: e.h, top: ios ? (e.t || (e.b ? 47 : 20)) : 28, bot: ios ? e.b : 16, look: ios ? (e.b ? 'island' : 'home') : 'pixel' };
+    });
+    VP_.seen = seen;
+    if (VP_.on) vpTb_();
+  }, function () {}); } catch (e) {}
 }
 </script>
 
@@ -12985,7 +13172,7 @@ function chatAdmGo_() {
 }
 
 /* ---------- wrapper page (paraiso2.github.io): push notifications, tab title, open a chat ---------- */
-function chatToTop_(msg) { try { if (window.top !== window) window.top.postMessage(msg, '*'); } catch (e) {} }
+function chatToTop_(msg) { try { if (window.top !== window && !/[?&]vp=1/.test(location.search)) window.top.postMessage(msg, '*'); } catch (e) {} }
 function chatWrapperHello_() { chatToTop_({ mp: 'hello', cfg: CH.cfg || null }); }
 function chatPush_(on) {
   var msg = document.getElementById('chatPushMsg');
@@ -15376,7 +15563,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '775', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '776', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -15653,7 +15840,7 @@ var FT_GO_ = {
   places: function () { if (ftApp_()) appOpen_('places'); else ftDk_('near') || ftFn_('lfOpen_'); },
   placeAdd: function () { ftScr_('placeAdd'); },
   fav: function () { if (ftApp_()) appOpen_('fav'); else ftDk_('nfav') || ftFn_('nfOpen_'); },
-  fun: function () { ftFn_('funOpen_'); }, staff: function () { ftFn_('stfOpen_'); }, owners: function () { ftFn_('ownOpen_'); }, ownerGuide: function () { ftFn_('ogOpen_'); }, palapa: function () { ftFn_('palOpen_'); },
+  fun: function () { ftFn_('funOpen_'); }, staff: function () { ftFn_('stfOpen_'); }, owners: function () { ftFn_('ownOpen_'); }, flights: function () { ftFn_('ownOpen_'); ftFn_('fltOpen_'); }, ownSugg: function () { ftFn_('ownOpen_'); ftFn_('ossOpen_', 'own'); }, propSugg: function () { ftFn_('ownOpen_'); ftFn_('ossOpen_', 'prop'); }, ownerGuide: function () { ftFn_('ogOpen_'); }, palapa: function () { ftFn_('palOpen_'); },
   tip: function () { ftFn_('tipOpen_'); }, bus: function () { ftFn_('busOpen_'); }, ga: function () { ftFn_('gaOpen_'); }, drivers: function () { ftFn_('gaOpen_', 'ways'); },
   cruise: function () { ftFn_('crBtn_') || ftFn_('crOpen_'); }, stone: function () { ftScr_('stone'); }, lists: function () { ftFn_('flOpen_'); },
   tv: function () { if (ftApp_()) appOpen_('tv'); else ftDk_('tv'); },
@@ -16496,7 +16683,7 @@ body.appi-app .ft-link.ft-get,body.appi-app .appi-row{display:none!important}
 var MP_WRAP_RX_ = /^https:\/\/(paraiso2|drgnlvrs)\.github\.io$/;
 var MP_SITE_ = 'https://paraiso2.github.io/';
 var APPI_ = { wrap: false, canPrompt: false, inst: false, app: false, ios: /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1) };
-function appiHello_() { try { if (window.top !== window) window.top.postMessage({ mp: 'app-hello' }, '*'); } catch (e) {} }
+function appiHello_() { try { if (window.top !== window && !/[?&]vp=1/.test(location.search)) window.top.postMessage({ mp: 'app-hello' }, '*'); } catch (e) {} }
 window.addEventListener('message', function (e) {
   var d = e.data; if (!d || typeof d !== 'object' || !d.mp || !MP_WRAP_RX_.test(e.origin)) return;
   if (d.mp === 'app') {
@@ -16518,10 +16705,22 @@ function appiEdges_(d) {
   var b = Math.max(0, Math.min(60, Number(e.b) || 0));
   try { document.documentElement.style.setProperty('--mp-sab', b + 'px'); } catch (x) {}
   var m = /OS (\d+)[_.](\d+)/.exec(navigator.userAgent || '');
+  if (!m && /Android/.test(navigator.userAgent || '')) return; // Android keeps its model line (appiAndroid_)
   APPI_.scr = [m ? 'iOS ' + m[1] + '.' + m[2] : '', d.standalone ? 'app' : 'browser', (Number(e.sw) || 0) + 'x' + (Number(e.sh) || 0),
     'view ' + (Number(e.vh) || 0), 'frame ' + (window.innerHeight || 0), 'top ' + (Number(e.t) || 0), 'bottom ' + b].join(' | ');
 }
 appiHello_(); setTimeout(appiHello_, 1500); // second try in case the site was still starting
+/* Dec 5, 2026 Android phones: Chrome can tell the exact model; with the screen size it goes in the same usage Screen column,
+ * so the admin 📱 Phone preview (p_nb_vaphone) offers the phones people really use. Free, no outside calls; never in a preview. */
+function appiAndroid_() {
+  var ua = navigator.userAgent || ''; if (APPI_.scr || !/Android/.test(ua) || /[?&]vp=1/.test(location.search)) return;
+  var v = /Android (\d+(\.\d+)?)/.exec(ua), set = function (model) {
+    APPI_.scr = ['Android ' + (v ? v[1] : ''), model || 'Android phone', (screen.width || 0) + 'x' + (screen.height || 0), 'view ' + (window.innerHeight || 0)].join(' | ');
+  };
+  set('');
+  try { if (navigator.userAgentData && navigator.userAgentData.getHighEntropyValues) navigator.userAgentData.getHighEntropyValues(['model']).then(function (r) { if (r && r.model) set(r.model); }, function () {}); } catch (e) {}
+}
+appiAndroid_();
 /* Installed (Nov 20, 2026): the site remembers on each device (Android/computers) that the app is installed, so the
  * link reads "✓ App installed" and tapping it says where to open it (a web link can't open the installed app).
  * iPhone can't tell, so it keeps "Get the app" and its how-to mentions the home-screen icon. */
@@ -16537,7 +16736,7 @@ function appiLabelSync_() {
 }
 function appInstall_() {
   if (APPI_.inst) { appiToast_(appiOpenTip_()); return; }
-  if (APPI_.wrap) { try { window.top.postMessage({ mp: 'install' }, '*'); } catch (e) { appiHelp_(APPI_.ios); } return; }
+  if (APPI_.wrap && !/[?&]vp=1/.test(location.search)) { try { window.top.postMessage({ mp: 'install' }, '*'); } catch (e) { appiHelp_(APPI_.ios); } return; }
   // Opened some other way (e.g. the old Google link): go to the Mi Paraiso site, where the app can be installed.
   try { window.open(MP_SITE_, '_top'); } catch (e) { location.href = MP_SITE_; }
 }
@@ -26237,13 +26436,13 @@ function ogHtml_() {
        L('<b>Forgot password?</b> On a device that signed in to that account before, a new password can be set right away. Anywhere else it becomes a Help request for the admin.', '<b>¿Olvidaste tu contraseña?</b> En un dispositivo que ya entró a esa cuenta, se puede crear una nueva al instante. En otro, se envía una solicitud de ayuda al administrador.')],
       [['devcode', 'Sign in another device', 'Entrar en otro dispositivo'], ['devices', 'My devices', 'Mis dispositivos']]],
     ['owners', '👑', L('Owner\'s Page', 'Página de propietarios'),
-      L('Your owner-only home base. Start with <b>Stellar Staff!</b>, where you can see the real photos, full names and bios of the Paraiso II staff.', 'Tu espacio solo para propietarios. Empieza con <b>¡Personal estelar!</b>: fotos reales, nombres completos y biografías del personal de Paraiso II.'),
+      L('Your owner-only home base: the Owner\'s Market, flight tracking, suggestion boards, and <b>Stellar Staff!</b> with the real photos, full names and bios of the Paraiso II staff.', 'Tu espacio solo para propietarios: el Mercado de propietarios, seguimiento de vuelos, tableros de sugerencias y <b>¡Personal estelar!</b> con fotos reales, nombres completos y biografías del personal de Paraiso II.'),
       [gdPic_('o_ownhub.jpg', L('The Owner\'s Page', 'La Página de propietarios'))],
       [L('<b>Where to find it:</b> on a computer, the <b>👑 Owner\'s Page</b> button at the top of the dashboard, or the <b>Owner\'s Page</b> row in the <b>Home Support</b> card. On a phone, the <b>👑 Owner\'s Page</b> tile on Home.', '<b>Dónde encontrarla:</b> en una computadora, el botón <b>👑 Propietarios</b> arriba en el tablero, o la fila <b>Página de propietarios</b> en la tarjeta <b>Apoyo del hogar</b>. En el teléfono, el mosaico <b>👑 Propietarios</b> en Inicio.'),
        L('Only <b>owners and co-owners</b> see it. Guests and Office accounts don\'t.', 'Solo la ven <b>propietarios y copropietarios</b>. Los invitados y la Oficina no.'),
        L('Staff details stay private to owners. Everyone else sees the regular Stellar Staff page.', 'Los datos del personal son privados para propietarios. Los demás ven la página normal de Personal estelar.'),
        L('The condo <b>Office</b> and the admin keep names, photos and bios up to date.', 'La <b>Oficina</b> del condominio y el administrador mantienen al día nombres, fotos y biografías.'),
-       L('New owner sections get added to this page as tiles, like this guide and the <b>Owner\'s Market</b>.', 'Las nuevas secciones para propietarios se agregan aquí como mosaicos, igual que esta guía y el <b>Mercado de propietarios</b>.')],
+       L('Tiles on the page: <b>Owner\'s Guide</b> (this guide), <b>Owner\'s Market</b>, <b>Paradise Arrivals</b> (flight tracking), <b>Website Suggestions</b>, <b>Property Suggestions</b> and <b>Stellar Staff!</b>. New owner sections get added as tiles too.', 'Mosaicos de la página: <b>Guía para propietarios</b> (esta guía), <b>Mercado de propietarios</b>, <b>Llegadas al Paraíso</b> (seguimiento de vuelos), <b>Sugerencias del sitio</b>, <b>Sugerencias de la propiedad</b> y <b>¡Personal estelar!</b>. Las nuevas secciones para propietarios también se agregan como mosaicos.')],
       [['owners', 'Open the Owner\'s Page', 'Abrir la Página de propietarios']]],
     ['board', '📌', L('Owner\'s Market', 'Mercado de propietarios'),
       L('Classified ads just for owners: condos and garages for sale or rent, furniture, things to give away, lend or find. Open it from the <b>Owner\'s Market</b> tile on the Owner\'s Page.', 'Anuncios clasificados solo para propietarios: condominios y cocheras en venta o renta, muebles, cosas para regalar, prestar o buscar. Ábrelo desde el mosaico <b>Mercado de propietarios</b> en la Página de propietarios.'),
@@ -26257,6 +26456,26 @@ function ogHtml_() {
        L('<b>Watch list:</b> pick a category and optional words, and you get an alert when a matching ad is posted. Separate words with commas for <b>any</b> of them; put words in "quotes" when the ad must have <b>all</b> of them. Turn on alerts on each device where you want them.', '<b>Lista de búsqueda:</b> elige una categoría y palabras opcionales, y recibes un aviso cuando publiquen un anuncio que coincida. Separa las palabras con comas para <b>cualquiera</b> de ellas; ponlas entre "comillas" cuando el anuncio deba tener <b>todas</b>. Activa los avisos en cada dispositivo donde los quieras.'),
        L('Pictures load only when you open a category or an ad, so the board stays quick no matter how many ads there are.', 'Las fotos se cargan solo al abrir una categoría o un anuncio, así el tablero sigue rápido sin importar cuántos anuncios haya.')],
       [['owners', 'Open the Owner\'s Page', 'Abrir la Página de propietarios']]],
+    ['flights', '✈️', L('Paradise Arrivals: flight tracking', 'Llegadas al Paraíso: seguimiento de vuelos'),
+      L('Track a flight landing in Mazatlán (family, friends or guests) and get alerts as it goes. Open it from the <b>Paradise Arrivals</b> tile on the Owner\'s Page.', 'Sigue un vuelo que aterriza en Mazatlán (familia, amigos o invitados) y recibe avisos en el camino. Ábrelo desde el mosaico <b>Llegadas al Paraíso</b> en la Página de propietarios.'),
+      [],
+      [L('<b>+ Track a flight:</b> pick the airline, type the flight number and the date it <b>lands in Mazatlán</b>. Pasting a full code like WS2242 fills in the airline. Double-check the number and date: the flight can\'t be confirmed until the day before it lands.', '<b>+ Seguir un vuelo:</b> elige la aerolínea, escribe el número de vuelo y la fecha en que <b>aterriza en Mazatlán</b>. Si pegas un código completo como WS2242, se llena la aerolínea. Revisa bien el número y la fecha: el vuelo no se puede confirmar hasta el día antes de aterrizar.'),
+       L('<b>Options:</b> notes for yourself, how big a delay should alert you, which alerts you want, and up to 2 email addresses.', '<b>Opciones:</b> notas para ti, de cuánto retraso quieres aviso, qué avisos quieres y hasta 2 correos.'),
+       L('<b>Alerts:</b> a big pop-up for a cancellation, diversion, time change, new flight number or a delay past your limit; small notes for took off, landing soon and landed.', '<b>Avisos:</b> una ventana grande si se cancela, se desvía, cambia de hora o de número, o se retrasa más de tu límite; notas pequeñas al despegar, al estar por aterrizar y al aterrizar.'),
+       L('Checks start the day of the flight and get more frequent as landing gets closer. Every time shown is <b>Mazatlán time</b>.', 'Las revisiones empiezan el día del vuelo y son más seguidas al acercarse el aterrizaje. Todas las horas son <b>hora de Mazatlán</b>.'),
+       L('Each flight card links to the airline\'s status page, Google, the FlightAware live map and the Mazatlán airport arrivals board.', 'Cada tarjeta enlaza a la página de estado de la aerolínea, Google, el mapa en vivo de FlightAware y el tablero de llegadas del aeropuerto de Mazatlán.'),
+       L('<b>A limited number of flights can be tracked per unit, per month.</b> If you need more, message the admin. If tracking is full for the month, the page tells you when it reopens.', '<b>Se puede seguir un número limitado de vuelos por unidad, por mes.</b> Si necesitas más, escribe al administrador. Si el seguimiento está lleno este mes, la página te dice cuándo se reabre.'),
+       L('<b>See an example</b> walks through a sample flight from start to landing.', '<b>Ver un ejemplo</b> muestra un vuelo de muestra desde el inicio hasta el aterrizaje.')],
+      [['flights', 'Open Paradise Arrivals', 'Abrir Llegadas al Paraíso']]],
+    ['sugg', '💡', L('Website and Property Suggestions', 'Sugerencias del sitio y de la propiedad'),
+      L('Two owner boards: <b>Website Suggestions</b> for ideas about this app, and <b>Property Suggestions</b> for ideas about Paraiso II. Open each from its tile on the Owner\'s Page.', 'Dos tableros para propietarios: <b>Sugerencias del sitio</b> para ideas sobre esta app y <b>Sugerencias de la propiedad</b> para ideas sobre Paraiso II. Abre cada uno desde su mosaico en la Página de propietarios.'),
+      [],
+      [L('Tap ♥ on the ideas you like. The heart count helps show what owners want most.', 'Toca ♥ en las ideas que te gustan. El conteo de corazones ayuda a ver lo que más quieren los propietarios.'),
+       L('<b>+ New suggestion:</b> before you post, similar ideas already on the board are shown, so you can heart one instead.', '<b>+ Nueva sugerencia:</b> antes de publicar se muestran ideas parecidas que ya están en el tablero, para que puedas darle corazón a una.'),
+       L('Comment on any open or in-progress idea. <b>Nobody sees who wrote a suggestion or comment</b> except the admin.', 'Comenta cualquier idea abierta o en progreso. <b>Nadie ve quién escribió una sugerencia o comentario</b>, excepto el administrador.'),
+       L('Tabs: <b>Open</b>, <b>In Progress</b> and <b>Completed</b>. Completed ideas keep the date they were suggested and the date they were finished.', 'Pestañas: <b>Abiertas</b>, <b>En progreso</b> y <b>Completadas</b>. Las completadas conservan la fecha en que se sugirieron y la fecha en que se terminaron.'),
+       L('Everything shows in each reader\'s language.', 'Todo se ve en el idioma de cada lector.')],
+      [['ownSugg', 'Open Website Suggestions', 'Abrir Sugerencias del sitio'], ['propSugg', 'Open Property Suggestions', 'Abrir Sugerencias de la propiedad']]],
     ['lists', '📝', L('Lists', 'Listas'),
       L('Shopping lists, to-dos and more, right inside the app. Find <b>Lists</b> at the top of the Home screen.', 'Listas de compras, pendientes y más, dentro de la app. Busca <b>Listas</b> arriba en la pantalla de Inicio.'),
       [],
@@ -27573,7 +27792,7 @@ function fltAdminHtml_() {
  *   screen; small ones (took off, landing soon, landed) -> a short toast. Both marked seen (fltSeen + this device's FLT_.seenIds).
  *   Fresh data arrives: page load + sign-in (fltSoon_), live update 'flights' (LV_ADM_LOADERS in p_live_push), app back in view. */
 var FLT_IMG_ = 'https://paraiso2.github.io/flt/'; // user's Paradise Arrivals picture (Dec 4, 2026): site/flt/hero.jpg 1376x768 + tile.jpg 800x447
-var FLT_LIVE_ = false; // Dec 4, 2026: admin preview
+var FLT_LIVE_ = true; // Dec 5, 2026: open to every owner
 var FLT_ = { open: false, view: 'home', flights: null, alerts: [], airlines: [], cap: 1, full: false, reopen: '', oma: [], admin: false, live: false,
   w: null, ex: 'wait', busy: false, msg: '', err: false, at: 0, key: '', loading: false, popQ: [], seenIds: {} };
 function fltTok_() { return (typeof NB !== 'undefined' && NB.token) || ''; }
@@ -27710,7 +27929,7 @@ function fltErr_(r) {
     e === 'NUM' ? L('Type the flight number (1 to 4 numbers).', 'Escribe el número de vuelo (de 1 a 4 números).') :
     e === 'SIGNIN' ? L('Please sign in again.', 'Vuelve a iniciar sesión.') : L('Could not save. Please try again.', 'No se pudo guardar. Intenta de nuevo.');
 }
-function fltCapTxt_(n) { return n === 1 ? L_('You can track 1 flight at a time - stop tracking it to add another.', 'Puedes seguir 1 vuelo a la vez; deja de seguirlo para agregar otro.') : L_('You can track ' + n + ' flights at a time.', 'Puedes seguir ' + n + ' vuelos a la vez.'); }
+function fltCapTxt_(n) { return L_('Your unit has reached its flight limit for now. A limited number of flights can be tracked per unit, per month - message the admin if you need more.', 'Tu unidad llegó a su límite de vuelos por ahora. Se puede seguir un número limitado de vuelos por unidad, por mes; escribe al administrador si necesitas más.'); } // Dec 5, 2026 (user): never state the number
 function fltDel_(id) {
   var f = (FLT_.flights || []).filter(function (x) { return x.id === id; })[0]; if (!f) return;
   if (f.state === 'active' && !confirm(L_('Stop tracking ' + f.code + ' ' + f.num + '?', '¿Dejar de seguir ' + f.code + ' ' + f.num + '?'))) return;
@@ -28049,7 +28268,7 @@ function ossSimHtml_(q) {
  * Views (OSS_.view): list (tabs) -> one (a suggestion + comments) | new (form). Phone Back = one step (ossBack_); Back to Dashboard closes.
  * Server: own_sugg.gs - ossGet (KEEP read: device copy first, then a version check), ossSave, ossHeart, ossComment, ossAdminSet.
  * Background load: ossSoon_ from page load + nbAfterAuth_ (p_nb_signin). Language: p_tipping watcher -> ossLang_. */
-var OSS_LIVE_ = false; // Dec 5, 2026: admin preview
+var OSS_LIVE_ = true; // Dec 5, 2026: open to every owner
 var OSS_ = { open: false, kind: 'own', view: 'list', tab: 'open', sort: 'hearts', items: null, admin: false, live: false, sel: '', w: null, busy: false, msg: '', err: false, at: 0, key: '', loading: false };
 function ossTok_() { return (typeof NB !== 'undefined' && NB.token) || ''; }
 function ossOk_() { return typeof ownOk_ === 'function' && ownOk_() && (OSS_LIVE_ || NB.role === 'admin' || !!NB.std); }
