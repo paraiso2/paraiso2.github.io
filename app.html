@@ -15571,7 +15571,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '780', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '781', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -28423,7 +28423,7 @@ function ossClick_(e) {
   if (a === 'tab') { OSS_.tab = v; ossRender_(); }
   else if (a === 'sort') { OSS_.sort = v; ossRender_(); }
   else if (a === 'one') { ossSync_(); if (OSS_.view === 'new' && ossDirty_() && !confirm(L_('Leave without posting?', '¿Salir sin publicar?'))) return; OSS_.sel = v; OSS_.w = null; ossSeenOne_(v); ossGo_('one'); }
-  else if (a === 'mgr') { ossClose_(); ossMgrOpen_(OSS_.kind); }
+  else if (a === 'mgr') { var from = { kind: OSS_.kind, tab: OSS_.tab, sort: OSS_.sort }; ossClose_(); ossMgrOpen_(OSS_.kind, from); } // Back returns to this board
   else if (a && a.indexOf('m-') === 0 && typeof ossMgrClick_ === 'function') ossMgrClick_(b, e);
   else if (a === 'list') ossBack_();
   else if (a === 'new') { OSS_.w = { title: '', details: '' }; ossGo_('new'); }
@@ -28705,23 +28705,36 @@ function ossAct_(id, op) {
     OSS_.pend = Math.max(0, OSS_.pend - 1); ossTake_(r); ossRepaintAll_();
   }, fail);
 }
-/* ---------- full screen (from the board's 🛠 Manage button) ---------- */
-function ossMgrOpen_(k) {
+/* ---------- full screen (from the board's 🛠 Manage button) ----------
+ * Opened from a board (from = {kind, tab, sort}): the blue bar says "Back to Website/Property Suggestions" and it (and the phone
+ * Back button) returns to that board, on the same tab (user rule, Dec 5, 2026). */
+function ossMgrOpen_(k, from) {
   if (document.getElementById('ossmOv')) return;
-  OSM_.kind = k === 'prop' ? 'prop' : 'own'; OSM_.ed = null;
+  OSM_.kind = k === 'prop' ? 'prop' : 'own'; OSM_.ed = null; OSM_.from = from || null;
   if (typeof tkBgCss_ === 'function') tkBgCss_();
   var ov = document.createElement('div'); ov.id = 'ossmOv'; ov.className = 'tip-ov tk-cover'; ov.setAttribute('data-nt', '1');
-  ov.innerHTML = tkBackHtml_('ossMgrClose_()', 'ossmBackBar') + '<div class="ossm-wrap"></div>';
+  var bar;
+  if (from) {
+    if (typeof tkBackCss_ === 'function') tkBackCss_();
+    var nm = from.kind === 'prop' ? L_('Property Suggestions', 'Sugerencias para la propiedad') : L_('Website Suggestions', 'Sugerencias para el sitio web');
+    bar = '<button type="button" class="tk-back" id="ossmBackBar" data-nt="1" onclick="ossMgrBack_()" aria-label="' + ossE_(L_('Back to ', 'Volver a ') + nm) + '">' +
+      '<span class="tk-palm">\u{1F334}&nbsp; </span><span class="tk-ar">←</span> ' + ossE_(L_('Back to ', 'Volver a ') + nm) + '<span class="tk-palm"> &nbsp;\u{1F334}</span></button>';
+  } else bar = tkBackHtml_('ossMgrClose_()', 'ossmBackBar');
+  ov.innerHTML = bar + '<div class="ossm-wrap"></div>';
   document.body.appendChild(ov); document.body.classList.add('tip-lock');
   ov.addEventListener('click', function (e) { var b = e.target.closest && e.target.closest('[data-a^="m-"]'); if (b) ossMgrClick_(b, e); });
   if (typeof tkCoverPlace_ === 'function') tkCoverPlace_();
-  tkBackOpen_('ossm', ossMgrClose_);
+  tkBackOpen_('ossm', ossMgrBack_);
   ossMgrPaint_();
   if (!OSS_.items || Date.now() - OSS_.at > 60000) ossFetch_(false);
 }
+function ossMgrBack_() { // blue bar / phone Back: to the board it came from, else to the dashboard
+  var from = OSM_.from; ossMgrClose_();
+  if (from && typeof ossOpen_ === 'function') { ossOpen_(from.kind); OSS_.tab = from.tab || 'open'; OSS_.sort = from.sort || OSS_.sort; ossRender_(true); }
+}
 function ossMgrClose_() {
   var ov = document.getElementById('ossmOv'); if (!ov) return;
-  ov.remove(); tkBackDone_('ossm'); OSM_.ed = null;
+  ov.remove(); tkBackDone_('ossm'); OSM_.ed = null; OSM_.from = null;
   if (!document.querySelector('.tip-ov')) document.body.classList.remove('tip-lock');
 }
 </script>
