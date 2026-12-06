@@ -15680,7 +15680,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '787', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '788', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -28704,7 +28704,24 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
  * Any status can be changed any time (rejected ones come back). Extras: ✏️ Update line, 🚀 Release, 💬 Message (chatMsgTo_), ↗ Open on board, ↺ Back to New.
  * INSTANT (user rule): ossAct_ changes the screen first, then saves in the background; on a failure it reloads and says so.
  * Every change leaves an update notice for the person who asked (own_sugg.gs d.ru -> p_own_sugg_note). */
-var OSM_ = { kind: 'own', f: 'open', ed: null, v: '', err: '' };
+var OSM_ = { kind: 'own', f: 'open', ed: null, v: '', err: '', pick: false, seen: '', refAt: 0 };
+// LEAD TO IT (Dec 6, 2026, user rule): a button that shows a new item must take you to it, or to the next button showing the number.
+// Until admin picks a board/chip, Manage opens on the board + New chip holding the newest New item; a newly arrived item resets that.
+function ossmGuide_() {
+  var op = OSS_.items.filter(function (q) { return q.st === 'open'; }).sort(function (a, b) { return b.posted - a.posted; });
+  var key = op.map(function (q) { return q.id; }).join(), old = OSM_.seen ? OSM_.seen.split(',') : [];
+  if (key !== OSM_.seen) { if (op.some(function (q) { return old.indexOf(q.id) < 0; })) OSM_.pick = false; OSM_.seen = key; }
+  if (OSM_.pick || !op.length || OSM_.ed) return;
+  if (!ossmCnt_(OSM_.kind, 'open')) OSM_.kind = op[0].kind;
+  OSM_.f = 'open';
+}
+// The admin counts (live check) can know about a new suggestion before this list does: reload the list then (at most once a minute).
+function ossmFresh_() {
+  if (!OSS_.items || typeof NB === 'undefined' || !NB.lastAdmin || !NB.lastAdmin.suggestions || OSS_.loading) return;
+  var have = {}; OSS_.items.forEach(function (q) { have[q.id] = 1; });
+  var miss = (NB.lastAdmin.suggestions.open || []).concat(NB.lastAdmin.suggestions.hold || []).some(function (x) { return x && x.id && !have[x.id]; });
+  if (miss && Date.now() - OSM_.refAt > 60000) { OSM_.refAt = Date.now(); OSS_.admKey = ''; ossFetch_(true, true); }
+}
 function ossmL_(x) { return OSS_.items ? OSS_.items.filter(function (q) { return q.kind === OSM_.kind && (OSM_.f === 'hist' ? (q.st === 'done' || q.st === 'no') : q.st === OSM_.f); }) : []; }
 function ossmCnt_(k, f) { return (OSS_.items || []).filter(function (q) { return q.kind === k && (f === 'hist' ? (q.st === 'done' || q.st === 'no') : (!f || q.st === f)); }).length; }
 function ossmSince_(x) {
@@ -28755,6 +28772,7 @@ function ossMgrCardActs_(x) {
 function ossMgrBody_() {
   var L = L_;
   if (!OSS_.items) return '<div class="ossm"><div class="ossm-empty">💡 ' + L('Loading…', 'Cargando…') + '</div></div>';
+  ossmGuide_();
   var kc = function (k, t) { var n = ossmCnt_(k, 'open'); return '<button type="button" class="' + (OSM_.kind === k ? 'on' : '') + '" data-a="m-kind" data-v="' + k + '">' + t + (n ? ' · ' + n + ' ' + L('new', 'nuevas') : '') + '</button>'; };
   var fc = function (f, t) { return '<button type="button" class="' + f + (OSM_.f === f ? ' on' : '') + '" data-a="m-f" data-v="' + f + '">' + t + ' · ' + ossmCnt_(OSM_.kind, f) + '</button>'; };
   var h = '<div class="ossm"><div class="ossm-hd"><h2>💡 ' + L('Manage suggestions', 'Administrar sugerencias') + '</h2><div class="ossm-ch ossm-k" style="margin:0">' +
@@ -28777,12 +28795,12 @@ function ossMgrBody_() {
 }
 function ossMgrHostHtml_() { // admin panel redraws (every live check) keep the typed text and the cursor
   if (document.activeElement && document.activeElement.id === 'ossmIn') OSM_.focus = true;
-  ossmSync_(); return '<div class="ossm-host" data-nt="1" onclick="ossMgrHostClick_(event)">' + ossMgrBody_() + '</div>'; }
+  ossmSync_(); ossmFresh_(); return '<div class="ossm-host" data-nt="1" onclick="ossMgrHostClick_(event)">' + ossMgrBody_() + '</div>'; }
 function ossMgrPaint_() {
   var hs = document.querySelectorAll('.ossm-host, #ossmOv .ossm-wrap');
   if (!hs.length) return;
   var foc = document.activeElement && document.activeElement.id === 'ossmIn';
-  ossmSync_();
+  ossmSync_(); ossmFresh_();
   var html = ossMgrBody_();
   hs.forEach(function (el) { el.innerHTML = html; });
   if (!OSS_.items && typeof ossFetch_ === 'function') ossFetch_(false);
@@ -28817,8 +28835,8 @@ function ossMgrClick_(b, e) {
   var a = b.getAttribute('data-a'), v = b.getAttribute('data-v'), id = b.getAttribute('data-id') || (OSM_.ed && OSM_.ed.id), x = id ? ossmItem_(id) : null;
   if (e && e.stopPropagation) e.stopPropagation();
   ossmSync_(b);
-  if (a === 'm-kind') { OSM_.kind = v; OSM_.ed = null; ossMgrPaint_(); }
-  else if (a === 'm-f') { OSM_.f = v; OSM_.ed = null; ossMgrPaint_(); }
+  if (a === 'm-kind') { OSM_.pick = true; OSM_.kind = v; OSM_.ed = null; ossMgrPaint_(); }
+  else if (a === 'm-f') { OSM_.pick = true; OSM_.f = v; OSM_.ed = null; ossMgrPaint_(); }
   else if (a === 'm-st' && x) {
     if (v === 'no') { if (x.st === 'no') return; ossmEdit_(x, 'why'); return; }
     if (v === x.st) return;
