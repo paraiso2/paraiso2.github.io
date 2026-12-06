@@ -15680,7 +15680,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '790', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '791', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16980,7 +16980,7 @@ var USG_ACT = { ctAdd: 'contractorAdd', apAdd: 'placeAdd', nbSetFavorite: 'favor
   nbSignIn: 'signIn', nbCreateAccount: 'newAccount', nbChatInit: 'chatOpen' };
 var USG_NAMES = {
   contractors: ['Contractors', 'Contratistas'], addPlace: ['Add a place', 'Agregar un lugar'], guides: ['Stone Island / TV guides', 'Guías Isla / TV'], appHome: ['App Home & tabs', 'Inicio y barra (app)'], appPlaces: ['Places (app)', 'Lugares (app)'], appEvents: ['Events (app)', 'Eventos (app)'], appNews: ['News (app)', 'Noticias (app)'], appWeather: ['Weather (app)', 'Clima (app)'], appContacts: ['Contacts (app)', 'Contactos (app)'], appFav: ['Favorites (app)', 'Favoritos (app)'],
-  acctGuide: ['Account guide', 'Guía de cuenta'], ownerGuide: ["Owner's Guide", 'Guía para propietarios'], board: ["Owner's Market", 'Mercado de propietarios'], flights: ['Flight Tracker', 'Rastreador de vuelos'], sugg: ['Owner Suggestions', 'Sugerencias de propietarios'],
+  acctGuide: ['Account guide', 'Guía de cuenta'], ownerGuide: ["Owner's Guide", 'Guía para propietarios'], board: ["Owner's Market", 'Mercado de propietarios'], flights: ['Paradise Flight Tracker', 'Rastreador de vuelos del Paraíso'], sugg: ['Owner Suggestions', 'Sugerencias de propietarios'],
   tipping: ['Tipping Guide', 'Guía de propinas'], bus: ['Bus Routes', 'Rutas de camión'], cruise: ['Cruise Ships', 'Cruceros'], fun: ['Fun Places', 'Lugares divertidos'], ga: ['Getting Around', 'Cómo moverse'], drivers: ['My drivers', 'Mis choferes'], sky: ['Sky Calendar', 'Calendario del cielo'], favorites: ['Neighbor Favorites', 'Favoritos de vecinos'],
   configure: ['Configure', 'Configurar'], chat: ['Chat', 'Chat'], features: ['Features', 'Funciones'], eventQa: ['Event Q&A', 'Preguntas de eventos'],
   safety: ['Safety ticker', 'Barra de seguridad'], signIn: ['Sign in / account', 'Cuenta'], paradise: ['Paradise ticker', 'Barra Paraiso'],
@@ -25100,7 +25100,7 @@ var OWN_TILES_ = [
 ];
 function ownHubHtml_() {
   var L = L_;
-  // Tile order (user, Dec 5, 2026): Owner's Guide, Owner's Market, Paradise Arrivals, Suggestions, Property Suggestions, Stellar Staff! last;
+  // Tile order (user, Dec 5, 2026): Owner's Guide, Owner's Market, Paradise Flight Tracker (was Paradise Arrivals), Suggestions, Property Suggestions, Stellar Staff! last;
   // any tile not listed follows in the order added.
   var ord = ['guide', 'board', 'flights', 'sugg', 'prop', 'staff'], pos = function (t) { var i = ord.indexOf(t.k); return i < 0 ? ord.length + OWN_TILES_.indexOf(t) : i; };
   var tiles = OWN_TILES_.filter(function (t) { return !t.show || t.show(); }).sort(function (a, b) { return pos(a) - pos(b); });
@@ -26579,7 +26579,7 @@ function ogHtml_() {
        L('Only <b>owners and co-owners</b> see it. Guests and Office accounts don\'t.', 'Solo la ven <b>propietarios y copropietarios</b>. Los invitados y la Oficina no.'),
        L('Staff details stay private to owners. Everyone else sees the regular Stellar Staff page.', 'Los datos del personal son privados para propietarios. Los demás ven la página normal de Personal estelar.'),
        L('The condo <b>Office</b> and the admin keep names, photos and bios up to date.', 'La <b>Oficina</b> del condominio y el administrador mantienen al día nombres, fotos y biografías.'),
-       L('Tiles on the page: <b>Owner\'s Guide</b> (this guide), <b>Owner\'s Market</b>, <b>Paradise Arrivals</b> (flight tracking), <b>Website Suggestions</b>, <b>Property Suggestions</b> and <b>Stellar Staff!</b>. New owner sections get added as tiles too.', 'Mosaicos de la página: <b>Guía para propietarios</b> (esta guía), <b>Mercado de propietarios</b>, <b>Llegadas al Paraíso</b> (seguimiento de vuelos), <b>Sugerencias del sitio</b>, <b>Sugerencias de la propiedad</b> y <b>¡Personal estelar!</b>. Las nuevas secciones para propietarios también se agregan como mosaicos.')],
+       L('Tiles on the page: <b>Owner\'s Guide</b> (this guide), <b>Owner\'s Market</b>, <b>Paradise Flight Tracker</b> (flight tracking), <b>Website Suggestions</b>, <b>Property Suggestions</b> and <b>Stellar Staff!</b>. New owner sections get added as tiles too.', 'Mosaicos de la página: <b>Guía para propietarios</b> (esta guía), <b>Mercado de propietarios</b>, <b>Rastreador de vuelos del Paraíso</b> (seguimiento de vuelos), <b>Sugerencias del sitio</b>, <b>Sugerencias de la propiedad</b> y <b>¡Personal estelar!</b>. Las nuevas secciones para propietarios también se agregan como mosaicos.')],
       [['owners', 'Open the Owner\'s Page', 'Abrir la Página de propietarios']]],
     ['board', '📌', L('Owner\'s Market', 'Mercado de propietarios'),
       L('Classified ads just for owners: condos and garages for sale or rent, furniture, things to give away, lend or find. Open it from the <b>Owner\'s Market</b> tile on the Owner\'s Page.', 'Anuncios clasificados solo para propietarios: condominios y cocheras en venta o renta, muebles, cosas para regalar, prestar o buscar. Ábrelo desde el mosaico <b>Mercado de propietarios</b> en la Página de propietarios.'),
@@ -26593,17 +26593,17 @@ function ogHtml_() {
        L('<b>Watch list:</b> pick a category and optional words, and you get an alert when a matching ad is posted. Separate words with commas for <b>any</b> of them; put words in "quotes" when the ad must have <b>all</b> of them. Turn on alerts on each device where you want them.', '<b>Lista de búsqueda:</b> elige una categoría y palabras opcionales, y recibes un aviso cuando publiquen un anuncio que coincida. Separa las palabras con comas para <b>cualquiera</b> de ellas; ponlas entre "comillas" cuando el anuncio deba tener <b>todas</b>. Activa los avisos en cada dispositivo donde los quieras.'),
        L('Pictures load only when you open a category or an ad, so the board stays quick no matter how many ads there are.', 'Las fotos se cargan solo al abrir una categoría o un anuncio, así el tablero sigue rápido sin importar cuántos anuncios haya.')],
       [['owners', 'Open the Owner\'s Page', 'Abrir la Página de propietarios']]],
-    ['flights', '✈️', L('Paradise Arrivals: flight tracking', 'Llegadas al Paraíso: seguimiento de vuelos'),
-      L('Track a flight landing in Mazatlán (family, friends or guests) and get alerts as it goes. Open it from the <b>Paradise Arrivals</b> tile on the Owner\'s Page.', 'Sigue un vuelo que aterriza en Mazatlán (familia, amigos o invitados) y recibe avisos en el camino. Ábrelo desde el mosaico <b>Llegadas al Paraíso</b> en la Página de propietarios.'),
+    ['flights', '✈️', L('Paradise Flight Tracker: flight tracking', 'Rastreador de vuelos del Paraíso: seguimiento de vuelos'),
+      L('Track a flight landing in Mazatlán or leaving Mazatlán (family, friends, guests or yourself) and get alerts as it goes. Open it from the <b>Paradise Flight Tracker</b> tile on the Owner\'s Page.', 'Sigue un vuelo que llega a Mazatlán o que sale de Mazatlán (familia, amigos, invitados o tú mismo) y recibe avisos en el camino. Ábrelo desde el mosaico <b>Rastreador de vuelos del Paraíso</b> en la Página de propietarios.'),
       [],
-      [L('<b>+ Track a flight:</b> pick the airline, type the flight number and the date it <b>lands in Mazatlán</b>. Pasting a full code like WS2242 fills in the airline. Double-check the number and date: the flight can\'t be confirmed until the day before it lands.', '<b>+ Seguir un vuelo:</b> elige la aerolínea, escribe el número de vuelo y la fecha en que <b>aterriza en Mazatlán</b>. Si pegas un código completo como WS2242, se llena la aerolínea. Revisa bien el número y la fecha: el vuelo no se puede confirmar hasta el día antes de aterrizar.'),
+      [L('<b>+ Track a flight:</b> choose <b>Landing in Mazatlán</b> or <b>Leaving Mazatlán</b>, pick the airline, type the flight number and the date it lands in (or leaves) Mazatlán. Pasting a full code like WS2242 fills in the airline. Double-check the number and date: the flight can\'t be confirmed until the day before it flies.', '<b>+ Seguir un vuelo:</b> elige <b>Llega a Mazatlán</b> o <b>Sale de Mazatlán</b>, la aerolínea, escribe el número de vuelo y la fecha en que llega a (o sale de) Mazatlán. Si pegas un código completo como WS2242, se llena la aerolínea. Revisa bien el número y la fecha: el vuelo no se puede confirmar hasta el día antes del vuelo.'),
        L('<b>Options:</b> notes for yourself, how big a delay should alert you, which alerts you want, and up to 2 email addresses.', '<b>Opciones:</b> notas para ti, de cuánto retraso quieres aviso, qué avisos quieres y hasta 2 correos.'),
-       L('<b>Alerts:</b> a big pop-up for a cancellation, diversion, time change, new flight number or a delay past your limit; small notes for took off, landing soon and landed.', '<b>Avisos:</b> una ventana grande si se cancela, se desvía, cambia de hora o de número, o se retrasa más de tu límite; notas pequeñas al despegar, al estar por aterrizar y al aterrizar.'),
-       L('Checks start the day of the flight and get more frequent as landing gets closer. Every time shown is <b>Mazatlán time</b>.', 'Las revisiones empiezan el día del vuelo y son más seguidas al acercarse el aterrizaje. Todas las horas son <b>hora de Mazatlán</b>.'),
-       L('Each flight card links to the airline\'s status page, Google, the FlightAware live map and the Mazatlán airport arrivals board.', 'Cada tarjeta enlaza a la página de estado de la aerolínea, Google, el mapa en vivo de FlightAware y el tablero de llegadas del aeropuerto de Mazatlán.'),
-       L('<b>A limited number of flights can be tracked per unit, per month.</b> Each flight counts once we start checking it, even if you later remove it or change the number or date, because the checks have already been used. A trip counts once, start to finish: only the flight that lands in Mazatlán is followed, so connections never count. At the limit, a box lets you <b>ask for more</b>; the admin decides and you get a note on the page.', '<b>Se puede seguir un número limitado de vuelos por unidad, por mes.</b> Cada vuelo cuenta en cuanto empezamos a revisarlo, aunque después lo quites o cambies el número o la fecha, porque las revisiones ya se usaron. Un viaje cuenta una vez, de principio a fin: solo seguimos el vuelo que aterriza en Mazatlán, así que las conexiones nunca cuentan. Al llegar al límite, un cuadro te deja <b>pedir más</b>; el administrador decide y recibes un aviso en la página.'),
+       L('<b>Alerts:</b> a big pop-up for a cancellation, diversion, time change, new flight number or a delay past your limit; small notes for took off, landing soon (or, for a flight leaving Mazatlán, leaving in about 3 hours) and landed.', '<b>Avisos:</b> una ventana grande si se cancela, se desvía, cambia de hora o de número, o se retrasa más de tu límite; notas pequeñas al despegar, al estar por aterrizar (o, si sale de Mazatlán, unas 3 horas antes de salir) y al aterrizar.'),
+       L('Checks start the day before the flight and get more frequent as landing (or take-off, for a flight leaving Mazatlán) gets closer. Every time shown is <b>Mazatlán time</b>.', 'Las revisiones empiezan el día antes del vuelo y son más seguidas al acercarse el aterrizaje (o el despegue, si sale de Mazatlán). Todas las horas son <b>hora de Mazatlán</b>.'),
+       L('Each flight card links to the airline\'s status page, Google, the FlightAware live map and the Mazatlán airport arrivals (or departures) board.', 'Cada tarjeta enlaza a la página de estado de la aerolínea, Google, el mapa en vivo de FlightAware y el tablero de llegadas (o salidas) del aeropuerto de Mazatlán.'),
+       L('<b>A limited number of flights can be tracked per unit, per month.</b> Each flight counts once we start checking it, even if you later remove it or change the number or date, because the checks have already been used. A trip counts once, start to finish: only the flight that lands in or leaves Mazatlán is followed, so connections never count. At the limit, a box lets you <b>ask for more</b>; the admin decides and you get a note on the page.', '<b>Se puede seguir un número limitado de vuelos por unidad, por mes.</b> Cada vuelo cuenta en cuanto empezamos a revisarlo, aunque después lo quites o cambies el número o la fecha, porque las revisiones ya se usaron. Un viaje cuenta una vez, de principio a fin: solo seguimos el vuelo que llega a Mazatlán o que sale de Mazatlán, así que las conexiones nunca cuentan. Al llegar al límite, un cuadro te deja <b>pedir más</b>; el administrador decide y recibes un aviso en la página.'),
        L('<b>See an example</b> walks through a sample flight from start to landing.', '<b>Ver un ejemplo</b> muestra un vuelo de muestra desde el inicio hasta el aterrizaje.')],
-      [['flights', 'Open Paradise Arrivals', 'Abrir Llegadas al Paraíso']]],
+      [['flights', 'Open the Paradise Flight Tracker', 'Abrir el Rastreador de vuelos del Paraíso']]],
     ['sugg', '💡', L('Website and Property Suggestions', 'Sugerencias del sitio y de la propiedad'),
       L('Two owner boards: <b>Website Suggestions</b> for ideas about this app, and <b>Property Suggestions</b> for ideas about Paraiso II. Open each from its tile on the Owner\'s Page.', 'Dos tableros para propietarios: <b>Sugerencias del sitio</b> para ideas sobre esta app y <b>Sugerencias de la propiedad</b> para ideas sobre Paraiso II. Abre cada uno desde su mosaico en la Página de propietarios.'),
       [],
@@ -27617,7 +27617,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
      example, admin keys box) -> p_flt (state, tile, open/close, clicks, saving, alerts pop-up, background load). Server: flt.gs + flt_check.gs -->
 <style>
 /* ============ Flight Tracker / Rastreador de vuelos ============
-   Full-screen #fltOv (tip-ov tk-cover = follows Text size; side doodles = TKBG_ 'flt' in p_shared). Look: "Paradise Arrivals" -
+   Full-screen #fltOv (tip-ov tk-cover = follows Text size; side doodles = TKBG_ 'flt' in p_shared). Look: "Paradise Flight Tracker" (was Paradise Arrivals) -
    sky-to-sunset header, boarding-pass flight cards with a tear line, a little plane gliding along the route bar.
    Text: dark blue on light, white/pale yellow on dark - never gray on gray, never black. */
 #fltOv{padding:0}
@@ -27699,6 +27699,9 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .flt-in.date{max-width:240px}
 .flt-row{display:flex;flex-wrap:wrap;gap:12px;align-items:flex-end}
 .flt-chips{display:flex;flex-wrap:wrap;gap:8px}
+.flt-dirs{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}.flt-dirs .flt-chip{font-size:1.02rem;padding:9px 16px}.flt-dirs .flt-chip.on{background:#f97316;border-color:#9a3412;color:#fff}
+.flt-top .flt-dir{background:rgba(255,255,255,.2);border-radius:8px;padding:1px 8px;margin-right:4px;color:#fff}
+.flt-card.out .flt-top{background:linear-gradient(90deg,#c2410c,#f97316)}
 .flt-chip{border:2px solid #7dd3fc;background:#fff;color:#15336e;border-radius:999px;padding:7px 12px;font:800 .95rem 'Nunito Sans',sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .flt-chip .cd{background:#e0f2fe;border-radius:6px;padding:0 5px;font-size:.82rem;color:#0c4a6e}
 .flt-chip.on{background:#0ea5e9;border-color:#0369a1;color:#fff}.flt-chip.on .cd{background:rgba(255,255,255,.25);color:#fff}
@@ -27739,6 +27742,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
   .flt-links a,.flt-links button{justify-content:center;text-align:center;padding:7px 6px;font-size:.84rem;border-radius:12px}
   .flt-links .star{grid-column:1/-1}
   .flt-chips{display:grid;grid-template-columns:1fr 1fr;gap:6px}.flt-chip{justify-content:space-between;text-align:left;padding:7px 9px;font-size:.88rem;border-radius:12px}.flt-form{padding:12px}.flt-note,.flt-lim{margin:8px 12px 0}}
+@media(max-width:600px){.flt-dirs{display:grid;grid-template-columns:1fr 1fr;gap:6px}.flt-dirs .flt-chip{justify-content:center;text-align:center;font-size:.92rem;padding:9px 6px}}
 </style>
 
 <script>
@@ -27754,14 +27758,19 @@ function fltZ_() { return L_('Mazatlán time', 'hora de Mazatlán'); } // every 
 function fltAir_(code) { var a = (FLT_.airlines || []).filter(function (x) { return x.code === code; })[0]; return a || null; }
 function fltAirName_(f) { var a = f.air || fltAir_(f.code); return a ? a.name : f.code; }
 
+function fltOut_(f) { return !!f && f.dir === 'dep'; } // Dec 6, 2026: a flight LEAVING Mazatlán (Date = departure date from MZT)
+function fltTo_(f) { var a = (f.d || {}).arr || {}; return a.city || a.iata || ''; }
+
 /* ---------- where the flight is (status sticker, plane position) ---------- */
 function fltStage_(f) {
   var d = f.d || {}, now = Date.now(), eta = d.act || d.est || d.sch || 0, late = eta && d.sch ? Math.round((eta - d.sch) / 60000) : 0, air = /Departed|EnRoute|Approaching/.test(d.st || '');
+  var out = fltOut_(f), D = d.dep || {}, de = D.est || D.sch || 0;
+  if (out && !air && !(D.act) && de && D.sch) late = Math.round((de - D.sch) / 60000); // leaving: before take-off, "late" is about the departure
   var S = function (cls, en, es, p) { return { cls: cls, t: L_(en, es), p: p, late: late }; };
   if (f.state === 'notfound' || d.end === 'gone') return S('s-bad', '🔍 Not found', '🔍 No encontrado', 0);
   if (d.end === 'cancel') return S('s-bad', '❌ Cancelled', '❌ Cancelado', 0);
   if (d.end === 'divert') return S('s-bad', '⚠️ Diverted', '⚠️ Desviado', 0.6);
-  if (d.end === 'landed' || d.st === 'Arrived') return S('s-land', '🛬 Landed! 🌴', '🛬 ¡Aterrizó! 🌴', 1);
+  if (d.end === 'landed' || d.st === 'Arrived') return out ? S('s-land', '🛬 Landed! 💛', '🛬 ¡Aterrizó! 💛', 1) : S('s-land', '🛬 Landed! 🌴', '🛬 ¡Aterrizó! 🌴', 1);
   if (d.end === 'est') return S('s-done', '🛬 Arrived (estimated)', '🛬 Llegó (estimado)', 1);
   if (d.end === 'stale') return S('s-done', 'No final update', 'Sin actualización final', 0);
   if (!d.at) return S('s-wait', '⏳ Waiting for first check', '⏳ Esperando la primera revisión', 0);
@@ -27769,13 +27778,14 @@ function fltStage_(f) {
   if (air && eta && eta - now <= 35 * 60000) return S('s-soon', '🌴 Landing soon!', '🌴 ¡Aterriza pronto!', Math.max(p, 0.85));
   if (air) return late >= (f.delay || 15) ? S('s-late', '✈️ In the air · late', '✈️ En el aire · tarde', p) : S('s-air', '✈️ In the air', '✈️ En el aire', p);
   if (late >= (f.delay || 15) || d.st === 'Delayed') return S('s-late', '⏳ Delayed', '⏳ Retrasado', 0);
+  if (out && de && de - now > 0 && de - now <= 3.5 * 3600000) return S('s-soon', '🧳 Leaving soon', '🧳 Sale pronto', 0);
   return S('s-wait', '✨ On time', '✨ A tiempo', 0);
 }
 
 /* ---------- one flight card (boarding pass) ---------- */
 function fltLinks_(f) {
   var d = f.d || {}, a = f.air || fltAir_(f.code) || {}, id = f.code + f.num, L = L_, x = [];
-  var dd = d.dep && d.dep.act > 1e10 ? new Date(d.dep.act).toISOString().slice(0, 10) : (d.dep && d.dep.sch > 1e10 ? new Date(d.dep.sch - 6 * 3600000).toISOString().slice(0, 10) : f.date); // departure day (rough when only the UTC time is known)
+  var dd = fltOut_(f) ? f.date : d.dep && d.dep.act > 1e10 ? new Date(d.dep.act).toISOString().slice(0, 10) : (d.dep && d.dep.sch > 1e10 ? new Date(d.dep.sch - 6 * 3600000).toISOString().slice(0, 10) : f.date); // departure day (rough when only the UTC time is known)
   var ym = dd.split('-'), link = a.link ? a.link.replace(/\{code\}/g, f.code).replace(/\{num\}/g, f.num).replace(/\{date\}/g, f.date).replace(/\{dd\}/g, dd).replace(/\{ymd\}/g, dd.replace(/-/g, ''))
     .replace(/\{y\}/g, ym[0]).replace(/\{m\}/g, String(Number(ym[1]))).replace(/\{d\}/g, String(Number(ym[2]))) : '';
   var mx = !!(d.mx || a.mx), fa = '<a ' + (mx ? 'class="star" ' : '') + 'href="https://www.flightaware.com/live/flight/' + id + '" target="_blank" rel="noopener">🗺️ ' + L('FlightAware live map', 'Mapa en vivo FlightAware') + '</a>';
@@ -27784,25 +27794,29 @@ function fltLinks_(f) {
   else if (a.page) x.push('<a href="' + fltE_(a.page) + '" target="_blank" rel="noopener">✈️ ' + fltE_(a.name || f.code) + ' ' + L('status page', 'página de estado') + '</a><button type="button" data-a="copy" data-v="' + id + '">📋 ' + L('Copy flight number', 'Copiar número de vuelo') + '</button>');
   x.push('<a href="https://www.google.com/search?q=' + encodeURIComponent(id + ' flight status') + '" target="_blank" rel="noopener">🔎 Google</a>');
   if (!mx) x.push(fa);
-  x.push('<a href="' + fltE_(((FLT_.oma || [])[fltL_() === 'es-MX' ? 1 : 0]) || '') + '" target="_blank" rel="noopener">🛬 ' + L('MZT airport arrivals', 'Llegadas aeropuerto MZT') + '</a>');
+  var om = ((FLT_.oma || [])[fltL_() === 'es-MX' ? 1 : 0]) || '';
+  if (fltOut_(f)) x.push('<a href="' + fltE_(om.replace('flight=arrivals', 'flight=departures')) + '" target="_blank" rel="noopener">🛫 ' + L('MZT airport departures', 'Salidas aeropuerto MZT') + '</a>');
+  else x.push('<a href="' + fltE_(om) + '" target="_blank" rel="noopener">🛬 ' + L('MZT airport arrivals', 'Llegadas aeropuerto MZT') + '</a>');
   return '<div class="flt-links">' + x.join('') + '</div>';
 }
 function fltCardHtml_(f, ex) {
-  var d = f.d || {}, s = fltStage_(f), L = L_, dep = d.dep || {}, eta = d.act || d.est || d.sch;
-  var h = '<article class="flt-card' + (ex ? ' ex' : '') + '"><div class="flt-top"><span class="air">' + fltE_(fltAirName_(f)) + '</span><span class="no">' + fltE_(f.code + ' ' + f.num) + '</span>' +
-    '<span class="flt-tag ' + s.cls + '">' + fltE_(s.t) + '</span><span class="dt">📅 ' + fltDy_(f.date) + '</span></div>';
+  var d = f.d || {}, s = fltStage_(f), L = L_, dep = d.dep || {}, eta = d.act || d.est || d.sch, out = fltOut_(f), arr = d.arr || {};
+  var h = '<article class="flt-card' + (ex ? ' ex' : '') + (out ? ' out' : '') + '"><div class="flt-top"><span class="air">' + fltE_(fltAirName_(f)) + '</span><span class="no">' + fltE_(f.code + ' ' + f.num) + '</span>' +
+    '<span class="flt-tag ' + s.cls + '">' + fltE_(s.t) + '</span><span class="dt"><span class="flt-dir">' + (out ? '🛫 ' + L('Leaving', 'Sale') : '🛬 ' + L('Arriving', 'Llega')) + '</span> 📅 ' + fltDy_(f.date) + '</span></div>';
   if (d.op) h += '<div class="flt-op">🔁 ' + L('Operated as ', 'Operado como ') + fltE_(d.op) + '</div>';
   var depT = fltTm_(dep.est || dep.sch), arrWas = d.sch && eta && Math.abs(eta - d.sch) >= 5 * 60000 ? fltTm_(d.sch) : '';
-  h += '<div class="flt-route"><div class="flt-ap"><div class="k">' + L('From', 'Desde') + '</div><div class="c">' + fltE_(dep.iata || '···') + '</div>' + (dep.city ? '<div class="n">' + fltE_(dep.city) + '</div>' : '') +
-    (depT ? '<div class="t">' + depT + '<small>' + fltZ_() + '</small></div>' : '') + '</div>' +
+  var depWas = out && dep.sch && dep.est && Math.abs(dep.est - dep.sch) >= 5 * 60000 ? fltTm_(dep.sch) : '';
+  var fromC = out ? 'MZT' : (dep.iata || '···'), fromN = out ? 'Mazatlán 🌴' : fltE_(dep.city || ''), toC = out ? (arr.iata || '···') : 'MZT', toN = out ? fltE_(arr.city || '') : 'Mazatlán 🌴';
+  h += '<div class="flt-route"><div class="flt-ap"><div class="k">' + (out ? L('Leaves', 'Sale de') : L('From', 'Desde')) + '</div><div class="c">' + fltE_(fromC) + '</div>' + (fromN ? '<div class="n">' + fromN + '</div>' : '') +
+    (depT ? '<div class="t">' + depT + '<small>' + fltZ_() + '</small></div>' : '') + (depWas ? '<div class="was">' + depWas + '</div>' : '') + '</div>' +
     '<div class="flt-track" aria-hidden="true"><span class="e" style="left:0"></span><span class="e r"></span><span class="p" style="left:' + Math.round(s.p * 100) + '%">✈️</span></div>' +
-    '<div class="flt-ap r"><div class="k">' + L('Lands in', 'Llega a') + '</div><div class="c">MZT</div><div class="n">Mazatlán 🌴</div>' +
-    (eta ? '<div class="t">' + fltTm_(eta) + '<small>' + fltZ_() + '</small></div>' : '') + (arrWas ? '<div class="was">' + arrWas + '</div>' : '') + '</div></div>';
+    '<div class="flt-ap r"><div class="k">' + L('Lands in', 'Llega a') + '</div><div class="c">' + fltE_(toC) + '</div>' + (toN ? '<div class="n">' + toN + '</div>' : '') +
+    (eta ? '<div class="t">' + fltTm_(eta) + '<small>' + fltZ_() + '</small></div>' : '') + (arrWas && !out ? '<div class="was">' + arrWas + '</div>' : '') + '</div></div>';
   var fx = [];
   if (s.late >= 5 && !d.end) fx.push('<span><b>⏳</b>' + L('About ' + s.late + ' min late', 'Unos ' + s.late + ' min tarde') + '</span>');
   if (d.term) fx.push('<span><b>' + L('Terminal', 'Terminal') + '</b>' + fltE_(d.term) + '</span>');
   if (d.gate) fx.push('<span><b>' + L('Gate', 'Puerta') + '</b>' + fltE_(d.gate) + '</span>');
-  if (d.belt) fx.push('<span><b>🧳 ' + L('Bags', 'Equipaje') + '</b>' + fltE_(d.belt) + '</span>');
+  if (d.belt && !out) fx.push('<span><b>🧳 ' + L('Bags', 'Equipaje') + '</b>' + fltE_(d.belt) + '</span>');
   if (fx.length) h += '<div class="flt-facts">' + fx.join('') + '</div>';
   if (!ex && f.state === 'active') h += '<div class="flt-when">' + (d.at ? '🔄 ' + L('Last checked ', 'Última revisión ') + fltWhen_(d.at) : '') + (f.next ? (d.at ? ' · ' : '') + '⏭️ ' + L('Next check ', 'Próxima revisión ') + fltWhen_(f.next) : '') + ' (' + fltZ_() + ')</div>';
   if (d.err && !ex) h += '<div class="flt-when">⚠️ ' + L('Last try had no answer - we\'ll try again soon.', 'El último intento no tuvo respuesta; lo intentaremos pronto.') + '</div>';
@@ -27815,9 +27829,9 @@ function fltCardHtml_(f, ex) {
 }
 
 /* ---------- home ---------- */
-function fltHero_() { // user's picture (it already says Paradise Arrivals / Flight Tracker in English); Spanish adds a name bar
-  return '<div class="flt-hero"><img src="' + FLT_IMG_ + 'hero.jpg?v=1" alt="' + fltE_(L_('Paradise Arrivals - Flight Tracker', 'Llegadas al Paraíso - Rastreador de vuelos')) + '">' +
-    (typeof NB !== 'undefined' && NB.lang === 'es' ? '<div class="es">Llegadas al Paraíso · Rastreador de vuelos</div>' : '') +
+function fltHero_() { // user's picture (Dec 6, 2026: it says Paradise Flight Tracker in English); Spanish adds a name bar
+  return '<div class="flt-hero"><img src="' + FLT_IMG_ + 'hero.jpg?v=2" alt="' + fltE_(L_('Paradise Flight Tracker', 'Rastreador de vuelos del Paraíso')) + '">' +
+    (typeof NB !== 'undefined' && NB.lang === 'es' ? '<div class="es">Rastreador de vuelos del Paraíso</div>' : '') +
     (FLT_.live ? '' : '<span class="pv">' + L_('Admin preview', 'Vista de admin') + '</span>') + '</div>';
 }
 function fltHomeHtml_(m) {
@@ -27830,7 +27844,7 @@ function fltHomeHtml_(m) {
   if (!room) { var mw = FLT_.more && FLT_.more.mine && FLT_.more.mine.st === 'wait';
     h += '<p class="flt-exnote">' + fltCapTxt_() + '</p>' + (mw ? '<p class="flt-exnote">⏳ ' + L('Your request for more is waiting for the admin.', 'Tu solicitud de más está esperando al administrador.') + '</p>'
       : '<div class="flt-bar"><button type="button" class="flt-b" data-a="more">🎟️ ' + L('Ask for more flights', 'Pedir más vuelos') + '</button></div>'); }
-  if (!fl.length) h += '<div class="flt-empty"><div class="big">🧳✈️🌴</div>' + L('No flights yet. Add the flight that lands in Mazatlán and we\'ll watch it for you!', 'Aún no hay vuelos. Agrega el vuelo que llega a Mazatlán y lo vigilamos por ti.') + '</div>';
+  if (!fl.length) h += '<div class="flt-empty"><div class="big">🧳✈️🌴</div>' + L('No flights yet. Add a flight landing in or leaving Mazatlán and we\'ll watch it for you!', 'Aún no hay vuelos. Agrega un vuelo que llega a Mazatlán o que sale de Mazatlán y lo vigilamos por ti.') + '</div>';
   fl.sort(function (a, b) { return (a.state === 'active' ? 0 : 1) - (b.state === 'active' ? 0 : 1) || String(a.date).localeCompare(b.date); }).forEach(function (f) { h += fltCardHtml_(f); });
   if (FLT_.admin) h += fltAdminHtml_();
   return h;
@@ -27843,24 +27857,28 @@ function fltFormHtml_(m) {
   var air = (FLT_.airlines || []), q = (w.q || '').toLowerCase();
   var chips = FLT_MZT_.map(fltAir_).filter(Boolean).concat(air.filter(function (a) { return FLT_MZT_.indexOf(a.code) < 0; }))
     .filter(function (a) { return q ? true : (FLT_MZT_.indexOf(a.code) >= 0 || a.code === w.code); }).filter(function (a) { return !q || a.name.toLowerCase().indexOf(q) >= 0 || a.code.toLowerCase() === q || a.code === w.code; });
+  var out = w.dir === 'dep';
   var h = m + '<div class="flt-form"><h3>' + (ed ? '✏️ ' + L('Change this flight', 'Cambiar este vuelo') : '➕ ' + L('Track a flight', 'Seguir un vuelo')) + '</h3>' +
-    '<p class="flt-hint">🛬 ' + L('Enter the flight that lands in Mazatlán', 'Ingresa el vuelo que aterriza en Mazatlán') + '</p>' +
+    '<div class="flt-dirs" role="group">' + [['arr', '🛬 Landing in Mazatlán', '🛬 Llega a Mazatlán'], ['dep', '🛫 Leaving Mazatlán', '🛫 Sale de Mazatlán']].map(function (x) {
+      return '<button type="button" class="flt-chip' + ((x[0] === 'dep') === out ? ' on' : '') + '" data-a="dir" data-v="' + x[0] + '" aria-pressed="' + ((x[0] === 'dep') === out) + '">' + L(x[1], x[2]) + '</button>'; }).join('') + '</div>' +
+    '<p class="flt-hint">' + (out ? '🛫 ' + L('Enter the flight that leaves Mazatlán', 'Ingresa el vuelo que sale de Mazatlán') : '🛬 ' + L('Enter the flight that lands in Mazatlán', 'Ingresa el vuelo que aterriza en Mazatlán')) + '</p>' +
     '<label class="flt-lbl">1. ' + L('Airline', 'Aerolínea') + '</label><div class="flt-chips">' + chips.map(function (a) {
       return '<button type="button" class="flt-chip' + (a.code === w.code ? ' on' : '') + '" data-a="air" data-v="' + a.code + '">' + fltE_(a.name) + ' <span class="cd">' + a.code + '</span></button>';
     }).join('') + (q && !chips.length && /^[a-z0-9]{2}$/.test(q) ? '<button type="button" class="flt-chip" data-a="air" data-v="' + q.toUpperCase() + '">' + L('Use code ', 'Usar código ') + q.toUpperCase() + '</button>' : '') + '</div>' +
     '<input class="flt-in flt-air-q" id="fltAirQ" type="search" placeholder="🔎 ' + L('Other airline (name or code)', 'Otra aerolínea (nombre o código)') + '" value="' + fltE_(w.q || '') + '" autocomplete="off">' +
     '<div class="flt-row"><div><label class="flt-lbl" for="fltNum">2. ' + L('Flight number', 'Número de vuelo') + ' <small>' + L('(numbers only)', '(solo números)') + '</small></label>' +
     '<input class="flt-in num" id="fltNum" inputmode="numeric" maxlength="7" autocomplete="off" placeholder="2394" value="' + fltE_(w.num || '') + '"></div>' +
-    '<div><label class="flt-lbl" for="fltDate">3. ' + L('Arrival date in Mazatlán', 'Fecha de llegada a Mazatlán') + '</label>' +
+    '<div><label class="flt-lbl" for="fltDate">3. ' + (out ? L('Departure date from Mazatlán', 'Fecha de salida de Mazatlán') : L('Arrival date in Mazatlán', 'Fecha de llegada a Mazatlán')) + '</label>' +
     '<input class="flt-in date" id="fltDate" type="date" min="' + today + '" max="' + last + '" value="' + fltE_(w.date || '') + '"></div></div>' +
-    '<div class="flt-warn">⚠️ ' + L('Please double-check the flight number and date. We can\'t confirm the flight until the day before it lands.', 'Revisa bien el número de vuelo y la fecha. No podemos confirmar el vuelo hasta el día antes de que aterrice.') + '</div>' +
+    '<div class="flt-warn">⚠️ ' + (out ? L('Please double-check the flight number and date. We can\'t confirm the flight until the day before it leaves.', 'Revisa bien el número de vuelo y la fecha. No podemos confirmar el vuelo hasta el día antes de que salga.')
+      : L('Please double-check the flight number and date. We can\'t confirm the flight until the day before it lands.', 'Revisa bien el número de vuelo y la fecha. No podemos confirmar el vuelo hasta el día antes de que aterrice.')) + '</div>' +
     '<details class="flt-more"' + (w.more ? ' open' : '') + '><summary>⚙️ ' + L('More options (notes, alerts, email)', 'Más opciones (notas, alertas, correo)') + '</summary>' +
-    '<label class="flt-lbl" for="fltNotes">📝 ' + L('Notes', 'Notas') + ' <small>' + L('(who\'s coming, pickup plans…)', '(quién viene, planes para recogerlos…)') + '</small></label>' +
+    '<label class="flt-lbl" for="fltNotes">📝 ' + L('Notes', 'Notas') + ' <small>' + (out ? L('(who\'s flying, ride to the airport…)', '(quién viaja, quién los lleva…)') : L('(who\'s coming, pickup plans…)', '(quién viene, planes para recogerlos…)')) + '</small></label>' +
     '<textarea class="flt-in" id="fltNotes" rows="3" maxlength="1000">' + fltE_(w.notes || '') + '</textarea>' +
     '<label class="flt-lbl" for="fltDelay">⏳ ' + L('Tell me when it\'s late by at least', 'Avísame cuando lleve de retraso al menos') + '</label>' +
     '<select class="flt-in" id="fltDelay" style="max-width:220px">' + [10, 15, 20, 30, 45, 60, 90, 120].map(function (n) { return '<option value="' + n + '"' + (Number(w.delay || 15) === n ? ' selected' : '') + '>' + n + ' min</option>'; }).join('') + '</select>' +
     '<label class="flt-lbl">🔔 ' + L('Which alerts?', '¿Qué alertas?') + '</label><div class="flt-ck">' + [['chg', '❌ Cancelled, diverted, new time or number', '❌ Cancelado, desviado, nueva hora o número'], ['delay', '⏳ Delays', '⏳ Retrasos'],
-      ['off', '🛫 Took off', '🛫 Despegó'], ['soon', '🌴 Landing in ~30 min', '🌴 Aterriza en ~30 min'], ['land', '🛬 Landed', '🛬 Aterrizó']].map(function (k) {
+      ['off', '🛫 Took off', '🛫 Despegó'], out ? ['soon', '🧳 Leaving in ~3 hours', '🧳 Sale en ~3 horas'] : ['soon', '🌴 Landing in ~30 min', '🌴 Aterriza en ~30 min'], ['land', '🛬 Landed', '🛬 Aterrizó']].map(function (k) {
       return '<label><input type="checkbox" data-al="' + k[0] + '"' + ((w.alerts || {})[k[0]] === 0 ? '' : ' checked') + '>' + L(k[1], k[2]) + '</label>'; }).join('') + '</div>' +
     '<label class="flt-lbl">✉️ ' + L('Email the alerts to (up to 2)', 'Enviar las alertas por correo a (hasta 2)') + '</label>' +
     '<div class="flt-row"><input class="flt-in" id="fltEm1" type="email" autocomplete="email" style="max-width:320px" value="' + fltE_((w.emails || [])[0] || '') + '" placeholder="' + L('email (optional)', 'correo (opcional)') + '">' +
@@ -27943,14 +27961,15 @@ function fltMoreAdmHtml_() {
 
 <script>
 /* ============ Flight Tracker / Rastreador de vuelos - core (Dec 4, 2026; ADMIN PREVIEW) ============
- * Spec: memory "Flight Tracker build spec". Arrivals into Mazatlán only. Opened from the Owner's Page hub (tile 'flights' pushed onto
+ * Spec: memory "Flight Tracker build spec". Arrivals into Mazatlán, and since Dec 6, 2026 flights leaving Mazatlán too (FLT_.w.dir / f.dir 'dep').
+ * Name since Dec 6, 2026: Paradise Flight Tracker (was Paradise Arrivals). Opened from the Owner's Page hub (tile 'flights' pushed onto
  * OWN_TILES_; admin + Standard view open it during the preview, owners see the tile with "Coming soon" (Dec 5); FLT_LIVE_ true later opens it to owners, with
  * FLT_OPEN in flt.gs). Full-screen #fltOv; views (FLT_.view): home (cards), form (add/edit), ex (See an example). Phone Back = one step.
  * Server: flt.gs (fltGet KEEP read, fltSave, fltRemove, fltSeen, fltKeys, fltSetCfg) - page calls never fetch flight data.
  * ALERTS: fltGet returns my alerts of the last 3 days. Unseen Big ones -> pop-up #fltPop that must be dismissed (fltPopShow_), on ANY
  *   screen; small ones (took off, landing soon, landed) -> a short toast. Both marked seen (fltSeen + this device's FLT_.seenIds).
  *   Fresh data arrives: page load + sign-in (fltSoon_), live update 'flights' (LV_ADM_LOADERS in p_live_push), app back in view. */
-var FLT_IMG_ = 'https://paraiso2.github.io/flt/'; // user's Paradise Arrivals picture (Dec 4, 2026): site/flt/hero.jpg 1376x768 + tile.jpg 800x447
+var FLT_IMG_ = 'https://paraiso2.github.io/flt/'; // user's Paradise Flight Tracker picture (Dec 6, 2026; replaced Paradise Arrivals): site/flt/hero.jpg 1376x768 + tile.jpg 800x447
 var FLT_LIVE_ = true; // Dec 5, 2026: open to every owner
 var FLT_ = { open: false, view: 'home', flights: null, alerts: [], airlines: [], cap: 1, full: false, reopen: '', oma: [], admin: false, live: false,
   w: null, ex: 'wait', busy: false, msg: '', err: false, at: 0, key: '', loading: false, popQ: [], seenIds: {} };
@@ -27960,11 +27979,11 @@ function fltOk_() { return typeof ownOk_ === 'function' && ownOk_() && (FLT_LIVE
 /* ---------- the tile on the Owner's Page (owners see "Coming soon" during the preview) ---------- */
 if (typeof APH_ART_ !== 'undefined') APH_ART_.flights = ['#38bdf8', '#f97316', "<g fill='#fff'><path d='M18 70 L96 40 L104 46 L62 66 L66 88 L58 90 L48 70 L28 78 Z'/></g><circle cx='96' cy='22' r='10' fill='#fde68a'/>"];
 // Dec 5, 2026 (user): owners see the tile with "Coming soon" (tap = short note) instead of no tile; admin opens it.
-if (typeof OWN_TILES_ !== 'undefined') OWN_TILES_.push({ k: 'flights', art: 'flights', img: FLT_IMG_ + 'tile.jpg?v=1', ico: '✈️', en: 'Paradise Arrivals', es: 'Llegadas al Paraíso', js: 'fltTile_()',
+if (typeof OWN_TILES_ !== 'undefined') OWN_TILES_.push({ k: 'flights', art: 'flights', img: FLT_IMG_ + 'tile.jpg?v=2', ico: '✈️', en: 'Paradise Flight Tracker', es: 'Rastreador de vuelos del Paraíso', js: 'fltTile_()',
   n: function () { if (!fltOk_()) return L_('Coming soon', 'Próximamente'); var a = (FLT_.flights || []).filter(function (f) { return f.state === 'active'; }).length; return a ? L_(a + ' tracked', a + ' en seguimiento') : ''; } });
 function fltTile_() {
   if (fltOk_()) { fltOpen_(); return; }
-  var t = L_('Paradise Arrivals is coming soon!', '¡Llegadas al Paraíso llega pronto!');
+  var t = L_('The Paradise Flight Tracker is coming soon!', '¡El Rastreador de vuelos del Paraíso llega pronto!');
   if (typeof appiToast_ === 'function') appiToast_(t); else alert(t);
 }
 
@@ -28018,6 +28037,7 @@ function fltClick_(e) {
   else if (a === 'ex') { FLT_.ex = 'wait'; fltGo_('ex'); }
   else if (a === 'exs') { FLT_.ex = v; fltRender_(); }
   else if (a === 'home') fltBack_();
+  else if (a === 'dir' && FLT_.w) { fltSync_(); FLT_.w.dir = v === 'dep' ? 'dep' : 'arr'; FLT_.w.dirty = true; fltRender_(); }
   else if (a === 'air' && FLT_.w) { fltSync_(); FLT_.w.code = v; FLT_.w.q = ''; FLT_.w.dirty = true; fltRender_(); }
   else if (a === 'save') fltSave_();
   else if (a === 'edit') fltEdit_(v);
@@ -28059,25 +28079,25 @@ function fltNew_() {
   if (!FLT_.flights) return;
   var act = FLT_.flights.filter(function (f) { return f.state === 'active'; }).length;
   if (fltLeftN_() <= 0) { fltMoreBox_(); return; } // Dec 5, 2026 (user): at the limit, a box pops up to ask the admin for more
-  FLT_.w = { code: '', num: '', date: '', notes: '', delay: 15, alerts: { chg: 1, delay: 1, off: 1, soon: 1, land: 1 }, emails: FLT_.email ? [FLT_.email] : [], q: '', dirty: false };
+  FLT_.w = { dir: 'arr', code: '', num: '', date: '', notes: '', delay: 15, alerts: { chg: 1, delay: 1, off: 1, soon: 1, land: 1 }, emails: FLT_.email ? [FLT_.email] : [], q: '', dirty: false };
   fltGo_('form');
 }
 function fltEdit_(id) {
   var f = (FLT_.flights || []).filter(function (x) { return x.id === id; })[0]; if (!f) return;
-  FLT_.w = { id: f.id, code: f.code, num: f.num, date: f.date, notes: f.notes, delay: f.delay, alerts: JSON.parse(JSON.stringify(f.alerts || {})), emails: (f.emails || []).slice(), q: '', dirty: false, more: true };
+  FLT_.w = { id: f.id, dir: f.dir === 'dep' ? 'dep' : 'arr', code: f.code, num: f.num, date: f.date, notes: f.notes, delay: f.delay, alerts: JSON.parse(JSON.stringify(f.alerts || {})), emails: (f.emails || []).slice(), q: '', dirty: false, more: true };
   fltGo_('form');
 }
 function fltSave_() {
   fltSync_(); var w = FLT_.w, L = L_; if (!w || FLT_.busy) return;
   var bad = !w.code ? L('Pick the airline.', 'Elige la aerolínea.') : !/^\d{1,4}$/.test(String(w.num)) ? L('Type the flight number (1 to 4 numbers).', 'Escribe el número de vuelo (de 1 a 4 números).') :
-    !w.date || w.date < fltToday_() || w.date > fltToday_(30) ? L('Pick the arrival date (today up to 30 days ahead).', 'Elige la fecha de llegada (de hoy hasta 30 días).') : '';
+    !w.date || w.date < fltToday_() || w.date > fltToday_(30) ? (w.dir === 'dep' ? L('Pick the departure date (today up to 30 days ahead).', 'Elige la fecha de salida (de hoy hasta 30 días).') : L('Pick the arrival date (today up to 30 days ahead).', 'Elige la fecha de llegada (de hoy hasta 30 días).')) : '';
   if (bad) { FLT_.msg = bad; FLT_.err = true; fltRender_(true); return; }
   FLT_.busy = true; fltRender_();
-  nbRun_('fltSave', [fltTok_(), NB.dev, { id: w.id || '', code: w.code, num: w.num, date: w.date, notes: w.notes, delay: w.delay, alerts: w.alerts, emails: w.emails }], function (r) {
+  nbRun_('fltSave', [fltTok_(), NB.dev, { id: w.id || '', dir: w.dir || 'arr', code: w.code, num: w.num, date: w.date, notes: w.notes, delay: w.delay, alerts: w.alerts, emails: w.emails }], function (r) {
     FLT_.busy = false;
     if (!r || !r.ok) { FLT_.msg = fltErr_(r); FLT_.err = true; fltRender_(true); return; }
     FLT_.view = 'home'; FLT_.w = null; FLT_.err = false;
-    FLT_.msg = w.id ? L('Saved! ✈️', '¡Guardado! ✈️') : L('You\'re all set! ✈️ We\'ll start checking the day before it lands.', '¡Listo! ✈️ Empezaremos a revisarlo el día antes de que aterrice.');
+    FLT_.msg = w.id ? L('Saved! ✈️', '¡Guardado! ✈️') : (w.dir === 'dep' ? L('You\'re all set! ✈️ We\'ll start checking the day before it leaves.', '¡Listo! ✈️ Empezaremos a revisarlo el día antes de que salga.') : L('You\'re all set! ✈️ We\'ll start checking the day before it lands.', '¡Listo! ✈️ Empezaremos a revisarlo el día antes de que aterrice.'));
     fltFetch_(false, true); fltRender_(true);
   }, function (r) { FLT_.busy = false; FLT_.msg = fltErr_(r); FLT_.err = true; fltRender_(); });
 }
@@ -28098,7 +28118,7 @@ function fltMoreBox_() {
   for (var i = 1; i <= 10; i++) opts += '<option value="' + i + '"' + (i === 1 ? ' selected' : '') + '>' + i + '</option>';
   var p = document.createElement('div'); p.id = 'fltMorePop'; p.className = 'flt-pop'; p.setAttribute('role', 'dialog'); p.setAttribute('data-nt', '1');
   p.innerHTML = '<div class="bx"><div class="ic">🎟️</div><h3>' + fltE_(L('Need more flights?', '¿Necesitas más vuelos?')) + '</h3>' +
-    '<p>' + fltE_(L('Your unit has used its flights for this month. Each trip counts once, start to finish: we only follow the flight that lands in Mazatlán, so connections never count.', 'Tu unidad ya usó sus vuelos de este mes. Cada viaje cuenta una vez, de principio a fin: solo seguimos el vuelo que aterriza en Mazatlán, así que las conexiones nunca cuentan.')) + '</p>' +
+    '<p>' + fltE_(L('Your unit has used its flights for this month. Each trip counts once, start to finish: we only follow the flight that lands in or leaves Mazatlán, so connections never count.', 'Tu unidad ya usó sus vuelos de este mes. Cada viaje cuenta una vez, de principio a fin: solo seguimos el vuelo que llega a Mazatlán o que sale de Mazatlán, así que las conexiones nunca cuentan.')) + '</p>' +
     (wait ? '<p class="n">' + fltE_(L('Your request for ' + mine.n + ' more is waiting for the admin. You\'ll get a note here when it\'s decided.', 'Tu solicitud de ' + mine.n + ' más está esperando al administrador. Recibirás un aviso aquí cuando se decida.')) + '</p>' +
       '<button type="button" class="flt-b" data-m="x">' + fltE_(L('OK', 'Aceptar')) + '</button>'
     : '<label style="display:block;font-weight:800;margin:0 0 8px">' + fltE_(L('How many more this month?', '¿Cuántos más este mes?')) + ' <select class="flt-in" id="fltMoreN" style="max-width:90px;display:inline-block">' + opts + '</select></label>' +
@@ -28135,7 +28155,7 @@ function fltMoreDecide_(id, ok) {
 function fltLeftN_() { return FLT_.left != null ? FLT_.left : FLT_.cap - (FLT_.flights || []).filter(function (f) { return f.state === 'active'; }).length; }
 function fltCapTxt_(reopen) { // Dec 5, 2026 (user): per unit, per month, counted when a flight uses our credits - never state the number
   var d = reopen || FLT_.reopen;
-  return L_('Your unit has used its flights for this month. A limited number of trips can be tracked per unit, per month. Each trip counts once (only the flight landing in Mazatlán is followed), from the moment we start checking it, even if it\'s later removed or changed.', 'Tu unidad ya usó sus vuelos de este mes. Se puede seguir un número limitado de viajes por unidad, por mes. Cada viaje cuenta una vez (solo seguimos el vuelo que aterriza en Mazatlán), desde que empezamos a revisarlo, aunque después se quite o se cambie.') +
+  return L_('Your unit has used its flights for this month. A limited number of trips can be tracked per unit, per month. Each trip counts once (only the flight landing in or leaving Mazatlán is followed), from the moment we start checking it, even if it\'s later removed or changed.', 'Tu unidad ya usó sus vuelos de este mes. Se puede seguir un número limitado de viajes por unidad, por mes. Cada viaje cuenta una vez (solo seguimos el vuelo que llega a Mazatlán o que sale de Mazatlán), desde que empezamos a revisarlo, aunque después se quite o se cambie.') +
     (d && typeof fltDy_ === 'function' ? ' ' + L_('More open on ', 'Se abren más el ') + fltDy_(d) + '.' : '');
 }
 function fltDel_(id) {
