@@ -2128,7 +2128,7 @@ var whoLine = '<p class="nb-note"><span>Unit</span> <b data-nt="1">' + escapeHtm
       (NB.kind === 'guest' ? ' · <span>Guest</span>' : '') + '</p>' +
       '<p class="nb-note">Signed in on this device.</p>' +
       '<p class="nb-note">Neighbors see your ratings and comments without your name.</p>' +
-      nbDevTilesHtml_() +
+      nbDevTilesHtml_() + (typeof nbRenSelfBtnHtml_ === 'function' ? nbRenSelfBtnHtml_() : '') + // 🆔 Change my user ID (p_nb_rename, Dec 6, 2026)
       (NB.kind === 'owner' ? '<div id="nbUnitBox" class="nb-unit-box"><p class="evsub">Loading your unit…</p></div>' : '') +
       nbLink_("nbGo_('sughelp')", 'Need help? Suggestions/Help');
   } else if (m === 'localtest') {
@@ -2916,6 +2916,7 @@ function nbUnitLoad_() {
         '<div class="nbd-who"><b data-nt="1">' + escapeHtml_(x.name) + '</b><span>' + who + '</span>' +
         '<span class="nbd-chip ' + chip + '" data-nt="1">' + escapeHtml_(x.nopw ? L_('🔑 New password pending', '🔑 Falta nueva contraseña') : ({ 'Waiting for approval': L_('Waiting for approval', 'Esperando aprobación'), 'Turned off': L_('Turned off', 'Desactivada'), 'Active': L_('Active', 'Activa') }[st] || st)) + '</span></div><div class="nbd-acts">';
       if (x.can) {
+        h += '<button class="btn" type="button" data-nt="1" data-user="' + escapeHtml_(x.id) + '" data-name="' + escapeHtml_(x.name) + '" onclick="nbRenOpen_({ id: this.dataset.user, name: this.dataset.name, unit: NB.unit, mode: \'owner\' })">' + escapeHtml_(L_('🆔 Change user ID', '🆔 Cambiar ID')) + '</button> '; // p_nb_rename (Dec 6, 2026)
         if (x.status === 'Pending') h += '<button class="btn" type="button" data-user="' + escapeHtml_(x.id) + '" data-act="approve" onclick="nbUnitAct_(this)">Approve</button> ' +
           '<button class="btn" type="button" data-user="' + escapeHtml_(x.id) + '" data-act="reject" onclick="nbUnitAct_(this)">Reject</button>';
         else if (x.status === 'Active') h += '<button class="btn" type="button" data-user="' + escapeHtml_(x.id) + '" data-act="clearpw" data-nt="1" onclick="nbUnitAct_(this)">' + escapeHtml_(L_('🔑 Reset password', '🔑 Restablecer contraseña')) + '</button> ' +
@@ -3204,6 +3205,114 @@ function nbDevOut_(btn) {
     if (r && r.error === 'SIGNIN') { nbSignInExpired_(); return; }
     nbDevListLoad_();
   }, function () { btn.disabled = false; });
+}
+</script>
+<script>
+
+</script>
+<!-- p_nb_rename sits mid-script (after p_nb_devices): close it, add ours, reopen -->
+<style>
+/* ---------- Change user ID (Dec 6, 2026; server: acct_rename.gs nbRenameId) ---------- */
+.nbr-ov{position:fixed;inset:0;z-index:420;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;padding:16px}
+.nbr-box{background:var(--card-bg);color:#1e3a8a;border:1px solid var(--border-color);border-radius:20px;padding:18px 16px 16px;width:100%;max-width:380px;box-sizing:border-box;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+[data-theme="dark"] .nbr-box{color:var(--text-main)}
+.nbr-box h3{margin:0 0 4px;font-size:1.15rem;display:flex;align-items:center;gap:8px}
+.nbr-box .nbr-who{font-weight:700;font-size:14px;margin:0 0 10px}
+.nbr-box input{width:100%;box-sizing:border-box;font:inherit;font-size:1.1rem;font-weight:700;padding:11px 12px;border-radius:12px;border:2px solid var(--primary);background:var(--bg-color);color:inherit;margin:4px 0 8px}
+.nbr-box .nbr-note{font-size:13px;font-weight:600;line-height:1.4;margin:0 0 12px}
+.nbr-box .nbr-err{display:none;background:#fde8e8;color:#9b1c1c;border-radius:10px;padding:8px 10px;font-weight:700;font-size:13.5px;margin:0 0 10px}
+.nbr-box .nbr-row{display:flex;gap:8px}
+.nbr-box .nbr-row .btn{flex:1;border-radius:18px;font-weight:800}
+.nbr-hist{margin-top:10px}
+.nbr-hist .nbr-h{padding:8px 10px;border:1px solid var(--border-color);border-radius:12px;margin:0 0 6px;font-size:13.5px;line-height:1.4}
+.nbr-hist .nbr-h b{font-weight:800}
+.nbr-hist .nbr-h span{display:block;font-size:12.5px;font-weight:600}
+</style>
+<script>
+/* Change a user ID: yourself (account panel / Me tab), an owner for accounts in their unit (My unit),
+ * admin for anyone (Who's who). Instant; the person stays signed in and keeps everything. */
+var NBR_ERR_ES = {
+  'Please type a user ID.': 'Escribe un ID de usuario.',
+  'A user ID can’t contain ! or |.': 'Un ID de usuario no puede tener ! ni |.',
+  'That is already the user ID.': 'Ese ya es el ID de usuario.',
+  'That user ID is already used in this unit (maybe by a turned-off account). Please choose another.': 'Ese ID ya se usa en esta unidad (quizá en una cuenta desactivada). Elige otro.',
+  'Account not found.': 'No se encontró la cuenta.',
+  'You can’t change this account.': 'No puedes cambiar esta cuenta.'
+};
+function nbRenOk_() { return typeof NB !== 'undefined' && NB.role === 'neighbor' && !NB.std && !NB.test && !NB.local && !NB.va && !NB.preview; }
+function nbRenSelfBtnHtml_() {
+  if (!nbRenOk_()) return '';
+  return '<button type="button" class="nbd-alt" data-nt="1" onclick="nbRenSelf_()"><span class="i">🆔</span>' + escapeHtml_(L_('Change my user ID', 'Cambiar mi ID de usuario')) + '</button>';
+}
+function nbRenSelf_() { nbRenOpen_({ id: '', name: NB.name, unit: NB.unit, mode: 'self' }); }
+// o = { id: account id ('' = me), name: current user ID, unit, mode: 'self' | 'owner' | 'admin', done: function (r) }
+function nbRenOpen_(o) {
+  nbRenClose_();
+  var ov = document.createElement('div'); ov.className = 'nbr-ov'; ov.id = 'nbrOv';
+  ov.onclick = function (e) { if (e.target === ov) nbRenClose_(); };
+  var self = o.mode === 'self';
+  ov.innerHTML = '<div class="nbr-box" role="dialog" aria-modal="true"><h3 data-nt="1">🆔 ' + escapeHtml_(self ? L_('Change my user ID', 'Cambiar mi ID de usuario') : L_('Change user ID', 'Cambiar ID de usuario')) + '</h3>' +
+    '<p class="nbr-who" data-nt="1">' + escapeHtml_(L_('Unit ', 'Unidad ') + o.unit + ' · ' + L_('now: ', 'ahora: ') + o.name) + '</p>' +
+    '<input id="nbrIn" data-nt="1" maxlength="30" autocomplete="off" autocapitalize="none" value="' + escapeHtml_(o.name) + '" placeholder="' + escapeHtml_(L_('New user ID', 'Nuevo ID de usuario')) + '">' +
+    '<div class="nbr-err" id="nbrErr" data-nt="1"></div>' +
+    '<p class="nbr-note" data-nt="1">' + escapeHtml_(self
+      ? L_('You sign in with this from now on. Your password, favorites, comments and devices stay the same - you stay signed in.', 'Desde ahora entras con este ID. Tu contraseña, favoritos, comentarios y dispositivos no cambian - sigues con sesión iniciada.')
+      : L_('They sign in with this from now on. Password, favorites, comments and devices stay the same - they stay signed in. Let them know the new user ID.', 'Desde ahora entra con este ID. Contraseña, favoritos, comentarios y dispositivos no cambian - sigue con sesión iniciada. Avísale el nuevo ID.')) + '</p>' +
+    '<div class="nbr-row"><button type="button" class="btn" id="nbrSave" data-nt="1">' + escapeHtml_(L_('Save', 'Guardar')) + '</button>' +
+    '<button type="button" class="btn" data-nt="1" onclick="nbRenClose_()">' + escapeHtml_(L_('Cancel', 'Cancelar')) + '</button></div></div>';
+  document.body.appendChild(ov);
+  var inp = document.getElementById('nbrIn'), btn = document.getElementById('nbrSave');
+  var err = function (t) { var e = document.getElementById('nbrErr'); if (!e) return; e.textContent = t; e.style.display = t ? 'block' : 'none'; };
+  var go = function () {
+    var v = String(inp.value || '').replace(/\s+/g, ' ').trim();
+    if (!v) { err(L_('Please type a user ID.', 'Escribe un ID de usuario.')); return; }
+    if (v === String(o.name).trim()) { nbRenClose_(); return; }
+    btn.disabled = true; btn.textContent = L_('Saving…', 'Guardando…'); err('');
+    nbRun_('nbRenameId', [NB.token, o.id || NB_ME_ID_(), v, NB.dev], function (r) {
+      if (r && r.ok) { nbRenClose_(); nbRenDone_(o, r); return; }
+      btn.disabled = false; btn.textContent = L_('Save', 'Guardar');
+      if (r && r.error === 'SIGNIN') { nbRenClose_(); nbSignInExpired_(); return; }
+      var m = (r && r.error) || 'Could not save. Please try again.';
+      err(NB.lang === 'es' ? (NBR_ERR_ES[m] || 'No se pudo guardar. Inténtalo de nuevo.') : m);
+    }, function () { btn.disabled = false; btn.textContent = L_('Save', 'Guardar'); err(L_('Could not save. Please try again.', 'No se pudo guardar. Inténtalo de nuevo.')); });
+  };
+  btn.onclick = go;
+  inp.onkeydown = function (e) { if (e.key === 'Enter') go(); if (e.key === 'Escape') nbRenClose_(); };
+  setTimeout(function () { try { inp.focus(); inp.select(); } catch (e) {} }, 50);
+}
+// The signed-in person's own account id is not kept on the device: the server reads it from the token ('' = me).
+function NB_ME_ID_() { return '@me'; }
+function nbRenClose_() { var o = document.getElementById('nbrOv'); if (o) o.remove(); }
+function nbRenDone_(o, r) {
+  if (o.mode === 'self') {
+    NB.name = r.name; nbSave_();
+    try { if (document.getElementById('nbOverlay') && nbPanelMode_ === 'account') nbRenderPanel_(); } catch (e) {}
+    try { var tp = APP_.stack[APP_.stack.length - 1]; if (tp && tp.id === 'me') appRender_(); } catch (e) {}
+    nbMsg_(L_('✅ Your user ID is now ', '✅ Tu ID de usuario ahora es ') + r.name, 'ok');
+  } else if (o.mode === 'owner') {
+    try { nbUnitLoad_(); } catch (e) {}
+  } else {
+    try { // admin: move the real name to the new key at once, then reload Neighbor Access
+      var ok = rnmKey_(o.unit, o.name), nk = rnmKey_(o.unit, r.name);
+      if (RNM_.map[ok]) { RNM_.map[nk] = RNM_.map[ok]; delete RNM_.map[ok]; }
+      (NB.lastAdmin && NB.lastAdmin.users || []).forEach(function (u) { if (u.id === o.id) u.name = r.name; });
+      (NB.lastAdmin && (NB.lastAdmin.renames = NB.lastAdmin.renames || [])).unshift({ date: L_('just now', 'ahora'), unit: o.unit, id: o.id, from: r.from, to: r.name, by: 'Admin' });
+      RNM_.open = true; rnmRedraw_();
+    } catch (e) {}
+    try { nbLoadAdmin_(); } catch (e) {}
+  }
+  if (typeof o.done === 'function') o.done(r);
+}
+// Admin: 🕘 user ID history (inside Who's who).
+function nbRenHistHtml_(d) {
+  var l = (d && d.renames) || [];
+  var h = '<details class="rnm-grp nbr-hist"' + (RNM_.hist ? ' open' : '') + ' ontoggle="RNM_.hist=this.open"><summary data-nt="1"><strong>🕘 ' + escapeHtml_(L_('User ID changes', 'Cambios de ID de usuario')) + '</strong> (' + l.length + ')</summary>';
+  if (!l.length) h += '<p class="evsub" data-nt="1">' + escapeHtml_(L_('No user ID changes yet.', 'Aún no hay cambios de ID.')) + '</p>';
+  l.forEach(function (x) {
+    h += '<div class="nbr-h" data-nt="1"><b>' + escapeHtml_(x.unit) + '</b> · ' + escapeHtml_(x.from) + ' → <b>' + escapeHtml_(x.to) + '</b>' +
+      '<span>' + escapeHtml_(x.date + (x.by ? ' · ' + L_('by ', 'por ') + x.by : '')) + '</span></div>';
+  });
+  return h + '</details>';
 }
 </script>
 <script>
@@ -11983,7 +12092,7 @@ function cfgCss_() {
   '\nbody.cfg-tip-calc #tipOv .tp-two>*:not(.tp-calc){display:none !important}' +
   '\nbody.cfg-tip-calc #tipOv .tp-two{display:block !important}' +
   '\n.container,.tip-ov>*,#appLf>*,.nf-card,.nb-overlay>*,.rate-hist-card,#bdCpL>.sh{zoom:var(--mz-tz,1)}' +
-  '\n.ft-ov>*,.cfg-ov>*,.ch-ov>*,.fly-ov>*,.np-ov>*,.cr-ov>*,.appi-ov>*,.pal-pop>*,#qaOv>*,#evhAbOv>*,#palBioOv>*,#palPickOv>*,.flt-pop>*,.nb-paused,#vaBar,#osnCard{zoom:var(--mz-tz,1)}' + // Dec 1, 2026: every pop-up follows text size too (Features, Configure, Chat, flyers, Cruise, install, Q&A, Palapa)
+  '\n.ft-ov>*,.cfg-ov>*,.ch-ov>*,.fly-ov>*,.np-ov>*,.cr-ov>*,.appi-ov>*,.pal-pop>*,#qaOv>*,#evhAbOv>*,#palBioOv>*,#palPickOv>*,.flt-pop>*,.nbr-ov>*,.nb-paused,#vaBar,#osnCard{zoom:var(--mz-tz,1)}' + // Dec 1, 2026: every pop-up follows text size too (Features, Configure, Chat, flyers, Cruise, install, Q&A, Palapa)
   '\nbody .ch-box{height:min(calc(88vh / var(--mz-tz,1)),820px)}body .appi-box{max-height:calc(92vh / var(--mz-tz,1));box-sizing:border-box}body .np-box{max-height:calc(85vh / var(--mz-tz,1))}body .cr-ov .cr-sh{max-height:calc(86vh / var(--mz-tz,1))}body.app-on #nbOverlay .nb-card{max-height:calc(94vh / var(--mz-tz,1))}' + // zoomed boxes: screen-height limits divided by the text size so they still fit the screen
   '\n#hlpPop{font-size:calc(14px * var(--mz-tz,1));width:min(calc(280px * var(--mz-tz,1)),92vw)}' + // help balloons: bigger text, same placement // Nov 22, 2026: every full-screen panel (app screens, Bus, Getting Around, Cruise, Fun) + app Places, not just Tipping
   '\n.cfg-empty{display:none !important}' +
@@ -15571,7 +15680,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '786', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '787', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16601,6 +16710,10 @@ Un código sirve 10 minutos y en un solo dispositivo.`] },
     { i: '💻', t: ['My devices', 'Mis dispositivos'], lk: 'in', go: 'devices',
       s: ['See every phone and computer signed in to your account, and sign out any of them.', 'Ve cada teléfono y computadora con tu cuenta abierta, y cierra sesión en cualquiera.'],
       d: ['Handy for a lost phone. Each shows when it was last used.', 'Útil si pierdes un teléfono. Cada uno muestra cuándo se usó por última vez.'] },
+    { i: '🆔', t: ['Change my user ID', 'Cambiar mi ID de usuario'], lk: 'in',
+      s: ['Pick a new user ID any time: Me > Change my user ID (computer: tap your unit).', 'Elige otro ID de usuario cuando quieras: Yo > Cambiar mi ID de usuario (computadora: toca tu unidad).'],
+      d: ['It changes right away. Your password, favorites, comments, chats and devices stay the same, and you stay signed in. It must not already be used in your unit.',
+          'Cambia al instante. Tu contraseña, favoritos, comentarios, chats y dispositivos no cambian, y sigues con sesión iniciada. No puede estar ya en uso en tu unidad.'] },
     { i: '🔑', t: ['Owners: reset a password', 'Dueños: restablecer contraseña'], lk: 'own',
       s: ['In My unit, an owner can reset a guest\'s password (and the original owner, the co-owner\'s).', 'En Mi unidad, un dueño puede restablecer la contraseña de un invitado (y el dueño original, la del copropietario).'],
       d: ['That person picks a new password next time they sign in; their data and devices are kept.', 'Esa persona elige una contraseña nueva al iniciar sesión; se conservan sus datos y dispositivos.'] },
@@ -17415,10 +17528,12 @@ function rnmAdminHtml_(d) {
       h += '<div class="rnm-row"><div class="w" data-nt="1"><strong>' + escapeHtml_(u.unit) + '</strong> · ' + escapeHtml_(u.name) + ' → ' +
         (u._rn ? '<span class="nm">' + escapeHtml_(u._rn) + '</span>' : '<span class="rnm-miss">' + escapeHtml_(L_('no real name yet', 'sin nombre real')) + '</span>') +
         (u.job ? '<br><span class="evsub">' + escapeHtml_(L_('Job function: ', 'Puesto: ') + u.job) + '</span>' : '') + '</div>' +
-        '<button type="button" class="btn" data-u="' + escapeHtml_(u.unit) + '" data-i="' + escapeHtml_(u.name) + '" onclick="rnmEdit_(this.dataset.u,this.dataset.i)">✏️</button></div>';
+        '<button type="button" class="btn" data-u="' + escapeHtml_(u.unit) + '" data-i="' + escapeHtml_(u.name) + '" onclick="rnmEdit_(this.dataset.u,this.dataset.i)" title="' + escapeHtml_(L_('Real name', 'Nombre real')) + '">✏️</button>' +
+        '<button type="button" class="btn" data-u="' + escapeHtml_(u.unit) + '" data-i="' + escapeHtml_(u.name) + '" data-id="' + escapeHtml_(u.id) + '" onclick="nbRenOpen_({ id: this.dataset.id, name: this.dataset.i, unit: this.dataset.u, mode: \'admin\' })" title="' + escapeHtml_(L_('Change user ID', 'Cambiar ID de usuario')) + '">🆔</button></div>';
     });
     h += '</details>';
   });
+  if (typeof nbRenHistHtml_ === 'function') h += nbRenHistHtml_(d); // 🕘 user ID changes (p_nb_rename, Dec 6, 2026)
   if (typeof rnmUnitsHtml_ === 'function') h += rnmUnitsHtml_(d, us); // 🏢 Units: sizes + TownSq names (p_rnm_units, Dec 4, 2026)
   h += '<div class="rnm-paste"><p style="margin:10px 0 0"><strong>' + escapeHtml_(L_('Paste a list', 'Pegar una lista')) + '</strong></p>' +
     '<p class="evsub" data-nt="1">' + escapeHtml_(L_('One per line, like: 303B Gow = Maria Lopez', 'Uno por línea, así: 303B Gow = María López')) + '</p>' +
@@ -19302,6 +19417,7 @@ APP_SCR.me = {
       apmRow_('heart', L_('My favorites & events', 'Mis favoritos y eventos'), "appOpen_('fav')") +
       ((typeof nbDevOk_ === 'function' && nbDevOk_()) ? apmRow_('📲', L_('Sign in another device', 'Entrar en otro dispositivo'), "nbOpenPanel_('devcode')", L_('Get a code - no password needed', 'Obtén un código - sin contraseña')) +
         apmRow_('💻', L_('My devices', 'Mis dispositivos'), "nbOpenPanel_('devices')", L_('See and sign out devices', 'Ver y cerrar sesión')) : '') +
+      ((typeof nbRenOk_ === 'function' && nbRenOk_()) ? apmRow_('🆔', L_('Change my user ID', 'Cambiar mi ID de usuario'), 'nbRenSelf_()', L_('Now: ', 'Ahora: ') + (NB.name || '')) : '') +
       apmRow_('gear', L_('Configure', 'Configurar'), 'cfgOpen_()', cfgSub) +
       (signed ? apmRow_('help', L_('Help & Suggestions', 'Ayuda y sugerencias'), "nbOpenPanel_('sughelp')", '', '', 'in') : apmRow_('help', L_('Forgot password?', '¿Olvidaste tu contraseña?'), 'nbOpenHelp_()')) +
       (!(signed && NB.role === 'admin') && !NB.std && !NB.test && !NB.local ? apmRow_('✉️', L_('Message Admin', 'Mensaje al admin'), 'chatMsgAdmin_()', signed ? '' : L_('Sign in first', 'Primero inicia sesión')) : '') +
@@ -26452,6 +26568,7 @@ function ogHtml_() {
       [gdPic_('o_devcode.jpg', L('Sign in another device code', 'Código para otro dispositivo')), gdPic_('o_devices.jpg', L('My devices list', 'Lista Mis dispositivos'))],
       [L('<b>Sign in another device:</b> you get a <b>6-digit code</b> that works for <b>10 minutes</b> on <b>one device</b>. On the new device, enter your unit and User ID and tap "Use a code from my other device".', '<b>Entrar en otro dispositivo:</b> recibes un <b>código de 6 dígitos</b> que sirve <b>10 minutos</b> en <b>un solo dispositivo</b>. En el nuevo, escribe tu unidad e ID y toca "Usar un código de mi otro dispositivo".'),
        L('<b>My devices</b> lists every phone and computer signed in to your account. Sign out any you no longer use. The one you\'re holding is marked <b>This device</b>.', '<b>Mis dispositivos</b> muestra cada teléfono y computadora con tu cuenta. Cierra la sesión de los que ya no uses. El que tienes en la mano dice <b>Este dispositivo</b>.'),
+       L('<b>🆔 Change user ID</b> (in My unit): give a guest (original owner: also the co-owner) a new User ID. It changes right away; their password, favorites and devices stay the same. Let them know the new ID. You can change your own too: Me > Change my user ID.', '<b>🆔 Cambiar ID</b> (en Mi departamento): dale a un invitado (propietario original: también al copropietario) un nuevo ID de usuario. Cambia al instante; su contraseña, favoritos y dispositivos no cambian. Avísale el nuevo ID. También puedes cambiar el tuyo: Yo > Cambiar mi ID de usuario.'),
        L('<b>Reset password</b> (in My unit): that person chooses a new password the next time they sign in. Their data and signed-in devices are kept.', '<b>Restablecer contraseña</b> (en Mi departamento): esa persona elige una nueva la próxima vez que entre. Sus datos y dispositivos se conservan.'),
        L('<b>Forgot password?</b> On a device that signed in to that account before, a new password can be set right away. Anywhere else it becomes a Help request for the admin.', '<b>¿Olvidaste tu contraseña?</b> En un dispositivo que ya entró a esa cuenta, se puede crear una nueva al instante. En otro, se envía una solicitud de ayuda al administrador.')],
       [['devcode', 'Sign in another device', 'Entrar en otro dispositivo'], ['devices', 'My devices', 'Mis dispositivos']]],
