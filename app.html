@@ -15682,7 +15682,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '800', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '801', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -20318,8 +20318,8 @@ function ctqDraw_() {
  * APP_SCR.dkHs (phone tile + computer Home Support button). Numbers, names and notes are READ from the classic Home Services
  * card (#hsContainer in p_body_layout, via ctaRead_ in p_app_wx), so they are still edited in ONE place (Contacts uses it too).
  * This file adds the look plus extras: emergency strip, pay-bill links, A/C (DAC) tip, Paying bills, links to other pages.
- * Paraiso II office card: first, owners only (ownOk_); details still to come (HS_OFFICE_). When they are filled in, move them
- * to an owner-only server read (KEEP in gh_shim) - page code is public. "More about…" notes start closed. No server calls. */
+ * Paraiso II office card: first, owners and Office members only (hsOfficeOk_); details still to come (HS_OFFICE_). When they are filled in, move them
+ * to an owner/Office-only server read (KEEP in gh_shim) - page code is public. "More about…" notes start closed. No server calls. */
 var HS_OFFICE_ = { phone: '', wa: '', email: '', hours: ['', ''] }; // user will supply (Dec 6, 2026)
 var HS_PAY_ = { // official pay/login pages (checked Dec 6, 2026)
   jumapam: 'https://pagoenlinea.jumapam.gob.mx', cfe: 'https://app.cfe.mx/Aplicaciones/CCFE/MiEspacio/login.aspx',
@@ -20355,11 +20355,15 @@ function hsGroup_(g, o) { // a card holding several providers side by side (gas,
         '<div class="hsv-btns">' + r.nums.map(function (n) { return hsTel_(n, o.col); }).join('') + hsPay_(k, o.col) + '</div>' + hsNote_(r, id) + '</div>';
     }).join('') + '</div>' + (o.extra || '') + '</div>';
 }
-function hsOffice_() { // owners only; placeholder until the details are added
-  if (typeof ownOk_ !== 'function' || !ownOk_()) return '';
+function hsOfficeOk_() { // owners, co-owners, admin and Office members (Dec 6, 2026) - never guests or signed-out
+  if (typeof NB === 'undefined' || !NB.token || NB.preview) return false;
+  return (typeof ownOk_ === 'function' && ownOk_()) || NB.unit === 'OFFICE';
+}
+function hsOffice_() { // placeholder until the details are added
+  if (!hsOfficeOk_()) return '';
   var o = HS_OFFICE_, has = o.phone || o.wa || o.email || o.hours[0];
   return '<div class="hsv-sv hsv-off"><div class="hsv-t"><span class="hsv-ic" style="background:#1D4ED8">🏢</span><div><h4>' + escapeHtml_(L_('Paraiso II office', 'Oficina de Paraiso II')) + '</h4>' +
-    '<div class="hsv-sub">' + escapeHtml_(has ? L_(o.hours[0], o.hours[1]) : L_('Phone, WhatsApp and hours coming soon. Owners only.', 'Teléfono, WhatsApp y horario muy pronto. Solo propietarios.')) + '</div></div></div>' +
+    '<div class="hsv-sub">' + escapeHtml_(has ? L_(o.hours[0], o.hours[1]) : L_('Phone, WhatsApp and hours coming soon. Owners and Office only.', 'Teléfono, WhatsApp y horario muy pronto. Solo propietarios y Oficina.')) + '</div></div></div>' +
     (has ? '<div class="hsv-btns">' + (o.phone ? '<a href="tel:' + escapeHtml_(o.phone) + '" style="color:#1D4ED8">📞 ' + escapeHtml_(o.phone) + '</a>' : '') +
       (o.wa ? '<a href="https://wa.me/' + escapeHtml_(String(o.wa).replace(/\D/g, '')) + '" target="_blank" rel="noopener" style="color:#15803D">💬 WhatsApp</a>' : '') +
       (o.email ? '<a href="mailto:' + escapeHtml_(o.email) + '" style="color:#1D4ED8">✉️ ' + escapeHtml_(o.email) + '</a>' : '') + '</div>' : '') + '</div>';
