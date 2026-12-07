@@ -15469,8 +15469,8 @@ var HELP_TIPS = [
     en: ['Fun Places', 'The places everyone tells you to visit. Tap one for what it is, directions from Paraiso II, tips and things to do nearby.'],
     es: ['Lugares divertidos', 'Los lugares que todos recomiendan. Toca uno para saber qué es, cómo llegar desde Paraiso II, consejos y qué hacer cerca.'] },
   { k: 'ga', c: '#b45309', ico: '🚕', sel: ['#gaBtnD', '#gaBtnM'], at: 'in',
-    en: ['Getting Around', 'What rides cost from Paraiso II, every way to get around (with tipping), who can pick you up at the airport, and buses out of town. Tap + I paid… to share a fare.'],
-    es: ['Cómo moverse', 'Cuánto cuesta ir desde Paraiso II, todas las formas de moverte (con propinas), quién te recoge en el aeropuerto y autobuses foráneos. Toca + Yo pagué… para compartir una tarifa.'] },
+    en: ['Getting Around', 'What rides cost from Paraiso II, every way to get around (with tipping), who can pick you up at the airport, and buses out of town. Tap + Share what you paid to add a fare.'],
+    es: ['Cómo moverse', 'Cuánto cuesta ir desde Paraiso II, todas las formas de moverte (con propinas), quién te recoge en el aeropuerto y autobuses foráneos. Toca + Comparte cuánto pagaste para agregar una tarifa.'] },
   { k: 'homepic', c: '#e0742e', ico: '🖼️', sel: ['#evpVp'], at: 'in',
     en: ["Today's events picture", 'Events live today, a new one every 5 seconds. Swipe for more, tap one to open it. Switch back to Scenery in ⚙️ Configure > Home picture.'],
     es: ['Foto de eventos de hoy', 'Eventos de hoy, uno nuevo cada 5 segundos. Desliza para ver más y toca uno para abrirlo. Regresa a Paisaje en ⚙️ Configurar > Foto de Inicio.'] },
@@ -15710,7 +15710,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '804', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '805', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16509,14 +16509,14 @@ Aprende a reconocer tu camión y de qué lado de Av. Sábalo Cerritos esperar. P
       s: ['Everything about getting places from Paraiso II, in pesos: times, fares, airport and out of town.', 'Todo para moverte desde Paraiso II, en pesos: tiempos, tarifas, aeropuerto y fuera de la ciudad.'],
       d: [`From Paraiso II: real walk and drive times, plus estimated bus, Uber/DiDi, ECO taxi and pulmonía fares to the Marina, Golden Zone, Centro and more (Show more for malls, the Aquarium, hospitals, the bus station and the airport). On cruise-ship days you get a price warning.
 
-What neighbors actually paid: tap + I paid… to add yours. Only averages are shown.
+What neighbors actually paid: tap + Share what you paid to add yours. Only averages are shown.
 
 Ways to get around: every kind of ride with its typical tip and how to call it, from buses and apps to pulmonías, aurigas, water taxis and rental cars.
 
 Airport: who may pick you up, transfer companies with Call / WhatsApp / Website and neighbor ratings, and landing tips. Out of town: bus lines, the Baja ferry and driving tips.`,
           `Desde Paraiso II: tiempos reales a pie y en auto, y tarifas estimadas de camión, Uber/DiDi, taxi ECO y pulmonía a la Marina, Zona Dorada, Centro y más (Ver más para plazas, el Acuario, hospitales, la central de camiones y el aeropuerto). En días de cruceros sale un aviso de precios.
 
-Lo que de verdad pagaron los vecinos: toca + Yo pagué… para agregar lo tuyo. Solo se muestran promedios.
+Lo que de verdad pagaron los vecinos: toca + Comparte cuánto pagaste para agregar lo tuyo. Solo se muestran promedios.
 
 Formas de moverse: cada tipo de transporte con su propina típica y cómo pedirlo, de camiones y apps a pulmonías, aurigas, taxis acuáticos y autos de renta.
 
