@@ -15607,8 +15607,11 @@ var HELP_TIPS = [
     en: ['Weather', 'Now, then Feels like, UV, Muggy and Air - tap any of them to see what the number means. Next 24 hours (swipe), beach & water with today\'s tides, and 7 days. Degrees follow your miles/km choice in Configure.'],
     es: ['Clima', 'Ahora, luego Sensación, UV, Bochorno y Aire: toca cualquiera para ver qué significa el número. Las próximas 24 horas (desliza), playa y agua con las mareas de hoy, y 7 días. Los grados siguen tu opción de millas/km en Configurar.'] },
   { k: 'appcontacts', c: '#b3261e', ico: '☎️', sel: ['#ctaTitle'], at: 'in',
-    en: ['Emergency contacts', '911 first, then your Paraiso II address to read to the operator, then every contact with labeled Call buttons. Home services are at the bottom.'],
-    es: ['Contactos de emergencia', 'Primero el 911, luego tu dirección de Paraiso II para dársela al operador, y después cada contacto con su botón Llamar. Servicios del hogar al final.'] },
+    en: ['Emergency contacts', '911 and Copy address first, then your Paraiso II address to read to the operator. Jump to tiles take you to each group; Pets and Home services open their own pages. Every number has a labeled Call button.'],
+    es: ['Contactos de emergencia', 'Primero el 911 y Copiar dirección, luego tu dirección de Paraiso II para dársela al operador. Los botones Ir a te llevan a cada grupo; Mascotas y Servicios del hogar abren su propia página. Cada número tiene su botón Llamar.'] },
+  { k: 'apppets', c: '#0d9488', ico: '🐾', sel: ['#petTitle'], at: 'in',
+    en: ['Pets', 'A 24-hour vet button up top, then Jump to tiles: emergency vets, vets and pet stores near Paraiso II, pet hotels, sitters, rescue groups, flying with pets (coming, leaving, within Mexico), local hazards and the Paraiso II pet rules.'],
+    es: ['Mascotas', 'Arriba un botón para el veterinario 24 horas, luego los botones Ir a: urgencias, veterinarios y tiendas cerca de Paraiso II, hoteles, cuidadores, rescatistas, viajar con mascotas (llegar, salir, dentro de México), riesgos locales y las reglas de mascotas de Paraiso II.'] },
   { k: 'appfavs', c: '#c2306a', ico: '💖', sel: ['#apfTitle'], at: 'in',
     en: ['Favorites', 'Mine: your events and places. Neighbors: what neighbors love most, anonymous. Tap a category to see those places.'],
     es: ['Favoritos', 'Míos: tus eventos y lugares. Vecinos: lo que más les gusta a los vecinos, anónimo. Toca una categoría para ver esos lugares.'] },
@@ -15863,7 +15866,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '808', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '809', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16146,6 +16149,7 @@ var FT_GO_ = {
   tv: function () { if (ftApp_()) appOpen_('tv'); else ftDk_('tv'); },
   contacts: function () { if (ftApp_()) appOpen_('contacts'); else ftDk_('emerg'); },
   homesvc: function () { if (ftApp_()) appOpen_('contacts'); else ftDk_('homesvc'); },
+  pets: function () { appOpen_('pets'); },
   contractors: function () { if (ftApp_()) appOpen_('contractors'); else ftDk_('contractors'); },
   signin: function () { var s = typeof NB !== 'undefined' && NB.token; if (s && ftApp_()) appTab_('me'); else ftFn_('nbOpenPanel_'); },
   devcode: function () { ftFn_('nbOpenPanel_', 'devcode'); }, devices: function () { ftFn_('nbOpenPanel_', 'devices'); },
@@ -16759,8 +16763,19 @@ Secciones, orden, ocultar marcados, deshacer, inglés/español y sin conexión f
 FT_USER.push(
   { i: '☎️', c: '#c0392b', en: 'Contacts & services', es: 'Contactos y servicios', items: [
     { i: '🆘', t: ['Emergency & Essential Contacts', 'Emergencias y contactos'], go: 'contacts',
-      s: ['911, hospitals, Red Cross, fire, police, roadside help and consulates, with a labeled Call button for every number.', '911, hospitales, Cruz Roja, bomberos, policía, auxilio en carretera y consulados, con un botón Llamar para cada número.'],
-      d: ['A clear 911 button at the top, then the Paraiso II address (with your unit when signed in) and a Spanish sentence to read to the operator, with Copy address and map. Contacts are grouped: Medical and fire (incl. Hospital Marina and Hospital Sharp), City and utilities, Police and roads, Consulates. Numbers checked Dec 2026.', 'Un botón claro de 911 arriba, luego la dirección de Paraiso II (con tu unidad si entraste) y una frase para dársela al operador, con Copiar dirección y mapa. Contactos por grupo: Médico y bomberos (con Hospital Marina y Hospital Sharp), Ciudad y servicios, Policía y carreteras, Consulados. Números revisados dic 2026.'] },
+      s: ['911, hospitals, Red Cross, fire, police, roadside help, consulates and a 24-hour vet, with a labeled Call button for every number.', '911, hospitales, Cruz Roja, bomberos, policía, auxilio en carretera, consulados y un veterinario 24 horas, con un botón Llamar para cada número.'],
+      d: ['A clean, light page: Call 911 and Copy address at the top, then the Paraiso II address (with your unit when signed in) and a Spanish sentence to read to the operator. Jump to tiles take you to Medical and fire (incl. Hospital Marina, Hospital Sharp and a pet emergency vet), City and utilities, Police and roads, and Consulates; Pets and Home services open their own pages. Numbers checked Dec 2026.', 'Una página clara: Llamar al 911 y Copiar dirección arriba, luego la dirección de Paraiso II (con tu unidad si entraste) y una frase para el operador. Los botones Ir a te llevan a Médico y bomberos (con Hospital Marina, Hospital Sharp y un veterinario de urgencias), Ciudad y servicios, Policía y carreteras, y Consulados; Mascotas y Servicios del hogar abren su propia página. Números revisados dic 2026.'] },
+    { i: '🐾', t: ['Pets', 'Mascotas'], go: 'pets',
+      s: ['24-hour vets, vets near Paraiso II, pet hotels, sitters, rescue groups, flying with pets and the Paraiso II pet rules.', 'Veterinarios 24 horas, veterinarios cerca de Paraiso II, hoteles, cuidadores, rescatistas, viajar con mascotas y las reglas de mascotas de Paraiso II.'],
+      d: [`• Call a 24-hour vet right from the top.
+• The closest vets and pet stores to Paraiso II, with distance and open now, from Nearby.
+• Pet hotels, sitters recommended by neighbors (Contractors › Pet care), and rescue, adoption and spay/neuter groups.
+• Flying with pets: what Mexico, the U.S. and Canada ask for (incl. the 2026 dog screwworm certificates), and each airline's pet rules with links.
+• Local hazards (heat, toads, ticks, scorpions, fireworks), lost pet steps, Spanish phrases for the vet, and the Paraiso II pet rules.`, `• Llama a un veterinario 24 horas desde arriba.
+• Los veterinarios y tiendas de mascotas más cercanos a Paraiso II, con distancia y si están abiertos, de Cercanos.
+• Hoteles, cuidadores recomendados por vecinos (Contratistas › Mascotas) y grupos de rescate, adopción y esterilización.
+• Viajar con mascotas: lo que piden México, EE. UU. y Canadá (incluye los certificados de gusano barrenador para perros de 2026), y las reglas de cada aerolínea con enlaces.
+• Riesgos locales (calor, sapos, garrapatas, alacranes, cohetes), qué hacer si se pierde, frases en español para el veterinario y las reglas de mascotas de Paraiso II.`] },
     { i: '🏠', t: ['Home Services', 'Servicios del hogar'], go: 'homesvc',
       s: ['Water (JUMAPAM), power (CFE), gas, internet and drinking water: tap to call, pay your bill, and emergency numbers up top.', 'Agua (JUMAPAM), luz (CFE), gas, internet y agua para beber: toca para llamar, paga tu recibo y números de emergencia arriba.'],
       d: [`• Big buttons for no water or a leak (073), power out (071) and smelling gas (911).
@@ -20600,45 +20615,61 @@ APP_SCR.dkHs = {
 </script>
 
 <style>
-/* ============ Emergency & Essential Contacts: professional page (Dec 6, 2026, approved mockup) ============
- * Plain and serious on purpose (user): slate/navy, no emoji backgrounds, red only for 911. Used by the computer
- * Emergency button (APP_SCR.dkEm) and the phone Contacts tile (APP_SCR.contacts). */
-html:root body #appScr[data-scr="dkEm"][data-scr].tk-cover,html:root body #appScr[data-scr="contacts"][data-scr].tk-cover{background:#0B1220!important}
-.emp{color:#F1F5F9;max-width:900px;margin:0 auto}
-.emp-hd{padding:4px 2px 12px;border-bottom:1px solid #334155}
-.emp-hd h3{margin:0;font-size:1.3rem;color:#fff}.emp-hd p{margin:3px 0 0;font-size:.9rem;color:#E2E8F0;font-weight:600}
-.emp-sos{display:flex;align-items:center;gap:12px;background:#B91C1C;border-radius:12px;padding:13px;margin-top:12px;color:#fff;text-decoration:none}
-.emp-sos,.emp-sos b,.emp-sos .t,.emp-sos .t span{color:#fff!important}.emp-sos .c{color:#B91C1C!important}
-.emp-sos b{font-size:2rem;line-height:1}.emp-sos .t{flex:1;font-size:.88rem;line-height:1.35;font-weight:600}.emp-sos .t span{display:block;font-size:1rem;font-weight:800}
-.emp-sos .c{background:#fff;color:#B91C1C;border-radius:8px;padding:9px 13px;font-size:.95rem;font-weight:800;white-space:nowrap}
-.emp-loc{background:#1E293B;border:1px solid #334155;border-radius:12px;padding:12px;margin-top:10px}
-.emp-loc .l{font-size:.75rem;font-weight:800;letter-spacing:.06em;color:#93C5FD}
-.emp-loc .a{font-size:.98rem;font-weight:800;margin-top:4px;color:#fff;line-height:1.4}
-.emp-loc .s{font-size:.92rem;color:#F1F5F9;margin-top:8px;font-style:italic;font-weight:600}.emp-loc .p{font-size:.85rem;color:#93C5FD;margin-top:3px;font-weight:700}
-.emp-gh{font-size:.78rem;font-weight:800;letter-spacing:.07em;color:#93C5FD;margin:18px 2px 7px}
-.emp-list{background:#1E293B;border:1px solid #334155;border-radius:12px}
-.emp-row{padding:12px;border-top:1px solid #334155}.emp-row:first-child{border-top:0}
-.emp-n{font-size:1rem;font-weight:800;color:#fff}.emp-n a{color:#fff;text-decoration:underline;text-decoration-color:#64748B}
-.emp-d{font-size:.88rem;color:#E2E8F0;margin-top:3px;font-weight:600;line-height:1.4}
-.emp-bt{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
-.emp-bt a,.emp-bt button{border:1px solid #60A5FA;background:transparent;color:#DBEAFE;border-radius:8px;padding:7px 11px;font:inherit;font-size:.9rem;font-weight:800;text-decoration:none;cursor:pointer;line-height:1.25}
-.emp-bt a small{display:block;font-size:.72rem;font-weight:700;color:#BFDBFE}
-.emp-bt .pri{background:#1D4ED8;border-color:#1D4ED8;color:#fff}.emp-bt .pri small{color:#DBEAFE}
-.emp-ft{font-size:.82rem;color:#E2E8F0;margin:14px 2px 0;line-height:1.45;font-weight:600}
-.emp-hs{display:block;width:100%;margin-top:16px;background:#1E293B;border:1px solid #334155;border-radius:12px;padding:12px;font:inherit;font-size:.95rem;font-weight:800;color:#fff;text-align:left;cursor:pointer}
-.emp-top{display:flex;align-items:center;gap:10px;margin:0 0 6px}
-.emp-top button{width:42px;height:42px;border-radius:21px;border:1px solid #334155;background:#1E293B;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
+/* ============ Emergency & Essential Contacts: light app style (Dec 6, 2026, approved mockup) ============
+ * Clean white cards on a pale-blue page, dark-blue text (never black), colored icon squares, round pill buttons, red only
+ * for 911 and pet emergencies. Always light, even in dark mode (user: the dark version was too dark). The same look is
+ * used by the Pets screen (APP_SCR.pets, p_app_pets). Jump-to tiles scroll down this page; Pets and Home services open
+ * their own screens. Sizes in rem so the Text size setting applies. */
+html:root body #appScr[data-scr="dkEm"][data-scr].tk-cover,html:root body #appScr[data-scr="contacts"][data-scr].tk-cover,html:root body #appScr[data-scr="pets"][data-scr].tk-cover{
+  --ap-bg:#EEF3FA;--ap-card:#fff;--ap-bd:#D6E2F0;--ap-tx:#0B2A55;--ap-mu:#2F4A75;--tkbg-base:#EEF3FA;background:#EEF3FA!important;color:#0B2A55}
+.emp{color:#0B2A55;max-width:900px;margin:0 auto;padding-bottom:12px}
+.emp-hero{background:linear-gradient(135deg,#1D4ED8,#0EA5E9);border-radius:20px;padding:14px}
+.emp-hero p{margin:0;color:#fff!important;font-size:.95rem;font-weight:800;line-height:1.35}
+.emp-hero p span{display:block;font-size:.85rem;font-weight:700;color:#E0F2FE!important}
+.emp-sos{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.emp-sos a,.emp-sos button{background:#fff;border:0;border-radius:14px;padding:10px 8px;text-align:center;font:inherit;font-size:1.05rem;font-weight:900;color:#B91C1C!important;text-decoration:none;cursor:pointer;line-height:1.2}
+.emp-sos button{color:#1D4ED8!important}
+.emp-sos small{display:block;font-size:.78rem;font-weight:700;color:#1E3A8A!important;margin-top:2px}
+.emp-loc{background:#fff;border-radius:18px;padding:12px;margin-top:10px;box-shadow:0 1px 3px rgba(15,40,90,.1)}
+.emp-loc .l{font-size:.75rem;font-weight:900;letter-spacing:.06em;color:#1D4ED8}
+.emp-loc .a{font-size:.98rem;font-weight:800;margin-top:4px;color:#0B2A55;line-height:1.4}
+.emp-loc .s{font-size:.92rem;color:#0B2A55;margin-top:8px;font-style:italic;font-weight:700}.emp-loc .p{font-size:.85rem;color:#1D4ED8;margin-top:3px;font-weight:800}
+.emp-ttl{display:flex;align-items:center;gap:8px;font-size:1.08rem;font-weight:900;color:#0B2A55;margin:18px 4px 8px;scroll-margin-top:76px}
+.emp-ttl .emp-ic{width:28px;height:28px;border-radius:9px}
+.emp-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.emp-tl{background:#fff;border:0;border-radius:16px;padding:10px 4px;text-align:center;font:inherit;font-size:.84rem;font-weight:800;color:#0B2A55;box-shadow:0 1px 3px rgba(15,40,90,.1);cursor:pointer;line-height:1.2}
+.emp-tl small{display:block;font-size:.7rem;font-weight:700;color:#2F4A75;margin-top:2px}
+.emp-ic{width:38px;height:38px;border-radius:12px;display:flex;align-items:center;justify-content:center;color:#fff;flex:0 0 auto}
+.emp-tl .emp-ic{margin:0 auto 6px}
+.emp-card{display:flex;gap:10px;background:#fff;border-radius:18px;padding:12px;margin-bottom:8px;box-shadow:0 1px 3px rgba(15,40,90,.1)}
+.emp-cb{flex:1;min-width:0}
+.emp-n{font-size:1rem;font-weight:800;color:#0B2A55;line-height:1.3}.emp-n a{color:#0B2A55;text-decoration:underline;text-decoration-color:#93B4E6}
+.emp-d{font-size:.88rem;color:#2F4A75;margin-top:3px;font-weight:600;line-height:1.4}
+.emp-bt{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.emp-bt a,.emp-bt button{background:#EAF1FD;color:#1D4ED8;border:0;border-radius:20px;padding:7px 12px;font:inherit;font-size:.88rem;font-weight:800;text-decoration:none;cursor:pointer;line-height:1.25;text-align:left}
+.emp-bt small{display:block;font-size:.72rem;font-weight:700;color:#1E40AF}
+.emp-bt .pri{background:#1D4ED8;color:#fff}.emp-bt .pri small{color:#DBEAFE}
+.emp-red{background:#FEF2F2;box-shadow:0 0 0 1px #FECACA}.emp-red .emp-n{color:#991B1B}.emp-red .emp-bt .pri{background:#DC2626}.emp-red .emp-bt a:not(.pri){background:#fff;color:#B91C1C}
+.emp-tag{display:inline-block;font-size:.72rem;font-weight:800;background:#DCFCE7;color:#166534;border-radius:20px;padding:1px 8px;margin-left:4px;vertical-align:2px}
+.emp-ft{font-size:.84rem;color:#2F4A75;margin:14px 4px 0;line-height:1.45;font-weight:600}
+@media (min-width:760px){.emp-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}.emp-grid .emp-card{margin:0}.emp-tiles{grid-template-columns:repeat(6,1fr)}}
 </style>
 <script>
 /* ============ Emergency & Essential Contacts (Dec 6, 2026) ============
  * EM_DATA is the ONE list (bilingual). It also fills the classic card #emContainer at load (emFill_), so classic layouts and
  * Configure keep working. Numbers verified Dec 6, 2026: Luz Noticias "Teléfonos de emergencias en Mazatlán" (Jul 2026) for
  * Cruz Roja / Bomberos / Protección Civil / C2 / SeguriChat / Ángeles Verdes; hospitalmarinamazatlan.com and hospitalsharp.com;
- * U.S. Embassy 24/7 line (55) 8526 2561; travel.gc.ca for the Canadian agency and Ottawa line. */
+ * U.S. Embassy 24/7 line (55) 8526 2561; travel.gc.ca for the Canadian agency and Ottawa line. Pet row: Hospital Veterinario
+ * Mazatlán (open 24 h, Google/Facebook listing). Group keys: g = heading, tl = tile label, ic = icon, c = color. */
+Object.assign(APP_ICO_, {
+  bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  paw2: '<circle cx="8" cy="8" r="2"/><circle cx="16" cy="8" r="2"/><circle cx="5" cy="13" r="1.6"/><circle cx="19" cy="13" r="1.6"/><path d="M12 13c-3 0-5 3-5 5s2 2 5 1c3 1 5 1 5-1s-2-5-5-5z"/>'
+});
 var EM_ADDR_ = 'Costa Bonita, Paraiso II, Avenida Sábalo Cerritos 2800, Col. Altablos Cerritos, C.P. 82112, Mazatlán, Sinaloa, México';
 function emMap_(q) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q); }
 var EM_DATA = [
-  { g: ['MEDICAL AND FIRE', 'MÉDICO Y BOMBEROS'], rows: [
+  { g: ['Medical and fire', 'Médico y bomberos'], tl: ['Medical', 'Médico'], ic: 'plus', c: '#DC2626', rows: [
     { n: ['Cruz Roja Mazatlán (Red Cross ambulance)', 'Cruz Roja Mazatlán (ambulancias)'], d: ['Av. Ignacio Zaragoza 1801, Centro', 'Av. Ignacio Zaragoza 1801, Centro'], web: 'https://www.cruzrojamexicana.org.mx',
       map: 'Cruz Roja Mexicana, Av. Ignacio Zaragoza 1801, Centro, Mazatlán, Sinaloa', nums: [['065', '065', ['Ambulance', 'Ambulancia']], ['669 981 3690', '+526699813690', ['Emergencies', 'Emergencias']], ['669 985 1451', '+526699851451', ['Main line', 'Conmutador']]] },
     { n: ['Bomberos (fire department), Central Station', 'Bomberos, Estación Central'], d: ['Fires, gas leaks, rescues. For people trapped, call 911.', 'Incendios, fugas de gas, rescates. Si hay personas atrapadas, llama al 911.'],
@@ -20646,22 +20677,25 @@ var EM_DATA = [
     { n: ['Hospital Marina Mazatlán', 'Hospital Marina Mazatlán'], d: ['Private hospital, 24-hour emergency room · Av. Carlos Canseco 6048, La Marina', 'Hospital privado, urgencias 24 horas · Av. Carlos Canseco 6048, La Marina'], web: 'https://hospitalmarinamazatlan.com',
       map: 'Hospital Marina Mazatlán, Av. Carlos Canseco 6048, La Marina, Mazatlán', nums: [['669 989 3336', '+526699893336', ['Emergency room', 'Urgencias']], ['669 913 1020', '+526699131020', ['Main line', 'Conmutador']]] },
     { n: ['Hospital Sharp Mazatlán', 'Hospital Sharp Mazatlán'], d: ['Private hospital, 24-hour emergency room · Av. Rafael Buelna y Dr. Jesús Kumate, Hacienda Las Cruces', 'Hospital privado, urgencias 24 horas · Av. Rafael Buelna y Dr. Jesús Kumate, Hacienda Las Cruces'], web: 'https://www.hospitalsharp.com',
-      map: 'Hospital Sharp Mazatlán, Av. Rafael Buelna, Hacienda Las Cruces, Mazatlán', nums: [['669 986 7911', '+526699867911', ['Emergency and ambulance', 'Emergencias y ambulancia']], ['669 986 5678', '+526699865678', ['Main line', 'Conmutador']]] }] },
-  { g: ['CITY AND UTILITIES', 'CIUDAD Y SERVICIOS'], rows: [
+      map: 'Hospital Sharp Mazatlán, Av. Rafael Buelna, Hacienda Las Cruces, Mazatlán', nums: [['669 986 7911', '+526699867911', ['Emergency and ambulance', 'Emergencias y ambulancia']], ['669 986 5678', '+526699865678', ['Main line', 'Conmutador']]] },
+    { pet: 1, n: ['Pet emergency: 24-hour vet', 'Emergencia de mascota: veterinario 24 horas'], d: ['Hospital Veterinario Mazatlán · Río San Lorenzo 212, Palos Prietos. More vets in Pets.', 'Hospital Veterinario Mazatlán · Río San Lorenzo 212, Palos Prietos. Más veterinarios en Mascotas.'],
+      map: 'Hospital Veterinario Mazatlán, Río San Lorenzo 212, Palos Prietos, Mazatlán', nums: [['669 176 9607', '+526691769607', ['24-hour vet', 'Veterinario 24 horas']]] }] },
+  { g: ['City and utilities', 'Ciudad y servicios'], tl: ['City & utilities', 'Ciudad y servicios'], ic: 'bolt', c: '#D97706', rows: [
     { n: ['Protección Civil Mazatlán (civil protection)', 'Protección Civil Mazatlán'], d: ['Flooding, fallen trees, downed wires, storm risks', 'Inundaciones, árboles caídos, cables, riesgos por tormenta'], nums: [['669 984 4499', '+526699844499']] },
     { n: ['CFE power outage', 'CFE, falla de luz'], d: ['24/7, free · you get a case (folio) number to track it', '24/7, gratis · te dan un número de folio para darle seguimiento'], web: 'https://www.cfe.mx', nums: [['071', '071']] }] },
-  { g: ['POLICE AND ROADS', 'POLICÍA Y CARRETERAS'], rows: [
+  { g: ['Police and roads', 'Policía y carreteras'], tl: ['Police & roads', 'Policía y carreteras'], ic: 'shield', c: '#1D4ED8', rows: [
     { n: ['C2 Mazatlán (municipal police command center)', 'C2 Mazatlán (centro de mando de la Policía Municipal)'], d: ['The city\'s direct line to all local police and rescue units', 'Línea directa de la ciudad con todas las corporaciones locales'], nums: [['669 986 8126', '+526699868126']] },
     { n: ['SeguriChat (police WhatsApp)', 'SeguriChat (WhatsApp de la policía)'], d: ['Send your location, photos or video. Security reports only.', 'Envía ubicación, fotos o video. Solo reportes de seguridad.'], wa: '526692294471', waTxt: '669 229 4471' },
     { n: ['Anonymous crime report', 'Denuncia anónima'], d: ['24/7', '24/7'], nums: [['089', '089']] },
     { n: ['Guardia Nacional', 'Guardia Nacional'], d: ['Federal highways', 'Carreteras federales'], nums: [['088', '088']] },
     { n: ['Ángeles Verdes (roadside and tourist help)', 'Ángeles Verdes (auxilio en carretera y al turista)'], d: ['Free help on federal highways: breakdowns, accidents, tourist assistance', 'Ayuda gratis en carreteras federales: fallas, accidentes, asistencia al turista'], nums: [['078', '078'], ['669 982 2416', '+526699822416', ['Mazatlán office', 'Oficina Mazatlán']]] }] },
-  { g: ['CONSULATES', 'CONSULADOS'], rows: [
+  { g: ['Consulates', 'Consulados'], tl: ['Consulates', 'Consulados'], ic: 'flag', c: '#7C3AED', rows: [
     { n: ['U.S. citizens: 24/7 emergency line', 'Ciudadanos de EE. UU.: línea de emergencia 24/7'], d: ['For U.S. citizens anywhere in Mexico, answered 24/7 by the U.S. Embassy in Mexico City', 'Para ciudadanos de EE. UU. en todo México, atendida 24/7 por la Embajada en Ciudad de México'], web: 'https://mx.usembassy.gov/mazatlan-consular-agency/',
       nums: [['55 8526 2561', '+525585262561', ['24/7 emergencies', 'Emergencias 24/7']]] },
     { n: ['Canadian Consular Agency Mazatlán', 'Agencia Consular de Canadá en Mazatlán'], d: ['Blvd. Marina Mazatlán 2302, Office 41, Marina Mazatlán', 'Blvd. Marina Mazatlán 2302, Oficina 41, Marina Mazatlán'], web: 'https://www.international.gc.ca/country-pays/mexico-mexique/mazatlan.aspx?lang=eng',
       nums: [['55 5724 9798', '+525557249798', ['Mazatlán agency', 'Agencia Mazatlán']], ['+1 613 996 8885', '+16139968885', ['24/7 emergencies, collect OK', 'Emergencias 24/7, por cobrar']]] }] }
 ];
+
 function emL_(p) { return Array.isArray(p) ? L_(p[0], p[1]) : (p || ''); }
 function emFill_() { // classic card (#emContainer): same data, old row markup
   var box = document.getElementById('emContainer'); if (!box) return;
@@ -20675,37 +20709,277 @@ function emFill_() { // classic card (#emContainer): same data, old row markup
 }
 function emCopyAddr_(btn) {
   var t = EM_ADDR_ + (emUnit_() ? ' · ' + L_('Unit ', 'Unidad ') + emUnit_() : '');
-  var ok = function () { btn.textContent = L_('Address copied', 'Dirección copiada'); setTimeout(function () { btn.textContent = L_('Copy address', 'Copiar dirección'); }, 2500); };
+  var old = btn.innerHTML, ok = function () { btn.textContent = L_('Address copied', 'Dirección copiada'); setTimeout(function () { btn.innerHTML = old; }, 2500); };
   try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () {}); } catch (e) {}
 }
 function emUnit_() { var u = typeof NB !== 'undefined' && NB.token && NB.unit ? String(NB.unit) : ''; return /^(office|oficina)$/i.test(u) ? '' : u; }
-function emPageHtml_(withHs) {
+function emIc_(ic, c, sz) { return '<span class="emp-ic" style="background:' + c + '">' + appIco_(ic, sz || 20) + '</span>'; }
+function emBtn_(x, pri) { return '<a class="' + (pri ? 'pri' : '') + '" href="tel:' + x[1] + '">' + escapeHtml_(telVerb_() + ' ' + x[0]) + (x[2] ? '<small>' + escapeHtml_(emL_(x[2])) + '</small>' : '') + '</a>'; }
+// One contact card (also used by the Pets screen): r = { n, d, web, map, nums, wa, waTxt, pet, tag }
+function emCardHtml_(r, ic, c) {
+  var n = emL_(r.n), L = L_;
+  return '<div class="emp-card' + (r.pet ? ' emp-red' : '') + '">' + emIc_(r.pet ? 'paw2' : ic, r.pet ? '#DC2626' : c) + '<div class="emp-cb"><div class="emp-n">' +
+    (r.web ? '<a href="' + r.web + '" target="_blank" rel="noopener">' + escapeHtml_(n) + '</a>' : escapeHtml_(n)) + (r.tag ? '<span class="emp-tag">' + escapeHtml_(emL_(r.tag)) + '</span>' : '') +
+    '</div><div class="emp-d">' + escapeHtml_(emL_(r.d)) + '</div><div class="emp-bt">' +
+    (r.nums || []).map(function (x, i) { return emBtn_(x, i === 0); }).join('') +
+    (r.wa ? '<a class="pri" href="https://wa.me/' + r.wa + '" target="_blank" rel="noopener">' + escapeHtml_(L('Message on WhatsApp · ', 'Mensaje por WhatsApp · ')) + '<span style="white-space:nowrap">' + escapeHtml_(r.waTxt) + '</span></a>' : '') +
+    (r.web && r.webBtn ? '<a href="' + r.web + '" target="_blank" rel="noopener">' + escapeHtml_(emL_(r.webBtn)) + '</a>' : '') +
+    (r.go ? '<button type="button" class="' + (r.nums || r.wa ? '' : 'pri') + '" onclick="' + r.go[0] + '">' + escapeHtml_(emL_(r.go[1])) + '</button>' : '') +
+    (r.map ? '<a href="' + emMap_(r.map) + '" target="_blank" rel="noopener">' + escapeHtml_(L('Open on the map', 'Abrir en el mapa')) + '</a>' : '') + '</div></div></div>';
+}
+function emTo_(i) { var el = document.getElementById('emg' + i); if (el) try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); } }
+function emPageHtml_() {
   var L = L_, en = L('en', 'es') === 'en', u = emUnit_();
-  var btn = function (x, pri) { return '<a class="' + (pri ? 'pri' : '') + '" href="tel:' + x[1] + '">' + escapeHtml_(telVerb_() + ' ' + x[0]) + (x[2] ? '<small>' + escapeHtml_(emL_(x[2])) + '</small>' : '') + '</a>'; };
-  var h = '<div class="emp"><div class="emp-hd"><p id="ctaTitle" style="margin:0">' + escapeHtml_(L('Mazatlán, Sinaloa · numbers checked Dec 2026', 'Mazatlán, Sinaloa · números revisados dic 2026')) + '</p></div>' +
-    '<a class="emp-sos" href="tel:911"><b>911</b><span class="t"><span>' + escapeHtml_(L('Life-threatening emergency', 'Emergencia que pone en riesgo la vida')) + '</span>' + escapeHtml_(L('Police, fire, ambulance · free from any phone, 24/7', 'Policía, bomberos, ambulancia · gratis desde cualquier teléfono, 24/7')) + '</span>' +
-      '<span class="c">' + escapeHtml_(telVerb_() + ' 911') + '</span></a>' +
+  var h = '<div class="emp"><div class="emp-hero"><p id="ctaTitle">' + escapeHtml_(L('Mazatlán, Sinaloa', 'Mazatlán, Sinaloa')) + '<span>' + escapeHtml_(L('Numbers checked Dec 2026', 'Números revisados dic 2026')) + '</span></p>' +
+    '<div class="emp-sos"><a href="tel:911">' + escapeHtml_(telVerb_() + ' 911') + '<small>' + escapeHtml_(L('Police, fire, ambulance · free 24/7', 'Policía, bomberos, ambulancia · gratis 24/7')) + '</small></a>' +
+      '<button type="button" onclick="emCopyAddr_(this)">' + escapeHtml_(L('Copy address', 'Copiar dirección')) + '<small>' + escapeHtml_(L('To give the operator', 'Para el operador')) + '</small></button></div></div>' +
     '<div class="emp-loc"><div class="l">' + escapeHtml_(L('GIVE THE OPERATOR THIS LOCATION', 'DA ESTA UBICACIÓN AL OPERADOR')) + '</div><div class="a" data-nt="1">' + escapeHtml_(EM_ADDR_) + (u ? ' · ' + escapeHtml_(L('Unit ', 'Unidad ') + u) : '') + '</div>' +
       (en ? '<div class="s" data-nt="1">“Necesito ayuda en Costa Bonita, Paraíso Dos, avenida Sábalo Cerritos dos mil ochocientos' + (u ? ', unidad ' + escapeHtml_(u) : '') + '.”</div>' +
         '<div class="p">' + escapeHtml_('Say: neh-seh-SEE-toh ah-YOO-dah en KOHS-tah boh-NEE-tah, pah-rah-EE-soh DOHS, ah-veh-NEE-dah SAH-bah-loh seh-REE-tohs, dohs MEEL oh-choh-see-EN-tohs') + '</div>' +
         '<div class="emp-d" style="margin-top:6px">' + escapeHtml_('“I need help at Costa Bonita, Paraiso II, 2800 Sábalo Cerritos Avenue.”') + '</div>' : '') +
-      '<div class="emp-bt"><button type="button" onclick="emCopyAddr_(this)">' + escapeHtml_(L('Copy address', 'Copiar dirección')) + '</button><a href="' + emMap_('Costa Bonita Paraiso II, Av. Sábalo Cerritos 2800, Mazatlán') + '" target="_blank" rel="noopener">' + escapeHtml_(L('Open on the map', 'Abrir en el mapa')) + '</a></div></div>';
-  EM_DATA.forEach(function (g) {
-    h += '<div class="emp-gh">' + escapeHtml_(emL_(g.g)) + '</div><div class="emp-list">' + g.rows.map(function (r) {
-      var n = emL_(r.n);
-      return '<div class="emp-row"><div class="emp-n">' + (r.web ? '<a href="' + r.web + '" target="_blank" rel="noopener">' + escapeHtml_(n) + '</a>' : escapeHtml_(n)) + '</div><div class="emp-d">' + escapeHtml_(emL_(r.d)) + '</div><div class="emp-bt">' +
-        (r.nums || []).map(function (x, i) { return btn(x, i === 0); }).join('') +
-        (r.wa ? '<a class="pri" href="https://wa.me/' + r.wa + '" target="_blank" rel="noopener">' + escapeHtml_(L('Message on WhatsApp · ', 'Mensaje por WhatsApp · ') + r.waTxt) + '</a>' : '') +
-        (r.map ? '<a href="' + emMap_(r.map) + '" target="_blank" rel="noopener">' + escapeHtml_(L('Open on the map', 'Abrir en el mapa')) + '</a>' : '') + '</div></div>';
-    }).join('') + '</div>';
+      '<div class="emp-bt"><a href="' + emMap_('Costa Bonita Paraiso II, Av. Sábalo Cerritos 2800, Mazatlán') + '" target="_blank" rel="noopener">' + escapeHtml_(L('Open on the map', 'Abrir en el mapa')) + '</a></div></div>';
+  // Jump to: the four contact groups scroll down; Pets and Home services open their own screens
+  h += '<div class="emp-ttl">' + escapeHtml_(L('Jump to', 'Ir a')) + '</div><div class="emp-tiles">' + EM_DATA.map(function (g, i) {
+    return '<button type="button" class="emp-tl" onclick="emTo_(' + i + ')">' + emIc_(g.ic, g.c) + escapeHtml_(emL_(g.tl)) + '</button>';
+  }).join('') +
+    '<button type="button" class="emp-tl" onclick="appOpen_(\'pets\')">' + emIc_('paw2', '#0D9488') + escapeHtml_(L('Pets ›', 'Mascotas ›')) + '<small>' + escapeHtml_(L('Opens its page', 'Abre su página')) + '</small></button>' +
+    '<button type="button" class="emp-tl" onclick="appOpen_(\'dkHs\')">' + emIc_('home', '#0284C7') + escapeHtml_(L('Home services ›', 'Servicios del hogar ›')) + '<small>' + escapeHtml_(L('Opens its page', 'Abre su página')) + '</small></button></div>';
+  EM_DATA.forEach(function (g, i) {
+    h += '<div class="emp-ttl" id="emg' + i + '">' + emIc_(g.ic, g.c, 16) + escapeHtml_(emL_(g.g)) + '</div><div class="emp-grid">' + g.rows.map(function (r) { return emCardHtml_(r, g.ic, g.c); }).join('') + '</div>';
   });
-  h += (withHs ? '<button type="button" class="emp-hs" onclick="appOpen_(\'dkHs\')">' + escapeHtml_(L('Home services: water, power, gas, internet ›', 'Servicios del hogar: agua, luz, gas, internet ›')) + '</button>' : '') +
+  h += '<div class="emp-ttl">' + emIc_('paw2', '#0D9488', 16) + escapeHtml_(L('Pets', 'Mascotas')) + '</div>' +
+    emCardHtml_({ n: ['Pets', 'Mascotas'], d: ['24-hour vets, vets near Paraiso II, pet hotels, sitters, rescue groups, flying with pets, local hazards and the Paraiso II pet rules.', 'Veterinarios 24 horas, veterinarios cerca de Paraiso II, hoteles para mascotas, cuidadores, rescatistas, viajar con mascotas, riesgos locales y las reglas de mascotas de Paraiso II.'],
+      go: ["appOpen_('pets')", ['Open Pets ›', 'Abrir Mascotas ›']] }, 'paw2', '#0D9488') +
     '<p class="emp-ft">' + escapeHtml_(L('Hospital Marina and Hospital Sharp are private: they bill you or your insurance.', 'Hospital Marina y Hospital Sharp son privados: cobran a ti o a tu seguro.')) + '</p></div>';
   return h;
 }
-APP_SCR.dkEm = { t: ['Emergency & Essential Contacts', 'Emergencias y contactos'], build: function (body) { body.innerHTML = emPageHtml_(false); } };
-APP_SCR.contacts = { t: ['Emergency contacts', 'Contactos de emergencia'], build: function (body) { body.innerHTML = emPageHtml_(true); } };
+APP_SCR.dkEm = { t: ['Emergency & Essential Contacts', 'Emergencias y contactos'], build: function (body) { body.innerHTML = emPageHtml_(); } };
+APP_SCR.contacts = { t: ['Emergency contacts', 'Contactos de emergencia'], build: function (body) { body.innerHTML = emPageHtml_(); } };
 try { emFill_(); } catch (e) {}
+</script>
+
+<style>
+/* ============ Pets (Dec 6, 2026, approved app-style mockup) ============
+ * Its own screen (APP_SCR.pets), opened from the Pets tile / card on Emergency & Essential Contacts. Same light look and
+ * card builder as that page (.emp-*, emCardHtml_ in p_app_emerg); only the extras live here. Flying with pets, hazards and
+ * tips are in p_app_pets_fly. Sizes in rem (Text size setting). */
+.pet-hero{background:linear-gradient(135deg,#0F766E,#14B8A6)}
+.pet-hero .emp-sos a{color:#B91C1C!important}
+.emp-tiles.pet-tiles{grid-template-columns:repeat(4,1fr)}
+.pet-note{background:#FFF7ED;border-radius:14px;padding:10px 12px;margin:0 0 8px;font-size:.86rem;font-weight:700;color:#7C2D12;line-height:1.45}
+.pet-list{background:#fff;border-radius:18px;padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 3px rgba(15,40,90,.1)}
+.pet-list h4{margin:0 0 6px;font-size:.98rem;font-weight:900;color:#0B2A55}
+.pet-list ul{margin:0;padding-left:1.15em}.pet-list li{font-size:.9rem;font-weight:600;color:#0B2A55;line-height:1.45;margin:4px 0}
+.pet-list li b{font-weight:900}.pet-list p{margin:6px 0 0;font-size:.84rem;font-weight:600;color:#2F4A75;line-height:1.45}
+.pet-ph{display:grid;gap:8px}
+.pet-ph div{background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 1px 3px rgba(15,40,90,.1)}
+.pet-ph b{display:block;font-size:.95rem;font-weight:900;color:#0B2A55}.pet-ph i{display:block;font-size:.84rem;font-weight:800;color:#1D4ED8;font-style:normal;margin-top:2px}
+.pet-ph span{display:block;font-size:.84rem;font-weight:600;color:#2F4A75;margin-top:2px}
+@media (max-width:420px){.emp-tiles.pet-tiles{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:760px){.pet-ph{grid-template-columns:1fr 1fr}}
+</style>
+<script>
+/* ============ Pets screen (Dec 6, 2026) ============
+ * Sources checked Dec 6, 2026: Hospital Veterinario Mazatlán (Google/Facebook: open 24 hours); veterinarialomasdemazatlan.com
+ * /emergencias.html (24-hour emergency line); AlphaVet (Google listing: night/weekend emergencies by phone); pet hotels from their
+ * own Facebook pages (Papuchy, PET studio, La Terraza del Perro); Amigos de los Animales (maztravel.com, spcai.org); Mazatlán
+ * Animal Rescue (GoFundMe charity page, 501(c)(3)); Paraiso II rules from TownSq: Bylaws 2026 Art. 47 and Common Areas 2026
+ * Art. 15. Vets / pet stores near Paraiso II come from Nearby (globalDiningData, already loaded; no extra reads). */
+var PET_VETS_ = [
+  { pet: 1, n: ['Hospital Veterinario Mazatlán', 'Hospital Veterinario Mazatlán'], tag: ['24 hours', '24 horas'], d: ['Río San Lorenzo 212, Palos Prietos · open 24 hours, every day', 'Río San Lorenzo 212, Palos Prietos · abierto 24 horas, todos los días'],
+    map: 'Hospital Veterinario Mazatlán, Río San Lorenzo 212, Palos Prietos, Mazatlán', nums: [['669 176 9607', '+526691769607', ['24-hour vet', 'Veterinario 24 horas']]] },
+  { n: ['Clínica Veterinaria Lomas de Mazatlán', 'Clínica Veterinaria Lomas de Mazatlán'], tag: ['24-hour emergencies', 'Urgencias 24 horas'], d: ['Sierra Rumorosa 145, Lomas de Mazatlán', 'Sierra Rumorosa 145, Lomas de Mazatlán'],
+    web: 'https://veterinarialomasdemazatlan.com/emergencias.html', webBtn: ['Website', 'Sitio web'], map: 'Clínica Veterinaria Lomas de Mazatlán, Sierra Rumorosa 145, Mazatlán', nums: [['669 983 8040', '+526699838040', ['Emergency line', 'Línea de urgencias']]] },
+  { n: ['Hospital Veterinario AlphaVet', 'Hospital Veterinario AlphaVet'], tag: ['Nights & weekends: call', 'Noches y fines: llama'], d: ['Los Pulpos 3814, Real Pacífico (north, near Cerritos) · after hours, call first', 'Los Pulpos 3814, Real Pacífico (al norte, cerca de Cerritos) · fuera de horario, llama antes'],
+    map: 'Hospital Veterinario AlphaVet, Los Pulpos 3814, Real Pacífico, Mazatlán', nums: [['669 333 6049', '+526693336049']] }
+];
+var PET_HOTELS_ = [
+  { n: ['PET studio', 'PET studio'], d: ['Dog hotel, daycare and grooming, cage-free · Av. Prados del Sol 3201, Prados del Sol', 'Hotel, guardería y estética canina, sin jaulas · Av. Prados del Sol 3201, Prados del Sol'],
+    map: 'PET studio, Av. Prados del Sol 3201, Mazatlán', nums: [['669 218 8501', '+526692188501']] },
+  { n: ['Papuchy: hotel and grooming', 'Papuchy: hotel y estética'], d: ['Small dogs only (up to 15 kg / 33 lb) and a cat hotel · Libramiento 2 #15999, Torremolinos Costa Azul', 'Solo perros chicos (hasta 15 kg) y hotel felino · Libramiento 2 #15999, Torremolinos Costa Azul'],
+    map: 'Estética Canina y Hotel Guardería Papuchy, Libramiento 2 15999, Mazatlán', nums: [['669 925 0000', '+526699250000']] },
+  { n: ['La Terraza del Perro', 'La Terraza del Perro'], d: ['Dog hotel, daycare and training · Av. José Santos Partida #11915, Valles del Ejido. New dogs try a daycare day before a hotel stay.', 'Hotel, guardería y entrenamiento · Av. José Santos Partida #11915, Valles del Ejido. Los perros nuevos van un día a guardería antes de hospedarse.'],
+    map: 'La Terraza del Perro, Av. José Santos Partida 11915, Mazatlán', nums: [['669 929 0313', '+526699290313']] }
+];
+var PET_ORGS_ = [
+  { n: ['Amigos de los Animales (Mazatlán Humane Society)', 'Amigos de los Animales (Sociedad Protectora de Mazatlán)'], d: ['Shelter, adoptions, spay and neuter, since 1996 · Libramiento Playas 3, Francisco Villa (next to the OXXO)', 'Refugio, adopciones, esterilización, desde 1996 · Libramiento Playas 3, Francisco Villa (junto al OXXO)'],
+    map: 'Amigos de los Animales, Libramiento Playas 3, Francisco Villa, Mazatlán', nums: [['669 986 4235', '+526699864235']] },
+  { n: ['Mazatlán Animal Rescue', 'Mazatlán Animal Rescue'], d: ['Rescues sick and injured street animals since 2014, with Hope Sanctuary; adoptions, fostering. U.S. charity: donations are tax-deductible.', 'Rescata animales de la calle enfermos o heridos desde 2014, con Hope Sanctuary; adopciones, hogares temporales. Organización de EE. UU.: donativos deducibles.'],
+    web: 'https://www.gofundme.com/charity/mazatlan-animal-rescue-inc', webBtn: ['Donate', 'Donar'] },
+  { n: ['City of Mazatlán: Ecology office', 'Ayuntamiento: Dirección de Ecología'], d: ['Runs the city animal-welfare rules, low-cost spay and neuter days, and takes animal-abuse reports. Abuse happening right now: call 911.', 'Aplica el reglamento de protección animal, organiza jornadas de esterilización y recibe denuncias de maltrato. Si está pasando ahora: llama al 911.'],
+    nums: [['911', '911', ['Abuse happening now', 'Maltrato en este momento']]] }
+];
+var PET_RULES_ = [
+  ['Only owners may keep pets. Guests and renters may not have pets on the property.', 'Solo los propietarios pueden tener mascotas. Huéspedes y arrendatarios no pueden tener mascotas en la propiedad.'],
+  ['Dogs and cats: one pet up to 13.5 kg (30 lb), or two pets with a combined weight up to 11.5 kg (25 lb). Small birds and fish are fine.', 'Perros y gatos: una mascota de hasta 13.5 kg (30 lb), o dos con un peso combinado de hasta 11.5 kg (25 lb). Pájaros pequeños y peces están permitidos.'],
+  ['You need the property administrator’s written permission first, for each pet. It can be taken back if the pet disturbs others or the rules are not followed.', 'Primero necesitas permiso por escrito del administrador, por cada mascota. Se puede retirar si la mascota molesta o no se siguen las reglas.'],
+  ['On a leash or carried in all common areas. Pets may not roam, and are not allowed in food service areas, the pools or the gardens and river walk.', 'Con correa o cargada en todas las áreas comunes. No pueden andar sueltas, ni entrar a áreas de comida, albercas, jardines o el andador del río.'],
+  ['Walks and exercise: the beach or the boulevard outside the entrance. Always pick up after your pet.', 'Paseos y ejercicio: la playa o el bulevar afuera de la entrada. Siempre recoge los desechos.'],
+  ['Never leave a pet alone in a common area. No pets kept for business.', 'Nunca dejes una mascota sola en un área común. No se permiten mascotas con fines comerciales.'],
+  ['Owners pay for any damage their pet causes. A dog that keeps barking and disturbing neighbors may have to leave.', 'El dueño paga los daños que cause su mascota. Un perro que ladra y molesta puede tener que salir.'],
+  ['Registered guide dogs are not counted as pets.', 'Los perros guía registrados no cuentan como mascotas.']
+];
+var PET_PHR_ = [
+  ['It’s an emergency. My dog / cat is sick.', 'Es una emergencia. Mi perro / gato está enfermo.', 'ehs OO-nah eh-mehr-HEN-see-ah. mee PEH-rroh / GAH-toh ehs-TAH en-FEHR-moh'],
+  ['Are you seeing emergencies now?', '¿Atienden urgencias ahora?', 'ah-tee-EN-den oor-HEN-see-ahs ah-OH-rah'],
+  ['He ate something toxic.', 'Comió algo tóxico.', 'koh-mee-OH AHL-goh TOHK-see-koh'],
+  ['He bit a toad.', 'Mordió un sapo.', 'mor-dee-OH oon SAH-poh'],
+  ['I need a health certificate to travel.', 'Necesito un certificado de salud para viajar.', 'neh-seh-SEE-toh oon sehr-tee-fee-KAH-doh deh sah-LOOD PAH-rah vee-ah-HAR'],
+  ['How much does it cost?', '¿Cuánto cuesta?', 'KWAN-toh KWEHS-tah']
+];
+
+/* Vets and pet stores near Paraiso II, closest first (Nearby data; nothing new is read) */
+function petNear_(want, max) {
+  var all = (typeof plItems_ === 'function') ? plItems_() : [], out = [];
+  var isVet = function (it) { var s = (typeof itemKinds_ === 'function' ? itemKinds_(it).map(function (x) { return x.k; }).join(' ') : '') + ' ' + (it.name || ''); return /veterinar|\bvets?\b|animal hospital|hospital animal/i.test(s); };
+  all.forEach(function (it) {
+    if (typeof lvShown_ === 'function' && !lvShown_(it)) return;
+    if (typeof plCatsOf_ === 'function' && plCatsOf_(it).indexOf('pets') === -1) return;
+    if ((want === 'vet') !== isVet(it)) return;
+    out.push(it);
+  });
+  out.sort(function (a, b) { return plMi_(a) - plMi_(b); });
+  return out.slice(0, max);
+}
+function petNearHtml_(want) {
+  var L = L_, list = petNear_(want, 3);
+  if (!list.length) return '<div class="pet-note">' + escapeHtml_(L('Nearby places are still loading. Open Nearby to see them.', 'Los lugares cercanos aún se están cargando. Abre Cercanos para verlos.')) + '</div>';
+  return '<div class="emp-grid">' + list.map(function (it) {
+    var key = nbKeyOf_(it), bits = [plDistLab_(Math.round(plMi_(it) * 10) / 10) + L(' from Paraiso II', ' de Paraiso II')], r = plRating_(it), o = plOpen_(it);
+    if (r) bits.push('★ ' + r.toFixed(1));
+    if (o && o.st) bits.push(o.st === 'h24' ? L('Open 24 h', 'Abierto 24 h') : o.st === 'open' ? L('Open now', 'Abierto ahora') : L('Closed now', 'Cerrado ahora'));
+    return emCardHtml_({ n: it.name || '', d: bits.join(' · '), go: ['appOpen_(\'place\',\'' + String(key).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;') + '\')', ['Details: call and directions ›', 'Detalles: llamar y cómo llegar ›']] },
+      want === 'vet' ? 'plus' : 'bag', want === 'vet' ? '#0D9488' : '#2B7BB9');
+  }).join('') + '</div>';
+}
+function petTtl_(id, ic, c, en, es) { return '<div class="emp-ttl" id="pt' + id + '">' + emIc_(ic, c, 16) + escapeHtml_(L_(en, es)) + '</div>'; }
+function petTo_(id) { var el = document.getElementById('pt' + id); if (el) try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); } }
+function petPageHtml_() {
+  var L = L_, en = L('en', 'es') === 'en';
+  var tiles = [['er', 'plus', '#DC2626', 'Emergency vets', 'Urgencias'], ['near', 'pin', '#0D9488', 'Vets nearby', 'Vets cerca'], ['hotel', 'home', '#EA580C', 'Pet hotels', 'Hoteles'], ['sit', 'user', '#DB2777', 'Sitters', 'Cuidadores'],
+    ['org', 'heart', '#7C3AED', 'Rescue groups', 'Rescatistas'], ['fly', 'plane', '#1D4ED8', 'Flying', 'Viajar'], ['tips', 'sun', '#CA8A04', 'Hazards & tips', 'Riesgos y consejos'], ['rules', 'key', '#0B6FA4', 'Paraiso II rules', 'Reglas P II']];
+  var h = '<div class="emp"><div class="emp-hero pet-hero"><p id="petTitle">' + escapeHtml_(L('Pets in Mazatlán', 'Mascotas en Mazatlán')) + '<span>' + escapeHtml_(L('Vets, care, travel and rules · checked Dec 2026', 'Veterinarios, cuidado, viajes y reglas · revisado dic 2026')) + '</span></p>' +
+    '<div class="emp-sos"><a href="tel:+526691769607">' + escapeHtml_(telVerb_() + ' ' + L('24-hour vet', 'vet 24 h')) + '<small>Hospital Veterinario Mazatlán</small></a><a href="tel:911">' + escapeHtml_(telVerb_() + ' 911') + '<small>' + escapeHtml_(L('People in danger', 'Personas en peligro')) + '</small></a></div></div>';
+  h += '<div class="emp-ttl">' + escapeHtml_(L('Jump to', 'Ir a')) + '</div><div class="emp-tiles pet-tiles">' + tiles.map(function (t) {
+    return '<button type="button" class="emp-tl" onclick="petTo_(\'' + t[0] + '\')">' + emIc_(t[1], t[2]) + escapeHtml_(L(t[3], t[4])) + '</button>';
+  }).join('') + '</div>';
+  h += petTtl_('er', 'plus', '#DC2626', '24-hour emergency vets', 'Veterinarios de urgencia 24 horas') + '<div class="emp-grid">' + PET_VETS_.map(function (r) { return emCardHtml_(r, 'plus', '#0D9488'); }).join('') + '</div>';
+  h += petTtl_('near', 'pin', '#0D9488', 'Vets near Paraiso II (closest first)', 'Veterinarios cerca de Paraiso II (más cercanos primero)') + petNearHtml_('vet') +
+    petTtl_('store', 'bag', '#2B7BB9', 'Pet stores and supplies nearby', 'Tiendas de mascotas cerca') + petNearHtml_('store') +
+    '<div class="emp-bt" style="margin:0 0 4px"><button type="button" class="pri" onclick="appOpen_(\'places\',\'c:pets\')">' + escapeHtml_(L('All pet places in Nearby ›', 'Todos los lugares de mascotas en Cercanos ›')) + '</button></div>';
+  h += petTtl_('hotel', 'home', '#EA580C', 'Pet hotels and boarding', 'Hoteles y pensiones para mascotas') +
+    '<div class="pet-note">' + escapeHtml_(L('Call ahead: most ask for current vaccines and flea/tick treatment, and want to meet your pet first. Book early for the holidays.', 'Llama antes: casi todos piden vacunas al día y tratamiento contra pulgas y garrapatas, y quieren conocer a tu mascota. Reserva temprano en temporada alta.')) + '</div>' +
+    '<div class="emp-grid">' + PET_HOTELS_.map(function (r) { return emCardHtml_(r, 'home', '#EA580C'); }).join('') + '</div>';
+  h += petTtl_('sit', 'user', '#DB2777', 'Pet sitters and walkers', 'Cuidadores y paseadores') +
+    emCardHtml_({ n: ['Recommended by neighbors', 'Recomendados por vecinos'], d: ['Sitters, walkers and groomers neighbors have used, with ratings, in Contractors › Pet care.', 'Cuidadores, paseadores y estéticas que han usado los vecinos, con calificaciones, en Contratistas › Mascotas.'],
+      go: ["appOpen_('contractors','pets')", ['Open Contractors › Pet care ›', 'Abrir Contratistas › Mascotas ›']] }, 'user', '#DB2777');
+  h += petTtl_('org', 'heart', '#7C3AED', 'Rescue, adoption, spay and neuter', 'Rescate, adopción y esterilización') + '<div class="emp-grid">' + PET_ORGS_.map(function (r) { return emCardHtml_(r, 'heart', '#7C3AED'); }).join('') + '</div>' +
+    '<div class="pet-list"><h4>' + escapeHtml_(L('Free rabies shots', 'Vacuna antirrábica gratis')) + '</h4><p>' + escapeHtml_(L('Mexico’s National Rabies Vaccination Week for dogs and cats is free at public health modules, usually in spring with a catch-up week later in the year. Sinaloa’s health department announces the dates; the shot is due every year.', 'La Semana Nacional de Vacunación Antirrábica Canina y Felina es gratis en módulos de salud, normalmente en primavera, con una semana de refuerzo más adelante. La Secretaría de Salud de Sinaloa anuncia las fechas; la vacuna es cada año.')) + '</p></div>';
+  h += (typeof petFlyHtml_ === 'function' ? petFlyHtml_() : '') + (typeof petTipsHtml_ === 'function' ? petTipsHtml_() : '');
+  h += petTtl_('rules', 'key', '#0B6FA4', 'Paraiso II pet rules', 'Reglas de mascotas de Paraiso II') + '<div class="pet-list"><ul>' + PET_RULES_.map(function (r) { return '<li>' + escapeHtml_(L(r[0], r[1])) + '</li>'; }).join('') + '</ul>' +
+    '<p>' + escapeHtml_(L('From the 2026 Bylaws (Article 47) and the 2026 Common Areas rules (Article 15). Register your pet in TownSq’s Pet Registry; the full documents are in TownSq › Documents › Reglamentos/Regulations.', 'Del Reglamento de Administración 2026 (Artículo 47) y del Reglamento de Áreas Comunes 2026 (Artículo 15). Registra a tu mascota en el Registro de Mascotas de TownSq; los documentos completos están en TownSq › Documentos › Reglamentos/Regulations.')) + '</p>' +
+    '<div class="emp-bt"><a class="pri" href="https://app.townsq.io" target="_blank" rel="noopener">' + escapeHtml_(L('Open TownSq', 'Abrir TownSq')) + '</a></div></div>';
+  h += petTtl_('es', 'chat', '#0D9488', 'Spanish at the vet', 'Español con el veterinario') + '<div class="pet-ph">' + PET_PHR_.map(function (p) {
+    return '<div><b>' + escapeHtml_(p[1]) + '</b>' + (en ? '<i>' + escapeHtml_(p[2]) + '</i><span>' + escapeHtml_(p[0]) + '</span>' : '') + '</div>';
+  }).join('') + '</div>';
+  return h + '<p class="emp-ft">' + escapeHtml_(L('Hours and rules change: call before you go, and check the official pages linked here before you travel.', 'Los horarios y reglas cambian: llama antes de ir y revisa las páginas oficiales enlazadas antes de viajar.')) + '</p></div>';
+}
+APP_SCR.pets = { t: ['Pets', 'Mascotas'], build: function (body) { body.innerHTML = petPageHtml_(); } };
+</script>
+
+<style>
+/* Pets screen, part 2 (Dec 6, 2026): Flying with pets (tabs + airline cards) and Hazards & tips. Look = p_app_pets / p_app_emerg. */
+.petf-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#DCE6F4;border-radius:14px;padding:4px;margin-bottom:8px}
+.petf-tabs button{border:0;background:transparent;border-radius:11px;padding:8px 4px;font:inherit;font-size:.86rem;font-weight:800;color:#0B2A55;cursor:pointer;line-height:1.2}
+.petf-tabs button.on{background:#fff;color:#1D4ED8;box-shadow:0 1px 3px rgba(15,40,90,.15)}
+.petf-warn{background:#FEF2F2;box-shadow:0 0 0 1px #FECACA;border-radius:16px;padding:11px 13px;margin-bottom:8px;font-size:.88rem;font-weight:700;color:#7F1D1D;line-height:1.45}
+.petf-warn b{display:block;font-size:.98rem;font-weight:900;color:#991B1B;margin-bottom:2px}
+</style>
+<script>
+/* ============ Flying with pets + Hazards & tips (Dec 6, 2026) ============
+ * Rules checked Dec 6, 2026 on the official pages linked: USDA APHIS (U.S. → Mexico: dog screwworm certificate since Aug 3, 2026;
+ * Mexico listed as screwworm-affected since Nov 22, 2024 for dogs returning), CDC Dog Import Form (only CDC form for dogs from
+ * low-risk countries like Mexico), CFIA (Canada → Mexico: no health certificate; into Canada: rabies certificate), SENASICA
+ * Frequent Traveler Pet Program, and each airline's own pet page. Tips: Ecología Mazatlán heat warning (May 2026), vet sources on
+ * toad poisoning, brown-dog-tick ehrlichiosis in Sinaloa. */
+Object.assign(APP_ICO_, { plane: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>' });
+var PETF_ = { tab: 'in' };
+var PETF_TABS_ = {
+  in: [
+    { h: ['Flying in from the U.S.', 'Llegando desde EE. UU.'], li: [
+      ['<b>Dogs:</b> a screwworm (NWS) inspection certificate from a USDA-accredited vet, issued no more than 5 days before you land. No USDA endorsement needed. Airlines check it at check-in.', '<b>Perros:</b> certificado de inspección de gusano barrenador (NWS) de un veterinario acreditado por el USDA, emitido máximo 5 días antes de llegar. No necesita sello del USDA. La aerolínea lo revisa al documentar.'],
+      ['<b>Cats:</b> no paperwork needed.', '<b>Gatos:</b> no necesitan documentos.'],
+      ['At the airport, SENASICA (Mexico’s animal-health agency) looks your pet over for parasites and wounds before you leave the arrivals area.', 'En el aeropuerto, SENASICA revisa a tu mascota (parásitos y heridas) antes de salir de llegadas.'],
+      ['Bring only that day’s food. Carry your pet’s rabies record too.', 'Trae solo la comida de ese día. Lleva también el comprobante de vacuna antirrábica.']],
+      links: [['https://www.aphis.usda.gov/pet-travel/us-to-another-country-export/pet-travel-us-mexico', ['USDA: U.S. to Mexico', 'USDA: EE. UU. a México']]] },
+    { h: ['Flying in from Canada', 'Llegando desde Canadá'], li: [
+      ['No health certificate needed. SENASICA inspects dogs and cats on arrival, the same way.', 'No se necesita certificado de salud. SENASICA revisa perros y gatos al llegar, igual.']],
+      links: [['https://inspection.canada.ca/en/animal-health/terrestrial-animals/exports/pets/mexico', ['CFIA: pets to Mexico', 'CFIA: mascotas a México']]] },
+    { h: ['Coming and going often?', '¿Vas y vienes seguido?'], li: [
+      ['SENASICA’s free Frequent Traveler Pet Program registers your dog or cat once so later arrivals go faster.', 'El Programa Mascota Viajero Frecuente de SENASICA es gratis: registras a tu perro o gato una vez y las siguientes llegadas son más rápidas.']],
+      links: [['https://www.gob.mx/cms/uploads/attachment/file/896352/Frequent_Traveler_Pet_Program.pdf', ['How to sign up (PDF)', 'Cómo inscribirte (PDF)']]] }],
+  out: [
+    { h: ['Flying to the U.S.', 'Volando a EE. UU.'], li: [
+      ['<b>Dogs:</b> at least 6 months old, with a microchip.', '<b>Perros:</b> mínimo 6 meses de edad y con microchip.'],
+      ['<b>Dogs:</b> the free online CDC Dog Import Form. Fill it out before you fly and keep the receipt. A new one is needed after 6 months or when leaving from a different country.', '<b>Perros:</b> el formulario gratuito en línea de los CDC (CDC Dog Import Form). Llénalo antes de volar y guarda el recibo. Se necesita uno nuevo después de 6 meses o si sales de otro país.'],
+      ['<b>Dogs:</b> a screwworm certificate: inspected within 5 days before the flight, signed by an official government vet in Mexico. Ask your vet to set it up early.', '<b>Perros:</b> certificado de gusano barrenador: revisión dentro de los 5 días antes del vuelo, firmado por un veterinario oficial del gobierno de México. Pide a tu veterinario que lo tramite con tiempo.'],
+      ['<b>Cats:</b> no U.S. federal paperwork. Some states and airlines still ask for a health certificate.', '<b>Gatos:</b> sin documentos federales de EE. UU. Algunos estados y aerolíneas sí piden certificado de salud.']],
+      links: [['https://www.cdc.gov/importation/dogs/dog-import-form-instructions.html', ['CDC Dog Import Form', 'Formulario de los CDC']], ['https://www.aphis.usda.gov/pet-travel/another-country-to-us-import/dogs', ['USDA: dogs into the U.S.', 'USDA: perros a EE. UU.']]] },
+    { h: ['Flying to Canada', 'Volando a Canadá'], li: [
+      ['Dogs and cats 3 months and older: a valid rabies vaccination certificate, in English or French.', 'Perros y gatos de 3 meses o más: certificado de vacuna antirrábica vigente, en inglés o francés.']],
+      links: [['https://inspection.canada.ca/importing-food-plants-animals/pets', ['CFIA: pets into Canada', 'CFIA: mascotas a Canadá']]] }],
+  mx: [
+    { h: ['Flights inside Mexico', 'Vuelos dentro de México'], li: [
+      ['Mexican airlines ask for a current vaccination card and a vet’s health certificate (certificado de salud).', 'Las aerolíneas mexicanas piden cartilla de vacunación al día y certificado de salud de un veterinario.'],
+      ['Cabin limit on Volaris and Viva Aerobus: 10 kg (22 lb) for pet and carrier together. Volaris takes 2 cabin pets per flight, one per passenger.', 'Límite en cabina en Volaris y Viva Aerobus: 10 kg entre mascota y transportadora. Volaris acepta 2 mascotas en cabina por vuelo, una por pasajero.'],
+      ['Snub-nosed breeds (pugs, Persian cats): only Aeroméxico takes them, in the cabin.', 'Razas de nariz chata (pug, gato persa): solo Aeroméxico las acepta, en cabina.']], links: [] }]
+};
+var PETF_AIR_ = [
+  ['Alaska Airlines', ['Cabin: yes · checked bag: yes · no cargo to or from Mexico. Kennels to Mexico: absorbent lining only (like shredded paper). Up to 2 animals per family per flight into the U.S. from Mexico.', 'Cabina: sí · equipaje documentado: sí · sin carga hacia o desde México. Jaulas a México: solo material absorbente (papel picado). Máximo 2 animales por familia por vuelo a EE. UU. desde México.'], 'https://www.alaskaair.com/content/travel-info/policies/pets-traveling-international'],
+  ['American Airlines', ['Cabin: yes · checked bag: no (bigger pets go by American Airlines Cargo). The dog certificate is checked at check-in.', 'Cabina: sí · equipaje documentado: no (las más grandes van por American Airlines Cargo). El certificado del perro se revisa al documentar.'], 'https://www.aa.com/i18n/travel-info/special-assistance/pets.jsp'],
+  ['Delta', ['Cabin: yes, with all entry papers · checked bag: no (Delta Cargo).', 'Cabina: sí, con todos los documentos de entrada · equipaje documentado: no (Delta Cargo).'], 'https://www.delta.com/us/en/pet-travel/overview'],
+  ['United', ['Cabin only (dogs and cats), when space is available.', 'Solo en cabina (perros y gatos), si hay espacio.'], 'https://www.united.com/ual/en/us/fly/travel/animals.html'],
+  ['Sun Country', ['No pets on international flights (trained service dogs only).', 'No acepta mascotas en vuelos internacionales (solo perros de servicio).'], 'https://www.suncountry.com'],
+  ['WestJet', ['Cabin and checked bag. Reserve your pet’s space at least 48 hours before the flight.', 'Cabina y equipaje documentado. Reserva el lugar de tu mascota al menos 48 horas antes.'], 'https://www.westjet.com/en-ca/pets'],
+  ['Air Canada', ['Cabin (soft-sided carriers only) and the baggage compartment.', 'Cabina (solo transportadoras blandas) y compartimento de equipaje.'], 'https://www.aircanada.com/ca/en/aco/home/plan/special-assistance/pets.html'],
+  ['Aeroméxico', ['Cabin and checked hold. The only Mexican airline that takes snub-nosed breeds (cabin only).', 'Cabina y bodega. La única aerolínea mexicana que acepta razas de nariz chata (solo en cabina).'], 'https://aeromexico.com/es_mx/vuelos-con-mascotas'],
+  ['Volaris', ['Cabin up to 10 kg with carrier (2 per flight) and checked hold.', 'Cabina hasta 10 kg con transportadora (2 por vuelo) y bodega.'], 'https://cms.volaris.com/es/informacion-util/servicios-opcionales/viaja-con-tu-mascota/'],
+  ['Viva Aerobus', ['Cabin up to 10 kg with carrier (book ahead, space is limited) and checked hold.', 'Cabina hasta 10 kg con transportadora (reserva antes, hay poco espacio) y bodega.'], 'https://www.vivaaerobus.com']
+];
+var PET_TIPS_ = [
+  ['Heat', 'Calor', ['Walk early in the morning or after sunset: hot sand and pavement burn paws. Shade and fresh water all day, and never leave a pet in a parked car. The city warns of heat stroke and dehydration in pets every hot season.', 'Pasea temprano o después del atardecer: la arena y el pavimento calientes queman las patas. Sombra y agua fresca todo el día, y nunca dejes a una mascota en un auto. El municipio advierte cada temporada de calor sobre golpes de calor y deshidratación.']],
+  ['Toads (rainy season)', 'Sapos (temporada de lluvias)', ['Big toads come out after rain, mostly at dawn and dusk, and their skin poison is dangerous to dogs. Signs: foaming, pawing at the mouth, bright red gums. Rinse the mouth with water (don’t let your dog swallow it) and go to a vet right away. Don’t give milk.', 'Después de la lluvia salen sapos grandes, sobre todo al amanecer y anochecer, y su veneno es peligroso para los perros. Señales: espuma, se talla el hocico, encías muy rojas. Enjuaga el hocico con agua (sin que la trague) y ve al veterinario de inmediato. No le des leche.']],
+  ['Ticks and heartworm', 'Garrapatas y gusano del corazón', ['The brown dog tick spreads ehrlichiosis, which is common in Sinaloa, and mosquitoes spread heartworm. Ask your vet about year-round monthly prevention for both.', 'La garrapata café del perro transmite ehrlichiosis, común en Sinaloa, y los mosquitos transmiten el gusano del corazón. Pregunta a tu veterinario por prevención mensual todo el año.']],
+  ['Scorpions', 'Alacranes', ['Scorpions are common here. If your pet is stung (sudden crying, drooling, limping), call a vet; small pets are at most risk.', 'Los alacranes son comunes aquí. Si a tu mascota le pica uno (llora de repente, babea, cojea), llama al veterinario; las mascotas pequeñas corren más riesgo.']],
+  ['Fireworks nights', 'Noches de cohetes', ['New Year’s Eve and Carnaval (February) bring big fireworks. Keep pets inside with windows closed and an ID tag on, and ask your vet ahead of time about calming options.', 'Año Nuevo y Carnaval (febrero) traen muchos cohetes. Deja a tu mascota adentro con ventanas cerradas y placa de identificación, y pregunta antes a tu veterinario por opciones para calmarla.']],
+  ['Lost or found pet', 'Mascota perdida o encontrada', ['1) Search the building and tell the guards at the gate. 2) Call nearby vets and Amigos de los Animales. 3) Post a clear photo in local neighborhood groups. 4) Keep the microchip registry and ID tag up to date with a number that works in Mexico (WhatsApp is best).', '1) Busca en el edificio y avisa a los guardias de la entrada. 2) Llama a veterinarios cercanos y a Amigos de los Animales. 3) Publica una foto clara en grupos de vecinos. 4) Mantén el registro del microchip y la placa con un número que funcione en México (de preferencia WhatsApp).']],
+  ['Animal mistreatment', 'Maltrato animal', ['Happening right now: call 911. Otherwise report it to the city Ecology office (Dirección de Ecología). Write down the address and time and take photos if it is safe.', 'Si está pasando ahora: llama al 911. Si no, denúncialo a la Dirección de Ecología del municipio. Anota dirección y hora y toma fotos si es seguro.']]
+];
+function petfTab_(k) { PETF_.tab = k; var w = document.getElementById('petfBody'); if (w) w.innerHTML = petfBodyHtml_(); Array.prototype.forEach.call(document.querySelectorAll('.petf-tabs button'), function (b) { var on = b.getAttribute('data-k') === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
+function petfBodyHtml_() {
+  var L = L_;
+  return (PETF_TABS_[PETF_.tab] || []).map(function (s) {
+    return '<div class="pet-list"><h4>' + escapeHtml_(emL_(s.h)) + '</h4><ul>' + s.li.map(function (x) { return '<li>' + L(x[0], x[1]) + '</li>'; }).join('') + '</ul>' + // li text is our own fixed HTML (bold labels only)
+      (s.links.length ? '<div class="emp-bt">' + s.links.map(function (k) { return '<a href="' + k[0] + '" target="_blank" rel="noopener">' + escapeHtml_(emL_(k[1]) + ' ›') + '</a>'; }).join('') + '</div>' : '') + '</div>';
+  }).join('');
+}
+function petFlyHtml_() {
+  var L = L_, tabs = [['in', 'Coming to Mazatlán', 'Llegar a Mazatlán'], ['out', 'Leaving Mazatlán', 'Salir de Mazatlán'], ['mx', 'Within Mexico', 'Dentro de México']];
+  return petTtl_('fly', 'plane', '#1D4ED8', 'Flying with pets', 'Viajar en avión con mascotas') +
+    '<div class="petf-warn"><b>' + escapeHtml_(L('Dogs: screwworm certificates both ways', 'Perros: certificado de gusano barrenador de ida y vuelta')) + '</b>' + escapeHtml_(L('Since Aug 3, 2026, dogs flying into Mexico from the U.S. need one, and dogs flying back to the U.S. need another. Each must be done within 5 days of the flight, so plan two vet visits. Cats are not affected.', 'Desde el 3 de agosto de 2026, los perros que vuelan de EE. UU. a México necesitan uno, y al regresar a EE. UU. necesitan otro. Cada uno debe hacerse dentro de los 5 días antes del vuelo: planea dos visitas al veterinario. Los gatos no lo necesitan.')) + '</div>' +
+    '<div class="petf-tabs" role="group" aria-label="' + escapeHtml_(L('Which trip', 'Qué viaje')) + '">' + tabs.map(function (t) {
+      return '<button type="button" data-k="' + t[0] + '" class="' + (PETF_.tab === t[0] ? 'on' : '') + '" aria-pressed="' + (PETF_.tab === t[0]) + '" onclick="petfTab_(\'' + t[0] + '\')">' + escapeHtml_(L(t[1], t[2])) + '</button>';
+    }).join('') + '</div><div id="petfBody">' + petfBodyHtml_() + '</div>' +
+    '<div class="emp-ttl" style="font-size:.98rem">' + escapeHtml_(L('Airlines that fly to Mazatlán', 'Aerolíneas que vuelan a Mazatlán')) + '</div>' +
+    '<div class="pet-note">' + escapeHtml_(L('Book your pet with the airline right after you buy your ticket: cabin spots are limited. Rules change, so check the airline’s page before you fly.', 'Reserva a tu mascota con la aerolínea en cuanto compres tu boleto: los lugares en cabina son pocos. Las reglas cambian; revisa la página de la aerolínea antes de volar.')) + '</div>' +
+    '<div class="emp-grid">' + PETF_AIR_.map(function (a) { return emCardHtml_({ n: a[0], d: a[1], web: a[2], webBtn: [a[0] + ' pet rules ›', 'Reglas de mascotas de ' + a[0] + ' ›'] }, 'plane', '#1D4ED8'); }).join('') + '</div>';
+}
+function petTipsHtml_() {
+  var L = L_;
+  return petTtl_('tips', 'sun', '#CA8A04', 'Local hazards and tips', 'Riesgos locales y consejos') + '<div class="emp-grid">' + PET_TIPS_.map(function (t) {
+    return '<div class="pet-list" style="margin:0 0 8px"><h4>' + escapeHtml_(L(t[0], t[1])) + '</h4><p style="margin:0;color:#0B2A55;font-size:.9rem">' + escapeHtml_(emL_(t[2])) + '</p></div>';
+  }).join('') + '</div>';
+}
 </script>
 
 <style>
@@ -21299,6 +21573,8 @@ APP_SCR.places = {
     if (tp && tp.id === 'places' && /^f:/.test(tp.arg || '') && !tp.done) {
       var a = tp.arg.split(':'); tp.done = true;
       PL_.hm = a[1] === 'nb' ? 'nb' : 'mine'; PL_.cat = a[2] && a[2] !== 'all' ? a[2] : 'all'; PL_.sort = PL_.hm === 'nb' ? 'loved' : 'near';
+    } else if (tp && tp.id === 'places' && /^c:/.test(tp.arg || '') && !tp.done) { // 'c:<category>' = that category, 5 mi, closest first (Pets page, Dec 6, 2026)
+      tp.done = true; PL_.hm = 'all'; PL_.cat = tp.arg.slice(2) || 'all'; PL_.dist = 5; PL_.sort = 'near'; PL_.q = ''; PL_.qRaw = ''; PL_.shown = 30;
     }
     plHubBuild_(body);
   }
