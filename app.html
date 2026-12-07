@@ -1364,6 +1364,34 @@ function tapBusyStart_() { // called by nbRun_: returns a "done" function, or nu
 }
 </script>
 
+<script>
+/* ============ Phone numbers on computers (Dec 6, 2026) ============
+ * A computer has no dialer, so a tel: link made Windows ask "Open Pick an app?" with no explanation. On computers
+ * (mouse, no touch) every phone-number link on the dashboard now COPIES the number and says so (appiToast_), and hovering
+ * shows "Click to copy this number" first. Phones keep tap-to-call. One document listener covers every page and pop-up.
+ * telVerb_() gives buttons the right word for the device (Call / Copy). */
+function telDesk_() { return !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches); }
+function telVerb_() { return telDesk_() ? L_('Copy', 'Copiar') : L_('Call', 'Llamar'); }
+function telIco_() { return telDesk_() ? '📋' : '📞'; }
+function telLink_(el) { var a = el && el.closest ? el.closest('a[href^="tel:"]') : null; return a; }
+document.addEventListener('mouseover', function (e) {
+  var a = telLink_(e.target); if (!a || !telDesk_() || a.getAttribute('data-telt')) return;
+  a.setAttribute('data-telt', '1');
+  a.title = L_('Click to copy this number (calls only work from a phone)', 'Clic para copiar este número (las llamadas solo funcionan desde un teléfono)');
+}, true);
+document.addEventListener('click', function (e) {
+  var a = telLink_(e.target); if (!a || !telDesk_()) return;
+  e.preventDefault(); e.stopPropagation();
+  var num = decodeURIComponent(a.getAttribute('href').slice(4)).trim();
+  var msg = L_('Number copied: ', 'Número copiado: ') + num + L_('. Calls only work from a phone.', '. Las llamadas solo funcionan desde un teléfono.');
+  var done = function () { if (typeof appiToast_ === 'function') appiToast_(msg); };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(num).then(done, function () { if (typeof appiToast_ === 'function') appiToast_(L_('Number: ', 'Número: ') + num); });
+    else { var t = document.createElement('textarea'); t.value = num; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done(); }
+  } catch (x) { if (typeof appiToast_ === 'function') appiToast_(L_('Number: ', 'Número: ') + num); }
+}, true);
+</script>
+
 <!-- PAGES TAKE THE WHOLE SCREEN (Dec 4, 2026, user: "All things that open as a page should be the only thing viewable").
      Loads right after p_shared (uses pageWatch_, tkCritOn_, tkCoverPlace_).
      - tk-page: a Back-to-Dashboard page is open (.tip-ov.tk-cover, not the phone app's own tab screens #appScr) ->
@@ -3417,7 +3445,7 @@ if (dcN) addBadge('⚠️ ' + dcN + (es ? (dcN === 1 ? ' acceso señuelo' : ' ac
     if (x.topic === 'reenable') { // v535 turn-back-on request (p_nb_units nbReenDecide_)
       h += '<div class="nb-help"><span class="nb-tag nb-tag-h">🔓 Turn account back on?</span> <strong><span>Unit</span> <span data-nt="1">' + escapeHtml_(x.unit) + '</span></strong> · <span data-nt="1">' + escapeHtml_(x.name) + '</span>' +
         '<br><span class="evsub" data-nt="1">' + escapeHtml_(x.date) + ' · ' + escapeHtml_(x.note) + '</span>' +
-        (x.phone ? ' · <a class="evlink" data-nt="1" href="tel:' + escapeHtml_(x.phone.replace(/[^\d+]/g, '')) + '">' + escapeHtml_(x.phone) + '</a>' : '') +
+        (x.phone ? ' · <a class="evlink" data-nt="1" href="tel:' + escapeHtml_(x.phone.replace(/[^\d+]/g, '')) + '">' + telIco_() + ' ' + escapeHtml_(telVerb_() + ' ' + x.phone) + '</a>' : '') +
         '<br><span>Is this the same person?</span><br>' +
         '<button class="btn" type="button" data-help="' + escapeHtml_(x.id) + '" data-same="1" onclick="nbReenDecide_(this, nbLoadAdmin_)">Same person - turn back on</button>' +
         '<button class="btn" type="button" data-help="' + escapeHtml_(x.id) + '" data-same="0" onclick="nbReenDecide_(this, nbLoadAdmin_)">New person - needs a new user ID</button>' +
@@ -3428,7 +3456,7 @@ if (dcN) addBadge('⚠️ ' + dcN + (es ? (dcN === 1 ? ' acceso señuelo' : ' ac
     h += '<div class="nb-help"><span class="nb-tag nb-tag-h">' + topic + '</span> <strong><span>Unit</span> <span data-nt="1">' + escapeHtml_(x.unit) + '</span></strong>' +
       (x.name ? ' · ' + (typeof rnmHtml_ === 'function' ? rnmHtml_(x.unit, x.name, x.name) : '<span data-nt="1">' + escapeHtml_(x.name) + '</span>') : '') +
       (x.name && !x.found ? ' <span class="evsub">(no account with this ID)</span>' : '') +
-      '<br><span class="evsub" data-nt="1">' + escapeHtml_(x.date) + '</span> · <a class="evlink" data-nt="1" href="tel:' + escapeHtml_(x.phone.replace(/[^\d+]/g, '')) + '">' + escapeHtml_(x.phone) + '</a>' +
+      '<br><span class="evsub" data-nt="1">' + escapeHtml_(x.date) + '</span> · <a class="evlink" data-nt="1" href="tel:' + escapeHtml_(x.phone.replace(/[^\d+]/g, '')) + '">' + telIco_() + ' ' + escapeHtml_(telVerb_() + ' ' + x.phone) + '</a>' +
       (x.note ? '<div class="nb-sug-text" data-nt="1">' + escapeHtml_(x.note) + '</div>' : '<br>') +
       (x.topic === 'password' && x.found && x.hasPw ? '<button class="btn" type="button" data-help="' + escapeHtml_(x.id) + '" onclick="nbAdminClear_(this)">Clear password</button>' : '') +
       (x.topic === 'password' && x.found && !x.hasPw ? '<span class="evsub">Password already cleared.</span><br>' : '') +
@@ -6108,7 +6136,7 @@ function cardInfo_(btn, pid) {
     let h = '';
     if (r && r.hours) { h += r.hours.split('\n').map(escapeHtml_).join('<br>'); if (it && !it.hours) it.hours = r.hours; }
     const tel = r && (r.intl || r.phone) ? String(r.intl || r.phone) : '';
-    if (tel) h += (h ? '<br>' : '') + '📞 <a href="tel:' + escapeHtml_(tel.replace(/[^\d+]/g, '')) + '">' + escapeHtml_(r.phone || tel) + '</a>';
+    if (tel) h += (h ? '<br>' : '') + telIco_() + ' <a href="tel:' + escapeHtml_(tel.replace(/[^\d+]/g, '')) + '">' + escapeHtml_(telVerb_() + ' ' + (r.phone || tel)) + '</a>';
     if (r && /^https?:\/\//i.test(r.web || '')) { h += (h ? '<br>' : '') + '🌐 <a href="' + escapeHtml_(r.web) + '" target="_blank" rel="noopener">' + escapeHtml_(L_('Website', 'Sitio web')) + '</a>'; if (it && !it.website) it.website = r.web; }
     if (!h) h = escapeHtml_(r && r.paused ? L_('⏸ Look-ups are paused until the 1st, to keep the dashboard free.', '⏸ Las búsquedas están en pausa hasta el día 1, para que el tablero siga gratis.')
       : r && r.later ? L_('Not available right now. Please try again later.', 'No disponible ahora. Intenta más tarde.') : L_('Google lists no hours, phone or website for this place.', 'Google no tiene horario, teléfono ni sitio web de este lugar.'));
@@ -15682,7 +15710,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '802', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '803', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -20288,34 +20316,6 @@ function ctqDraw_() {
 }
 </script>
 
-<script>
-/* ============ Phone numbers on computers (Dec 6, 2026) ============
- * A computer has no dialer, so a tel: link made Windows ask "Open Pick an app?" with no explanation. On computers
- * (mouse, no touch) every phone-number link on the dashboard now COPIES the number and says so (appiToast_), and hovering
- * shows "Click to copy this number" first. Phones keep tap-to-call. One document listener covers every page and pop-up.
- * telVerb_() gives buttons the right word for the device (Call / Copy). */
-function telDesk_() { return !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches); }
-function telVerb_() { return telDesk_() ? L_('Copy', 'Copiar') : L_('Call', 'Llamar'); }
-function telIco_() { return telDesk_() ? '📋' : '📞'; }
-function telLink_(el) { var a = el && el.closest ? el.closest('a[href^="tel:"]') : null; return a; }
-document.addEventListener('mouseover', function (e) {
-  var a = telLink_(e.target); if (!a || !telDesk_() || a.getAttribute('data-telt')) return;
-  a.setAttribute('data-telt', '1');
-  a.title = L_('Click to copy this number (calls only work from a phone)', 'Clic para copiar este número (las llamadas solo funcionan desde un teléfono)');
-}, true);
-document.addEventListener('click', function (e) {
-  var a = telLink_(e.target); if (!a || !telDesk_()) return;
-  e.preventDefault(); e.stopPropagation();
-  var num = decodeURIComponent(a.getAttribute('href').slice(4)).trim();
-  var msg = L_('Number copied: ', 'Número copiado: ') + num + L_('. Calls only work from a phone.', '. Las llamadas solo funcionan desde un teléfono.');
-  var done = function () { if (typeof appiToast_ === 'function') appiToast_(msg); };
-  try {
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(num).then(done, function () { if (typeof appiToast_ === 'function') appiToast_(L_('Number: ', 'Número: ') + num); });
-    else { var t = document.createElement('textarea'); t.value = num; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done(); }
-  } catch (x) { if (typeof appiToast_ === 'function') appiToast_(L_('Number: ', 'Número: ') + num); }
-}, true);
-</script>
-
 <style>
 /* ============ Home Services page (Dec 6, 2026, approved mockup) ============ */
 .hsv-hero{border-radius:22px;padding:16px;background:linear-gradient(135deg,#0E7490,#0369A1 50%,#CA8A04);color:#fff}
@@ -21156,7 +21156,7 @@ function pdBuild_(body, it) {
   };
   var ph = PL_.ph[pdPid_(it)];
   h += '<div class="pd-acts">' + btn(pdDir_(it, ''), 'nav', L_('Directions', 'Cómo llegar'), true) +
-    btn(ph && ph.tel ? ph.tel : '', 'phone', ph && !ph.tel && ph.done ? L_('No phone', 'Sin teléfono') : L_('Call', 'Llamar'), false, 'pdCall') +
+    btn(ph && ph.tel ? ph.tel : '', 'phone', ph && !ph.tel && ph.done ? L_('No phone', 'Sin teléfono') : telVerb_(), false, 'pdCall') +
     btn(/^https?:\/\//i.test(it.website || '') ? it.website : '', 'globe', L_('Website', 'Sitio web')) +
     btn(rv, 'star', L_('Reviews', 'Reseñas')) + '</div>' +
     (ph && ph.paused ? '<div class="pd-paused">⏸ ' + escapeHtml_(L_('Phone, hours and website look-ups are paused until the 1st, to keep the dashboard free.', 'La búsqueda de teléfono, horario y sitio web está en pausa hasta el día 1, para que el tablero siga gratis.')) + '</div>' : '');
@@ -21197,9 +21197,9 @@ function pdPhoneLoad_(it) {
     if (PD_.it && pdPid_(PD_.it) === pid && PD_.body && document.getElementById('pdCall') && (more || (r && r.paused))) { pdBuild_(PD_.body, PD_.it); return; }
     if (PD_.it && pdPid_(PD_.it) === pid && document.getElementById('pdCall')) {
       var old = document.getElementById('pdCall'), t = document.createElement('template');
-      var lab = num ? L_('Call', 'Llamar') : L_('No phone', 'Sin teléfono');
+      var lab = num ? telVerb_() : L_('No phone', 'Sin teléfono');
       t.innerHTML = num ? '<a href="' + escapeHtml_(PL_.ph[pid].tel) + '" id="pdCall"><span class="pd-o">' + appIco_('phone', 22) + '</span>' + escapeHtml_(lab) + '</a>'
-        : '<button type="button" class="off" disabled id="pdCall"><span class="pd-o">' + appIco_('phone', 22) + '</span>' + escapeHtml_(PL_.ph[pid].done ? lab : L_('Call', 'Llamar')) + '</button>';
+        : '<button type="button" class="off" disabled id="pdCall"><span class="pd-o">' + appIco_('phone', 22) + '</span>' + escapeHtml_(PL_.ph[pid].done ? lab : telVerb_()) + '</button>';
       old.parentNode.replaceChild(t.content.firstChild, old);
     }
   }, function () { delete PL_.ph[pid]; });
@@ -23477,7 +23477,7 @@ function funSpotsHtml_(p) {
         (d ? '<span class="fp-d">' + escapeHtml_(d) + '</span>' : '') +
         (s.addr ? '<a href="' + funDir_(dq) + '" target="_blank" rel="noopener">📍 ' + escapeHtml_(funT_(s.addr)) + ' ›</a>'
           : (s.q ? '<a href="' + funDir_(s.q) + '" target="_blank" rel="noopener">🗺️ ' + L('Directions from Paraiso II', 'Cómo llegar desde Paraiso II') + ' ›</a>' : '')) +
-        (s.tel ? '<a href="' + funTel_(s.tel) + '">📞 ' + escapeHtml_(s.tel) + '</a>' : '') +
+        (s.tel ? '<a href="' + funTel_(s.tel) + '">' + telIco_() + ' ' + escapeHtml_(telVerb_() + ' ' + s.tel) + '</a>' : '') +
         (s.web ? '<a href="' + s.web + '" target="_blank" rel="noopener">🔗 ' + escapeHtml_(funWebTxt_(s.web)) + ' ›</a>' : '') + '</div>';
     }).join('');
   }).join('') + '</div>';
@@ -23508,7 +23508,7 @@ function funCardHtml_(p, flip) {
   if (p.near && p.near.length) tabs.push(['near', L('Things to do', 'Qué hacer')]);
   var facts = (d ? '<div>' + escapeHtml_(d) + '</div>' : '') +
     (p.addr ? '<div><a href="' + funDir_(p.dirQ || p.q) + '" target="_blank" rel="noopener">📍 ' + escapeHtml_(funT_(p.addr)) + ' ›</a></div>' : '') +
-    (p.tel ? '<div><a href="' + funTel_(p.tel) + '">📞 ' + escapeHtml_(p.tel) + '</a></div>' : '') +
+    (p.tel ? '<div><a href="' + funTel_(p.tel) + '">' + telIco_() + ' ' + escapeHtml_(telVerb_() + ' ' + p.tel) + '</a></div>' : '') +
     (p.web ? '<div><a href="' + p.web + '" target="_blank" rel="noopener">🔗 ' + escapeHtml_(funWebTxt_(p.web)) + ' ›</a></div>' : '');
   return '<div class="fp-open"><div class="fp-card' + (flip ? ' flip' : '') + '">' +
     '<div class="fp-pic" style="background-image:url(\'' + FUN_IMG_ + p.img + '.jpg\')"><span class="fp-stamp" aria-hidden="true">' + funIco_(p) + '</span>' +
@@ -23701,7 +23701,7 @@ function funEatRowHtml_(r) {
   var adr = r.a.map(function (a) { return '<a href="' + funDir_(a + ', Mazatlán') + '" target="_blank" rel="noopener">📍 ' + escapeHtml_(a) + '\u00a0›</a>'; }).join('');
   return '<div class="fe-row"><div class="fe-main"><div class="fe-top"><b>' + escapeHtml_(r.n) + '</b>' + funPickHtml_() + '</div>' +
     (r.note ? '<span class="fe-note">' + escapeHtml_(funT_(r.note)) + '</span>' : '') + adr +
-    '<div class="fe-lk">' + (r.tel ? '<a href="' + funTel_(r.tel) + '">📞 ' + escapeHtml_(r.tel) + '</a>' : '') +
+    '<div class="fe-lk">' + (r.tel ? '<a href="' + funTel_(r.tel) + '">' + telIco_() + ' ' + escapeHtml_(telVerb_() + ' ' + r.tel) + '</a>' : '') +
     (r.web ? '<a href="' + r.web + '" target="_blank" rel="noopener">🔗 ' + escapeHtml_(funWebTxt_(r.web)) + '\u00a0›</a>' : '') + '</div></div>' +
     '<button type="button" class="fp-hd" onclick="funHide_(\'' + r.k + '\')">' + L('Hide', 'Ocultar') + '</button></div>';
 }
@@ -26086,7 +26086,7 @@ function gaWays_() {
     { k: 'eco', ico: '🚕', n: L('ECO taxi (green or red)', 'Eco taxi (verde o rojo)'), s: L('No meter — agree on the price first · Tip: not expected; round up', 'Sin taxímetro — acuerda el precio antes · Propina: no se espera; redondea'), tag: ['eco', L('Call', 'Llamar')],
       b: function () { return '<p>' + escapeHtml_(L('Hail one on Av. Sábalo-Cerritos, find a taxi stand (“sitio”), or call dispatch. There\'s no meter, so ask “¿Cuánto cuesta a …?” before you get in; compare with the Uber price.',
           'Para uno en Av. Sábalo-Cerritos, búscalo en un sitio o llama a la central. No hay taxímetro: pregunta “¿Cuánto cuesta a …?” antes de subir y compáralo con Uber.')) + '</p>' +
-        '<div class="ga-btns"><a class="ga-btn" href="tel:+526699861111">📞 ' + escapeHtml_(L('ECO Taxi Verde', 'Eco Taxi Verde')) + '</a><a class="ga-btn" href="' + gaMap_('Ecotaxis Rojos Mazatlán') + '" target="_blank" rel="noopener">' + escapeHtml_(L('ECO Taxis Rojos ›', 'Eco Taxis Rojos ›')) + '</a></div>' +
+        '<div class="ga-btns"><a class="ga-btn" href="tel:+526699861111">' + telIco_() + ' ' + escapeHtml_(telVerb_() + ' ' + L('Eco Taxi Verde', 'Eco Taxi Verde')) + '</a><a class="ga-btn" href="' + gaMap_('Ecotaxis Rojos Mazatlán') + '" target="_blank" rel="noopener">' + escapeHtml_(L('ECO Taxis Rojos ›', 'Eco Taxis Rojos ›')) + '</a></div>' +
         '<p class="ga-note" style="text-align:left">' + escapeHtml_(L('Note the taxi number before you ride.', 'Anota el número del taxi antes de subir.')) + '</p>'; } },
     { k: 'pulmonia', ico: '🛺', n: L('Pulmonía (open-air cart)', 'Pulmonía'), s: L('Often a bit more than a taxi · Tip: round up / small tip', 'Suele costar un poco más que un taxi · Propina: redondea o deja algo'), tag: ['pulmonia', L('Fun', 'Divertido')],
       b: function () { return '<p>' + escapeHtml_(L('Mazatlán\'s famous open-air ride. There\'s no fixed fare, so agree on the price before you get in. By the hour (Malecón and Centro tour): about $500–700 (2026).',
@@ -26101,7 +26101,7 @@ function gaWays_() {
         return '<div class="ga-warn">' + escapeHtml_(L('Not verified yet — a neighbor knows of a small-fee boat across the channel near the marina. Ask at the El Cid marina dock for times and price, go in daylight, and have a backup (bus or Uber).',
           'Aún sin verificar — un vecino sabe de una lancha con cuota pequeña que cruza el canal cerca de la marina. Pregunta en el muelle de Marina El Cid horarios y precio, ve de día y ten un plan B (camión o Uber).')) + '</div>' +
           (r1 && r1.wmin ? '<div class="ga-mini"><div><b>' + escapeHtml_(L('Walking around by road', 'Rodeando a pie')) + '</b><br>' + r1.wmin + ' min · ' + escapeHtml_(gaKm_(r1.wkm)) + '</div><div><b>' + escapeHtml_(L('Driving', 'En auto')) + '</b><br>' + r1.dmin + ' min</div></div>' : '') +
-          '<div class="ga-btns"><a class="ga-btn" href="' + gaMap_('Marina El Cid Mazatlán') + '" target="_blank" rel="noopener">📍 ' + escapeHtml_(L('Marina on the map', 'Marina en el mapa')) + '</a><a class="ga-btn" href="tel:+526699163468">📞 ' + escapeHtml_(L('Marina El Cid', 'Marina El Cid')) + '</a></div>' +
+          '<div class="ga-btns"><a class="ga-btn" href="' + gaMap_('Marina El Cid Mazatlán') + '" target="_blank" rel="noopener">📍 ' + escapeHtml_(L('Marina on the map', 'Marina en el mapa')) + '</a><a class="ga-btn" href="tel:+526699163468">' + telIco_() + ' ' + escapeHtml_(telVerb_() + ' Marina El Cid') + '</a></div>' +
           '<p>' + escapeHtml_(L('Walking the beach? Check the tide first. Backup: the Sábalo-Centro bus or Uber.', '¿Caminas por la playa? Revisa la marea antes. Plan B: camión Sábalo-Centro o Uber.')) + '</p>' + gaPaidHtml_('boat');
       } },
     { k: 'stone', ico: '🏝️', n: L('Water taxi — Stone Island', 'Lancha — Isla de la Piedra'), s: L('From the dock near Centro · about 5 min across · Tip: small tip', 'Desde el embarcadero cerca del Centro · unos 5 min · Propina: algo'),
@@ -26142,7 +26142,7 @@ function gaCoHtml_(c) {
     (x.d ? '<div class="ga-nb">' + escapeHtml_(L(x.d[0], x.d[1])) + '</div>' : '') +
     (x.meet ? '<div class="ga-nb ga-y" style="font-weight:800">✓ ' + escapeHtml_(L('Meets you inside at arrivals', 'Te espera adentro en llegadas')) + '</div>' : '') +
     '<div class="ga-nb">' + escapeHtml_(L('Neighbors: ', 'Vecinos: ') + rate) + (app ? ' · <button type="button" class="ga-lk" onclick="gaCt_(\'' + escapeHtml_(c.id) + '\')">' + escapeHtml_(a.n ? L('Rate / comments ›', 'Calificar / comentarios ›') : L('Rate it ›', 'Calificar ›')) + '</button>' : '') + '</div>' +
-    '<div class="ga-btns">' + (tel ? '<a class="ga-btn" href="tel:' + escapeHtml_(tel) + '">📞 ' + escapeHtml_(L('Call', 'Llamar')) + '</a>' : '') + (wa ? '<a class="ga-btn wa" href="' + escapeHtml_(wa) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
+    '<div class="ga-btns">' + (tel ? '<a class="ga-btn" href="tel:' + escapeHtml_(tel) + '">' + telIco_() + ' ' + escapeHtml_(telVerb_()) + '</a>' : '') + (wa ? '<a class="ga-btn wa" href="' + escapeHtml_(wa) + '" target="_blank" rel="noopener">WhatsApp</a>' : '') +
     (x.web ? '<a class="ga-btn" href="' + x.web + '" target="_blank" rel="noopener">' + escapeHtml_(L('Website', 'Sitio web')) + '</a>' : '') + '</div>' +
     (c.who ? '<div class="ga-nb" style="margin-top:6px;font-size:12px" data-nt="1">' + escapeHtml_(L('Added by ', 'Agregado por ') + c.who) + '</div>' : '') + '</div>'; // c.who = admin only (ctList)
 }
@@ -26326,14 +26326,14 @@ window.addEventListener('load', gaBoot_);
 .drv-box{border:2px solid #2563eb;border-radius:12px;padding:10px 12px;background:color-mix(in srgb,#2563eb 8%,var(--card-bg));display:grid;gap:8px;min-width:0}
 .drv-hd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-weight:800;font-size:1rem;color:var(--text-main)}
 .drv-hd .sp{flex:1}
-.drv-row{display:flex;align-items:center;gap:10px;padding:8px;border-radius:10px;border:1px solid var(--border-color);background:var(--card-bg);cursor:pointer;min-width:0}
+.drv-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:8px;border-radius:10px;border:1px solid var(--border-color);background:var(--card-bg);cursor:pointer;min-width:0}
 .drv-av{flex:0 0 auto;width:46px;height:46px;border-radius:50%;background:#1d4ed8 center/cover no-repeat;color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.05rem}
 .drv-av.big{width:76px;height:76px;font-size:1.6rem}
-.drv-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
+.drv-tx{flex:1 1 170px;min-width:0;display:flex;flex-direction:column;gap:2px;overflow-wrap:anywhere}
 .drv-tx b{font-size:1rem;color:var(--text-main)}
 .drv-tx span{font-size:.86rem;font-weight:700;color:var(--text-main)}
-.drv-ic{flex:0 0 auto;display:flex;gap:6px}
-.drv-ic a{display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:var(--primary);color:#fff!important;text-decoration:none;font-size:1.1rem}
+.drv-ic{flex:0 0 auto;display:flex;gap:6px;margin-left:auto} /* Dec 6, 2026: drops under the name when space is tight */
+.drv-ic a{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-width:40px;height:40px;padding:0 10px;box-sizing:border-box;font-weight:800;font-size:.85rem!important;white-space:nowrap;border-radius:10px;background:var(--primary);color:#fff!important;text-decoration:none;font-size:1.1rem}
 .drv-ic a.wa{background:#15803d}
 .drv-stars{color:#f59e0b;font-weight:800;letter-spacing:1px}
 .drv-msg{font-size:.92rem;font-weight:700;color:var(--text-main);line-height:1.4}
@@ -26404,8 +26404,8 @@ function drvWaNum_(p) { var x = String(p || '').replace(/\D/g, ''); if (x.length
 function drvSub_(d) { return [d.unitNo ? L_('Unit ', 'Unidad ') + d.unitNo : '', d.me && d.me.vehicle || ''].filter(Boolean).join(' · '); }
 function drvCallIcons_(d) {
   var p = drvPhone_(d), wa = drvWaNum_(p); if (!p) return '';
-  return '<span class="drv-ic">' + (wa ? '<a class="wa" href="' + drvWaLink_(d, false) + '" target="_blank" rel="noopener" data-nt="1" onclick="event.stopPropagation();drvRide_(\'' + d.id + '\')" aria-label="WhatsApp">💬</a>' : '') +
-    '<a href="tel:' + escapeHtml_(p.replace(/[^\d+]/g, '')) + '" data-nt="1" onclick="event.stopPropagation();drvRide_(\'' + d.id + '\')" aria-label="' + escapeHtml_(L_('Call', 'Llamar')) + '">📞</a></span>';
+  return '<span class="drv-ic">' + (wa ? '<a class="wa" href="' + drvWaLink_(d, false) + '" target="_blank" rel="noopener" data-nt="1" onclick="event.stopPropagation();drvRide_(\'' + d.id + '\')" aria-label="WhatsApp">💬 WhatsApp</a>' : '') +
+    '<a href="tel:' + escapeHtml_(p.replace(/[^\d+]/g, '')) + '" data-nt="1" onclick="event.stopPropagation();drvRide_(\'' + d.id + '\')" aria-label="' + escapeHtml_(telVerb_()) + '">' + telIco_() + ' ' + escapeHtml_(telVerb_()) + '</a></span>'; // Dec 6, 2026: buttons say what they do
 }
 function drvWaLink_(d, pick) {
   var nm = (d.me && d.me.nick) || String(d.name || '').split(' ')[0], me = (typeof NB !== 'undefined' && NB.name) || '';
@@ -26534,7 +26534,7 @@ function drvCardHtml_() {
     '<button type="button" class="pal-b" onclick="drvFav_()" aria-label="' + E(L('Favorite (keeps it at the top)', 'Favorito (lo deja arriba)')) + '">' + (d.me.fav ? '❤️' : '🤍') + '</button></div>' +
     '<div class="drv-acts">' + (wa ? '<a class="ga-btn wa" href="' + drvWaLink_(d, false) + '" target="_blank" rel="noopener" onclick="drvRide_(\'' + d.id + '\')">💬 WhatsApp</a>' +
       '<a class="ga-btn wa" href="' + drvWaLink_(d, true) + '" target="_blank" rel="noopener" onclick="drvRide_(\'' + d.id + '\')">📍 ' + E(L('Pick me up', 'Recógeme')) + '</a>' : '') +
-    (p ? '<a class="ga-btn" href="tel:' + E(p.replace(/[^\d+]/g, '')) + '" onclick="drvRide_(\'' + d.id + '\')">📞 ' + E(L('Call', 'Llamar')) + '</a>' : '') +
+    (p ? '<a class="ga-btn" href="tel:' + E(p.replace(/[^\d+]/g, '')) + '" onclick="drvRide_(\'' + d.id + '\')">' + telIco_() + ' ' + E(telVerb_()) + '</a>' : '') +
     '<button type="button" class="ga-btn" onclick="drvShare_()">📤 ' + E(L('Share', 'Compartir')) + '</button></div>' +
     (!p ? '<div class="drv-msg">' + E(L('Add a phone number (Edit) to get WhatsApp and Call buttons.', 'Agrega un número (Editar) para tener los botones de WhatsApp y Llamar.')) + '</div>' : '') + '</div>';
   var basics = [[L('Name', 'Nombre'), d.name], [L('Service', 'Servicio'), drvSvcN_(d.svc)], [L('Unit #', 'Unidad #'), d.unitNo], [L('Plate', 'Placa'), d.plate]].filter(function (r) { return r[1]; });
@@ -27519,7 +27519,7 @@ function bdAdHtml_(m) {
   var dig = String(f.phone || '').replace(/\D/g, ''), wa = dig.length === 10 ? '52' + dig : dig;
   h += '<div class="bd-who">👤 ' + bdE_(a.who) + ' · ' + L_('Unit ', 'Depto. ') + bdE_(a.unit) + '<span class="sp"></span>' +
     (!a.mine && typeof chatMsgTo_ === 'function' ? '<a href="#" class="ch" data-a="chat" data-v="' + a.id + '">✉️ ' + L_('Message in chat', 'Mensaje por chat') + '</a>' : '') +
-    (dig ? '<a class="wa" href="https://wa.me/' + wa + '" target="_blank" rel="noopener">💬 WhatsApp</a><a href="tel:' + bdE_(f.phone) + '">📞 ' + L_('Call', 'Llamar') + '</a>' : '') + '</div>';
+    (dig ? '<a class="wa" href="https://wa.me/' + wa + '" target="_blank" rel="noopener">💬 WhatsApp</a><a href="tel:' + bdE_(f.phone) + '">' + telIco_() + ' ' + escapeHtml_(telVerb_()) + '</a>' : '') + '</div>';
   h += '<div class="bd-bar" style="margin-top:12px"><button type="button" class="bd-b blue" data-a="fav" data-v="' + a.id + '">' + (bdIsFav_(a.id) ? '♥ ' + L_('Saved to favorites', 'En favoritos') : '♡ ' + L_('Save to favorites', 'Guardar en favoritos')) + '</button>' +
     (a.edit ? bdMarkBtns_(a) + '<button type="button" class="bd-b" data-a="edit" data-v="' + a.id + '">✏️ ' + L_('Edit', 'Editar') + '</button><button type="button" class="bd-b red" data-a="del" data-v="' + a.id + '">🗑️ ' + L_('Remove', 'Quitar') + '</button>' : '') + '</div>';
   return h + '</div>';
@@ -30048,7 +30048,7 @@ function engContact_(d, phone, noShare) {
   var E = escapeHtml_, wa = drvWaNum_(phone); if (!phone) return '';
   return '<div class="drv-acts">' + (wa ? '<a class="ga-btn wa" href="' + drvWaLink_(d, false) + '" target="_blank" rel="noopener" onclick="drvRide_(\'' + d.id + '\')">💬 WhatsApp</a>' +
     '<a class="ga-btn wa" href="' + drvWaLink_(d, true) + '" target="_blank" rel="noopener" onclick="drvRide_(\'' + d.id + '\')">📍 ' + E(L_('Pick me up', 'Recógeme')) + '</a>' : '') +
-    '<a class="ga-btn" href="tel:' + E(phone.replace(/[^\d+]/g, '')) + '" onclick="drvRide_(\'' + d.id + '\')">📞 ' + E(L_('Call', 'Llamar')) + '</a>' +
+    '<a class="ga-btn" href="tel:' + E(phone.replace(/[^\d+]/g, '')) + '" onclick="drvRide_(\'' + d.id + '\')">' + telIco_() + ' ' + E(telVerb_()) + '</a>' +
     (noShare ? '' : '<button type="button" class="ga-btn" onclick="drvShare_()">📤 ' + E(L_('Share', 'Compartir')) + '</button>') + '</div>';
 }
 function engMyCardHtml_(d) { // a driver in MY list
