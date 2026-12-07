@@ -15682,7 +15682,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '796', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '797', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -15959,7 +15959,7 @@ var FT_GO_ = {
   places: function () { if (ftApp_()) appOpen_('places'); else ftDk_('near') || ftFn_('lfOpen_'); },
   placeAdd: function () { ftScr_('placeAdd'); },
   fav: function () { if (ftApp_()) appOpen_('fav'); else ftDk_('nfav') || ftFn_('nfOpen_'); },
-  fun: function () { ftFn_('funOpen_'); }, staff: function () { ftFn_('stfOpen_'); }, owners: function () { ftFn_('ownOpen_'); }, flights: function () { ftFn_('ownOpen_'); ftFn_('fltOpen_'); }, ownSugg: function () { ftFn_('ownOpen_'); ftFn_('ossOpen_', 'own'); }, propSugg: function () { ftFn_('ownOpen_'); ftFn_('ossOpen_', 'prop'); }, ownerGuide: function () { ftFn_('ogOpen_'); }, palapa: function () { ftFn_('palOpen_'); },
+  fun: function () { ftFn_('funOpen_'); }, staff: function () { ftFn_('stfOpen_'); }, owners: function () { ftFn_('ownOpen_'); }, flights: function () { ftFn_('ownOpen_'); ftFn_('fltOpen_'); }, ownSugg: function () { ftFn_('ownOpen_'); ftFn_('ossOpen_', 'own'); }, vote: function () { ftFn_('ownOpen_'); ftFn_('vfmOpen_'); }, propSugg: function () { ftFn_('ownOpen_'); ftFn_('ossOpen_', 'prop'); }, ownerGuide: function () { ftFn_('ogOpen_'); }, palapa: function () { ftFn_('palOpen_'); },
   tip: function () { ftFn_('tipOpen_'); }, bus: function () { ftFn_('busOpen_'); }, ga: function () { ftFn_('gaOpen_'); }, drivers: function () { ftFn_('gaOpen_', 'ways'); },
   cruise: function () { ftFn_('crBtn_') || ftFn_('crOpen_'); }, stone: function () { ftScr_('stone'); }, lists: function () { ftFn_('flOpen_'); },
   tv: function () { if (ftApp_()) appOpen_('tv'); else ftDk_('tv'); },
@@ -26585,7 +26585,7 @@ function ogHtml_() {
        L('Only <b>owners and co-owners</b> see it. Guests and Office accounts don\'t.', 'Solo la ven <b>propietarios y copropietarios</b>. Los invitados y la Oficina no.'),
        L('Staff details stay private to owners. Everyone else sees the regular Stellar Staff page.', 'Los datos del personal son privados para propietarios. Los demás ven la página normal de Personal estelar.'),
        L('The condo <b>Office</b> and the admin keep names, photos and bios up to date.', 'La <b>Oficina</b> del condominio y el administrador mantienen al día nombres, fotos y biografías.'),
-       L('Tiles on the page: <b>Owner\'s Guide</b> (this guide), <b>Owner\'s Market</b>, <b>Paradise Flight Tracker</b> (flight tracking), <b>Website Suggestions</b>, <b>Property Suggestions</b> and <b>Stellar Staff!</b>. New owner sections get added as tiles too.', 'Mosaicos de la página: <b>Guía para propietarios</b> (esta guía), <b>Mercado de propietarios</b>, <b>Rastreador de vuelos del Paraíso</b> (seguimiento de vuelos), <b>Sugerencias del sitio</b>, <b>Sugerencias de la propiedad</b> y <b>¡Personal estelar!</b>. Las nuevas secciones para propietarios también se agregan como mosaicos.')],
+       L('Tiles on the page: <b>Owner\'s Guide</b> (this guide), <b>Owner\'s Market</b>, <b>Paradise Flight Tracker</b> (flight tracking), <b>Website Suggestions</b>, <b>Property Suggestions</b>, <b>Vote for Me! ideas</b> and <b>Stellar Staff!</b>. New owner sections get added as tiles too.', 'Mosaicos de la página: <b>Guía para propietarios</b> (esta guía), <b>Mercado de propietarios</b>, <b>Rastreador de vuelos del Paraíso</b> (seguimiento de vuelos), <b>Sugerencias del sitio</b>, <b>Sugerencias de la propiedad</b> y <b>¡Personal estelar!</b>. Las nuevas secciones para propietarios también se agregan como mosaicos.')],
       [['owners', 'Open the Owner\'s Page', 'Abrir la Página de propietarios']]],
     ['board', '📌', L('Owner\'s Market', 'Mercado de propietarios'),
       L('Classified ads just for owners: condos and garages for sale or rent, furniture, things to give away, lend or find. Open it from the <b>Owner\'s Market</b> tile on the Owner\'s Page.', 'Anuncios clasificados solo para propietarios: condominios y cocheras en venta o renta, muebles, cosas para regalar, prestar o buscar. Ábrelo desde el mosaico <b>Mercado de propietarios</b> en la Página de propietarios.'),
@@ -26620,6 +26620,14 @@ function ogHtml_() {
        L('Website Suggestions also holds every suggestion sent with the <b>Suggestions/Help</b> button. When the admin updates your suggestion, an update card shows on your dashboard; <b>🔔 Updated</b> marks it on the board.', 'Sugerencias del sitio también incluye todas las sugerencias enviadas con el botón <b>Sugerencias/Ayuda</b>. Cuando el administrador actualiza tu sugerencia, aparece una tarjeta de novedad en tu panel; <b>🔔 Actualizada</b> la marca en el tablero.'),
        L('Everything shows in each reader\'s language.', 'Todo se ve en el idioma de cada lector.')],
       [['ownSugg', 'Open Website Suggestions', 'Abrir Sugerencias del sitio'], ['propSugg', 'Open Property Suggestions', 'Abrir Sugerencias de la propiedad']]],
+    ['vote', '🗳️', L('Vote for Me! ideas', '¡Vota por mí! Ideas'),
+      L('Ideas for the whole community. These need group support, so your votes and notes help make the case. Open it from the <b>Vote for Me! ideas</b> tile on the Owner\'s Page.', 'Ideas para toda la comunidad. Necesitan el apoyo del grupo, así que tus votos y notas ayudan a respaldarlas. Ábrela desde el mosaico <b>¡Vota por mí! Ideas</b> en la Página de propietarios.'),
+      [],
+      [L('Vote on each idea: <b>Yes, I\'d use it</b>, <b>Maybe</b> or <b>Not for me</b>. Tap your choice again to take it back, or tap another to change it. Your current vote is always highlighted.', 'Vota por cada idea: <b>Sí, lo usaría</b>, <b>Tal vez</b> o <b>No para mí</b>. Toca otra vez tu elección para quitarla, o toca otra para cambiarla. Tu voto actual siempre aparece resaltado.'),
+       L('Each idea has a <b>score meter</b>: Yes +2, Maybe +1, Not for me -1. <b>Most wanted</b> sorts by score; <b>By topic</b> groups the ideas.', 'Cada idea tiene un <b>medidor de puntaje</b>: Sí +2, Tal vez +1, No para mí -1. <b>Más pedidas</b> ordena por puntaje; <b>Por tema</b> agrupa las ideas.'),
+       L('<b>💬 Notes:</b> add your thoughts to any idea. <b>Nobody sees how you voted or who wrote a note</b> except the admin; others see "An owner".', '<b>💬 Notas:</b> agrega tus comentarios a cualquier idea. <b>Nadie ve cómo votaste ni quién escribió una nota</b>, excepto el administrador; los demás ven "Un propietario".'),
+       L('When the admin takes an idea forward, it moves to <b>Website</b> or <b>Property Suggestions</b> (tab <b>Moved to Suggestions</b>, with a <b>See its progress</b> button). If you voted Yes, you get its progress updates. Ideas that won\'t be used go to <b>Archived</b>.', 'Cuando el administrador avanza una idea, pasa a <b>Sugerencias del sitio</b> o <b>de la propiedad</b> (pestaña <b>En Sugerencias</b>, con un botón <b>Ver su avance</b>). Si votaste Sí, recibes sus novedades. Las ideas que no se usarán pasan a <b>Archivadas</b>.')],
+      [['vote', 'Open Vote for Me! ideas', 'Abrir ¡Vota por mí! Ideas']]],
     ['lists', '📝', L('Lists', 'Listas'),
       L('Shopping lists, to-dos and more, right inside the app. Find <b>Lists</b> at the top of the Home screen.', 'Listas de compras, pendientes y más, dentro de la app. Busca <b>Listas</b> arriba en la pantalla de Inicio.'),
       [],
@@ -28835,7 +28843,7 @@ function vfmListHtml_(m) {
   var L = L_, all = VFM_.ideas || [], cnt = {}; all.forEach(function (x) { cnt[x.st] = (cnt[x.st] || 0) + 1; });
   if (VFM_.tab !== 'open' && !cnt[VFM_.tab]) VFM_.tab = 'open';
   var list = all.filter(function (x) { return x.st === VFM_.tab; });
-  var h = vfmHero_() + m + '<p class="vfm-intro">🗳️ ' + vfmE_(L('Vote on each idea and add notes.', 'Vota por cada idea y agrega notas.')) + '</p>' +
+  var h = vfmHero_() + m + '<p class="vfm-intro">🗳️ ' + vfmE_(L('Ideas for the whole community. These need group support, so your votes and notes help make the case.', 'Ideas para toda la comunidad. Necesitan el apoyo del grupo, así que tus votos y notas ayudan a respaldarlas.')) + '</p>' +
     '<p class="vfm-priv">🔒 ' + vfmE_(L('Nobody sees how you voted or who wrote a note. Only the totals are shown.', 'Nadie ve cómo votaste ni quién escribió una nota. Solo se muestran los totales.')) + '<br>📊 ' +
       vfmE_(L('Score: Yes +2, Maybe +1, Not for me -1. You can change your vote any time.', 'Puntaje: Sí +2, Tal vez +1, No para mí -1. Puedes cambiar tu voto cuando quieras.')) + '</p>' +
     '<div class="vfm-bar">' + VFM_TABS_.filter(function (k) { return k[0] === 'open' || cnt[k[0]]; }).map(function (k) {
@@ -28891,7 +28899,7 @@ function vfmAdmHtml_() {
  * One screen (vfmListHtml_ in p_vfm_views); notes open inside each card. Phone Back closes. Server: vfm.gs - vfmGet (KEEP read),
  *   vfmVote, vfmNote, vfmNoteDel, vfmAdmin. Background load: vfmBoot_ (page load) + vfmSoon_ from nbAfterAuth_ (p_nb_signin).
  * Language: p_tipping watcher -> vfmLang_. */
-var VFM_LIVE_ = false; // false = admin preview; true = every owner (with VFM_OPEN in vfm.gs)
+var VFM_LIVE_ = true; // Dec 6, 2026 (user): live for every owner (with VFM_OPEN in vfm.gs)
 var VFM_ = { open: false, tab: 'open', sort: 'grp', ideas: null, admin: false, live: false, openN: {}, w: null, busy: '', msg: '', err: false, at: 0, key: '', loading: false };
 function vfmTok_() { return (typeof NB !== 'undefined' && NB.token) || ''; }
 function vfmAdm_() { return typeof NB !== 'undefined' && (NB.role === 'admin' || !!NB.std); }
