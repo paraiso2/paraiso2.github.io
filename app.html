@@ -11244,7 +11244,7 @@ function tipHtml_() {
  * Data: neighbor flyer "Mazatlán bus routes departing from Hacienda del Sol". Every place links to Google Maps (by address where a
  * chain has 2+ stores: new Walmart/Sam's = Marina by Galerías/Liverpool, old Sam's = Av. Reforma by Gran Plaza, old Walmart = Rafael Buelna,
  * Home Depot/Soriana = Av. Insurgentes; the newer Home Depot on Av. del Delfín is not on these routes). */
-var BUS_ = { open: false, rt: -1, stone: false };
+var BUS_ = { open: false, rt: -1, stone: false, to: '', more: false }; // to = picked destination, more = other routes open (Dec 6, 2026)
 function busMap_(q) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q + ', Mazatlán, Sinaloa'); }
 // [English, Spanish, Google Maps search or '' for no link]
 var BUS_ROWS = [
@@ -11357,55 +11357,7 @@ var BUS_SVG = '<svg class="bs-bus" viewBox="0 0 124 58" xmlns="http://www.w3.org
     return '<g transform="translate(' + x + ' 48)"><circle r="8.5" fill="#1e293b"/><g class="bs-wh"><circle r="4.5" fill="#cbd5e1"/>' +
       '<path d="M0 -4.5V4.5M-4.5 0H4.5M-3.2 -3.2L3.2 3.2M-3.2 3.2L3.2 -3.2" stroke="#64748b" stroke-width="1"/><circle r="1.4" fill="#475569"/></g></g>';
   }).join('') + '</svg>';
-function busHtml_() {
-  var L = L_, es = L('', 'x') === 'x';
-  var rate = (typeof exchangeRate !== 'undefined' && Number(exchangeRate)) || 0, d = (typeof rates_ !== 'undefined' && rates_ && rates_.daily) || null;
-  var fare = function (v, lab) { return '<div class="tp-g"><b>$' + v + '</b><span>' + escapeHtml_(lab) + '</span></div>'; };
-  var chk = new Date(BUS_FARES_CHECKED + 'T12:00:00').toLocaleDateString(L('en-US', 'es-MX'), { month: 'short', day: 'numeric', year: 'numeric' });
-  var fares = '<div class="tp-box"><h3>' + L('Official fares (pesos, cash)', 'Tarifas oficiales (pesos, efectivo)') + ' <a class="bs-note" href="' + BUS_FARE_SRC + '" target="_blank" rel="noopener">' + L('Source', 'Fuente') + ' ›</a></h3>' +
-    '<div class="tp-gold bs-fares">' + fare(BUS_FARES.ac, L('With A/C', 'Con aire')) + fare(BUS_FARES.noac, L('No A/C', 'Sin aire')) + fare(BUS_FARES.sc, L('Sábalo-Centro (reported)', 'Sábalo-Centro (reportado)')) + fare(BUS_FARES.student.toFixed(2), L('Students (with card)', 'Estudiantes (con credencial)')) + '</div>' +
-    (rate ? '<div class="tp-usd">$' + BUS_FARES.ac + ' ≈ US$' + (BUS_FARES.ac / rate).toFixed(2) + ' · ' + L('Daily rate (Banxico)', 'Tipo de cambio diario (Banxico)') + (d && d.publishedAt ? ', ' + L('as of ', 'al ') + escapeHtml_(d.publishedAt) : '') + ' — ' + L('updates automatically', 'se actualiza solo') + '</div>' : '') +
-    '<div class="tp-usd">' + L('Fares last checked ', 'Tarifas revisadas el ') + escapeHtml_(chk) + '. ' +
-    L('Charged $' + BUS_FARES.ac + ' on a bus with no A/C? That\'s above the official $' + BUS_FARES.noac + ' fare.', '¿Te cobraron $' + BUS_FARES.ac + ' en un camión sin aire? Es más que la tarifa oficial de $' + BUS_FARES.noac + '.') + '</div></div>';
-  var routes = BUS_ROUTES.map(function (r, i) {
-    var open = BUS_.open === true && BUS_.rt === i;
-    var st = r.pp === true ? '<span class="bs-pp ok">✓ ' + L('Passes Paraiso II', 'Pasa por Paraiso II') + '</span>'
-      : r.pp === 'likely' ? '<span class="bs-pp ok">≈ ' + L('Probably passes Paraiso II', 'Probablemente pasa por Paraiso II') + '</span>'
-      : r.pp === false ? '<span class="bs-pp no">✕ ' + L('Doesn\'t pass Paraiso II', 'No pasa por Paraiso II') + '</span>' : '<span class="bs-pp"></span>';
-    var dl = busDestOf_(r.n); (r.d || []).forEach(function (p) { if (!dl.some(function (o) { return o[0] === p[0]; })) dl.push(p); });
-    var dest = dl.map(function (p) {
-      var n = escapeHtml_(es ? p[1] : p[0]);
-      return p[2] ? '<a href="' + busMap_(p[2]) + '" target="_blank" rel="noopener">' + n + '</a>' : '<span>' + n + '</span>';
-    }).join('');
-    return '<div class="bs-route' + (open ? ' open' : '') + (r.pp === false ? ' dim' : '') + '"><button type="button" class="bs-rh" aria-expanded="' + open + '" onclick="busRt_(' + i + ')"><span class="bs-rt">' + escapeHtml_(r.n) + '</span>' + st + '<span class="bs-cv">' + (open ? '▴' : '▾') + '</span></button>' +
-      (r.look ? '<div class="bs-look" data-nt="1">' + L('Look for', 'Busca') + ' <b>' + escapeHtml_(r.look) + '</b> ' + L('on the windshield', 'en el parabrisas') + '</div>' : '') +
-      '<div class="bs-when" data-nt="1">🕒 ' + escapeHtml_(busWhen_(r)) + '</div>' +
-      (open ? '<div class="bs-rb">' +
-        (r.bus ? '<div class="bs-tip">🚌 ' + escapeHtml_(es ? r.bus[1] : r.bus[0]) + '</div>' : '') +
-        (r.via ? '<div class="bs-via">🛣️ ' + L('Streets, in order: ', 'Calles, en orden: ') + r.via.map(function (v) { return '<span>' + escapeHtml_(v) + '</span>'; }).join(' → ') + '</div>' +
-          (r.back ? '<div class="bs-tip">↩️ ' + escapeHtml_(es ? r.back[1] : r.back[0]) + '</div>' : '') : '') +
-        '<div class="bs-dest">' + (dest || '<span class="bs-note">' + L('No stops listed on the flyer.', 'El volante no lista paradas.') + '</span>') + '</div>' +
-        (r.mv ? '<a class="bs-mz" href="' + BUS_MV_ + r.mv + '" target="_blank" rel="noopener">🗺️ ' + L('Full route map, every stop (Moovit)', 'Mapa completo, todas las paradas (Moovit)') + ' ›</a><br>' : '') +
-        (!r.mv && busRouteMap_(r) ? '<a class="bs-mz" href="' + busRouteMap_(r) + '" target="_blank" rel="noopener">🗺️ ' + L('Approximate route on Google Maps (key stops)', 'Ruta aproximada en Google Maps (paradas principales)') + ' ›</a><br>' : '') +
-        (r.mz ? '<a class="bs-mz" href="https://mazrutas.mx/rutas/' + r.mz + '" target="_blank" rel="noopener">ℹ️ ' + L('Route info (Mazrutas)', 'Info de la ruta (Mazrutas)') + ' ›</a>' : r.mv ? '' : '<span class="bs-note">' + L('Not on Mazrutas or Mazatlán Pulse yet.', 'Aún no está en Mazrutas ni en Mazatlán Pulse.') + '</span>') +
-        (r.mp ? '<br><a class="bs-mz" href="https://www.mazatlanpulse.com.mx/bus-routes/' + r.mp + '" target="_blank" rel="noopener">🕒 ' + L('Hours & stops (Mazatlán Pulse, checked in person Sep 2026)', 'Horario y paradas (Mazatlán Pulse, revisado en persona sep 2026)') + ' ›</a>' : '') + '</div>' : '') + '</div>';
-  }).join('');
-  return tkBackHtml_('busClose_()', 'busBack') + '<div class="tip-sec" role="dialog" aria-label="' + L('Bus Routes', 'Rutas de camión') + '">' +
-  '<div class="tip-hdr bs-hdr"><div class="bs-top"><h2>' + L('Bus Routes', 'Rutas de camión') + '</h2><div class="bs-lane" aria-hidden="true"><div class="bs-car">' + BUS_SVG + '</div></div></div>' +
-  '<div class="bs-sub">' + L('Departs from Hacienda del Sol', 'Saliendo de Hacienda del Sol') + ' · 🗺️ ' + L('Map: coming soon', 'Mapa: próximamente') + '</div></div>' +
-  '<div class="tip-body">' + fares +
-  '<div class="tp-box"><h3>' + L('Routes', 'Rutas') + ' <span class="bs-note">' + L('tap to see stops', 'toca para ver paradas') + '</span></h3>' +
-  '<p class="bs-tip">👀 ' + L('How to spot your bus: there are no route numbers. The route\'s two end points are hand-painted across the windshield (newer A/C buses may also show it on a sign above) — read the words, not the colour. Not sure? Ask “¿Va a Cerritos?” (or wherever you\'re going) before you pay.',
-    'Cómo reconocer tu camión: no hay números de ruta. Los dos extremos de la ruta van pintados a mano en el parabrisas (los nuevos con aire también en un letrero arriba); lee las palabras, no el color. ¿Dudas? Pregunta “¿Va a Cerritos?” (o a donde vayas) antes de pagar.') + '</p>' +
-  '<p class="bs-tip">✋ ' + L('From Paraiso II, stand on the beach side of Av. Sábalo Cerritos for buses going south (Marina, Golden Zone, Centro); for Cerritos and home, the other side. Wave firmly as it comes; pay the driver in cash (coins, $20 or $50 — big bills may be refused). To get off, press the buzzer or call “¡Bajan!” half a block ahead.',
-    'Desde Paraiso II, párate del lado de la playa de Av. Sábalo Cerritos para ir al sur (Marina, Zona Dorada, Centro); para Cerritos y de regreso, del otro lado. Haz la parada con la mano; paga al chofer en efectivo (monedas, $20 o $50; billetes grandes pueden rechazarlos). Para bajar, toca el timbre o di “¡Bajan!” media cuadra antes.') + '</p>' + routes +
-  '<p class="bs-note" style="margin:8px 0 0">' + L('No fixed timetables — buses run about as often as shown. Busiest 7–9 AM and 6–8 PM; most routes thin out after 9 PM; on Sundays and holidays expect waits about twice as long.',
-    'No hay horarios fijos — pasan más o menos con la frecuencia indicada. Más llenos de 7 a 9 AM y de 6 a 8 PM; la mayoría pasa menos después de las 9 PM; domingos y festivos la espera es como el doble.') + '</p></div>' +
-  '<div class="tp-box"><button type="button" class="bs-rh" aria-expanded="' + !!BUS_.stone + '" onclick="BUS_.stone=!BUS_.stone;busRender_()"><span>🏝️ <b>' + L('Getting to Stone Island', 'Cómo llegar a Isla de la Piedra') + '</b></span><span class="bs-cv">' + (BUS_.stone ? '▴' : '▾') + '</span></button>' +
-  (BUS_.stone ? '<div class="ap bs-stone" id="busStone"></div>' : '') + '</div>' +
-  '<div class="tp-foot"><span>' + L('Routes from a local bus-route flyer; streets by Mazatlán Pulse and Moovit; maps by Mazrutas and Moovit', 'Rutas de un volante local; calles de Mazatlán Pulse y Moovit; mapas de Mazrutas y Moovit') + '</span><span>' + L('Updated Nov 2026', 'Actualizado nov 2026') + '</span></div>' +
-  '</div></div>';
-}
+// busHtml_ (the page itself) lives in p_bus_page (Dec 6, 2026 redesign).
 function busRt_(i) { BUS_.rt = BUS_.rt === i ? -1 : i; busRender_(); }
 function busRender_() {
   var ov = document.getElementById('busOv'); if (!ov) return;
@@ -11415,7 +11367,7 @@ function busRender_() {
 }
 function busOpen_() {
   if (BUS_.open) return;
-  BUS_.open = true;
+  BUS_.open = true; BUS_.to = ''; BUS_.more = false; BUS_.rt = -1; // every visit starts fresh (Dec 6, 2026)
   if (window.matchMedia && window.matchMedia('(max-width: 600px)').matches) window.scrollTo(0, 0);
   var ov = document.createElement('div'); ov.id = 'busOv'; ov.className = 'tip-ov tk-cover'; ov.setAttribute('data-nt', '1');
   document.body.appendChild(ov); document.body.classList.add('tip-lock');
@@ -11463,6 +11415,150 @@ function busBoot_() {
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', busBoot_); else busBoot_();
 window.addEventListener('load', busBoot_);
+</script>
+
+<style>
+/* ============ Bus Routes: modern page (Dec 6, 2026, approved mockup) ============
+ * Data stays in p_bus (BUS_ROWS, BUS_ROUTES, BUS_FARES). Shared panel pieces from p_tipping. All scoped to #busOv. */
+#busOv .bsn-hero{border-radius:22px;padding:16px;background:linear-gradient(135deg,#B91C1C,#E25A4E 45%,#15803D);color:#fff;position:relative;overflow:hidden}
+#busOv .bsn-hero h2{margin:0;font-size:1.45rem;color:#fff;border:0;padding:0}#busOv .bsn-hero p{margin:4px 0 0;font-size:.95rem;font-weight:700;color:#FEE2E2}
+#busOv .bsn-hero .bs-lane{border-bottom-color:rgba(255,255,255,.5);margin-top:6px}
+#busOv .bsn-h{display:flex;align-items:center;gap:8px;margin:6px 2px 0;font-size:1.15rem;font-weight:800;color:var(--text-main);scroll-margin-top:70px}
+#busOv .bsn-dest{display:flex;flex-wrap:wrap;gap:7px}
+#busOv .bsn-dest button{background:var(--card-bg);border:1px solid var(--border-color);border-radius:18px;padding:8px 13px;font:inherit;font-size:.9rem;font-weight:800;color:var(--text-main);cursor:pointer}
+#busOv .bsn-dest button.on{background:#F29A4A;border-color:#F29A4A;color:#fff}
+#busOv .bsn-ans{border-radius:18px;padding:13px 14px;color:#fff;background:#15803D}
+#busOv .bsn-ans.warn{background:#9A3412}
+#busOv .bsn-ans h3{margin:0 0 6px;font-size:1.05rem;color:#fff;border:0;padding:0}#busOv .bsn-ans p{margin:6px 0 0;font-size:.92rem;font-weight:600;line-height:1.45}
+#busOv .bsn-btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+#busOv .bsn-btns a,#busOv .bsn-btns button{background:#fff;color:#0B3A6B;border:0;border-radius:14px;padding:8px 12px;font:inherit;font-size:.88rem;font-weight:800;text-decoration:none;cursor:pointer}
+#busOv .bsn-fares{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+@media(max-width:420px){#busOv .bsn-fares{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#busOv .bsn-fares div{border-radius:16px;padding:11px 4px;text-align:center;color:#fff;font-size:.82rem;font-weight:700;line-height:1.3}#busOv .bsn-fares b{display:block;font-size:1.4rem}
+#busOv .bsn-card{background:var(--card-bg);border:1px solid var(--border-color);border-radius:18px;padding:12px 14px;font-size:.92rem;line-height:1.5;color:var(--text-main);font-weight:600}
+#busOv .bsn-card p{margin:0 0 8px}#busOv .bsn-card p:last-child{margin:0}
+#busOv .bsn-rc{background:var(--card-bg);border:1px solid var(--border-color);border-radius:18px;padding:12px;scroll-margin-top:70px}
+#busOv .bsn-rc.open{box-shadow:0 0 0 3px #F29A4A}
+#busOv .bsn-ws{background:#FEF3C7;border:3px solid #1E3A8A;border-radius:12px 12px 5px 5px;text-align:center;padding:7px 6px;font-weight:900;font-size:1.05rem;letter-spacing:.06em;color:#1E3A8A}
+#busOv .bsn-ws small{display:block;font-size:.7rem;font-weight:800;letter-spacing:0;margin-top:1px}
+#busOv .bsn-bd{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}#busOv .bsn-bd span{border-radius:11px;padding:4px 10px;font-size:.8rem;font-weight:800}
+#busOv .b-ok{background:#14532D;color:#DCFCE7}#busOv .b-no{background:#7F1D1D;color:#FECACA}#busOv .b-q{background:#475569;color:#F1F5F9}
+#busOv .b-run{background:#15803D;color:#fff}#busOv .b-off{background:#312E81;color:#E0E7FF}#busOv .b-un{background:#475569;color:#F1F5F9}
+#busOv .bsn-rl{font-size:.9rem;font-weight:700;margin-top:8px;color:var(--text-main);line-height:1.45}
+#busOv .bsn-tg{display:block;width:100%;margin-top:9px;background:transparent;border:1px solid var(--border-color);border-radius:13px;padding:9px;font:inherit;font-size:.9rem;font-weight:800;color:var(--text-main);cursor:pointer;text-align:left}
+#busOv .bsn-rc .bs-rb{padding:10px 0 0}
+#busOv .bsn-more{display:block;width:100%;min-height:46px;border-radius:14px;border:1px solid var(--border-color);background:var(--card-bg);color:var(--text-main);font:inherit;font-size:.95rem;font-weight:800;cursor:pointer}
+#busOv .bsn-ph{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:8px}
+#busOv .bsn-ph div{background:var(--card-bg);border:1px solid var(--border-color);border-radius:14px;padding:10px 12px;color:var(--text-main)}
+#busOv .bsn-ph b{display:block;font-size:1rem}#busOv .bsn-ph .snd{display:block;font-size:.88rem;font-weight:700;color:#0E7490;margin-top:2px}
+[data-theme="dark"] #busOv .bsn-ph .snd,body.app-on #busOv .bsn-ph .snd{color:#5EEAD4}
+#busOv .bsn-ph .mn{display:block;font-size:.85rem;font-weight:600;margin-top:2px}
+</style>
+<script>
+/* ============ Bus Routes page (Dec 6, 2026 redesign) ============
+ * busHtml_ is called by busRender_ (p_bus). New: "Where do you want to go?" finder (from BUS_ROWS + route stops), "Running now"
+ * badges worked out from each route's hours in Mazatlán time (no outside data), windshield-sign route cards, routes that pass
+ * Paraiso II first (the rest behind "more routes", closed each visit), "On the bus" phrases with how they sound. No tip on city buses. */
+function busNowMin_() { // minutes since midnight in Mazatlán
+  try { var p = new Intl.DateTimeFormat('en-US', { timeZone: 'America/Mazatlan', hour: 'numeric', minute: 'numeric', hourCycle: 'h23' }).formatToParts(new Date());
+    var h = 0, m = 0; p.forEach(function (x) { if (x.type === 'hour') h = Number(x.value); if (x.type === 'minute') m = Number(x.value); }); return h * 60 + m; } catch (e) { var d = new Date(); return d.getHours() * 60 + d.getMinutes(); }
+}
+function busT_(t) { var m = String(t).match(/(\d+):(\d+)\s*(AM|PM)/i); if (!m) return null; var h = Number(m[1]) % 12 + (/pm/i.test(m[3]) ? 12 : 0); return h * 60 + Number(m[2]); }
+function busRun_(r) { // { cls, txt } for the Running now badge
+  var L = L_, p = String(r.hrs || '').split('–'), a = busT_(p[0] || ''), b = busT_(p[1] || '');
+  if (a === null || b === null) return { cls: 'b-un', txt: '🕒 ' + L('Hours not published', 'Horario no publicado') };
+  var now = busNowMin_(), f = r.fq ? L(' · every ', ' · cada ') + r.fq.join('–') + ' min' : '';
+  if (now >= a && now < b) return { cls: 'b-run', txt: '🟢 ' + L('Running now', 'Pasando ahora') + f };
+  return { cls: 'b-off', txt: '🌙 ' + L('Stopped for the night · back ', 'Ya no pasa · vuelve a las ') + p[0].trim() };
+}
+function busFareOf_(r) { return r.n === 'Sábalo-Centro' ? BUS_FARES.sc : BUS_FARES.ac; }
+function busPP_(r) {
+  var L = L_;
+  return r.pp === true ? '<span class="b-ok">✓ ' + L('Passes Paraiso II', 'Pasa por Paraiso II') + '</span>'
+    : r.pp === 'likely' ? '<span class="b-ok">≈ ' + L('Probably passes Paraiso II', 'Probablemente pasa por Paraiso II') + '</span>'
+    : r.pp === false ? '<span class="b-no">✕ ' + L('Doesn\'t pass Paraiso II', 'No pasa por Paraiso II') + '</span>'
+    : '<span class="b-q">? ' + L('Not confirmed at Paraiso II', 'Sin confirmar en Paraiso II') + '</span>';
+}
+function busDests_() { // [{ en, es, q, routes: [names] }] from the flyer rows + each route's own stops
+  var out = [], add = function (p, rn) { var o = out.filter(function (x) { return x.en === p[0]; })[0]; if (!o) { o = { en: p[0], es: p[1], q: p[2], routes: [] }; out.push(o); } if (o.routes.indexOf(rn) === -1) o.routes.push(rn); };
+  BUS_ROWS.forEach(function (row) { row.d.forEach(function (p) { row.r.forEach(function (rn) { add(p, rn); }); }); });
+  BUS_ROUTES.forEach(function (r) { (r.d || []).forEach(function (p) { add(p, r.n); }); });
+  return out;
+}
+function busPick_(i) { BUS_.to = BUS_.to === String(i) ? '' : String(i); busRender_(); }
+function busShow_(n) { // open a route card and scroll to it
+  var i = -1; BUS_ROUTES.forEach(function (r, k) { if (r.n === n) i = k; });
+  if (i < 0) return; if (BUS_ROUTES[i].pp !== true) BUS_.more = true; BUS_.rt = i; busRender_();
+  setTimeout(function () { var el = document.getElementById('bsR_' + i); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
+}
+function busAnsHtml_(d) {
+  var L = L_, es = L('', 'x') === 'x', rs = d.routes.map(function (n) { return BUS_ROUTES.filter(function (r) { return r.n === n; })[0]; }).filter(Boolean);
+  var ok = rs.filter(function (r) { return r.pp === true; }), name = es ? d.es : d.en;
+  var mapBtn = d.q ? '<a href="' + busMap_(d.q) + '" target="_blank" rel="noopener">📍 ' + escapeHtml_(L('Open ', 'Abrir ') + name + L(' on the map', ' en el mapa')) + '</a>' : '';
+  if (ok.length) return '<div class="bsn-ans"><h3>' + escapeHtml_(L('To ', 'A ') + name + ': ' + L('take ', 'toma ')) + ok.map(function (r) { return escapeHtml_(r.look || r.n); }).join(L(' or ', ' o ')) + '</h3>' +
+    ok.map(function (r) { var ru = busRun_(r); return '<p>🚌 <b>' + escapeHtml_(r.look || r.n) + '</b> · ' + escapeHtml_(ru.txt.replace(/^\S+ /, '')) + ' · $' + busFareOf_(r) + L(' cash', ' efectivo') + '</p>'; }).join('') +
+    '<p>' + escapeHtml_(L('Wave it down on Av. Sábalo Cerritos in front of Paraiso II. Read the windshield before you get on.', 'Hazle la parada en Av. Sábalo Cerritos frente a Paraiso II. Lee el parabrisas antes de subir.')) + '</p>' +
+    '<div class="bsn-btns">' + ok.map(function (r) { return '<button type="button" onclick="busShow_(\'' + r.n.replace(/'/g, "\\'") + '\')">🚌 ' + escapeHtml_(L('See the ', 'Ver la ruta ') + r.n + L(' route', '')) + ' ›</button>'; }).join('') + mapBtn + '</div></div>';
+  return '<div class="bsn-ans warn"><h3>' + escapeHtml_(L('To ', 'A ') + name + ': ' + L('no bus confirmed from Paraiso II', 'ningún camión confirmado desde Paraiso II')) + '</h3>' +
+    '<p>' + escapeHtml_(L('The flyer lists ', 'El volante menciona ') + rs.map(function (r) { return r.n; }).join(', ') + L(', but none is confirmed to stop at Paraiso II. Check the route before you go, or take Uber / DiDi.', ', pero ninguno está confirmado en Paraiso II. Revisa la ruta antes de ir, o toma Uber / DiDi.')) + '</p>' +
+    '<div class="bsn-btns">' + rs.slice(0, 3).map(function (r) { return '<button type="button" onclick="busShow_(\'' + r.n.replace(/'/g, "\\'") + '\')">🚌 ' + escapeHtml_(L('See the ', 'Ver la ruta ') + r.n + L(' route', '')) + ' ›</button>'; }).join('') + mapBtn + '</div></div>';
+}
+function busRouteHtml_(r, i) {
+  var L = L_, es = L('', 'x') === 'x', open = BUS_.rt === i, ru = busRun_(r);
+  var dl = busDestOf_(r.n); (r.d || []).forEach(function (p) { if (!dl.some(function (o) { return o[0] === p[0]; })) dl.push(p); });
+  var dest = dl.map(function (p) { var n = escapeHtml_(es ? p[1] : p[0]); return p[2] ? '<a href="' + busMap_(p[2]) + '" target="_blank" rel="noopener">📍 ' + n + '</a>' : '<span>' + n + '</span>'; }).join('');
+  var line = (r.via || []).slice(0, 7).join(' → ');
+  var h = '<div class="bsn-rc' + (open ? ' open' : '') + '" id="bsR_' + i + '"><div class="bsn-ws" data-nt="1">' + escapeHtml_((r.look || r.n).replace(/\s+/, ' · ')) + '<small>' + escapeHtml_(L('what the windshield says', 'lo que dice el parabrisas')) + '</small></div>' +
+    '<div class="bsn-bd">' + busPP_(r) + '<span class="' + ru.cls + '">' + escapeHtml_(ru.txt) + '</span></div>' +
+    (line ? '<div class="bsn-rl" data-nt="1">🛣️ ' + escapeHtml_(line) + '</div>' : '') +
+    '<button type="button" class="bsn-tg" aria-expanded="' + open + '" onclick="busRt_(' + i + ')">' + (open ? '▾ ' + escapeHtml_(L('Hide stops, streets and maps', 'Ocultar paradas, calles y mapas')) : '▸ ' + escapeHtml_(L('Show stops, streets and maps', 'Ver paradas, calles y mapas'))) + '</button>';
+  if (open) h += '<div class="bs-rb">' +
+    (r.bus ? '<div class="bs-tip">🚌 ' + escapeHtml_(es ? r.bus[1] : r.bus[0]) + '</div>' : '') +
+    (r.via ? '<div class="bs-via">🛣️ ' + escapeHtml_(L('Streets, in order: ', 'Calles, en orden: ')) + r.via.map(function (v) { return '<span>' + escapeHtml_(v) + '</span>'; }).join(' → ') + '</div>' : '') +
+    (r.back ? '<div class="bs-tip">↩️ ' + escapeHtml_(es ? r.back[1] : r.back[0]) + '</div>' : '') +
+    '<div class="bs-dest">' + (dest || '<span class="bs-note">' + escapeHtml_(L('No stops listed on the flyer.', 'El volante no lista paradas.')) + '</span>') + '</div>' +
+    (r.mv ? '<a class="bs-mz" href="' + BUS_MV_ + r.mv + '" target="_blank" rel="noopener">🗺️ ' + escapeHtml_(L('Full route map, every stop (Moovit)', 'Mapa completo, todas las paradas (Moovit)')) + ' ›</a><br>' : '') +
+    (!r.mv && busRouteMap_(r) ? '<a class="bs-mz" href="' + busRouteMap_(r) + '" target="_blank" rel="noopener">🗺️ ' + escapeHtml_(L('Approximate route on Google Maps (key stops)', 'Ruta aproximada en Google Maps (paradas principales)')) + ' ›</a><br>' : '') +
+    (r.mz ? '<a class="bs-mz" href="https://mazrutas.mx/rutas/' + r.mz + '" target="_blank" rel="noopener">ℹ️ ' + escapeHtml_(L('Route info (Mazrutas)', 'Info de la ruta (Mazrutas)')) + ' ›</a>' : '') +
+    (r.mp ? '<br><a class="bs-mz" href="https://www.mazatlanpulse.com.mx/bus-routes/' + r.mp + '" target="_blank" rel="noopener">🕒 ' + escapeHtml_(L('Hours and stops (Mazatlán Pulse)', 'Horario y paradas (Mazatlán Pulse)')) + ' ›</a>' : '') + '</div>';
+  return h + '</div>';
+}
+function busHtml_() {
+  var L = L_, es = L('', 'x') === 'x', en = !es;
+  var rate = (typeof exchangeRate !== 'undefined' && Number(exchangeRate)) || 0, dr = (typeof rates_ !== 'undefined' && rates_ && rates_.daily) || null;
+  var chk = new Date(BUS_FARES_CHECKED + 'T12:00:00').toLocaleDateString(L('en-US', 'es-MX'), { month: 'short', day: 'numeric', year: 'numeric' });
+  var sec = function (k, ic, e, s) { return '<div class="bsn-h" id="bsS_' + k + '"><span>' + ic + '</span>' + escapeHtml_(L(e, s)) + '</div>'; };
+  var ds = busDests_(), pick = BUS_.to !== '' ? ds[Number(BUS_.to)] : null;
+  var mine = [], rest = [];
+  BUS_ROUTES.forEach(function (r, i) { (r.pp === true ? mine : rest).push(busRouteHtml_(r, i)); });
+  var phr = [['¿Va a Cerritos?', 'bah ah seh-REE-tohs', 'Does this go to Cerritos? (say your stop)'], ['¿Cuánto es?', 'KWAHN-toh es', 'How much is it?'],
+    ['¡Bajan!', 'BAH-hahn', 'Getting off! (call it half a block before your stop)'], ['Aquí, por favor', 'ah-KEE, por fah-VOR', 'Here, please']];
+  return tkBackHtml_('busClose_()', 'busBack') + '<div class="tip-sec" role="dialog" aria-label="' + L('Bus Routes', 'Rutas de camión') + '"><div class="tip-body">' +
+    '<div class="bsn-hero"><h2>🚌 ' + L('Bus Routes', 'Rutas de camión') + '</h2><p>' + escapeHtml_(L('City buses from Paraiso II · cash only · no tip', 'Camiones urbanos desde Paraiso II · solo efectivo · sin propina')) + '</p>' +
+      '<div class="bs-lane" aria-hidden="true"><div class="bs-car">' + BUS_SVG + '</div></div></div>' +
+    sec('to', '📍', 'Where do you want to go?', '¿A dónde quieres ir?') +
+    '<div class="bsn-dest">' + ds.map(function (d, i) { return '<button type="button" class="' + (BUS_.to === String(i) ? 'on' : '') + '" aria-pressed="' + (BUS_.to === String(i)) + '" onclick="busPick_(' + i + ')">' + escapeHtml_(es ? d.es : d.en) + '</button>'; }).join('') + '</div>' +
+    (pick ? busAnsHtml_(pick) : '<div class="bsn-card">' + escapeHtml_(L('Tap a place above to see which bus to take.', 'Toca un lugar para ver qué camión tomar.')) + '</div>') +
+    sec('fares', '💵', 'Fares (pesos, cash)', 'Tarifas (pesos, efectivo)') +
+    '<div class="bsn-fares"><div style="background:#0E7490"><b>$' + BUS_FARES.ac + '</b>' + escapeHtml_(L('With A/C', 'Con aire')) + '</div><div style="background:#15803D"><b>$' + BUS_FARES.noac + '</b>' + escapeHtml_(L('No A/C', 'Sin aire')) + '</div>' +
+      '<div style="background:#A16207"><b>$' + BUS_FARES.sc + '</b>' + escapeHtml_(L('Sábalo-Centro (reported)', 'Sábalo-Centro (reportado)')) + '</div><div style="background:#6D28D9"><b>$' + BUS_FARES.student.toFixed(2) + '</b>' + escapeHtml_(L('Students (with card)', 'Estudiantes (con credencial)')) + '</div></div>' +
+    '<div class="bsn-card"><p>💰 ' + escapeHtml_(L('Pay the driver in cash: coins, $20 or $50 (big bills may be refused). No tip on city buses.', 'Paga al chofer en efectivo: monedas, $20 o $50 (los billetes grandes pueden no aceptarse). En el camión no se da propina.')) + '</p>' +
+      (rate ? '<p>$' + BUS_FARES.ac + ' ≈ US$' + (BUS_FARES.ac / rate).toFixed(2) + ' · ' + escapeHtml_(L('Daily rate (Banxico)', 'Tipo de cambio diario (Banxico)')) + (dr && dr.publishedAt ? ', ' + escapeHtml_(L('as of ', 'al ') + dr.publishedAt) : '') + '</p>' : '') +
+      '<p>' + escapeHtml_(L('Fares last checked ', 'Tarifas revisadas el ') + chk + '. ' + L('Charged $' + BUS_FARES.ac + ' on a bus with no A/C? That\'s above the official $' + BUS_FARES.noac + ' fare.', '¿Te cobraron $' + BUS_FARES.ac + ' en un camión sin aire? Es más que la tarifa oficial de $' + BUS_FARES.noac + '.')) +
+      ' <a href="' + BUS_FARE_SRC + '" target="_blank" rel="noopener">' + escapeHtml_(L('Fare source ›', 'Fuente de tarifas ›')) + '</a></p></div>' +
+    sec('routes', '🚌', 'Routes that pass Paraiso II', 'Rutas que pasan por Paraiso II') +
+    '<div class="bsn-card"><p>👀 ' + escapeHtml_(L('There are no route numbers: the route\'s two end points are painted on the windshield. Read the words, not the colour. Not sure? Ask the driver (phrases below).',
+      'No hay números de ruta: los dos extremos van pintados en el parabrisas. Lee las palabras, no el color. ¿Dudas? Pregúntale al chofer (frases abajo).')) + '</p>' +
+      '<p>🕒 ' + escapeHtml_(L('No fixed timetables. Busiest 7–9 AM and 6–8 PM; most routes thin out after 9 PM; Sundays and holidays, expect about twice the wait.', 'Sin horarios fijos. Más llenos de 7 a 9 AM y de 6 a 8 PM; casi todas pasan menos después de las 9 PM; domingos y festivos, como el doble de espera.')) + '</p></div>' +
+    mine.join('') +
+    (rest.length ? '<button type="button" class="bsn-more" aria-expanded="' + !!BUS_.more + '" onclick="BUS_.more=!BUS_.more;busRender_()">' + (BUS_.more ? '▾ ' + escapeHtml_(L('Hide the other routes', 'Ocultar las otras rutas')) : '▸ ' + escapeHtml_(L(rest.length + ' more routes (don\'t stop at Paraiso II or not confirmed)', rest.length + ' rutas más (no paran en Paraiso II o sin confirmar)'))) + '</button>' + (BUS_.more ? rest.join('') : '') : '') +
+    sec('phr', '🗣️', 'On the bus', 'En el camión') +
+    '<div class="bsn-ph">' + phr.map(function (p) { return '<div><b>' + p[0] + '</b>' + (en ? '<span class="snd">🔊 ' + p[1] + '</span>' : '') + '<span class="mn">' + escapeHtml_(p[2]) + '</span></div>'; }).join('') + '</div>' +
+    '<div class="tp-box"><button type="button" class="bs-rh" aria-expanded="' + !!BUS_.stone + '" onclick="BUS_.stone=!BUS_.stone;busRender_()"><span>🏝️ <b>' + L('Getting to Stone Island', 'Cómo llegar a Isla de la Piedra') + '</b></span><span class="bs-cv">' + (BUS_.stone ? '▴' : '▾') + '</span></button>' +
+      (BUS_.stone ? '<div class="ap bs-stone" id="busStone"></div>' : '') + '</div>' +
+    '<div class="tp-foot"><span>' + L('Routes from a local bus-route flyer; streets by Mazatlán Pulse and Moovit; maps by Mazrutas and Moovit', 'Rutas de un volante local; calles de Mazatlán Pulse y Moovit; mapas de Mazrutas y Moovit') + '</span><span>' + L('Updated Dec 2026', 'Actualizado dic 2026') + '</span></div>' +
+    '</div></div>';
+}
 </script>
 
 <style>
@@ -15767,7 +15863,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '806', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '807', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16547,18 +16643,16 @@ Los precios están en pesos. La Palapa no maneja efectivo; las cuentas van a tu 
       d: ['A card for each service (restaurants, rideshares, taxis, tours, bars and more), everyday helpers, your rights, and handy phrases with how they sound. The Paraiso II section (tap to open) explains the holiday staff fund on the November HOA.', 'Una tarjeta por servicio (restaurantes, apps, taxis, tours, bares y más), ayudantes de todos los días, tus derechos y frases útiles. La sección Paraiso II (toca para abrir) explica la aportación navideña en la cuota de noviembre.'] },
     { i: '🚌', t: ['Bus Routes', 'Rutas de camión'], go: 'bus',
       s: ['Which city bus to take from Paraiso II, with official fares (and US$ at today\'s rate).', 'Qué camión tomar desde Paraiso II, con tarifas oficiales (y en US$ al tipo de hoy).'],
-      d: [`One row per route:
-• The words to look for on the windshield.
-• Its hours, how often it comes and the streets it takes.
-• Its stops, a route map, and whether it passes Paraiso II.
-
-Learn how to spot your bus and which side of Av. Sábalo Cerritos to wait on. You can wave a bus down anywhere on its route. Destinations (stores, Centro, the Aquarium, Stone Island and more) link to the map.`,
-          `Una fila por ruta:
-• Las palabras que hay que buscar en el parabrisas.
-• Su horario, cada cuánto pasa y las calles por donde va.
-• Sus paradas, un mapa de la ruta y si pasa por Paraiso II.
-
-Aprende a reconocer tu camión y de qué lado de Av. Sábalo Cerritos esperar. Puedes pararlo en cualquier punto de su ruta. Los destinos (tiendas, Centro, el Acuario, Isla de la Piedra y más) llevan al mapa.`] },
+      d: [`• Where do you want to go? Tap a place (Galerías, Walmart, Centro, the Aquarium, Stone Island…) and it shows which bus to take and the fare.
+• Fares as big tiles, in pesos and US$. Cash only, no tip on city buses.
+• Each route shows the words painted on its windshield, whether it passes Paraiso II, and whether it's running right now (or when it starts again).
+• Tap a route for its streets, stops and map. Routes that don't stop at Paraiso II are under More routes.
+• On the bus: handy phrases with how they sound.`,
+          `• ¿A dónde quieres ir? Toca un lugar (Galerías, Walmart, Centro, el Acuario, Isla de la Piedra…) y te dice qué camión tomar y cuánto cuesta.
+• Tarifas en recuadros grandes, en pesos y US$. Solo efectivo, sin propina en el camión.
+• Cada ruta muestra lo que dice su parabrisas, si pasa por Paraiso II y si está pasando ahora (o cuándo vuelve).
+• Toca una ruta para ver sus calles, paradas y mapa. Las rutas que no paran en Paraiso II están en Más rutas.
+• En el camión: frases útiles.`] },
     { i: '🏝️', t: ['Stone Island guide', 'Guía de Isla de la Piedra'], go: 'stone',
       s: ['Step by step to Isla de la Piedra by bus and panga, with costs and when the last boat leaves.', 'Paso a paso a Isla de la Piedra en camión y panga, con costos y la hora de la última lancha.'],
       d: ['It shows the dock on the map too.', 'También muestra el muelle en el mapa.'] },
