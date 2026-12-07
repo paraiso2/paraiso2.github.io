@@ -795,7 +795,7 @@ function layoutSync_() {
             </div>
         <div class="card em-closed" id="emCard">
                 <h2 class="em-h" onclick="emToggle_()" title="Collapse / expand">🆘 Emergency &amp; Essential Contacts <span id="emArr">▾</span></h2>
-                <div class="info-list" id="emContainer"><div class="em-row"><div class="em-name"><a href="https://www.gob.mx/911" target="_blank" rel="noopener">Emergency (police, fire, ambulance)</a><span class="em-note">All emergencies — 24/7, free from any phone</span></div><div class="em-nums" data-nt="1"><a href="tel:911" target="_blank">911</a></div></div><div class="em-row"><div class="em-name"><a href="https://www.cruzrojamexicana.org.mx" target="_blank" rel="noopener">Cruz Roja Mazatlán (Red Cross ambulance)</a><span class="em-note">Av. Zaragoza 1801, Centro · <a href="https://www.google.com/maps/search/?api=1&query=Cruz%20Roja%20Mexicana%2C%20Av.%20Ignacio%20Zaragoza%201801%2C%20Centro%2C%20Mazatl%C3%A1n%2C%20Sinaloa" target="_blank" rel="noopener">Map</a></span></div><div class="em-nums" data-nt="1"><a href="tel:+526699851451" target="_blank">669 985 1451</a><a href="tel:+526699813690" target="_blank">669 981 3690</a><a href="tel:065" target="_blank">065</a></div></div><div class="em-row"><div class="em-name"><a href="https://www.google.com/maps/search/?api=1&query=Bomberos%20Mazatl%C3%A1n%20Estaci%C3%B3n%20Central%2C%20Mazatl%C3%A1n%2C%20Sinaloa" target="_blank" rel="noopener">Bomberos (Fire), Central Station</a><span class="em-note">Fires, gas leaks, rescues</span></div><div class="em-nums" data-nt="1"><a href="tel:+526699812769" target="_blank">669 981 2769</a><a href="tel:+526699813600" target="_blank">669 981 3600</a></div></div><div class="em-row"><div class="em-name"><a href="https://mazatlan.gob.mx" target="_blank" rel="noopener">Protección Civil Mazatlán</a><span class="em-note">Flooding, fallen trees, downed wires, storm risks</span></div><div class="em-nums" data-nt="1"><a href="tel:+526699844499" target="_blank">669 984 4499</a></div></div><div class="em-row"><div class="em-name"><a href="https://www.cfe.mx" target="_blank" rel="noopener">CFE (power outage)</a><span class="em-note">24/7, free; you get a folio (case) number to track it</span></div><div class="em-nums" data-nt="1"><a href="tel:071" target="_blank">071</a></div></div><div class="em-row"><div class="em-name"><a href="https://www.gob.mx/sectur" target="_blank" rel="noopener">Ángeles Verdes / Tourist Assistance</a><span class="em-note">Roadside help on federal highways and tourist assistance</span></div><div class="em-nums" data-nt="1"><a href="tel:078" target="_blank">078</a></div></div><div class="em-row"><div class="em-name"><a href="https://www.gob.mx/guardianacional" target="_blank" rel="noopener">Guardia Nacional</a><span class="em-note">Federal highways</span></div><div class="em-nums" data-nt="1"><a href="tel:088" target="_blank">088</a></div></div><div class="em-row"><div class="em-name"><a href="https://www.gob.mx/sesnsp" target="_blank" rel="noopener">Anonymous crime tip</a><span class="em-note">Denuncia anónima — 24/7</span></div><div class="em-nums" data-nt="1"><a href="tel:089" target="_blank">089</a></div></div><div class="em-row"><div class="em-name"><a href="https://mx.usembassy.gov/mazatlan-consular-agency/" target="_blank" rel="noopener">U.S. Consular Agency Mazatlán</a><span class="em-note">Number shown is the U.S. Embassy in Mexico City</span></div><div class="em-nums" data-nt="1"><a href="tel:+525585262561" target="_blank">55 8526 2561</a></div></div><div class="em-row"><div class="em-name"><a href="https://www.international.gc.ca/country-pays/mexico-mexique/mazatlan.aspx?lang=eng" target="_blank" rel="noopener">Canadian Consular Agency Mazatlán</a><span class="em-note">Number shown is Ottawa 24/7 emergency line (collect calls OK)</span></div><div class="em-nums" data-nt="1"><a href="tel:+16139968885" target="_blank">+1 613 996 8885</a></div></div><p class="em-note" style="margin-top:8px">Tap a name for its website, or a number to call.</p></div>
+                <div class="info-list" id="emContainer"><!-- filled from EM_DATA by emFill_ (p_app_emerg, Dec 6, 2026) --></div>
             </div>
         </main>
 
@@ -11051,7 +11051,7 @@ function tipBoot_() {
   setTimeout(function () { tipInit_(0); }, 0);
   // Re-label and re-render when the dashboard language changes.
   try {
-    new MutationObserver(function () { tipSyncBtns_(); if (TIP_.open) tipRender_(); if (typeof busLang_ === 'function') busLang_(); if (typeof crLang_ === 'function') crLang_(); if (typeof funLang_ === 'function') funLang_(); if (typeof gaLang_ === 'function') gaLang_(); if (typeof skyLang_ === 'function') skyLang_(); if (typeof palLang_ === 'function') palLang_(); if (typeof stfLang_ === 'function') stfLang_(); if (typeof ownLang_ === 'function') ownLang_(); if (typeof bdLang_ === 'function') bdLang_(); if (typeof fltLang_ === 'function') fltLang_(); if (typeof ossLang_ === 'function') ossLang_(); if (typeof vfmLang_ === 'function') vfmLang_(); })
+    new MutationObserver(function () { tipSyncBtns_(); if (TIP_.open) tipRender_(); if (typeof busLang_ === 'function') busLang_(); if (typeof crLang_ === 'function') crLang_(); if (typeof funLang_ === 'function') funLang_(); if (typeof gaLang_ === 'function') gaLang_(); if (typeof emFill_ === 'function') emFill_(); if (typeof skyLang_ === 'function') skyLang_(); if (typeof palLang_ === 'function') palLang_(); if (typeof stfLang_ === 'function') stfLang_(); if (typeof ownLang_ === 'function') ownLang_(); if (typeof bdLang_ === 'function') bdLang_(); if (typeof fltLang_ === 'function') fltLang_(); if (typeof ossLang_ === 'function') ossLang_(); if (typeof vfmLang_ === 'function') vfmLang_(); })
       .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   } catch (e) {}
   // Staying just below the tickers is handled by tkCoverPlace_ (p_shared).
@@ -15607,8 +15607,8 @@ var HELP_TIPS = [
     en: ['Weather', 'Now, then Feels like, UV, Muggy and Air - tap any of them to see what the number means. Next 24 hours (swipe), beach & water with today\'s tides, and 7 days. Degrees follow your miles/km choice in Configure.'],
     es: ['Clima', 'Ahora, luego Sensación, UV, Bochorno y Aire: toca cualquiera para ver qué significa el número. Las próximas 24 horas (desliza), playa y agua con las mareas de hoy, y 7 días. Los grados siguen tu opción de millas/km en Configurar.'] },
   { k: 'appcontacts', c: '#b3261e', ico: '☎️', sel: ['#ctaTitle'], at: 'in',
-    en: ['Contacts', 'Tap any green number to call. Search finds water, gas, hospitals and more; tap a note to read all of it.'],
-    es: ['Contactos', 'Toca cualquier número verde para llamar. La búsqueda encuentra agua, gas, hospitales y más; toca una nota para leerla completa.'] },
+    en: ['Emergency contacts', '911 first, then your Paraiso II address to read to the operator, then every contact with labeled Call buttons. Home services are at the bottom.'],
+    es: ['Contactos de emergencia', 'Primero el 911, luego tu dirección de Paraiso II para dársela al operador, y después cada contacto con su botón Llamar. Servicios del hogar al final.'] },
   { k: 'appfavs', c: '#c2306a', ico: '💖', sel: ['#apfTitle'], at: 'in',
     en: ['Favorites', 'Mine: your events and places. Neighbors: what neighbors love most, anonymous. Tap a category to see those places.'],
     es: ['Favoritos', 'Míos: tus eventos y lugares. Vecinos: lo que más les gusta a los vecinos, anónimo. Toca una categoría para ver esos lugares.'] },
@@ -15863,7 +15863,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '807', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '808', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16759,8 +16759,8 @@ Secciones, orden, ocultar marcados, deshacer, inglés/español y sin conexión f
 FT_USER.push(
   { i: '☎️', c: '#c0392b', en: 'Contacts & services', es: 'Contactos y servicios', items: [
     { i: '🆘', t: ['Emergency & Essential Contacts', 'Emergencias y contactos'], go: 'contacts',
-      s: ['Key numbers and offices, each linked so you can call or visit in one tap.', 'Números y oficinas clave, cada uno con enlace para llamar o visitar con un toque.'],
-      d: ['Phone app: big 911 and 065 buttons, search, and every number as a tap-to-call button.', 'App del teléfono: botones grandes de 911 y 065, búsqueda y cada número como botón para llamar.'] },
+      s: ['911, hospitals, Red Cross, fire, police, roadside help and consulates, with a labeled Call button for every number.', '911, hospitales, Cruz Roja, bomberos, policía, auxilio en carretera y consulados, con un botón Llamar para cada número.'],
+      d: ['A clear 911 button at the top, then the Paraiso II address (with your unit when signed in) and a Spanish sentence to read to the operator, with Copy address and map. Contacts are grouped: Medical and fire (incl. Hospital Marina and Hospital Sharp), City and utilities, Police and roads, Consulates. Numbers checked Dec 2026.', 'Un botón claro de 911 arriba, luego la dirección de Paraiso II (con tu unidad si entraste) y una frase para dársela al operador, con Copiar dirección y mapa. Contactos por grupo: Médico y bomberos (con Hospital Marina y Hospital Sharp), Ciudad y servicios, Policía y carreteras, Consulados. Números revisados dic 2026.'] },
     { i: '🏠', t: ['Home Services', 'Servicios del hogar'], go: 'homesvc',
       s: ['Water (JUMAPAM), power (CFE), gas, internet and drinking water: tap to call, pay your bill, and emergency numbers up top.', 'Agua (JUMAPAM), luz (CFE), gas, internet y agua para beber: toca para llamar, paga tu recibo y números de emergencia arriba.'],
       d: [`• Big buttons for no water or a leak (073), power out (071) and smelling gas (911).
@@ -20600,6 +20600,115 @@ APP_SCR.dkHs = {
 </script>
 
 <style>
+/* ============ Emergency & Essential Contacts: professional page (Dec 6, 2026, approved mockup) ============
+ * Plain and serious on purpose (user): slate/navy, no emoji backgrounds, red only for 911. Used by the computer
+ * Emergency button (APP_SCR.dkEm) and the phone Contacts tile (APP_SCR.contacts). */
+html:root body #appScr[data-scr="dkEm"][data-scr].tk-cover,html:root body #appScr[data-scr="contacts"][data-scr].tk-cover{background:#0B1220!important}
+.emp{color:#F1F5F9;max-width:900px;margin:0 auto}
+.emp-hd{padding:4px 2px 12px;border-bottom:1px solid #334155}
+.emp-hd h3{margin:0;font-size:1.3rem;color:#fff}.emp-hd p{margin:3px 0 0;font-size:.9rem;color:#E2E8F0;font-weight:600}
+.emp-sos{display:flex;align-items:center;gap:12px;background:#B91C1C;border-radius:12px;padding:13px;margin-top:12px;color:#fff;text-decoration:none}
+.emp-sos,.emp-sos b,.emp-sos .t,.emp-sos .t span{color:#fff!important}.emp-sos .c{color:#B91C1C!important}
+.emp-sos b{font-size:2rem;line-height:1}.emp-sos .t{flex:1;font-size:.88rem;line-height:1.35;font-weight:600}.emp-sos .t span{display:block;font-size:1rem;font-weight:800}
+.emp-sos .c{background:#fff;color:#B91C1C;border-radius:8px;padding:9px 13px;font-size:.95rem;font-weight:800;white-space:nowrap}
+.emp-loc{background:#1E293B;border:1px solid #334155;border-radius:12px;padding:12px;margin-top:10px}
+.emp-loc .l{font-size:.75rem;font-weight:800;letter-spacing:.06em;color:#93C5FD}
+.emp-loc .a{font-size:.98rem;font-weight:800;margin-top:4px;color:#fff;line-height:1.4}
+.emp-loc .s{font-size:.92rem;color:#F1F5F9;margin-top:8px;font-style:italic;font-weight:600}.emp-loc .p{font-size:.85rem;color:#93C5FD;margin-top:3px;font-weight:700}
+.emp-gh{font-size:.78rem;font-weight:800;letter-spacing:.07em;color:#93C5FD;margin:18px 2px 7px}
+.emp-list{background:#1E293B;border:1px solid #334155;border-radius:12px}
+.emp-row{padding:12px;border-top:1px solid #334155}.emp-row:first-child{border-top:0}
+.emp-n{font-size:1rem;font-weight:800;color:#fff}.emp-n a{color:#fff;text-decoration:underline;text-decoration-color:#64748B}
+.emp-d{font-size:.88rem;color:#E2E8F0;margin-top:3px;font-weight:600;line-height:1.4}
+.emp-bt{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}
+.emp-bt a,.emp-bt button{border:1px solid #60A5FA;background:transparent;color:#DBEAFE;border-radius:8px;padding:7px 11px;font:inherit;font-size:.9rem;font-weight:800;text-decoration:none;cursor:pointer;line-height:1.25}
+.emp-bt a small{display:block;font-size:.72rem;font-weight:700;color:#BFDBFE}
+.emp-bt .pri{background:#1D4ED8;border-color:#1D4ED8;color:#fff}.emp-bt .pri small{color:#DBEAFE}
+.emp-ft{font-size:.82rem;color:#E2E8F0;margin:14px 2px 0;line-height:1.45;font-weight:600}
+.emp-hs{display:block;width:100%;margin-top:16px;background:#1E293B;border:1px solid #334155;border-radius:12px;padding:12px;font:inherit;font-size:.95rem;font-weight:800;color:#fff;text-align:left;cursor:pointer}
+.emp-top{display:flex;align-items:center;gap:10px;margin:0 0 6px}
+.emp-top button{width:42px;height:42px;border-radius:21px;border:1px solid #334155;background:#1E293B;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer;flex:0 0 auto}
+</style>
+<script>
+/* ============ Emergency & Essential Contacts (Dec 6, 2026) ============
+ * EM_DATA is the ONE list (bilingual). It also fills the classic card #emContainer at load (emFill_), so classic layouts and
+ * Configure keep working. Numbers verified Dec 6, 2026: Luz Noticias "Teléfonos de emergencias en Mazatlán" (Jul 2026) for
+ * Cruz Roja / Bomberos / Protección Civil / C2 / SeguriChat / Ángeles Verdes; hospitalmarinamazatlan.com and hospitalsharp.com;
+ * U.S. Embassy 24/7 line (55) 8526 2561; travel.gc.ca for the Canadian agency and Ottawa line. */
+var EM_ADDR_ = 'Costa Bonita, Paraiso II, Avenida Sábalo Cerritos 2800, Col. Altablos Cerritos, C.P. 82112, Mazatlán, Sinaloa, México';
+function emMap_(q) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q); }
+var EM_DATA = [
+  { g: ['MEDICAL AND FIRE', 'MÉDICO Y BOMBEROS'], rows: [
+    { n: ['Cruz Roja Mazatlán (Red Cross ambulance)', 'Cruz Roja Mazatlán (ambulancias)'], d: ['Av. Ignacio Zaragoza 1801, Centro', 'Av. Ignacio Zaragoza 1801, Centro'], web: 'https://www.cruzrojamexicana.org.mx',
+      map: 'Cruz Roja Mexicana, Av. Ignacio Zaragoza 1801, Centro, Mazatlán, Sinaloa', nums: [['065', '065', ['Ambulance', 'Ambulancia']], ['669 981 3690', '+526699813690', ['Emergencies', 'Emergencias']], ['669 985 1451', '+526699851451', ['Main line', 'Conmutador']]] },
+    { n: ['Bomberos (fire department), Central Station', 'Bomberos, Estación Central'], d: ['Fires, gas leaks, rescues. For people trapped, call 911.', 'Incendios, fugas de gas, rescates. Si hay personas atrapadas, llama al 911.'],
+      map: 'Bomberos Mazatlán Estación Central, Mazatlán, Sinaloa', nums: [['669 981 2769', '+526699812769'], ['669 981 3600', '+526699813600']] },
+    { n: ['Hospital Marina Mazatlán', 'Hospital Marina Mazatlán'], d: ['Private hospital, 24-hour emergency room · Av. Carlos Canseco 6048, La Marina', 'Hospital privado, urgencias 24 horas · Av. Carlos Canseco 6048, La Marina'], web: 'https://hospitalmarinamazatlan.com',
+      map: 'Hospital Marina Mazatlán, Av. Carlos Canseco 6048, La Marina, Mazatlán', nums: [['669 989 3336', '+526699893336', ['Emergency room', 'Urgencias']], ['669 913 1020', '+526699131020', ['Main line', 'Conmutador']]] },
+    { n: ['Hospital Sharp Mazatlán', 'Hospital Sharp Mazatlán'], d: ['Private hospital, 24-hour emergency room · Av. Rafael Buelna y Dr. Jesús Kumate, Hacienda Las Cruces', 'Hospital privado, urgencias 24 horas · Av. Rafael Buelna y Dr. Jesús Kumate, Hacienda Las Cruces'], web: 'https://www.hospitalsharp.com',
+      map: 'Hospital Sharp Mazatlán, Av. Rafael Buelna, Hacienda Las Cruces, Mazatlán', nums: [['669 986 7911', '+526699867911', ['Emergency and ambulance', 'Emergencias y ambulancia']], ['669 986 5678', '+526699865678', ['Main line', 'Conmutador']]] }] },
+  { g: ['CITY AND UTILITIES', 'CIUDAD Y SERVICIOS'], rows: [
+    { n: ['Protección Civil Mazatlán (civil protection)', 'Protección Civil Mazatlán'], d: ['Flooding, fallen trees, downed wires, storm risks', 'Inundaciones, árboles caídos, cables, riesgos por tormenta'], nums: [['669 984 4499', '+526699844499']] },
+    { n: ['CFE power outage', 'CFE, falla de luz'], d: ['24/7, free · you get a case (folio) number to track it', '24/7, gratis · te dan un número de folio para darle seguimiento'], web: 'https://www.cfe.mx', nums: [['071', '071']] }] },
+  { g: ['POLICE AND ROADS', 'POLICÍA Y CARRETERAS'], rows: [
+    { n: ['C2 Mazatlán (municipal police command center)', 'C2 Mazatlán (centro de mando de la Policía Municipal)'], d: ['The city\'s direct line to all local police and rescue units', 'Línea directa de la ciudad con todas las corporaciones locales'], nums: [['669 986 8126', '+526699868126']] },
+    { n: ['SeguriChat (police WhatsApp)', 'SeguriChat (WhatsApp de la policía)'], d: ['Send your location, photos or video. Security reports only.', 'Envía ubicación, fotos o video. Solo reportes de seguridad.'], wa: '526692294471', waTxt: '669 229 4471' },
+    { n: ['Anonymous crime report', 'Denuncia anónima'], d: ['24/7', '24/7'], nums: [['089', '089']] },
+    { n: ['Guardia Nacional', 'Guardia Nacional'], d: ['Federal highways', 'Carreteras federales'], nums: [['088', '088']] },
+    { n: ['Ángeles Verdes (roadside and tourist help)', 'Ángeles Verdes (auxilio en carretera y al turista)'], d: ['Free help on federal highways: breakdowns, accidents, tourist assistance', 'Ayuda gratis en carreteras federales: fallas, accidentes, asistencia al turista'], nums: [['078', '078'], ['669 982 2416', '+526699822416', ['Mazatlán office', 'Oficina Mazatlán']]] }] },
+  { g: ['CONSULATES', 'CONSULADOS'], rows: [
+    { n: ['U.S. citizens: 24/7 emergency line', 'Ciudadanos de EE. UU.: línea de emergencia 24/7'], d: ['For U.S. citizens anywhere in Mexico, answered 24/7 by the U.S. Embassy in Mexico City', 'Para ciudadanos de EE. UU. en todo México, atendida 24/7 por la Embajada en Ciudad de México'], web: 'https://mx.usembassy.gov/mazatlan-consular-agency/',
+      nums: [['55 8526 2561', '+525585262561', ['24/7 emergencies', 'Emergencias 24/7']]] },
+    { n: ['Canadian Consular Agency Mazatlán', 'Agencia Consular de Canadá en Mazatlán'], d: ['Blvd. Marina Mazatlán 2302, Office 41, Marina Mazatlán', 'Blvd. Marina Mazatlán 2302, Oficina 41, Marina Mazatlán'], web: 'https://www.international.gc.ca/country-pays/mexico-mexique/mazatlan.aspx?lang=eng',
+      nums: [['55 5724 9798', '+525557249798', ['Mazatlán agency', 'Agencia Mazatlán']], ['+1 613 996 8885', '+16139968885', ['24/7 emergencies, collect OK', 'Emergencias 24/7, por cobrar']]] }] }
+];
+function emL_(p) { return Array.isArray(p) ? L_(p[0], p[1]) : (p || ''); }
+function emFill_() { // classic card (#emContainer): same data, old row markup
+  var box = document.getElementById('emContainer'); if (!box) return;
+  var row = function (n, d, href, nums) { return '<div class="em-row"><div class="em-name">' + (href ? '<a href="' + href + '" target="_blank" rel="noopener">' + escapeHtml_(n) + '</a>' : escapeHtml_(n)) + '<span class="em-note">' + escapeHtml_(d) + '</span></div><div class="em-nums" data-nt="1">' + nums + '</div></div>'; };
+  var h = row(L_('Emergency (police, fire, ambulance)', 'Emergencias (policía, bomberos, ambulancia)'), L_('All emergencies — 24/7, free from any phone', 'Todas las emergencias — 24/7, gratis desde cualquier teléfono'), 'https://www.gob.mx/911', '<a href="tel:911">911</a>');
+  EM_DATA.forEach(function (g) { g.rows.forEach(function (r) {
+    var nums = (r.nums || []).map(function (x) { return '<a href="tel:' + x[1] + '">' + x[0] + '</a>' + (x[2] ? '<span class="em-lab">' + escapeHtml_(emL_(x[2])) + '</span>' : ''); }).join('') + (r.wa ? '<a href="https://wa.me/' + r.wa + '" target="_blank" rel="noopener">' + r.waTxt + '</a><span class="em-lab">WhatsApp</span>' : '');
+    h += row(emL_(r.n), emL_(r.d), r.web || (r.map ? emMap_(r.map) : ''), nums);
+  }); });
+  box.innerHTML = h + '<p class="em-note" style="margin-top:8px">' + escapeHtml_(L_('Tap a name for its website, or a number to call.', 'Toca un nombre para su sitio, o un número para llamar.')) + '</p>';
+}
+function emCopyAddr_(btn) {
+  var t = EM_ADDR_ + (emUnit_() ? ' · ' + L_('Unit ', 'Unidad ') + emUnit_() : '');
+  var ok = function () { btn.textContent = L_('Address copied', 'Dirección copiada'); setTimeout(function () { btn.textContent = L_('Copy address', 'Copiar dirección'); }, 2500); };
+  try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () {}); } catch (e) {}
+}
+function emUnit_() { var u = typeof NB !== 'undefined' && NB.token && NB.unit ? String(NB.unit) : ''; return /^(office|oficina)$/i.test(u) ? '' : u; }
+function emPageHtml_(withHs) {
+  var L = L_, en = L('en', 'es') === 'en', u = emUnit_();
+  var btn = function (x, pri) { return '<a class="' + (pri ? 'pri' : '') + '" href="tel:' + x[1] + '">' + escapeHtml_(telVerb_() + ' ' + x[0]) + (x[2] ? '<small>' + escapeHtml_(emL_(x[2])) + '</small>' : '') + '</a>'; };
+  var h = '<div class="emp"><div class="emp-hd"><p id="ctaTitle" style="margin:0">' + escapeHtml_(L('Mazatlán, Sinaloa · numbers checked Dec 2026', 'Mazatlán, Sinaloa · números revisados dic 2026')) + '</p></div>' +
+    '<a class="emp-sos" href="tel:911"><b>911</b><span class="t"><span>' + escapeHtml_(L('Life-threatening emergency', 'Emergencia que pone en riesgo la vida')) + '</span>' + escapeHtml_(L('Police, fire, ambulance · free from any phone, 24/7', 'Policía, bomberos, ambulancia · gratis desde cualquier teléfono, 24/7')) + '</span>' +
+      '<span class="c">' + escapeHtml_(telVerb_() + ' 911') + '</span></a>' +
+    '<div class="emp-loc"><div class="l">' + escapeHtml_(L('GIVE THE OPERATOR THIS LOCATION', 'DA ESTA UBICACIÓN AL OPERADOR')) + '</div><div class="a" data-nt="1">' + escapeHtml_(EM_ADDR_) + (u ? ' · ' + escapeHtml_(L('Unit ', 'Unidad ') + u) : '') + '</div>' +
+      (en ? '<div class="s" data-nt="1">“Necesito ayuda en Costa Bonita, Paraíso Dos, avenida Sábalo Cerritos dos mil ochocientos' + (u ? ', unidad ' + escapeHtml_(u) : '') + '.”</div>' +
+        '<div class="p">' + escapeHtml_('Say: neh-seh-SEE-toh ah-YOO-dah en KOHS-tah boh-NEE-tah, pah-rah-EE-soh DOHS, ah-veh-NEE-dah SAH-bah-loh seh-REE-tohs, dohs MEEL oh-choh-see-EN-tohs') + '</div>' +
+        '<div class="emp-d" style="margin-top:6px">' + escapeHtml_('“I need help at Costa Bonita, Paraiso II, 2800 Sábalo Cerritos Avenue.”') + '</div>' : '') +
+      '<div class="emp-bt"><button type="button" onclick="emCopyAddr_(this)">' + escapeHtml_(L('Copy address', 'Copiar dirección')) + '</button><a href="' + emMap_('Costa Bonita Paraiso II, Av. Sábalo Cerritos 2800, Mazatlán') + '" target="_blank" rel="noopener">' + escapeHtml_(L('Open on the map', 'Abrir en el mapa')) + '</a></div></div>';
+  EM_DATA.forEach(function (g) {
+    h += '<div class="emp-gh">' + escapeHtml_(emL_(g.g)) + '</div><div class="emp-list">' + g.rows.map(function (r) {
+      var n = emL_(r.n);
+      return '<div class="emp-row"><div class="emp-n">' + (r.web ? '<a href="' + r.web + '" target="_blank" rel="noopener">' + escapeHtml_(n) + '</a>' : escapeHtml_(n)) + '</div><div class="emp-d">' + escapeHtml_(emL_(r.d)) + '</div><div class="emp-bt">' +
+        (r.nums || []).map(function (x, i) { return btn(x, i === 0); }).join('') +
+        (r.wa ? '<a class="pri" href="https://wa.me/' + r.wa + '" target="_blank" rel="noopener">' + escapeHtml_(L('Message on WhatsApp · ', 'Mensaje por WhatsApp · ') + r.waTxt) + '</a>' : '') +
+        (r.map ? '<a href="' + emMap_(r.map) + '" target="_blank" rel="noopener">' + escapeHtml_(L('Open on the map', 'Abrir en el mapa')) + '</a>' : '') + '</div></div>';
+    }).join('') + '</div>';
+  });
+  h += (withHs ? '<button type="button" class="emp-hs" onclick="appOpen_(\'dkHs\')">' + escapeHtml_(L('Home services: water, power, gas, internet ›', 'Servicios del hogar: agua, luz, gas, internet ›')) + '</button>' : '') +
+    '<p class="emp-ft">' + escapeHtml_(L('Hospital Marina and Hospital Sharp are private: they bill you or your insurance.', 'Hospital Marina y Hospital Sharp son privados: cobran a ti o a tu seguro.')) + '</p></div>';
+  return h;
+}
+APP_SCR.dkEm = { t: ['Emergency & Essential Contacts', 'Emergencias y contactos'], build: function (body) { body.innerHTML = emPageHtml_(false); } };
+APP_SCR.contacts = { t: ['Emergency contacts', 'Contactos de emergencia'], build: function (body) { body.innerHTML = emPageHtml_(true); } };
+try { emFill_(); } catch (e) {}
+</script>
+
+<style>
 /* ============ App layout: guides — Stone Island (Nov 20, 2026; TV & Internet moved to p_app_connect Dec 6) ============ */
 .gd-hero{border-radius:20px;padding:16px;background:linear-gradient(135deg,#1B6F8A,#12524F);color:#fff}
 .gd-hero h3{color:#fff;font-size:24px}.gd-hero p{margin:2px 0 0;opacity:.9;font-size:13px}
@@ -22568,25 +22677,7 @@ function ctaSecHtml_(title, groups, k) {
       '<div class="ct-list" style="margin-bottom:10px">' + g.rows.map(ctaRowHtml_).join('') + '</div>';
   }).join('');
 }
-APP_SCR.contacts = {
-  t: ['Contacts', 'Contactos'], bare: true,
-  build: function (body) {
-    var em = ctaRead_('emContainer'), hs = ctaRead_('hsContainer'), q = CTA_.q;
-    if (q) {
-      var f = function (gs) { return gs.map(function (g) { return { cat: g.cat, intro: '', rows: g.rows.filter(function (r) { return plNorm_(r.name + ' ' + r.noteTx + ' ' + g.cat + ' ' + r.nums.map(function (n) { return n.txt + ' ' + n.lab; }).join(' ')).indexOf(q) !== -1; }) }; }).filter(function (g) { return g.rows.length; }); };
-      em = f(em); hs = f(hs);
-    }
-    var h = '<div><div class="ev-top" data-nt="1"><button type="button" class="pl-cb" onclick="appBack_()" aria-label="' + escapeHtml_(L_('Back', 'Atrás')) + '">' + appIco_('back', 22) + '</button>' +
-      '<div class="ev-tt"><h2 id="ctaTitle">' + escapeHtml_(L_('Contacts', 'Contactos')) + '</h2><div class="ev-sub">' + escapeHtml_(L_('Emergency · home services', 'Emergencias · servicios del hogar')) + '</div></div></div>' +
-      '<label class="ev-q" data-nt="1">' + appIco_('search', 20) + '<input id="ctQ" type="search" autocomplete="off" placeholder="' + escapeHtml_(L_('Water, gas, hospital…', 'Agua, gas, hospital…')) + '" value="' + escapeHtml_(CTA_.qRaw || '') + '" oninput="ctaQIn_(this)"></label>';
-    if (!q) h += '<div class="ct-sos" data-nt="1"><a href="tel:911"><b>911</b><span>' + escapeHtml_(telVerb_() + ' 911: ' + L_('police · fire · ambulance', 'policía · bomberos · ambulancia')) + '</span></a>' +
-      '<a href="tel:065"><b>065</b><span>' + escapeHtml_(telVerb_() + ' 065: ' + L_('Red Cross ambulance', 'ambulancia Cruz Roja')) + '</span></a></div>';
-    h += '<div id="ctBody">' + (em.length ? ctaSecHtml_(L_('Emergency & Essential', 'Emergencias y esenciales'), em, 'em') : '') + (hs.length ? ctaSecHtml_(L_('Home Services', 'Servicios del hogar'), hs, 'hs') : '') +
-      (!em.length && !hs.length ? '<div class="pl-none" data-nt="1">' + escapeHtml_(q ? L_('No contacts match.', 'Ningún contacto coincide.') : L_('Contacts are loading…', 'Los contactos se están cargando…')) + '</div>' : '') + '</div></div>';
-    body.innerHTML = h;
-    if (CTA_.focus) { CTA_.focus = false; var i = document.getElementById('ctQ'); if (i) { i.focus(); try { i.setSelectionRange(i.value.length, i.value.length); } catch (e) {} } }
-  }
-};
+// APP_SCR.contacts now lives in p_app_emerg (Dec 6, 2026 professional redesign); ctaRead_ stays here (Home Services uses it).
 function ctaRedraw_() { var t = (APP_.stack || [])[APP_.stack.length - 1]; if (!t || t.id !== 'contacts') return; var ov = document.getElementById('appScr'), y = ov ? ov.scrollTop : 0; appRender_(); if (ov) ov.scrollTop = y; }
 function ctaQIn_(inp) {
   CTA_.qRaw = inp.value;
@@ -31484,7 +31575,7 @@ APP_SCR.dkNews = {
   build: function (body, cat) { if (typeof newsFilter_ !== 'undefined' && (!newsFilter_ || !cat || cat === 'News')) newsFilter_ = 'all'; /* computer News opens as if All were selected (like the phone app) */ if (typeof filterFeed === 'function') filterFeed(cat || 'News', dkNavBtn_(cat || 'News')); },
   host: function () { return [document.getElementById('mainFeedCard')]; }
 };
-APP_SCR.dkEm = { t: ['Emergency & Essential Contacts', 'Emergencias y contactos'], build: function () { var c = document.getElementById('emCard'); if (c) c.classList.remove('em-closed'); }, host: function () { return [document.getElementById('emCard')]; } };
+// APP_SCR.dkEm (Emergency & Essential Contacts) lives in p_app_emerg (Dec 6, 2026 professional redesign).
 // APP_SCR.dkHs (Home Services) lives in p_app_homesvc (Dec 6, 2026 redesign).
 APP_SCR.dkReq = { t: ['Requests & Help', 'Solicitudes y ayuda'], build: function (body) { body.innerHTML = '<div class="dk-adm-pg" id="dkReqPg"></div>'; dkAdmPg_(); } };
 APP_SCR.dkSug = { t: ['Suggestions', 'Sugerencias'], build: function (body) { body.innerHTML = '<div class="dk-adm-pg" id="dkSugPg"></div>'; dkAdmPg_(); } };
