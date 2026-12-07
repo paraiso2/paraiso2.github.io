@@ -928,7 +928,7 @@ var TKBG_ = [
   ['hs', '#appScr[data-scr="dkHs"]', 1100, '#a5f3fc,#bae6fd,#fef08a', '#155e75,#0c4a6e,#713f12', '💡💧🔥📶🚰🔌'],
   ['ct', '#appScr[data-scr="contractors"],#appScr[data-scr="ct"],#appScr[data-scr="ctAdd"]', 1100,
     '#fdba74,#fde68a,#bae6fd', '#7c2d12,#713f12,#0c4a6e', '🔧🔨🪜🎨🧹❄️'],
-  ['tv', '#appScr[data-scr="tv"]', 1100, '#c4b5fd,#f0abfc,#a5f3fc', '#3b0764,#701a75,#164e63', '📺🎬🍿📡🎮🛋️'],
+  ['tv', '#appScr[data-scr="tv"]', 1100, '#c4b5fd,#f0abfc,#a5f3fc', '#3b0764,#701a75,#164e63', '📺📱📶🍿📡🎮'],
   ['help', '#appScr[data-scr="dkReq"],#appScr[data-scr="dkSug"],#appScr[data-scr="requests"]', 1100,
     '#bae6fd,#c7d2fe,#fde68a', '#0c4a6e,#312e81,#713f12', '💬💡📬🙋🤝🌴'],
   ['wx', '#appScr[data-scr="weather"],#appScr[data-scr="wxClassic"]', 1100, '#7dd3fc,#bae6fd,#fde68a', '#0c4a6e,#1e3a8a,#713f12', '☀️🌤️🌈🌊🌧️🌅'],
@@ -15411,8 +15411,8 @@ var HELP_TIPS = [
     en: ['Tipping Guide', 'How much to tip in Mexico (in pesos), plus a quick calculator. ← Back to Dashboard or your phone\'s Back button closes it.'],
     es: ['Guía de propinas', 'Cuánto dejar de propina en México (en pesos), con una calculadora rápida. ← Volver al panel o el botón Atrás del teléfono la cierra.'] },
   { k: 'apphome', c: '#e0742e', ico: '📱', sel: ['#apExH'], at: 'in',
-    en: ['Explore', 'Tap a button to open it: Events, Nearby, News, Favorites, Tipping, Bus Routes, Cruise Ships, Fun Places, Contacts, Contractors and TV & Internet. The bar at the bottom always takes you Home.'],
-    es: ['Explorar', 'Toca un botón para abrirlo: Eventos, Cercanos, Noticias, Favoritos, Propinas, Camiones, Cruceros, Lugares divertidos, Contactos, Contratistas y TV e internet. La barra de abajo siempre te lleva a Inicio.'] },
+    en: ['Explore', 'Tap a button to open it: Events, Nearby, News, Favorites, Tipping, Bus Routes, Cruise Ships, Fun Places, Contacts, Contractors and Phone, TV & Internet. The bar at the bottom always takes you Home.'],
+    es: ['Explorar', 'Toca un botón para abrirlo: Eventos, Cercanos, Noticias, Favoritos, Propinas, Camiones, Cruceros, Lugares divertidos, Contactos, Contratistas y Teléfono, TV e internet. La barra de abajo siempre te lleva a Inicio.'] },
   { k: 'appplaces', c: '#e0742e', ico: '📍', sel: ['#plTitle'], at: 'in',
     en: ['Places', 'Search, pick a distance, tap a category, or tap a place for directions, call and neighbor notes. The ♥ button at the top switches All → Mine → Neighbors (most-loved first).'],
     es: ['Lugares', 'Busca, elige una distancia, toca una categoría, o toca un lugar para cómo llegar, llamar y notas de vecinos. El botón ♥ de arriba cambia Todo → Míos → Vecinos (los más queridos primero).'] },
@@ -15682,7 +15682,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '797', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '798', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16535,9 +16535,14 @@ Las imágenes también cambian:
 • La tarde anterior: barcos lejos en el horizonte al atardecer y luego sus ventanas encendidas de noche (toca para ver los de mañana).
 
 El número del botón Cruceros cuenta solo los barcos que no han salido, así que llega a cero cuando zarpa el último. El horario se actualiza solo cada semana.`] },
-    { i: '📺', t: ['TV & Internet from Mexico', 'TV e internet desde México'], go: 'tv',
-      s: ['Why US and Canada streaming apps stop working here, and how a VPN or travel router fixes it.', 'Por qué las apps de streaming de EE. UU. y Canadá dejan de funcionar aquí, y cómo lo arregla una VPN o un router de viaje.'],
-      d: ['Explained device by device.', 'Explicado dispositivo por dispositivo.'] },
+    { i: '📶', t: ['Phone, TV & Internet', 'Teléfono, TV e internet'], go: 'tv',
+      s: ['How to stay connected here: cell service, WhatsApp, home internet, US/Canada streaming and bank codes.', 'Cómo estar conectado aquí: servicio celular, WhatsApp, internet en casa, streaming de EE. UU./Canadá y códigos del banco.'],
+      d: [`• Quick start: what to do for a short visit, a few months, or living here
+• Cell service: Mexican eSIM, your US/Canada plan, or keeping your home number on Wi-Fi
+• WhatsApp, home internet providers, a VPN guide device by device, and how to keep getting bank codes`,
+          `• Inicio rápido: qué hacer para una visita corta, unos meses o si vives aquí
+• Servicio celular: eSIM mexicana, tu plan de EE. UU./Canadá o tu número en Wi-Fi
+• WhatsApp, proveedores de internet en casa, guía de VPN por dispositivo y cómo seguir recibiendo códigos del banco`] },
     { i: '📝', t: ['Lists', 'Listas'], lk: 'own', go: 'lists',
       s: ['Your own shopping, meds and to-do lists, from 📝 Lists at the top (owners, co-owners and Office).', 'Tus listas de compras, medicinas y pendientes, desde 📝 Listas arriba (propietarios, copropietarios y Oficina).'],
       d: [`It opens on the last list you used. Lists live in groups:
@@ -16645,14 +16650,14 @@ Toca un evento para ver su página: imagen, fecha y hora, lugar con Cómo llegar
 • Explore: Fun Places, Nearby Locations, Neighbor Favorites, Local Events
 • In the Know: News, Local & Safety, Tourism & Events, Expat Insider
 • Home Base: La Palapa, Contractors, Stellar Staff!
-• Home Support: Emergency & Essential Contacts, Home Services, TV & Internet
+• Home Support: Emergency & Essential Contacts, Home Services, Phone, TV & Internet
 
 Each button shows a short live line (ships in port, events today, alerts now...) and opens its own full-screen page.`,
           `• En movimiento: Cruceros, Rutas de camión, Cómo moverse, Propinas
 • Explora: Lugares divertidos, Lugares cercanos, Favoritos de vecinos, Eventos locales
 • Al tanto: Noticias, Local y seguridad, Turismo y eventos, Expat Insider
 • Hogar: La Palapa, Contratistas, ¡Personal estelar!
-• Apoyo del hogar: Emergencias y contactos, Servicios del hogar, TV e internet
+• Apoyo del hogar: Emergencias y contactos, Servicios del hogar, Teléfono, TV e internet
 
 Cada botón muestra una línea en vivo (cruceros en el puerto, eventos de hoy, alertas...) y abre su propia página.`] },
     { i: '↕️', t: ['Arrange and hide postcard buttons', 'Ordena y oculta botones de las postales'], go: 'cfg',
@@ -16985,7 +16990,7 @@ var USG_ACT = { ctAdd: 'contractorAdd', apAdd: 'placeAdd', nbSetFavorite: 'favor
   flyerScan: 'flyerScan', qaPost: 'qaPost', nsAdd: 'newsSource', nbSuggest: 'suggestion', nbHelpRequest: 'helpRequest',
   nbSignIn: 'signIn', nbCreateAccount: 'newAccount', nbChatInit: 'chatOpen' };
 var USG_NAMES = {
-  contractors: ['Contractors', 'Contratistas'], addPlace: ['Add a place', 'Agregar un lugar'], guides: ['Stone Island / TV guides', 'Guías Isla / TV'], appHome: ['App Home & tabs', 'Inicio y barra (app)'], appPlaces: ['Places (app)', 'Lugares (app)'], appEvents: ['Events (app)', 'Eventos (app)'], appNews: ['News (app)', 'Noticias (app)'], appWeather: ['Weather (app)', 'Clima (app)'], appContacts: ['Contacts (app)', 'Contactos (app)'], appFav: ['Favorites (app)', 'Favoritos (app)'],
+  contractors: ['Contractors', 'Contratistas'], addPlace: ['Add a place', 'Agregar un lugar'], guides: ['Stone Island / Phone, TV & Internet', 'Isla / Teléfono, TV e internet'], appHome: ['App Home & tabs', 'Inicio y barra (app)'], appPlaces: ['Places (app)', 'Lugares (app)'], appEvents: ['Events (app)', 'Eventos (app)'], appNews: ['News (app)', 'Noticias (app)'], appWeather: ['Weather (app)', 'Clima (app)'], appContacts: ['Contacts (app)', 'Contactos (app)'], appFav: ['Favorites (app)', 'Favoritos (app)'],
   acctGuide: ['Account guide', 'Guía de cuenta'], ownerGuide: ["Owner's Guide", 'Guía para propietarios'], board: ["Owner's Market", 'Mercado de propietarios'], flights: ['Paradise Flight Tracker', 'Rastreador de vuelos del Paraíso'], sugg: ['Owner Suggestions', 'Sugerencias de propietarios'], vote: ['Vote for Me', 'Vota por mí'],
   tipping: ['Tipping Guide', 'Guía de propinas'], bus: ['Bus Routes', 'Rutas de camión'], cruise: ['Cruise Ships', 'Cruceros'], fun: ['Fun Places', 'Lugares divertidos'], ga: ['Getting Around', 'Cómo moverse'], drivers: ['My drivers', 'Mis choferes'], sky: ['Sky Calendar', 'Calendario del cielo'], favorites: ['Neighbor Favorites', 'Favoritos de vecinos'],
   configure: ['Configure', 'Configurar'], chat: ['Chat', 'Chat'], features: ['Features', 'Funciones'], eventQa: ['Event Q&A', 'Preguntas de eventos'],
@@ -18679,7 +18684,7 @@ function aphTiles_() {
      { k: 'bus', ico: 'bus', label: L_('Bus Routes', 'Camiones'), color: A('bus'), js: 'busOpen_()' }],
     [{ k: 'contractors', ico: 'tools', label: L_('Contractors', 'Contratistas'), color: A('contractors'), js: "appOpen_('contractors')" },
      { k: 'contacts', ico: 'phone', label: L_('Contacts', 'Contactos'), color: A('contacts'), js: "appOpen_('contacts')" },
-     { k: 'tv', ico: 'tv', label: L_('TV & Internet', 'TV e internet'), color: A('tv'), js: "appOpen_('tv')" },
+     { k: 'tv', ico: 'tv', label: L_('Phone, TV & Internet', 'Teléfono, TV e internet'), color: A('tv'), js: "appOpen_('tv')" },
      (typeof ownOk_ === 'function' && ownOk_()) ? { k: 'owners', lk: 'own', ico: '👑', label: L_('Owner\'s Page', 'Propietarios'), color: A('owners'), js: 'ownOpen_()' } : null] // Dec 1, 2026: owners + admin only (p_own_page)
   ];
   return rows;
@@ -20048,7 +20053,7 @@ function cteGo_() {
 </script>
 
 <style>
-/* ============ App layout: guides — Stone Island, TV & Internet (Nov 20, 2026) ============ */
+/* ============ App layout: guides — Stone Island (Nov 20, 2026; TV & Internet moved to p_app_connect Dec 6) ============ */
 .gd-hero{border-radius:20px;padding:16px;background:linear-gradient(135deg,#1B6F8A,#12524F);color:#fff}
 .gd-hero h3{color:#fff;font-size:24px}.gd-hero p{margin:2px 0 0;opacity:.9;font-size:13px}
 .gd-facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px;text-align:center}
@@ -20063,7 +20068,7 @@ function cteGo_() {
 </style>
 <script>
 /* ============ App layout: guides (Nov 20, 2026) ============
- * Stone Island day trip (linked from Bus Routes and Me) and TV & Internet from Mexico (Me). Static, bilingual. */
+ * Stone Island day trip (linked from Bus Routes and Me). Static, bilingual. Phone, TV & Internet lives in p_app_connect. */
 function gdStep_(n, t, p, links) {
   return '<div class="gd-step"><span class="gd-n">' + n + '</span><div><b>' + escapeHtml_(t) + '</b><p>' + p + '</p>' + (links || '') + '</div></div>';
 }
@@ -20090,23 +20095,128 @@ APP_SCR.stone = {
         '*Camión $16 por trayecto + panga unos $16 por trayecto (tarifa local desde mayo de 2026). A los turistas a veces les venden boletos de ida y vuelta de $40–55. En taxi o Uber al embarcadero es más rápido.')) + '</p>';
   }
 };
+</script>
+
+<style>
+/* ============ Phone, TV & Internet page (Dec 6, 2026, approved mockup; replaces the plain TV & Internet guide) ============ */
+.cn-hero{border-radius:22px;padding:18px 16px;background:linear-gradient(135deg,#5B57D6 0%,#C2410C 55%,#0E7490 100%);color:#fff}
+.cn-hero h3{color:#fff;font-size:24px;margin:0}.cn-hero p{margin:4px 0 0;color:#FFF3E0;font-size:14px;font-weight:700}
+.cn-chips{display:flex;gap:6px;overflow-x:auto;margin:12px 0 2px;padding-bottom:4px;scrollbar-width:none}
+.cn-chips button{flex:0 0 auto;background:var(--ap-card);border:1px solid var(--ap-bd);border-radius:18px;padding:7px 12px;font:inherit;font-size:13px;font-weight:800;color:var(--ap-tx);cursor:pointer}
+.cn-sec{display:flex;align-items:center;gap:8px;margin:18px 2px 8px;scroll-margin-top:72px}.cn-sec h2{margin:0;font-size:19px;color:var(--ap-tx)}.cn-sec span{font-size:20px}
+.cn-stay{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cn-stay div{border-radius:14px;padding:10px 8px;font-size:12.5px;line-height:1.4;color:#fff;font-weight:600}.cn-stay b{display:block;font-size:14px;margin-bottom:4px}
+.cn-op{border-radius:20px;padding:14px;margin:0 0 10px;color:#fff}
+.cn-op .cn-hd{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.cn-op .cn-ic{width:40px;height:40px;border-radius:20px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:20px;flex:0 0 auto}
+.cn-op h4{margin:0;font-size:16px;color:#fff}.cn-tag{display:inline-block;margin-top:2px;font-size:12px;font-weight:800;background:rgba(255,255,255,.25);border-radius:10px;padding:2px 8px}
+.cn-op ol,.cn-op ul{margin:4px 0 0;padding-left:20px;font-size:14px;line-height:1.5;font-weight:600}
+.cn-lk{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.cn-lk a{background:#fff;border-radius:16px;padding:6px 12px;font-size:13px;font-weight:800;text-decoration:none}
+.cn-card{background:var(--ap-card);border:1px solid var(--ap-bd);border-radius:18px;padding:12px 14px;font-size:14px;line-height:1.5;color:var(--ap-tx)}
+.cn-card p{margin:10px 0 0}
+.cn-prov{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.cn-prov a{border-radius:14px;padding:10px;text-decoration:none;color:#fff;font-size:12.5px;line-height:1.35;font-weight:600}.cn-prov a b{display:block;font-size:15px}
+.cn-st{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--ap-line)}.cn-st:last-of-type{border-bottom:0}
+.cn-n{width:32px;height:32px;border-radius:16px;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.cn-st b{color:var(--ap-tx)}.cn-st p{margin:2px 0 0;color:var(--ap-tx);font-size:14px}
+.cn-dv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.cn-dv div{border-radius:12px;padding:9px;font-size:13px;font-weight:800}
+.cn-ok{background:#14532D;color:#DCFCE7}
+@media(min-width:900px){.cn-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cn-grid .cn-op{margin:0;display:flex;flex-direction:column}.cn-grid .cn-lk{margin-top:auto;padding-top:10px}.cn-prov{grid-template-columns:repeat(4,minmax(0,1fr))}.cn-dv{grid-template-columns:repeat(4,minmax(0,1fr))}}.cn-rt{background:#7C2D12;color:#FFEDD5}
+.cn-note{display:flex;gap:10px;background:var(--ap-card);border:2px solid #F2C14A;border-radius:16px;padding:12px;font-size:13.5px;line-height:1.45;color:var(--ap-tx);font-weight:600;margin-top:14px}
+</style>
+<script>
+/* ============ Phone, TV & Internet (Dec 6, 2026) ============
+ * APP_SCR.tv (key kept as 'tv' so tiles, Take me there, background and usage keep working). Static, bilingual, no server reads.
+ * Sections: Quick start, Cell service, WhatsApp, Home internet, Streaming & VPN, Bank codes. Chips jump to each section. */
+function cnGo_(k) { var el = document.getElementById('cnS_' + k); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+function cnSec_(k, ico, en, es) { return '<div class="cn-sec" id="cnS_' + k + '"><span>' + ico + '</span><h2>' + escapeHtml_(L_(en, es)) + '</h2></div>'; }
+function cnLi_(items) { return items.map(function (x) { return '<li>' + escapeHtml_(L_(x[0], x[1])) + '</li>'; }).join(''); }
+function cnLk_(col, links) {
+  return '<div class="cn-lk">' + links.map(function (l) {
+    return '<a href="' + l[0] + '" target="_blank" rel="noopener" style="color:' + col + '">' + escapeHtml_(L_(l[1], l[2] || l[1])) + ' ›</a>';
+  }).join('') + '</div>';
+}
+function cnOp_(bg, ico, t, tag, list, ordered, links) {
+  var tg = ordered ? 'ol' : 'ul';
+  return '<div class="cn-op" style="background:' + bg + '">' + (t ? '<div class="cn-hd"><span class="cn-ic">' + ico + '</span><div><h4>' + escapeHtml_(L_(t[0], t[1])) + '</h4>' +
+    (tag ? '<span class="cn-tag">' + escapeHtml_(L_(tag[0], tag[1])) + '</span>' : '') + '</div></div>' : '') +
+    '<' + tg + '>' + cnLi_(list) + '</' + tg + '>' + (links ? cnLk_(links[0], links[1]) : '') + '</div>';
+}
 APP_SCR.tv = {
-  t: ['TV & Internet from Mexico', 'TV e internet desde México'],
+  t: ['Phone, TV & Internet', 'Teléfono, TV e internet'],
   build: function (body) {
-    var row = function (d, w) { return '<tr><td>' + escapeHtml_(d) + '</td><td>' + escapeHtml_(w) + '</td></tr>'; };
-    body.innerHTML = '<div class="ap-card"><h3 style="font-size:18px">' + escapeHtml_(L_('Why your US/Canada apps stop working', 'Por qué tus apps de EE. UU./Canadá dejan de funcionar')) + '</h3><p style="margin:6px 0 0;font-size:14px;line-height:1.45">' +
-      escapeHtml_(L_('Streaming services only have rights in certain countries, so they check where your connection is. Here it looks Mexican. A VPN routes you through a US or Canada server so your apps (and bank sites) see home.',
-        'Los servicios de streaming solo tienen derechos en ciertos países y revisan dónde está tu conexión. Aquí se ve mexicana. Una VPN te conecta por un servidor de EE. UU. o Canadá para que tus apps (y tu banco) vean "casa".')) + '</p></div>' +
-      '<div class="ap-card" style="margin-top:12px;padding:2px 14px">' +
-      gdStep_(1, L_('Pick a VPN service', 'Elige un servicio de VPN'), escapeHtml_(L_('Choose one with many US & Canada servers that works with streaming. Most offer a 30-day money-back trial.', 'Elige una con muchos servidores en EE. UU. y Canadá que funcione con streaming. La mayoría ofrece 30 días de garantía.'))) +
-      gdStep_(2, L_('Install it on your devices', 'Instálala en tus dispositivos'), escapeHtml_(L_('Phone, laptop, Fire TV, Android/Google TV: install the app, connect to a US or Canada server, then open your streaming app.', 'Teléfono, laptop, Fire TV, Android/Google TV: instala la app, conéctate a un servidor de EE. UU. o Canadá y luego abre tu app de streaming.'))) +
-      gdStep_(3, L_('TV can\'t run VPN apps?', '¿Tu TV no acepta apps de VPN?'), escapeHtml_(L_('Roku and some smart TVs can\'t. Plug them into a small travel router running the VPN — everything on it goes through home.', 'Roku y algunas smart TV no pueden. Conéctalas a un pequeño router de viaje con la VPN — todo lo conectado sale como "casa".'))) +
-      '</div><div class="ap-sec"><h2>' + escapeHtml_(L_('Works with a VPN?', '¿Funciona con VPN?')) + '</h2></div><div class="ap-card"><table class="gd-tbl">' +
-      row('Fire TV · Android / Google TV', L_('VPN app', 'App de VPN')) + row(L_('Phones · laptops', 'Teléfonos · laptops'), L_('VPN app', 'App de VPN')) +
-      row('Apple TV', L_('VPN app (newer models)', 'App de VPN (modelos nuevos)')) + row(L_('Roku · most smart TVs', 'Roku · la mayoría de smart TV'), L_('needs VPN router', 'requiere router VPN')) + '</table></div>' +
-      '<p class="gd-small"><b>' + escapeHtml_(L_('Good to know: ', 'Bueno saber: ')) + '</b>' + escapeHtml_(L_('YouTube TV is the hardest — it checks your US home area and may block VPNs. Services block VPN servers they detect; switching servers usually helps. VPNs are legal in Mexico, but most streaming terms don\'t allow getting around location limits. You\'ll still need a US/Canadian card to subscribe.',
-        'YouTube TV es el más difícil — revisa tu zona en EE. UU. y puede bloquear VPN. Los servicios bloquean los servidores VPN que detectan; cambiar de servidor suele ayudar. Las VPN son legales en México, pero la mayoría de los términos de streaming no permiten saltarse los límites de ubicación. Aún necesitas una tarjeta de EE. UU./Canadá para suscribirte.')) + '</p>' +
-      '<button type="button" class="ap-wide" onclick="' + (typeof NB !== 'undefined' && NB.role ? "nbOpenPanel_('sughelp')" : 'nbOpenPanel_()') + '">' + escapeHtml_(L_('Tips from neighbors · what works for you?', 'Consejos de vecinos · ¿qué te funciona?')) + '</button>';
+    var chip = function (k, en, es) { return '<button type="button" onclick="cnGo_(\'' + k + '\')">' + escapeHtml_(L_(en, es)) + '</button>'; };
+    var stay = function (bg, t, d) { return '<div style="background:' + bg + '"><b>' + escapeHtml_(L_(t[0], t[1])) + '</b>' + escapeHtml_(L_(d[0], d[1])) + '</div>'; };
+    var prov = function (bg, href, n, en, es) { return '<a href="' + href + '" target="_blank" rel="noopener" style="background:' + bg + '"><b>' + n + '</b>' + escapeHtml_(L_(en, es)) + '</a>'; };
+    var step = function (n, bg, t, p) { return '<div class="cn-st"><span class="cn-n" style="background:' + bg + '">' + n + '</span><div><b>' + escapeHtml_(L_(t[0], t[1])) + '</b><p>' + escapeHtml_(L_(p[0], p[1])) + '</p></div></div>'; };
+    body.innerHTML =
+      '<div class="cn-hero"><h3>📶 ' + escapeHtml_(L_('Stay connected in Paradise', 'Conectado en el Paraíso')) + '</h3><p>' +
+        escapeHtml_(L_('Everything you need to stay connected at Paraiso II', 'Todo lo que necesitas para estar conectado en Paraiso II')) + '</p></div>' +
+      '<div class="cn-chips">' + chip('quick', '⏱️ Quick start', '⏱️ Inicio rápido') + chip('cell', '📱 Cell', '📱 Celular') + chip('wa', '💬 WhatsApp', '💬 WhatsApp') +
+        chip('home', '🏠 Home internet', '🏠 Internet en casa') + chip('stream', '📺 Streaming', '📺 Streaming') + chip('bank', '🔐 Bank codes', '🔐 Códigos del banco') + '</div>' +
+
+      cnSec_('quick', '⏱️', 'Quick start: how long are you here?', 'Inicio rápido: ¿cuánto tiempo te quedas?') +
+      '<div class="cn-stay">' +
+        stay('#0F6E78', ['A week or two', 'Una o dos semanas'], ['Use your US/Canada plan + WhatsApp', 'Usa tu plan de EE. UU./Canadá + WhatsApp']) +
+        stay('#B7791F', ['A few months', 'Unos meses'], ['Add a Mexican eSIM for cheap data', 'Agrega una eSIM mexicana para datos baratos']) +
+        stay('#C2502E', ['Living here', 'Vives aquí'], ['Home internet, keep your US number, VPN', 'Internet en casa, conserva tu número de EE. UU., VPN']) + '</div>' +
+
+      cnSec_('cell', '📱', 'Cell service', 'Servicio celular') + '<div class="cn-grid">' +
+      cnOp_('#0F6E78', '📲', ['Mexican eSIM', 'eSIM mexicana'], ['Best for: cheap local data', 'Ideal para: datos locales baratos'], [
+        ['Check your phone is unlocked and takes eSIM.', 'Revisa que tu teléfono esté liberado y acepte eSIM.'],
+        ['Buy a Mexico plan online, install by QR code.', 'Compra un plan para México en línea e instálalo con código QR.'],
+        ['Travel eSIMs (Airalo) are data only. Want a +52 number? Get a Telcel or AT&T México eSIM.', 'Las eSIM de viaje (Airalo) son solo datos. ¿Quieres un número +52? Saca una eSIM de Telcel o AT&T México.']], true,
+        ['#0F6E78', [['https://www.airalo.com/mexico-esim', 'Airalo'], ['https://www.telcel.com', 'Telcel'], ['https://www.att.com.mx', 'AT&T México']]]) +
+      cnOp_('#B7791F', '🌎', ['Use your US/Canada plan', 'Usa tu plan de EE. UU./Canadá'], ['Best for: short stays', 'Ideal para: estancias cortas'], [
+        ['Ask if Mexico is included. Many T-Mobile and AT&T plans include it; Rogers and Telus charge a daily fee.', 'Pregunta si México está incluido. Muchos planes de T-Mobile y AT&T lo incluyen; Rogers y Telus cobran una tarifa diaria.'],
+        ['Turn on roaming.', 'Activa el roaming.'],
+        ['Long stays can hit fair-use limits.', 'Las estancias largas pueden llegar a límites de uso justo.']], true,
+        ['#8A5A12', [['https://www.t-mobile.com', 'T-Mobile'], ['https://www.att.com', 'AT&T'], ['https://www.rogers.com', 'Rogers'], ['https://www.telus.com', 'Telus']]]) +
+      cnOp_('#C2502E', '☎️', ['Keep your home number on Wi-Fi', 'Conserva tu número en Wi-Fi'], ['Best for: living here', 'Ideal para: vivir aquí'], [
+        ['Port your number to Google Voice, TextNow or Fongo.', 'Porta tu número a Google Voice, TextNow o Fongo.'],
+        ['Call and text over Wi-Fi or data.', 'Llama y manda mensajes por Wi-Fi o datos.'],
+        ['Many banks won\'t text codes to these numbers. See Bank codes below.', 'Muchos bancos no mandan códigos a estos números. Ve Códigos del banco abajo.']], true,
+        ['#9A3412', [['https://voice.google.com', 'Google Voice'], ['https://www.textnow.com', 'TextNow'], ['https://www.fongo.com', 'Fongo']]]) + '</div>' +
+
+      cnSec_('wa', '💬', 'WhatsApp: how Mexico talks', 'WhatsApp: así se comunica México') +
+      cnOp_('#15803D', '', null, null, [
+        ['The office, staff, contractors, drivers and restaurants all use it.', 'La oficina, el personal, los contratistas, choferes y restaurantes lo usan.'],
+        ['Free calls and texts over Wi-Fi, to the US too.', 'Llamadas y mensajes gratis por Wi-Fi, también a EE. UU.'],
+        ['Save Mexican numbers as +52 and the number.', 'Guarda los números mexicanos como +52 y el número.']], false,
+        ['#15803D', [['https://www.whatsapp.com/download', 'Get WhatsApp', 'Descargar WhatsApp']]]) +
+
+      cnSec_('home', '🏠', 'Home internet', 'Internet en casa') +
+      '<div class="cn-card">' + escapeHtml_(L_('Fiber is the norm here. For gaming or 4K streaming, ask for at least 200 Mbps.', 'Aquí lo normal es fibra. Para jugar en línea o streaming 4K, pide al menos 200 Mbps.')) +
+        '<div class="cn-prov">' +
+          prov('#7C3AED', 'https://www.totalplay.com.mx', 'Totalplay', 'All fiber, TV packages', 'Toda fibra, paquetes de TV') +
+          prov('#0369A1', 'https://telmex.com', 'Telmex', 'Infinitum fiber + landline', 'Fibra Infinitum + línea fija') +
+          prov('#BE185D', 'https://mega.mx', 'Megacable', 'Cable/fiber + TV', 'Cable/fibra + TV') +
+          prov('#0E7490', 'https://www.izzi.mx', 'izzi', 'Fiber + izzi tv+', 'Fibra + izzi tv+') + '</div>' +
+        '<p>🧱 ' + escapeHtml_(L_('Concrete walls block Wi-Fi. A mesh system or second access point fixes weak back rooms. Plug TVs and game consoles in with a cable when you can.',
+          'Las paredes de concreto bloquean el Wi-Fi. Un sistema mesh o un segundo punto de acceso arregla los cuartos del fondo. Conecta TVs y consolas con cable cuando puedas.')) + '</p></div>' +
+
+      cnSec_('stream', '📺', 'US/Canada streaming & VPN', 'Streaming de EE. UU./Canadá y VPN') +
+      '<div class="cn-card">' +
+        '<p style="margin:0 0 4px">' + escapeHtml_(L_('Streaming apps check where your connection is. Here it looks Mexican, so a VPN routes you through a US or Canada server.',
+          'Las apps de streaming revisan dónde está tu conexión. Aquí se ve mexicana, así que una VPN te conecta por un servidor de EE. UU. o Canadá.')) + '</p>' +
+        step(1, '#7C3AED', ['Pick a VPN', 'Elige una VPN'], ['Lots of US and Canada servers, 30-day trial.', 'Muchos servidores en EE. UU. y Canadá, 30 días de prueba.']) +
+        step(2, '#DB2777', ['Install it', 'Instálala'], ['Connect to a home server, then open your app.', 'Conéctate a un servidor de casa y abre tu app.']) +
+        step(3, '#0891B2', ['TV can\'t run VPN apps?', '¿Tu TV no acepta apps de VPN?'], ['Use a small travel router running the VPN.', 'Usa un pequeño router de viaje con la VPN.']) +
+        '<div class="cn-dv"><div class="cn-ok">✅ Fire TV · Google TV</div><div class="cn-ok">✅ ' + escapeHtml_(L_('Phones · laptops', 'Teléfonos · laptops')) + '</div>' +
+        '<div class="cn-ok">✅ Apple TV (' + escapeHtml_(L_('newer', 'nuevos')) + ')</div><div class="cn-rt">🔌 Roku · smart TV: ' + escapeHtml_(L_('router', 'router')) + '</div></div>' +
+        '<p>💡 ' + escapeHtml_(L_('YouTube TV is the hardest. If a service blocks you, switch servers. You\'ll still need a US/Canadian card to subscribe.',
+          'YouTube TV es el más difícil. Si un servicio te bloquea, cambia de servidor. Aún necesitas una tarjeta de EE. UU./Canadá para suscribirte.')) + '</p></div>' +
+
+      cnSec_('bank', '🔐', 'Keep bank codes coming', 'Que te sigan llegando los códigos del banco') +
+      cnOp_('#1D4ED8', '', null, null, [
+        ['Before you leave, switch logins to an authenticator app or email codes where your bank allows it.', 'Antes de irte, cambia tus accesos a una app autenticadora o códigos por correo donde tu banco lo permita.'],
+        ['Codes from short numbers often don\'t reach you abroad.', 'Los códigos de números cortos muchas veces no llegan en el extranjero.'],
+        ['Keep your US/Canada number active somewhere as a backup.', 'Mantén tu número de EE. UU./Canadá activo en algún lado como respaldo.']], false) +
+
+      '<div class="cn-note"><span style="font-size:20px">⚠️</span><span>' + escapeHtml_(L_('Plans and coverage change. Check with your carrier or provider for current details.',
+        'Los planes y la cobertura cambian. Consulta con tu compañía o proveedor los detalles actuales.')) + '</span></div>' +
+      '<button type="button" class="ap-wide" style="margin-top:14px" onclick="' + (typeof NB !== 'undefined' && NB.role ? "nbOpenPanel_('sughelp')" : 'nbOpenPanel_()') + '">💬 ' +
+        escapeHtml_(L_('Tips from neighbors · what works for you?', 'Consejos de vecinos · ¿qué te funciona?')) + '</button>';
   }
 };
 </script>
@@ -30522,7 +30632,7 @@ var DK_BTNS = [
   { k: 'staff', lk: 'in', g: 'home', ic: 'staff', en: 'Stellar Staff!', es: '¡Personal estelar!', ok: function () { return typeof stfOk_ === 'function' && stfOk_(); }, d: function () { var n = typeof stfCount_ === 'function' ? stfCount_() : 0; return n ? L_(n + ' Paraiso II stars', n + ' estrellas de Paraiso II') : ((typeof stfIn_ === 'function' && !stfIn_()) ? L_('Sign in to meet the staff', 'Inicia sesión para conocer al personal') : L_('Office, La Palapa, Security, Grounds', 'Oficina, La Palapa, Seguridad, Jardines')); }, go: function () { dkCall_('stfOpen_'); } }, // p_staff, button for everyone; staff shown to signed-in only (editing admin)
   { k: 'emerg', g: 'support', g0: 'home', ic: 'plus', en: 'Emergency & Essential Contacts', es: 'Emergencias y contactos', d: function () { return L_('911, Red Cross, consulates', '911, Cruz Roja, consulados'); }, go: function () { dkPage_('dkEm'); } },
   { k: 'homesvc', g: 'support', g0: 'home', ic: 'house', en: 'Home Services', es: 'Servicios del hogar', d: function () { return L_('Water, power, gas, internet', 'Agua, luz, gas, internet'); }, go: function () { dkPage_('dkHs'); } },
-  { k: 'tv', g: 'support', g0: 'home', ic: 'tv', en: 'TV & Internet', es: 'TV e internet', d: function () { return L_('Streaming & VPN help', 'Streaming y VPN'); }, go: function () { dkPage_('tv'); } },
+  { k: 'tv', g: 'support', g0: 'home', ic: 'tv', en: 'Phone, TV & Internet', es: 'Teléfono, TV e internet', d: function () { return L_('Cell, Wi-Fi, streaming', 'Celular, Wi-Fi, streaming'); }, go: function () { dkPage_('tv'); } },
   { k: 'owners', lk: 'own', g: 'support', ic: 'crown', en: 'Owner\'s Page', es: 'Página de propietarios', ok: function () { return typeof ownOk_ === 'function' && ownOk_(); }, d: function () { return L_('Restricted!!!', '¡¡¡Restringido!!!'); }, go: function () { dkCall_('ownOpen_'); } }, // Dec 1, 2026: owners + admin only (p_own_page). Dec 3, 2026 (user): line under the name is ONLY Restricted!!! / ¡¡¡Restringido!!! - nothing else
   { k: 'req', g: 'admin', ic: 'help', en: 'Requests & Help', es: 'Solicitudes y ayuda', d: function () { var b = DK_.bkt, n = b ? (b.sys.n || 0) + (b.help.n || 0) : 0; return n ? [L_(n + ' open', n + ' abiertas'), true] : L_('All handled', 'Todo atendido'); }, go: function () { dkPage_('dkReq'); } },
   { k: 'sug', g: 'admin', ic: 'bulb', en: 'Suggestions', es: 'Sugerencias', d: function () { var n = DK_.bkt ? DK_.bkt.sug.n || 0 : 0, oh = DK_.bkt ? DK_.bkt.sug.hold || 0 : 0, hl = oh ? L_(' · ' + oh + ' on hold', ' · ' + oh + ' en espera') : ''; return n ? [L_(n + ' new', n + ' nuevas') + hl, true] : (oh ? L_(oh + ' on hold', oh + ' en espera') : L_('Nothing new', 'Nada nuevo')); }, go: function () { dkPage_('dkSug'); } },
