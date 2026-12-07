@@ -11003,78 +11003,7 @@ function tipCalc_() {
   document.querySelectorAll('#tipOv .tp-pill').forEach(function (p) { p.classList.toggle('on', String(p.getAttribute('data-p')) === String(TIP_.pct)); });
 }
 function tipPct_(p) { TIP_.pct = p; tipCalc_(); if (p === 'c') { var c = document.getElementById('tpCustom'); if (c) c.focus(); } }
-/* Paraiso II holiday staff fund (Nov 20, 2026): full card Nov 1 – Jan 10, a one-line reminder the rest of the year.
- * The HOA sets the amount each year and bills it on the November statement, so no amount is shown. */
-function tipHolidayHtml_() {
-  var L = L_, d = new Date(), m = d.getMonth(), big = m === 10 || m === 11 || (m === 0 && d.getDate() <= 10);
-  if (!big) return '<div class="tp-box tp-hol1">🎁 ' + L('Each November the HOA adds a holiday staff contribution to every unit\'s statement — a thank-you to the people who care for Paraiso II.',
-    'Cada noviembre la administración agrega a cada unidad una aportación navideña para el personal — un agradecimiento a quienes cuidan Paraiso II.') + '</div>';
-  return '<div class="tp-box tp-hol"><h3>🎁 ' + L('Paraiso II holiday staff fund', 'Aportación navideña para el personal de Paraiso II') + '</h3>' +
-    '<p>' + L('The people who care for our home make Paraiso feel like paradise all year. Each holiday season, every unit says gracias together through a set contribution on the <b>November HOA</b>, shared among the staff.',
-      'Las personas que cuidan nuestro hogar hacen que Paraiso se sienta como un paraíso todo el año. Cada temporada navideña, todas las unidades damos las gracias juntas con una aportación fija en la <b>cuota de noviembre</b>, que se reparte entre el personal.') + '</p>' +
-    '<div class="tp-hchips">' + [L('Pool & beach', 'Alberca y playa'), L('Gardens', 'Jardines'), L('Security', 'Seguridad'), L('Cleaning', 'Limpieza'), L('Maintenance', 'Mantenimiento'), L('Office', 'Oficina')]
-      .map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>' +
-    '<div class="tp-hamt"><b>' + L('HOLIDAY STAFF CONTRIBUTION', 'APORTACIÓN NAVIDEÑA') + '</b>' + L('Included on your November HOA statement — nothing else to do.', 'Incluida en tu estado de cuenta de noviembre — no tienes que hacer nada más.') + '</div>' +
-    '<p>' + L('Want to say a little more? A personal tip to the staff you see every day is always warmly received.', '¿Quieres dar un poco más? Una propina personal al personal que ves cada día siempre se recibe con cariño.') + '</p>' +
-    '<p class="tp-usd">' + L('Renting or visiting? Your stay is covered through the owner\'s HOA. Extra thank-yous are always welcome — ask the Office.', '¿Rentas o estás de visita? Tu estancia está cubierta por la cuota del propietario. Un agradecimiento extra siempre es bienvenido — pregunta en la Oficina.') + '</p>' +
-    '<p class="tp-usd">' + L('Good to know: Mexican law already requires employers to pay staff a year-end bonus (<a href="https://www.gob.mx/profedet" target="_blank" rel="noopener">aguinaldo</a>). The holiday contribution is an extra thank-you from residents on top of that.',
-      'Bueno saber: la ley mexicana ya obliga a pagar al personal un bono de fin de año (<a href="https://www.gob.mx/profedet" target="_blank" rel="noopener">aguinaldo</a>). La aportación navideña es un agradecimiento extra de los residentes.') + '</p></div>';
-}
-function tipHtml_() {
-  var L = L_;
-  var row = function (ic, s, r, n) { return '<tr><td>' + ic + ' ' + s + '</td><td class="tp-rate">' + r + '</td><td>' + n + '</td></tr>'; };
-  var lp = 'https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPC.pdf', pf = 'https://www.gob.mx/profeco', cs = 'https://www.gob.mx/conasami';
-  return tkBackHtml_('tipClose_()', 'tipBack') + '<div class="tip-sec" role="dialog" aria-label="' + L('Tipping Guide', 'Guía de propinas') + '">' +
-  '<div class="tip-hdr"><span style="font-size:1.7rem">\u{1F4B5}</span><div><h2>' + L('Tipping Guide', 'Guía de propinas') + ' · Propinas</h2>' +
-  '<div class="tp-sub">' + L('How much, to whom, and in what — for life in Mazatlán (2026)', 'Cuánto, a quién y en qué moneda — para vivir en Mazatlán (2026)') + '</div>' +
-  '<div class="tp-peso">\u{1F1F2}\u{1F1FD} ' + L('All amounts are in Mexican pesos (MXN) unless shown as US$.', 'Todas las cantidades están en pesos mexicanos (MXN), salvo las marcadas como US$.') + '</div></div>' +
-  '</div>' +
-  '<div class="tip-body">' + tipHolidayHtml_() +
-  '<div class="tp-two"><div class="tp-box"><h3>☀️ ' + L('The Golden Rules', 'Las reglas de oro') + '</h3><div class="tp-gold">' +
-   '<div class="tp-g"><b>10–15%</b><span>' + L('Everyday restaurants', 'Restaurantes comunes') + '</span></div>' +
-   '<div class="tp-g"><b>15–20%</b><span>' + L('Beachfront & upscale', 'Frente al mar y de lujo') + '</span></div>' +
-   '<div class="tp-g"><b>Pesos</b><span>' + L('Cash, in MXN — not USD', 'En efectivo, en MXN — no en USD') + '</span></div></div>' +
-   '<ul style="margin-top:11px"><li>' + L('Tip on the <b>subtotal before IVA</b> (tax). Cash goes straight to your server; card tips are often pooled.', 'Calcula sobre el <b>subtotal antes del IVA</b>. El efectivo llega directo a tu mesero; la propina con tarjeta suele repartirse.') + '</li>' +
-   '<li>' + L('Tips are <b>always voluntary</b> — no business can add one without your OK.', 'La propina es <b>siempre voluntaria</b> — ningún negocio puede agregarla sin tu permiso.') + ' <a href="#tpRights" onclick="document.getElementById(\'tpRights\').scrollIntoView({behavior:\'smooth\'});return false;">' + L('Know your rights ↓', 'Conoce tus derechos ↓') + '</a></li>' +
-   '<li>' + L('Keep a stash of <b>10- and 20-peso coins</b> handy — you\'ll use them daily.', 'Ten a la mano <b>monedas de 10 y 20 pesos</b> — las usarás a diario.') + '</li></ul></div>' +
-  '<div class="tp-box tp-calc"><h3>\u{1F9EE} ' + L('Quick Tip Calculator', 'Calculadora de propina') + '</h3><label for="tpBill">' + L('Bill subtotal (before IVA)', 'Subtotal de la cuenta (antes del IVA)') + '</label>' +
-   '<div class="tp-row"><span style="font-size:1.1rem">$</span><input type="number" id="tpBill" min="0" inputmode="decimal" value="' + TIP_.bill + '" oninput="TIP_.bill=this.value;tipCalc_()" onfocus="this.select()"><span style="color:var(--text-muted)">MXN</span></div>' +
-   '<div class="tp-pills">' + [10, 15, 20].map(function (p) { return '<button type="button" class="tp-pill" data-p="' + p + '" onclick="tipPct_(' + p + ')">' + p + '%</button>'; }).join('') +
-   '<button type="button" class="tp-pill" data-p="c" onclick="tipPct_(\'c\')">' + L('Custom', 'Otro') + '</button><input type="number" id="tpCustom" min="0" placeholder="%" value="' + TIP_.custom + '" oninput="TIP_.custom=this.value;TIP_.pct=\'c\';tipCalc_()"></div>' +
-   '<div class="tp-res"><div>' + L('Tip', 'Propina') + '<b id="tpTip"></b></div><div>' + L('Total + tip', 'Total + propina') + '<b id="tpTot"></b></div></div>' +
-   '<div class="tp-usd" id="tpUsd"></div></div></div>' +
-  '<div class="tp-box"><h3>\u{1F37D}️ ' + L('Rates by Service', 'Propina por servicio') + '</h3><table><thead><tr><th>' + L('Service', 'Servicio') + '</th><th>' + L('Typical tip', 'Propina usual') + '</th><th>' + L('Good to know', 'Bueno saber') + '</th></tr></thead><tbody>' +
-   row('\u{1F364}', L('Sit-down restaurants', 'Restaurantes con servicio a la mesa'), L('10–15%<br>15–20% beach/upscale', '10–15%<br>15–20% playa/lujo'), L('Before IVA. Ask "¿Está incluida la propina?" if the bill looks high.', 'Antes del IVA. Pregunta "¿Está incluida la propina?" si la cuenta se ve alta.')) +
-   row('\u{1F32E}', L('Taco stands & casual', 'Puestos de tacos y fondas'), L('Round up · $10–20', 'Redondea · $10–20'), L('Not expected at street stalls — coins in the jar are appreciated.', 'No se espera en puestos callejeros — unas monedas en el frasco se agradecen.')) +
-   row('\u{1F379}', L('Bars & beach clubs', 'Bares y clubes de playa'), L('$20/round or 10–20%', '$20 por ronda o 10–20%'), L('Per round at busy beach clubs; a percentage when you close a tab.', 'Por ronda en clubes de playa concurridos; un porcentaje al cerrar la cuenta.')) +
-   row('\u{1F6CE}️', L('Housekeeping (hotels)', 'Camaristas (hoteles)'), L('$25–50/night', '$25–50 por noche'), L('Leave daily with a note — staff rotate.', 'Deja propina diario con una nota — el personal rota.')) +
-   row('\u{1F9F3}', L('Bellhops & porters', 'Botones y maleteros'), L('$20–30/bag', '$20–30 por maleta'), L('On delivery to the room or loading the shuttle.', 'Al entregar en la habitación o al subir al transporte.')) +
-   row('\u{1F5DD}️', L('Concierge', 'Conserje'), '$100–150', L('When they land a tough reservation or custom outing.', 'Cuando consigue una reservación difícil o un paseo especial.')) +
-   row('\u{1F6A4}', L('Tour guides & drivers', 'Guías de tour y choferes'), L('10–20% of tour', '10–20% del tour'), L('Group trips: ~$100/person for the guide, $40–50 for the driver.', 'Tours en grupo: ~$100 por persona al guía y $40–50 al chofer.')) +
-   row('\u{1F695}', 'Taxis · Uber · DiDi', L('Not expected', 'No se espera'), L('$10–20 if they help with bags. Rideshares: 5–15% in the app.', '$10–20 si ayudan con maletas. Apps: 5–15% en la app.')) +
-   row('\u{1F486}', L('Spas & salons', 'Spas y salones'), '15–20%', L('Check resort spa bills for an existing service charge first.', 'Revisa si la cuenta del spa ya incluye cargo por servicio.')) +
-  '</tbody></table></div>' +
-  '<div class="tp-pair"><div class="tp-box tp-local"><h3>\u{1F334} ' + L('Only in Mazatlán', 'Solo en Mazatlán') + '</h3><ul>' +
-   '<li>' + L('<b>Pulmonías & aurigas</b> — agree on the fare <i>before</i> you climb in; a tip isn\'t expected, but rounding up for a great ride is a nice touch.', '<b>Pulmonías y aurigas</b> — acuerda la tarifa <i>antes</i> de subir; no se espera propina, pero redondear por un buen viaje es un lindo detalle.') + '</li>' +
-   '<li>' + L('<b>Banda on the beach</b> — musicians charge per song; settle the price first, then add <span class="tp-amt">$20–50</span> if they played their hearts out.', '<b>Banda en la playa</b> — cobran por canción; acuerda el precio primero y agrega <span class="tp-amt">$20–50</span> si tocaron con todo.') + '</li>' +
-   '<li>' + L('<b>Condo life (Paraiso)</b> — in December, it\'s customary to give a holiday tip to building staff, guards, gardeners and the garbage crew. Ask the office if there\'s a pooled fund.', '<b>Vida en el condominio (Paraiso)</b> — en diciembre se acostumbra dar un aguinaldo al personal, guardias, jardineros y recolectores de basura. Pregunta en la oficina si hay un fondo común.') + '</li></ul></div>' +
-  '<div class="tp-box"><h3>\u{1F6D2} ' + L('Everyday Helpers', 'Ayudantes de todos los días') + '</h3><ul>' +
-   '<li>' + L('<b>Grocery baggers (cerillos)</b> — often teens or seniors working for tips only: <span class="tp-amt">$5–10/bag</span> or <span class="tp-amt">$10–20/cart</span>.', '<b>Cerillos (empacadores)</b> — suelen ser jóvenes o adultos mayores que viven de propinas: <span class="tp-amt">$5–10 por bolsa</span> o <span class="tp-amt">$10–20 por carrito</span>.') + '</li>' +
-   '<li>' + L('<b>Gas attendants</b> — every station is full-service: <span class="tp-amt">$10–20</span> for pumping, windshield or tires.', '<b>Despachadores de gasolina</b> — todas las gasolineras tienen servicio completo: <span class="tp-amt">$10–20</span> por cargar, limpiar el parabrisas o revisar llantas.') + '</li>' +
-   '<li>' + L('<b>Parking attendants (franeleros)</b> — vest-wearing car watchers: <span class="tp-amt">$5–10</span>.', '<b>Franeleros</b> — cuidan tu auto en la calle: <span class="tp-amt">$5–10</span>.') + '</li>' +
-   '<li>' + L('<b>Restroom attendants</b> — no turnstile? <span class="tp-amt">$5–10</span> in the tray.', '<b>Baños públicos</b> — ¿sin torniquete? <span class="tp-amt">$5–10</span> en la charola.') + '</li></ul>' +
-   '<div style="font-size:.76rem;color:var(--text-muted);margin-top:7px">' + L('Why it matters: Mexico\'s 2026 minimum wage is', 'Por qué importa: el salario mínimo 2026 en México es de') + ' <a href="' + cs + '" target="_blank" rel="noopener">' + L('$315.04/day', '$315.04 al día') + '</a> — ' + L('a 20-peso tip is real money.', 'una propina de 20 pesos sí cuenta.') + '</div></div></div>' +
-  '<div class="tp-pair"><div class="tp-box tp-warn" id="tpRights"><h3>⚖️ ' + L('Know Your Rights', 'Conoce tus derechos') + '</h3><ul>' +
-   '<li>' + L('<b>Tips are voluntary — by law.</b> Under the', '<b>La propina es voluntaria — por ley.</b> Según la') + ' <a href="' + lp + '" target="_blank" rel="noopener">' + L('Federal Consumer Protection Law', 'Ley Federal de Protección al Consumidor') + '</a>, ' + L('no restaurant or bar may add a tip or "servicio" charge, demand one, or set a minimum without your consent.', 'ningún restaurante o bar puede agregar propina o "servicio", exigirla ni fijar un mínimo sin tu consentimiento.') + '</li>' +
-   '<li>' + L('<b>Fines are steep:</b> up to <span class="tp-amt">~$4.27 million pesos</span> in 2026, and serious cases can be closed for up to 90 days.', '<b>Las multas son altas:</b> hasta <span class="tp-amt">~$4.27 millones de pesos</span> en 2026, y en casos graves clausura de hasta 90 días.') + '</li>' +
-   '<li>' + L('<b>Charged anyway?</b> Ask them to remove it, keep your ticket, and report it to', '<b>¿Te la cobraron?</b> Pide que la quiten, guarda tu ticket y denuncia ante') + ' <a href="' + pf + '" target="_blank" rel="noopener">PROFECO</a> · <a href="tel:8004688722">800 468 8722</a>.</li>' +
-   '<li>' + L('<b>Paying by card?</b> Always choose <b>pesos (MXN)</b> on the terminal — never USD — to dodge bad exchange rates.', '<b>¿Pagas con tarjeta?</b> Elige siempre <b>pesos (MXN)</b> en la terminal — nunca USD — para evitar malos tipos de cambio.') + '</li></ul></div>' +
-  '<div class="tp-box"><h3>\u{1F5E3}️ ' + L('Handy Phrases', 'Frases útiles') + '</h3><div class="tp-phr">' +
-   [['La cuenta, por favor', 'The check, please'], ['¿Está incluida la propina?', 'Is the tip included?'], ['Quédese con el cambio', 'Keep the change'], ['¿Puedo dejar la propina en efectivo?', 'Can I leave the tip in cash?'], ['Quite el cargo de servicio, por favor', 'Please remove the service charge'], ['En pesos, por favor', 'In pesos, please (card terminal)']]
-    .map(function (p) { return '<div>' + p[0] + '<i>' + p[1] + '</i></div>'; }).join('') + '</div></div></div>' +
-  '<div class="tp-foot"><span>' + L('Customary guidance, not rules — tip what feels right.', 'Son costumbres, no reglas — da lo que te parezca justo.') + '</span><span>' + L('Sources', 'Fuentes') + ': <a href="' + pf + '" target="_blank" rel="noopener">PROFECO</a> · <a href="' + cs + '" target="_blank" rel="noopener">CONASAMI</a> · ' + L('Updated Nov 2026', 'Actualizado nov 2026') + '</span></div>' +
-  '</div></div>';
-}
+// tipHolidayHtml_ + tipHtml_ (the page itself) live in p_tip_page (Dec 6, 2026 redesign).
 function tipRender_() {
   var ov = document.getElementById('tipOv'); if (!ov) return;
   var y = ov.scrollTop; ov.innerHTML = tipHtml_(); ov.scrollTop = y; tipCalc_();
@@ -11133,6 +11062,134 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 window.addEventListener('load', tipBoot_);
 setTimeout(tipBoot_, 1500);
 </script>
+<style>
+/* ============ Tipping Guide: modern page (Dec 6, 2026, approved mockup) ============
+ * Shared panel pieces (.tip-ov/.tip-sec/.tip-body/.tp-box/.tp-foot/.tp-pill) stay in p_tipping (Getting Around, Bus, Fun use them). */
+#tipOv .tpn-hero{border-radius:22px;padding:16px;background:linear-gradient(135deg,#15803D,#43B26B 45%,#CA8A04);color:#fff}
+#tipOv .tpn-hero h2{margin:0;font-size:1.45rem;color:#fff;border:0;padding:0}#tipOv .tpn-hero p{margin:4px 0 0;font-size:.95rem;font-weight:700;color:#F0FDF4}
+#tipOv .tpn-peso{display:inline-block;margin-top:9px;background:rgba(255,255,255,.22);border-radius:12px;padding:4px 10px;font-size:.85rem;font-weight:800}
+#tipOv .tpn-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+#tipOv .tpn-chips button{flex:0 0 auto;background:var(--card-bg);border:1px solid var(--border-color);border-radius:18px;padding:7px 12px;font:inherit;font-size:.85rem;font-weight:800;color:var(--text-main);cursor:pointer}
+#tipOv .tpn-h{display:flex;align-items:center;gap:8px;margin:6px 2px 0;font-size:1.15rem;font-weight:800;color:var(--text-main);scroll-margin-top:70px}
+#tipOv .tpn-gold{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#tipOv .tpn-gold div{border-radius:16px;padding:12px 6px;text-align:center;color:#fff;font-size:.82rem;font-weight:700;line-height:1.3}#tipOv .tpn-gold b{display:block;font-size:1.45rem}
+#tipOv .tpn-card{background:var(--card-bg);border:1px solid var(--border-color);border-radius:18px;padding:12px 14px;font-size:.92rem;line-height:1.5;color:var(--text-main)}
+#tipOv .tpn-card ul{margin:0;padding-left:18px}#tipOv .tpn-card li{margin-bottom:6px}
+#tipOv .tpn-calc .tp-row input{font-size:1.15rem;font-weight:800;width:140px;border-radius:12px}
+#tipOv .tpn-calc .tp-pills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+#tipOv .tpn-calc .tp-pill{border-radius:13px;padding:9px 0;font-size:1rem;font-weight:800;color:var(--text-main);text-align:center}
+#tipOv .tpn-calc .tp-pill.on{background:#F29A4A;border-color:#F29A4A;color:#fff}
+#tipOv .tpn-calc #tpCustom{margin-top:6px;width:100%;box-sizing:border-box;padding:8px;border-radius:12px;font-size:1rem}
+#tipOv .tpn-calc .tp-res div{border-radius:13px;font-size:.85rem;font-weight:700;color:var(--text-main)}#tipOv .tpn-calc .tp-res b{font-size:1.4rem}
+#tipOv .tpn-sv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+@media(min-width:800px){#tipOv .tpn-sv{grid-template-columns:repeat(3,minmax(0,1fr))}}
+#tipOv .tpn-s{border-radius:16px;padding:11px;color:#fff;min-width:0}
+#tipOv .tpn-s i{font-style:normal;font-size:1.35rem}#tipOv .tpn-s .n{display:block;font-size:.92rem;font-weight:800;margin-top:2px}
+#tipOv .tpn-s b{display:block;font-size:1.15rem;margin-top:3px;line-height:1.2}#tipOv .tpn-s .g{display:block;font-size:.8rem;font-weight:600;margin-top:4px;line-height:1.35}
+#tipOv .tpn-pii{border-radius:18px;border:2px solid #FDBA74;background:#7C2D12;color:#fff}
+#tipOv .tpn-pii>summary{list-style:none;cursor:pointer;padding:12px 14px;font-size:1.02rem;font-weight:800;display:flex;align-items:center;gap:8px}
+#tipOv .tpn-pii>summary::-webkit-details-marker{display:none}
+#tipOv .tpn-pii .cv-c,#tipOv .tpn-pii[open] .cv-o{display:none}#tipOv .tpn-pii[open] .cv-c{display:inline}
+#tipOv .tpn-pii>summary .cv{flex:0 0 auto;white-space:nowrap}
+#tipOv .tpn-pii>summary .cv{margin-left:auto;font-size:.85rem;background:rgba(255,255,255,.2);border-radius:10px;padding:3px 9px}
+#tipOv .tpn-pii .bd{padding:0 14px 14px;font-size:.92rem;line-height:1.5}#tipOv .tpn-pii .bd p{margin:0 0 9px}#tipOv .tpn-pii a{color:#FED7AA}
+#tipOv .tpn-tags{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}#tipOv .tpn-tags span{background:rgba(255,255,255,.2);border-radius:12px;padding:4px 10px;font-size:.82rem;font-weight:700}
+#tipOv .tpn-ph{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:8px}
+#tipOv .tpn-ph div{background:var(--card-bg);border:1px solid var(--border-color);border-radius:14px;padding:10px 12px;color:var(--text-main)}
+#tipOv .tpn-ph b{display:block;font-size:1rem}#tipOv .tpn-ph .snd{display:block;font-size:.88rem;font-weight:700;color:#0E7490;margin-top:2px}
+[data-theme="dark"] #tipOv .tpn-ph .snd,body.app-on #tipOv .tpn-ph .snd{color:#5EEAD4}
+#tipOv .tpn-ph .mn{display:block;font-size:.85rem;font-weight:600;margin-top:2px}
+#tipOv .tpn-rt{border-left:0;border:2px solid #FB7185}
+</style>
+<script>
+/* ============ Tipping Guide page (Dec 6, 2026 redesign) ============
+ * tipHtml_ is called by tipRender_ (p_tipping). Same facts and sources as before; new look: banner, chips, golden-rule
+ * tiles, big calculator, one colored card per service, Paraiso II section (collapsed) with the holiday staff fund,
+ * phrases with how they sound. Rideshares: 5–15% in the app (user, Dec 6, 2026; Getting Around says the same). */
+function tipGo_(k) { var el = document.getElementById('tpS_' + k); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+function tipAmt_(a) { // amounts never break in the middle ("$10–20" stays together); " · " starts a new line
+  return String(a).split(' · ').map(function (x) { return x.replace(/(\+?~?\$?[\d.,]+(?:–[\d.,]+)?%?(?: (?:a|per|por|de) [a-zñáéíóú]+)?)/gi, '<span style="white-space:nowrap">$1</span>'); }).join('<br>');
+}
+function tipSvc_(bg, ic, n, amt, note) { return '<div class="tpn-s" style="background:' + bg + '"><i aria-hidden="true">' + ic + '</i><span class="n">' + n + '</span><b>' + tipAmt_(amt) + '</b><span class="g">' + note + '</span></div>'; }
+function tipHolidayHtml_() { // Paraiso II section: starts closed every visit
+  var L = L_;
+  return '<details class="tpn-pii" id="tpS_pii"><summary>🏝️ ' + L('Paraiso II: holiday staff fund', 'Paraiso II: aportación navideña para el personal') + '<span class="cv"><span class="cv-o">' + L('Tap to open', 'Toca para abrir') + '</span><span class="cv-c">' + L('Tap to close', 'Toca para cerrar') + '</span></span></summary><div class="bd">' +
+    '<p>' + L('The people who care for our home make Paraiso feel like paradise all year. Each holiday season, every unit says gracias together through a set contribution on the <b>November HOA</b>, shared among the staff. Nothing else to do.',
+      'Las personas que cuidan nuestro hogar hacen que Paraiso se sienta como un paraíso todo el año. Cada temporada navideña, todas las unidades damos las gracias juntas con una aportación fija en la <b>cuota de noviembre</b>, que se reparte entre el personal. No tienes que hacer nada más.') + '</p>' +
+    '<div class="tpn-tags">' + [L('🏊 Pool & beach', '🏊 Alberca y playa'), L('🌿 Gardens', '🌿 Jardines'), L('🛡️ Security', '🛡️ Seguridad'), L('🧹 Cleaning', '🧹 Limpieza'), L('🔧 Maintenance', '🔧 Mantenimiento'), L('🏢 Office', '🏢 Oficina')]
+      .map(function (x) { return '<span>' + x + '</span>'; }).join('') + '</div>' +
+    '<p>' + L('Want to say a little more? A personal tip to the staff you see every day is always warmly received.', '¿Quieres dar un poco más? Una propina personal al personal que ves cada día siempre se recibe con cariño.') + '</p>' +
+    '<p>' + L('Renting or visiting? Your stay is covered through the owner\'s HOA. Extra thank-yous are always welcome — ask the Office.', '¿Rentas o estás de visita? Tu estancia está cubierta por la cuota del propietario. Un agradecimiento extra siempre es bienvenido — pregunta en la Oficina.') + '</p>' +
+    '<p style="margin:0">' + L('Good to know: Mexican law already requires employers to pay staff a year-end bonus (<a href="https://www.gob.mx/profedet" target="_blank" rel="noopener">aguinaldo</a>). The holiday contribution is an extra thank-you from residents on top of that.',
+      'Bueno saber: la ley mexicana ya obliga a pagar al personal un bono de fin de año (<a href="https://www.gob.mx/profedet" target="_blank" rel="noopener">aguinaldo</a>). La aportación navideña es un agradecimiento extra de los residentes.') + '</p></div></details>';
+}
+function tipHtml_() {
+  var L = L_, en = L('en', 'es') === 'en';
+  var lp = 'https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPC.pdf', pf = 'https://www.gob.mx/profeco', cs = 'https://www.gob.mx/conasami';
+  var chip = function (k, e, s) { return '<button type="button" onclick="tipGo_(\'' + k + '\')">' + L(e, s) + '</button>'; };
+  var sec = function (k, ic, e, s) { return '<div class="tpn-h" id="tpS_' + k + '"><span>' + ic + '</span>' + L(e, s) + '</div>'; };
+  var amt = function (x) { return '<b style="font-size:inherit;display:inline;color:inherit">' + x + '</b>'; };
+  var phr = [['La cuenta, por favor', 'lah KWEN-tah, por fah-VOR', 'The check, please'], ['¿Está incluida la propina?', 'es-TAH een-kloo-EE-dah lah pro-PEE-nah', 'Is the tip included?'],
+    ['Quédese con el cambio', 'KEH-deh-seh kon el KAHM-bee-oh', 'Keep the change'], ['¿Puedo dejar la propina en efectivo?', 'PWEH-doh deh-HAR lah pro-PEE-nah en eh-fek-TEE-voh', 'Can I leave the tip in cash?'],
+    ['Quite el cargo de servicio, por favor', 'KEE-teh el KAR-goh deh sehr-VEE-see-oh, por fah-VOR', 'Please remove the service charge'], ['En pesos, por favor', 'en PEH-sohs, por fah-VOR', 'In pesos, please (card terminal)']];
+  return tkBackHtml_('tipClose_()', 'tipBack') + '<div class="tip-sec" role="dialog" aria-label="' + L('Tipping Guide', 'Guía de propinas') + '"><div class="tip-body">' +
+  '<div class="tpn-hero"><h2>💵 ' + L('Tipping in Mazatlán', 'Propinas en Mazatlán') + '</h2><p>' + L('How much, to whom, and in what — for life in Mazatlán (2026)', 'Cuánto, a quién y en qué moneda — para vivir en Mazatlán (2026)') + '</p>' +
+    '<span class="tpn-peso">🇲🇽 ' + L('All amounts in Mexican pesos (MXN) unless shown as US$', 'Todo en pesos mexicanos (MXN), salvo lo marcado como US$') + '</span></div>' +
+  '<div class="tpn-chips">' + chip('pii', '🏝️ Paraiso II', '🏝️ Paraiso II') + chip('rules', '☀️ Rules', '☀️ Reglas') + chip('calc', '🧮 Calculator', '🧮 Calculadora') + chip('svc', '🍽️ By service', '🍽️ Por servicio') +
+    chip('local', '🌴 Only here', '🌴 Solo aquí') + chip('help', '🛒 Helpers', '🛒 Ayudantes') + chip('rights', '⚖️ Rights', '⚖️ Derechos') + chip('phr', '🗣️ Phrases', '🗣️ Frases') + '</div>' +
+  tipHolidayHtml_() +
+  sec('rules', '☀️', 'The golden rules', 'Las reglas de oro') +
+  '<div class="tpn-gold"><div style="background:#15803D"><b>10–15%</b>' + L('Everyday restaurants', 'Restaurantes comunes') + '</div><div style="background:#0E7490"><b>15–20%</b>' + L('Beachfront & upscale', 'Frente al mar y de lujo') + '</div>' +
+    '<div style="background:#A16207"><b>Pesos</b>' + L('Cash, in MXN — not USD', 'En efectivo, en MXN — no en USD') + '</div></div>' +
+  '<div class="tpn-card"><ul><li>' + L('Tip on the <b>subtotal before IVA</b> (tax). Cash goes straight to your server; card tips are often pooled.', 'Calcula sobre el <b>subtotal antes del IVA</b>. El efectivo llega directo a tu mesero; la propina con tarjeta suele repartirse.') + '</li>' +
+    '<li>' + L('Tips are <b>always voluntary</b> — no business can add one without your OK.', 'La propina es <b>siempre voluntaria</b> — ningún negocio puede agregarla sin tu permiso.') + ' <a href="javascript:void(0)" onclick="tipGo_(\'rights\')">' + L('Know your rights ↓', 'Conoce tus derechos ↓') + '</a></li>' +
+    '<li>' + L('Keep a stash of <b>10- and 20-peso coins</b> handy — you\'ll use them daily.', 'Ten a la mano <b>monedas de 10 y 20 pesos</b> — las usarás a diario.') + '</li></ul></div>' +
+  sec('calc', '🧮', 'Quick tip calculator', 'Calculadora de propina') +
+  '<div class="tpn-card tpn-calc tp-calc"><label for="tpBill">' + L('Bill subtotal (before IVA)', 'Subtotal de la cuenta (antes del IVA)') + '</label>' +
+    '<div class="tp-row"><span style="font-size:1.2rem;font-weight:800">$</span><input type="number" id="tpBill" min="0" inputmode="decimal" value="' + TIP_.bill + '" oninput="TIP_.bill=this.value;tipCalc_()" onfocus="this.select()"><span style="font-weight:700">MXN</span></div>' +
+    '<div class="tp-pills">' + [10, 15, 20].map(function (p) { return '<button type="button" class="tp-pill" data-p="' + p + '" onclick="tipPct_(' + p + ')">' + p + '%</button>'; }).join('') +
+    '<button type="button" class="tp-pill" data-p="c" onclick="tipPct_(\'c\')">' + L('Custom', 'Otro') + '</button></div>' +
+    '<input type="number" id="tpCustom" min="0" placeholder="' + L('Custom %', '% personalizado') + '" value="' + TIP_.custom + '" oninput="TIP_.custom=this.value;TIP_.pct=\'c\';tipCalc_()">' +
+    '<div class="tp-res"><div>' + L('Tip', 'Propina') + '<b id="tpTip"></b></div><div>' + L('Total with tip', 'Total con propina') + '<b id="tpTot"></b></div></div><div class="tp-usd" id="tpUsd" style="font-weight:700;color:var(--text-main)"></div></div>' +
+  sec('svc', '🍽️', 'By service', 'Por servicio') +
+  '<div class="tpn-sv">' +
+    tipSvc_('#C2410C', '🍤', L('Sit-down restaurants', 'Restaurantes con servicio a la mesa'), '10–15%', L('15–20% at beach or upscale places. Before IVA. Ask "¿Está incluida la propina?" if the bill looks high.', '15–20% en playa o de lujo. Antes del IVA. Pregunta "¿Está incluida la propina?" si la cuenta se ve alta.')) +
+    tipSvc_('#B45309', '🌮', L('Taco stands & casual', 'Puestos de tacos y fondas'), L('Round up · $10–20', 'Redondea · $10–20'), L('Not expected at street stalls — coins in the jar are appreciated.', 'No se espera en puestos callejeros — unas monedas en el frasco se agradecen.')) +
+    tipSvc_('#7C3AED', '🍹', L('Bars & beach clubs', 'Bares y clubes de playa'), L('$20 a round or 10–20%', '$20 por ronda o 10–20%'), L('Per round at busy beach clubs; a percentage when you close a tab.', 'Por ronda en clubes de playa concurridos; un porcentaje al cerrar la cuenta.')) +
+    tipSvc_('#1D4ED8', '📱', L('Uber · DiDi · InDrive', 'Uber · DiDi · InDrive'), L('5–15% in the app', '5–15% en la app'), L('Add it in the app after the ride; a little more if they help with bags.', 'Agrégala en la app al terminar; un poco más si ayudan con maletas.')) +
+    tipSvc_('#BE185D', '🚕', L('Taxis', 'Taxis'), L('Round up · $10–20 for bags', 'Redondea · $10–20 por maletas'), L('No meter — agree on the fare first. A tip isn\'t expected, but rounding up is welcome.', 'Sin taxímetro — acuerda la tarifa antes. No se espera propina, pero redondear se agradece.')) +
+    tipSvc_('#0E7490', '🚤', L('Tour guides & drivers', 'Guías de tour y choferes'), L('10–20% of the tour', '10–20% del tour'), L('Group trips: ~$100/person for the guide, $40–50 for the driver.', 'Tours en grupo: ~$100 por persona al guía y $40–50 al chofer.')) +
+    tipSvc_('#0F766E', '🛎️', L('Housekeeping (hotels)', 'Camaristas (hoteles)'), L('$25–50 a night', '$25–50 por noche'), L('Leave daily with a note — staff rotate.', 'Deja propina diario con una nota — el personal rota.')) +
+    tipSvc_('#475569', '🧳', L('Bellhops & porters', 'Botones y maleteros'), L('$20–30 a bag', '$20–30 por maleta'), L('On delivery to the room or loading the shuttle.', 'Al entregar en la habitación o al subir al transporte.')) +
+    tipSvc_('#6D28D9', '🗝️', L('Concierge', 'Conserje'), '$100–150', L('When they land a tough reservation or custom outing.', 'Cuando consigue una reservación difícil o un paseo especial.')) +
+    tipSvc_('#DB2777', '💆', L('Spas & salons', 'Spas y salones'), '15–20%', L('Check resort spa bills for an existing service charge first.', 'Revisa si la cuenta del spa ya incluye cargo por servicio.')) + '</div>' +
+  sec('local', '🌴', 'Only in Mazatlán', 'Solo en Mazatlán') +
+  '<div class="tpn-sv">' +
+    tipSvc_('#A16207', '🛺', L('Pulmonías & aurigas', 'Pulmonías y aurigas'), L('Round up', 'Redondea'), L('Agree on the fare before you climb in; rounding up for a great ride is a nice touch.', 'Acuerda la tarifa antes de subir; redondear por un buen viaje es un lindo detalle.')) +
+    tipSvc_('#B91C1C', '🎺', L('Banda on the beach', 'Banda en la playa'), L('+$20–50', '+$20–50'), L('They charge per song — settle the price first, then add a tip if they played their hearts out.', 'Cobran por canción — acuerda el precio y agrega propina si tocaron con todo.')) + '</div>' +
+  sec('help', '🛒', 'Everyday helpers', 'Ayudantes de todos los días') +
+  '<div class="tpn-sv">' +
+    tipSvc_('#15803D', '🛒', L('Grocery baggers (cerillos)', 'Cerillos (empacadores)'), L('$5–10 a bag', '$5–10 por bolsa'), L('Often teens or seniors working for tips only; $10–20 a cart.', 'Suelen ser jóvenes o adultos mayores que viven de propinas; $10–20 por carrito.')) +
+    tipSvc_('#C2410C', '⛽', L('Gas attendants', 'Despachadores de gasolina'), '$10–20', L('Every station is full-service — for pumping, windshield or tires.', 'Todas las gasolineras tienen servicio completo — por cargar, parabrisas o llantas.')) +
+    tipSvc_('#475569', '🅿️', L('Parking attendants (franeleros)', 'Franeleros'), '$5–10', L('Vest-wearing car watchers on the street.', 'Cuidan tu auto en la calle.')) +
+    tipSvc_('#0E7490', '🚻', L('Restroom attendants', 'Baños públicos'), '$5–10', L('No turnstile? Leave it in the tray.', '¿Sin torniquete? Déjalo en la charola.')) + '</div>' +
+  '<div class="tpn-card">' + L('Why it matters: Mexico\'s 2026 minimum wage is', 'Por qué importa: el salario mínimo 2026 en México es de') + ' <a href="' + cs + '" target="_blank" rel="noopener">' + L('$315.04/day', '$315.04 al día') + '</a> — ' + L('a 20-peso tip is real money.', 'una propina de 20 pesos sí cuenta.') + '</div>' +
+  sec('rights', '⚖️', 'Know your rights', 'Conoce tus derechos') +
+  '<div class="tpn-card tpn-rt" id="tpRights"><ul>' +
+    '<li>' + L('<b>Tips are voluntary — by law.</b> Under the', '<b>La propina es voluntaria — por ley.</b> Según la') + ' <a href="' + lp + '" target="_blank" rel="noopener">' + L('Federal Consumer Protection Law', 'Ley Federal de Protección al Consumidor') + '</a>, ' +
+      L('no restaurant or bar may add a tip or "servicio" charge, demand one, or set a minimum without your consent.', 'ningún restaurante o bar puede agregar propina o "servicio", exigirla ni fijar un mínimo sin tu consentimiento.') + '</li>' +
+    '<li>' + L('<b>Fines are steep:</b> up to ', '<b>Las multas son altas:</b> hasta ') + amt(L('~$4.27 million pesos', '~$4.27 millones de pesos')) + L(' in 2026, and serious cases can be closed for up to 90 days.', ' en 2026, y en casos graves clausura de hasta 90 días.') + '</li>' +
+    '<li>' + L('<b>Charged anyway?</b> Ask them to remove it, keep your ticket, and report it to', '<b>¿Te la cobraron?</b> Pide que la quiten, guarda tu ticket y denuncia ante') + ' <a href="' + pf + '" target="_blank" rel="noopener">PROFECO</a>: ' +
+      '<a href="tel:8004688722">' + (typeof telVerb_ === 'function' ? telVerb_() + ' ' : '') + 'PROFECO · 800 468 8722</a>.</li>' +
+    '<li>' + L('<b>Paying by card?</b> Always choose <b>pesos (MXN)</b> on the terminal — never USD — to dodge bad exchange rates.', '<b>¿Pagas con tarjeta?</b> Elige siempre <b>pesos (MXN)</b> en la terminal — nunca USD — para evitar malos tipos de cambio.') + '</li></ul></div>' +
+  sec('phr', '🗣️', 'Handy phrases', 'Frases útiles') +
+  (en ? '<div class="tpn-card" style="padding:9px 14px">' + L('Each phrase shows how it sounds — say the CAPITAL part a little louder.', '') + '</div>' : '') +
+  '<div class="tpn-ph">' + phr.map(function (p) { return '<div><b>' + p[0] + '</b>' + (en ? '<span class="snd">🔊 ' + p[1] + '</span>' : '') + '<span class="mn">' + p[2] + '</span></div>'; }).join('') + '</div>' +
+  '<div class="tp-foot"><span>' + L('Customary guidance, not rules — tip what feels right.', 'Son costumbres, no reglas — da lo que te parezca justo.') + '</span><span>' + L('Sources', 'Fuentes') + ': <a href="' + pf + '" target="_blank" rel="noopener">PROFECO</a> · <a href="' + cs + '" target="_blank" rel="noopener">CONASAMI</a> · ' + L('Updated Dec 2026', 'Actualizado dic 2026') + '</span></div>' +
+  '</div></div>';
+}
+</script>
+
 <style>
 /* ============ Bus Routes / Rutas de camión (Nov 19, 2026) ============
    Reuses the Tipping Guide panel look (.tip-ov, .tip-sec, .tip-hdr, .tip-body, .tp-box, .tp-foot in p_tipping). */
@@ -15710,7 +15767,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '805', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '806', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16487,7 +16544,7 @@ Prices are in pesos. La Palapa is cashless, with tabs tied to your unit.`,
 Los precios están en pesos. La Palapa no maneja efectivo; las cuentas van a tu unidad.`] },
     { i: '💵', t: ['Tipping Guide', 'Guía de propinas'], go: 'tip',
       s: ['How much to tip for common services in Mexico (in pesos), plus a quick tip calculator.', 'Cuánto dar de propina por servicios comunes en México (en pesos), más una calculadora.'],
-      d: ['It includes the Paraiso II holiday staff fund (on the November HOA).', 'Incluye el fondo navideño para el personal de Paraiso II (en la cuota de noviembre).'] },
+      d: ['A card for each service (restaurants, rideshares, taxis, tours, bars and more), everyday helpers, your rights, and handy phrases with how they sound. The Paraiso II section (tap to open) explains the holiday staff fund on the November HOA.', 'Una tarjeta por servicio (restaurantes, apps, taxis, tours, bares y más), ayudantes de todos los días, tus derechos y frases útiles. La sección Paraiso II (toca para abrir) explica la aportación navideña en la cuota de noviembre.'] },
     { i: '🚌', t: ['Bus Routes', 'Rutas de camión'], go: 'bus',
       s: ['Which city bus to take from Paraiso II, with official fares (and US$ at today\'s rate).', 'Qué camión tomar desde Paraiso II, con tarifas oficiales (y en US$ al tipo de hoy).'],
       d: [`One row per route:
@@ -26075,7 +26132,7 @@ function gaWays_() {
       b: function () { return '<p>' + escapeHtml_(L('Wave a bus down almost anywhere on its route; pay the driver in cash (coins or small bills). Sábalo-Centro and Cerritos-Juárez drive right past Paraiso II.',
         'Haz la parada casi en cualquier punto de su ruta; paga al chofer en efectivo (monedas o billetes chicos). Sábalo-Centro y Cerritos-Juárez pasan frente a Paraiso II.')) + '</p>' +
         '<div class="ga-btns"><button type="button" class="ga-btn" onclick="gaGo_(\'busOpen_\')">🚌 ' + escapeHtml_(L('Bus Routes, fares & maps', 'Rutas, tarifas y mapas')) + '</button></div>'; } },
-    { k: 'apps', ico: '📱', n: 'Uber · DiDi · InDrive', s: L('Price shown before you go · Tip: not expected; round up for help with bags', 'Precio antes de subir · Propina: no se espera; redondea si ayudan con maletas'), tag: ['uber', L('Easiest', 'Lo más fácil')],
+    { k: 'apps', ico: '📱', n: 'Uber · DiDi · InDrive', s: L('Price shown before you go · Tip: 5–15% in the app', 'Precio antes de subir · Propina: 5–15% en la app'), tag: ['uber', L('Easiest', 'Lo más fácil')],
       b: function () { return '<p>' + escapeHtml_(L('The app shows the fair price up front — use it as your baseline even if you end up taking a taxi or pulmonía. InDrive lets you offer a price and drivers accept or counter.',
           'La app muestra el precio justo antes de pedir — úsalo como referencia aunque al final tomes taxi o pulmonía. En InDrive tú ofreces un precio y los choferes aceptan o contraofertan.')) + '</p>' +
         '<div class="ga-mini"><div><b>' + escapeHtml_(L('Uber\'s city averages', 'Promedios de Uber')) + '</b><br>' + escapeHtml_(L('Galerías ~$79 · Pino Suárez ~$70 · airport ~$323', 'Galerías ~$79 · Pino Suárez ~$70 · aeropuerto ~$323')) + '</div>' +
