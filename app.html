@@ -11051,7 +11051,7 @@ function tipBoot_() {
   setTimeout(function () { tipInit_(0); }, 0);
   // Re-label and re-render when the dashboard language changes.
   try {
-    new MutationObserver(function () { tipSyncBtns_(); if (TIP_.open) tipRender_(); if (typeof busLang_ === 'function') busLang_(); if (typeof crLang_ === 'function') crLang_(); if (typeof funLang_ === 'function') funLang_(); if (typeof gaLang_ === 'function') gaLang_(); if (typeof emFill_ === 'function') emFill_(); if (typeof skyLang_ === 'function') skyLang_(); if (typeof palLang_ === 'function') palLang_(); if (typeof stfLang_ === 'function') stfLang_(); if (typeof ownLang_ === 'function') ownLang_(); if (typeof bdLang_ === 'function') bdLang_(); if (typeof fltLang_ === 'function') fltLang_(); if (typeof ossLang_ === 'function') ossLang_(); if (typeof vfmLang_ === 'function') vfmLang_(); })
+    new MutationObserver(function () { tipSyncBtns_(); if (TIP_.open) tipRender_(); if (typeof busLang_ === 'function') busLang_(); if (typeof petLang_ === 'function') petLang_(); if (typeof crLang_ === 'function') crLang_(); if (typeof funLang_ === 'function') funLang_(); if (typeof gaLang_ === 'function') gaLang_(); if (typeof emFill_ === 'function') emFill_(); if (typeof skyLang_ === 'function') skyLang_(); if (typeof palLang_ === 'function') palLang_(); if (typeof stfLang_ === 'function') stfLang_(); if (typeof ownLang_ === 'function') ownLang_(); if (typeof bdLang_ === 'function') bdLang_(); if (typeof fltLang_ === 'function') fltLang_(); if (typeof ossLang_ === 'function') ossLang_(); if (typeof vfmLang_ === 'function') vfmLang_(); })
       .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   } catch (e) {}
   // Staying just below the tickers is handled by tkCoverPlace_ (p_shared).
@@ -15607,11 +15607,11 @@ var HELP_TIPS = [
     en: ['Weather', 'Now, then Feels like, UV, Muggy and Air - tap any of them to see what the number means. Next 24 hours (swipe), beach & water with today\'s tides, and 7 days. Degrees follow your miles/km choice in Configure.'],
     es: ['Clima', 'Ahora, luego Sensación, UV, Bochorno y Aire: toca cualquiera para ver qué significa el número. Las próximas 24 horas (desliza), playa y agua con las mareas de hoy, y 7 días. Los grados siguen tu opción de millas/km en Configurar.'] },
   { k: 'appcontacts', c: '#b3261e', ico: '☎️', sel: ['#ctaTitle'], at: 'in',
-    en: ['Emergency contacts', '911 and Copy address first, then your Paraiso II address to read to the operator. Jump to tiles take you to each group; Pets and Home services open their own pages. Every number has a labeled Call button.'],
-    es: ['Contactos de emergencia', 'Primero el 911 y Copiar dirección, luego tu dirección de Paraiso II para dársela al operador. Los botones Ir a te llevan a cada grupo; Mascotas y Servicios del hogar abren su propia página. Cada número tiene su botón Llamar.'] },
+    en: ['Emergency contacts', '911 and Copy address first, then your Paraiso II address to read to the operator. Jump to tiles take you to each group; Home services opens its own page. Every number has a labeled Call button.'],
+    es: ['Contactos de emergencia', 'Primero el 911 y Copiar dirección, luego tu dirección de Paraiso II para dársela al operador. Los botones Ir a te llevan a cada grupo; Servicios del hogar abre su propia página. Cada número tiene su botón Llamar.'] },
   { k: 'apppets', c: '#0d9488', ico: '🐾', sel: ['#petTitle'], at: 'in',
-    en: ['Pets', 'A 24-hour vet button up top, then Jump to tiles: emergency vets, vets and pet stores near Paraiso II, pet hotels, sitters, rescue groups, flying with pets (coming, leaving, within Mexico), local hazards and the Paraiso II pet rules.'],
-    es: ['Mascotas', 'Arriba un botón para el veterinario 24 horas, luego los botones Ir a: urgencias, veterinarios y tiendas cerca de Paraiso II, hoteles, cuidadores, rescatistas, viajar con mascotas (llegar, salir, dentro de México), riesgos locales y las reglas de mascotas de Paraiso II.'] },
+    en: ['Your Pets in Paradise', 'Owners only. A 24-hour vet button up top, then Jump to tiles: emergency vets, vets and pet stores near Paraiso II, pet hotels, sitters, rescue groups, flying with pets (coming, leaving, within Mexico), local hazards and the Paraiso II pet rules.'],
+    es: ['Tus mascotas en el paraíso', 'Solo propietarios. Arriba un botón para el veterinario 24 horas, luego los botones Ir a: urgencias, veterinarios y tiendas cerca de Paraiso II, hoteles, cuidadores, rescatistas, viajar con mascotas (llegar, salir, dentro de México), riesgos locales y las reglas de mascotas de Paraiso II.'] },
   { k: 'appfavs', c: '#c2306a', ico: '💖', sel: ['#apfTitle'], at: 'in',
     en: ['Favorites', 'Mine: your events and places. Neighbors: what neighbors love most, anonymous. Tap a category to see those places.'],
     es: ['Favoritos', 'Míos: tus eventos y lugares. Vecinos: lo que más les gusta a los vecinos, anónimo. Toca una categoría para ver esos lugares.'] },
@@ -15866,7 +15866,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '809', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '810', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16149,7 +16149,7 @@ var FT_GO_ = {
   tv: function () { if (ftApp_()) appOpen_('tv'); else ftDk_('tv'); },
   contacts: function () { if (ftApp_()) appOpen_('contacts'); else ftDk_('emerg'); },
   homesvc: function () { if (ftApp_()) appOpen_('contacts'); else ftDk_('homesvc'); },
-  pets: function () { appOpen_('pets'); },
+  pets: function () { ftFn_('ownOpen_'); ftFn_('petOpen_'); },
   contractors: function () { if (ftApp_()) appOpen_('contractors'); else ftDk_('contractors'); },
   signin: function () { var s = typeof NB !== 'undefined' && NB.token; if (s && ftApp_()) appTab_('me'); else ftFn_('nbOpenPanel_'); },
   devcode: function () { ftFn_('nbOpenPanel_', 'devcode'); }, devices: function () { ftFn_('nbOpenPanel_', 'devices'); },
@@ -16764,18 +16764,7 @@ FT_USER.push(
   { i: '☎️', c: '#c0392b', en: 'Contacts & services', es: 'Contactos y servicios', items: [
     { i: '🆘', t: ['Emergency & Essential Contacts', 'Emergencias y contactos'], go: 'contacts',
       s: ['911, hospitals, Red Cross, fire, police, roadside help, consulates and a 24-hour vet, with a labeled Call button for every number.', '911, hospitales, Cruz Roja, bomberos, policía, auxilio en carretera, consulados y un veterinario 24 horas, con un botón Llamar para cada número.'],
-      d: ['A clean, light page: Call 911 and Copy address at the top, then the Paraiso II address (with your unit when signed in) and a Spanish sentence to read to the operator. Jump to tiles take you to Medical and fire (incl. Hospital Marina, Hospital Sharp and a pet emergency vet), City and utilities, Police and roads, and Consulates; Pets and Home services open their own pages. Numbers checked Dec 2026.', 'Una página clara: Llamar al 911 y Copiar dirección arriba, luego la dirección de Paraiso II (con tu unidad si entraste) y una frase para el operador. Los botones Ir a te llevan a Médico y bomberos (con Hospital Marina, Hospital Sharp y un veterinario de urgencias), Ciudad y servicios, Policía y carreteras, y Consulados; Mascotas y Servicios del hogar abren su propia página. Números revisados dic 2026.'] },
-    { i: '🐾', t: ['Pets', 'Mascotas'], go: 'pets',
-      s: ['24-hour vets, vets near Paraiso II, pet hotels, sitters, rescue groups, flying with pets and the Paraiso II pet rules.', 'Veterinarios 24 horas, veterinarios cerca de Paraiso II, hoteles, cuidadores, rescatistas, viajar con mascotas y las reglas de mascotas de Paraiso II.'],
-      d: [`• Call a 24-hour vet right from the top.
-• The closest vets and pet stores to Paraiso II, with distance and open now, from Nearby.
-• Pet hotels, sitters recommended by neighbors (Contractors › Pet care), and rescue, adoption and spay/neuter groups.
-• Flying with pets: what Mexico, the U.S. and Canada ask for (incl. the 2026 dog screwworm certificates), and each airline's pet rules with links.
-• Local hazards (heat, toads, ticks, scorpions, fireworks), lost pet steps, Spanish phrases for the vet, and the Paraiso II pet rules.`, `• Llama a un veterinario 24 horas desde arriba.
-• Los veterinarios y tiendas de mascotas más cercanos a Paraiso II, con distancia y si están abiertos, de Cercanos.
-• Hoteles, cuidadores recomendados por vecinos (Contratistas › Mascotas) y grupos de rescate, adopción y esterilización.
-• Viajar con mascotas: lo que piden México, EE. UU. y Canadá (incluye los certificados de gusano barrenador para perros de 2026), y las reglas de cada aerolínea con enlaces.
-• Riesgos locales (calor, sapos, garrapatas, alacranes, cohetes), qué hacer si se pierde, frases en español para el veterinario y las reglas de mascotas de Paraiso II.`] },
+      d: ['A clean, light page: Call 911 and Copy address at the top, then the Paraiso II address (with your unit when signed in) and a Spanish sentence to read to the operator. Jump to tiles take you to Medical and fire (incl. Hospital Marina, Hospital Sharp and a pet emergency vet), City and utilities, Police and roads, and Consulates; Home services opens its own page. Numbers checked Dec 2026.', 'Una página clara: Llamar al 911 y Copiar dirección arriba, luego la dirección de Paraiso II (con tu unidad si entraste) y una frase para el operador. Los botones Ir a te llevan a Médico y bomberos (con Hospital Marina, Hospital Sharp y un veterinario de urgencias), Ciudad y servicios, Policía y carreteras, y Consulados; Servicios del hogar abre su propia página. Números revisados dic 2026.'] },
     { i: '🏠', t: ['Home Services', 'Servicios del hogar'], go: 'homesvc',
       s: ['Water (JUMAPAM), power (CFE), gas, internet and drinking water: tap to call, pay your bill, and emergency numbers up top.', 'Agua (JUMAPAM), luz (CFE), gas, internet y agua para beber: toca para llamar, paga tu recibo y números de emergencia arriba.'],
       d: [`• Big buttons for no water or a leak (073), power out (071) and smelling gas (911).
@@ -20618,8 +20607,8 @@ APP_SCR.dkHs = {
 /* ============ Emergency & Essential Contacts: light app style (Dec 6, 2026, approved mockup) ============
  * Clean white cards on a pale-blue page, dark-blue text (never black), colored icon squares, round pill buttons, red only
  * for 911 and pet emergencies. Always light, even in dark mode (user: the dark version was too dark). The same look is
- * used by the Pets screen (APP_SCR.pets, p_app_pets). Jump-to tiles scroll down this page; Pets and Home services open
- * their own screens. Sizes in rem so the Text size setting applies. */
+ * used by Your Pets in Paradise on the Owner's Page (#petOv, p_own_pets). Jump-to tiles scroll down this page; Home services opens its own
+ * screen. (Pets moved to the Owner's Page Dec 7, 2026; the 24-hour vet row stays here.) Sizes in rem so the Text size setting applies. */
 html:root body #appScr[data-scr="dkEm"][data-scr].tk-cover,html:root body #appScr[data-scr="contacts"][data-scr].tk-cover,html:root body #appScr[data-scr="pets"][data-scr].tk-cover{
   --ap-bg:#EEF3FA;--ap-card:#fff;--ap-bd:#D6E2F0;--ap-tx:#0B2A55;--ap-mu:#2F4A75;--tkbg-base:#EEF3FA;background:#EEF3FA!important;color:#0B2A55}
 .emp{color:#0B2A55;max-width:900px;margin:0 auto;padding-bottom:12px}
@@ -20678,7 +20667,7 @@ var EM_DATA = [
       map: 'Hospital Marina Mazatlán, Av. Carlos Canseco 6048, La Marina, Mazatlán', nums: [['669 989 3336', '+526699893336', ['Emergency room', 'Urgencias']], ['669 913 1020', '+526699131020', ['Main line', 'Conmutador']]] },
     { n: ['Hospital Sharp Mazatlán', 'Hospital Sharp Mazatlán'], d: ['Private hospital, 24-hour emergency room · Av. Rafael Buelna y Dr. Jesús Kumate, Hacienda Las Cruces', 'Hospital privado, urgencias 24 horas · Av. Rafael Buelna y Dr. Jesús Kumate, Hacienda Las Cruces'], web: 'https://www.hospitalsharp.com',
       map: 'Hospital Sharp Mazatlán, Av. Rafael Buelna, Hacienda Las Cruces, Mazatlán', nums: [['669 986 7911', '+526699867911', ['Emergency and ambulance', 'Emergencias y ambulancia']], ['669 986 5678', '+526699865678', ['Main line', 'Conmutador']]] },
-    { pet: 1, n: ['Pet emergency: 24-hour vet', 'Emergencia de mascota: veterinario 24 horas'], d: ['Hospital Veterinario Mazatlán · Río San Lorenzo 212, Palos Prietos. More vets in Pets.', 'Hospital Veterinario Mazatlán · Río San Lorenzo 212, Palos Prietos. Más veterinarios en Mascotas.'],
+    { pet: 1, n: ['Pet emergency: 24-hour vet', 'Emergencia de mascota: veterinario 24 horas'], d: ['Hospital Veterinario Mazatlán · Río San Lorenzo 212, Palos Prietos.', 'Hospital Veterinario Mazatlán · Río San Lorenzo 212, Palos Prietos.'],
       map: 'Hospital Veterinario Mazatlán, Río San Lorenzo 212, Palos Prietos, Mazatlán', nums: [['669 176 9607', '+526691769607', ['24-hour vet', 'Veterinario 24 horas']]] }] },
   { g: ['City and utilities', 'Ciudad y servicios'], tl: ['City & utilities', 'Ciudad y servicios'], ic: 'bolt', c: '#D97706', rows: [
     { n: ['Protección Civil Mazatlán (civil protection)', 'Protección Civil Mazatlán'], d: ['Flooding, fallen trees, downed wires, storm risks', 'Inundaciones, árboles caídos, cables, riesgos por tormenta'], nums: [['669 984 4499', '+526699844499']] },
@@ -20742,244 +20731,16 @@ function emPageHtml_() {
   h += '<div class="emp-ttl">' + escapeHtml_(L('Jump to', 'Ir a')) + '</div><div class="emp-tiles">' + EM_DATA.map(function (g, i) {
     return '<button type="button" class="emp-tl" onclick="emTo_(' + i + ')">' + emIc_(g.ic, g.c) + escapeHtml_(emL_(g.tl)) + '</button>';
   }).join('') +
-    '<button type="button" class="emp-tl" onclick="appOpen_(\'pets\')">' + emIc_('paw2', '#0D9488') + escapeHtml_(L('Pets ›', 'Mascotas ›')) + '<small>' + escapeHtml_(L('Opens its page', 'Abre su página')) + '</small></button>' +
     '<button type="button" class="emp-tl" onclick="appOpen_(\'dkHs\')">' + emIc_('home', '#0284C7') + escapeHtml_(L('Home services ›', 'Servicios del hogar ›')) + '<small>' + escapeHtml_(L('Opens its page', 'Abre su página')) + '</small></button></div>';
   EM_DATA.forEach(function (g, i) {
     h += '<div class="emp-ttl" id="emg' + i + '">' + emIc_(g.ic, g.c, 16) + escapeHtml_(emL_(g.g)) + '</div><div class="emp-grid">' + g.rows.map(function (r) { return emCardHtml_(r, g.ic, g.c); }).join('') + '</div>';
   });
-  h += '<div class="emp-ttl">' + emIc_('paw2', '#0D9488', 16) + escapeHtml_(L('Pets', 'Mascotas')) + '</div>' +
-    emCardHtml_({ n: ['Pets', 'Mascotas'], d: ['24-hour vets, vets near Paraiso II, pet hotels, sitters, rescue groups, flying with pets, local hazards and the Paraiso II pet rules.', 'Veterinarios 24 horas, veterinarios cerca de Paraiso II, hoteles para mascotas, cuidadores, rescatistas, viajar con mascotas, riesgos locales y las reglas de mascotas de Paraiso II.'],
-      go: ["appOpen_('pets')", ['Open Pets ›', 'Abrir Mascotas ›']] }, 'paw2', '#0D9488') +
-    '<p class="emp-ft">' + escapeHtml_(L('Hospital Marina and Hospital Sharp are private: they bill you or your insurance.', 'Hospital Marina y Hospital Sharp son privados: cobran a ti o a tu seguro.')) + '</p></div>';
+  h += '<p class="emp-ft">' + escapeHtml_(L('Hospital Marina and Hospital Sharp are private: they bill you or your insurance.', 'Hospital Marina y Hospital Sharp son privados: cobran a ti o a tu seguro.')) + '</p></div>';
   return h;
 }
 APP_SCR.dkEm = { t: ['Emergency & Essential Contacts', 'Emergencias y contactos'], build: function (body) { body.innerHTML = emPageHtml_(); } };
 APP_SCR.contacts = { t: ['Emergency contacts', 'Contactos de emergencia'], build: function (body) { body.innerHTML = emPageHtml_(); } };
 try { emFill_(); } catch (e) {}
-</script>
-
-<style>
-/* ============ Pets (Dec 6, 2026, approved app-style mockup) ============
- * Its own screen (APP_SCR.pets), opened from the Pets tile / card on Emergency & Essential Contacts. Same light look and
- * card builder as that page (.emp-*, emCardHtml_ in p_app_emerg); only the extras live here. Flying with pets, hazards and
- * tips are in p_app_pets_fly. Sizes in rem (Text size setting). */
-.pet-hero{background:linear-gradient(135deg,#0F766E,#14B8A6)}
-.pet-hero .emp-sos a{color:#B91C1C!important}
-.emp-tiles.pet-tiles{grid-template-columns:repeat(4,1fr)}
-.pet-note{background:#FFF7ED;border-radius:14px;padding:10px 12px;margin:0 0 8px;font-size:.86rem;font-weight:700;color:#7C2D12;line-height:1.45}
-.pet-list{background:#fff;border-radius:18px;padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 3px rgba(15,40,90,.1)}
-.pet-list h4{margin:0 0 6px;font-size:.98rem;font-weight:900;color:#0B2A55}
-.pet-list ul{margin:0;padding-left:1.15em}.pet-list li{font-size:.9rem;font-weight:600;color:#0B2A55;line-height:1.45;margin:4px 0}
-.pet-list li b{font-weight:900}.pet-list p{margin:6px 0 0;font-size:.84rem;font-weight:600;color:#2F4A75;line-height:1.45}
-.pet-ph{display:grid;gap:8px}
-.pet-ph div{background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 1px 3px rgba(15,40,90,.1)}
-.pet-ph b{display:block;font-size:.95rem;font-weight:900;color:#0B2A55}.pet-ph i{display:block;font-size:.84rem;font-weight:800;color:#1D4ED8;font-style:normal;margin-top:2px}
-.pet-ph span{display:block;font-size:.84rem;font-weight:600;color:#2F4A75;margin-top:2px}
-@media (max-width:420px){.emp-tiles.pet-tiles{grid-template-columns:repeat(3,1fr)}}
-@media (min-width:760px){.pet-ph{grid-template-columns:1fr 1fr}}
-</style>
-<script>
-/* ============ Pets screen (Dec 6, 2026) ============
- * Sources checked Dec 6, 2026: Hospital Veterinario Mazatlán (Google/Facebook: open 24 hours); veterinarialomasdemazatlan.com
- * /emergencias.html (24-hour emergency line); AlphaVet (Google listing: night/weekend emergencies by phone); pet hotels from their
- * own Facebook pages (Papuchy, PET studio, La Terraza del Perro); Amigos de los Animales (maztravel.com, spcai.org); Mazatlán
- * Animal Rescue (GoFundMe charity page, 501(c)(3)); Paraiso II rules from TownSq: Bylaws 2026 Art. 47 and Common Areas 2026
- * Art. 15. Vets / pet stores near Paraiso II come from Nearby (globalDiningData, already loaded; no extra reads). */
-var PET_VETS_ = [
-  { pet: 1, n: ['Hospital Veterinario Mazatlán', 'Hospital Veterinario Mazatlán'], tag: ['24 hours', '24 horas'], d: ['Río San Lorenzo 212, Palos Prietos · open 24 hours, every day', 'Río San Lorenzo 212, Palos Prietos · abierto 24 horas, todos los días'],
-    map: 'Hospital Veterinario Mazatlán, Río San Lorenzo 212, Palos Prietos, Mazatlán', nums: [['669 176 9607', '+526691769607', ['24-hour vet', 'Veterinario 24 horas']]] },
-  { n: ['Clínica Veterinaria Lomas de Mazatlán', 'Clínica Veterinaria Lomas de Mazatlán'], tag: ['24-hour emergencies', 'Urgencias 24 horas'], d: ['Sierra Rumorosa 145, Lomas de Mazatlán', 'Sierra Rumorosa 145, Lomas de Mazatlán'],
-    web: 'https://veterinarialomasdemazatlan.com/emergencias.html', webBtn: ['Website', 'Sitio web'], map: 'Clínica Veterinaria Lomas de Mazatlán, Sierra Rumorosa 145, Mazatlán', nums: [['669 983 8040', '+526699838040', ['Emergency line', 'Línea de urgencias']]] },
-  { n: ['Hospital Veterinario AlphaVet', 'Hospital Veterinario AlphaVet'], tag: ['Nights & weekends: call', 'Noches y fines: llama'], d: ['Los Pulpos 3814, Real Pacífico (north, near Cerritos) · after hours, call first', 'Los Pulpos 3814, Real Pacífico (al norte, cerca de Cerritos) · fuera de horario, llama antes'],
-    map: 'Hospital Veterinario AlphaVet, Los Pulpos 3814, Real Pacífico, Mazatlán', nums: [['669 333 6049', '+526693336049']] }
-];
-var PET_HOTELS_ = [
-  { n: ['PET studio', 'PET studio'], d: ['Dog hotel, daycare and grooming, cage-free · Av. Prados del Sol 3201, Prados del Sol', 'Hotel, guardería y estética canina, sin jaulas · Av. Prados del Sol 3201, Prados del Sol'],
-    map: 'PET studio, Av. Prados del Sol 3201, Mazatlán', nums: [['669 218 8501', '+526692188501']] },
-  { n: ['Papuchy: hotel and grooming', 'Papuchy: hotel y estética'], d: ['Small dogs only (up to 15 kg / 33 lb) and a cat hotel · Libramiento 2 #15999, Torremolinos Costa Azul', 'Solo perros chicos (hasta 15 kg) y hotel felino · Libramiento 2 #15999, Torremolinos Costa Azul'],
-    map: 'Estética Canina y Hotel Guardería Papuchy, Libramiento 2 15999, Mazatlán', nums: [['669 925 0000', '+526699250000']] },
-  { n: ['La Terraza del Perro', 'La Terraza del Perro'], d: ['Dog hotel, daycare and training · Av. José Santos Partida #11915, Valles del Ejido. New dogs try a daycare day before a hotel stay.', 'Hotel, guardería y entrenamiento · Av. José Santos Partida #11915, Valles del Ejido. Los perros nuevos van un día a guardería antes de hospedarse.'],
-    map: 'La Terraza del Perro, Av. José Santos Partida 11915, Mazatlán', nums: [['669 929 0313', '+526699290313']] }
-];
-var PET_ORGS_ = [
-  { n: ['Amigos de los Animales (Mazatlán Humane Society)', 'Amigos de los Animales (Sociedad Protectora de Mazatlán)'], d: ['Shelter, adoptions, spay and neuter, since 1996 · Libramiento Playas 3, Francisco Villa (next to the OXXO)', 'Refugio, adopciones, esterilización, desde 1996 · Libramiento Playas 3, Francisco Villa (junto al OXXO)'],
-    map: 'Amigos de los Animales, Libramiento Playas 3, Francisco Villa, Mazatlán', nums: [['669 986 4235', '+526699864235']] },
-  { n: ['Mazatlán Animal Rescue', 'Mazatlán Animal Rescue'], d: ['Rescues sick and injured street animals since 2014, with Hope Sanctuary; adoptions, fostering. U.S. charity: donations are tax-deductible.', 'Rescata animales de la calle enfermos o heridos desde 2014, con Hope Sanctuary; adopciones, hogares temporales. Organización de EE. UU.: donativos deducibles.'],
-    web: 'https://www.gofundme.com/charity/mazatlan-animal-rescue-inc', webBtn: ['Donate', 'Donar'] },
-  { n: ['City of Mazatlán: Ecology office', 'Ayuntamiento: Dirección de Ecología'], d: ['Runs the city animal-welfare rules, low-cost spay and neuter days, and takes animal-abuse reports. Abuse happening right now: call 911.', 'Aplica el reglamento de protección animal, organiza jornadas de esterilización y recibe denuncias de maltrato. Si está pasando ahora: llama al 911.'],
-    nums: [['911', '911', ['Abuse happening now', 'Maltrato en este momento']]] }
-];
-var PET_RULES_ = [
-  ['Only owners may keep pets. Guests and renters may not have pets on the property.', 'Solo los propietarios pueden tener mascotas. Huéspedes y arrendatarios no pueden tener mascotas en la propiedad.'],
-  ['Dogs and cats: one pet up to 13.5 kg (30 lb), or two pets with a combined weight up to 11.5 kg (25 lb). Small birds and fish are fine.', 'Perros y gatos: una mascota de hasta 13.5 kg (30 lb), o dos con un peso combinado de hasta 11.5 kg (25 lb). Pájaros pequeños y peces están permitidos.'],
-  ['You need the property administrator’s written permission first, for each pet. It can be taken back if the pet disturbs others or the rules are not followed.', 'Primero necesitas permiso por escrito del administrador, por cada mascota. Se puede retirar si la mascota molesta o no se siguen las reglas.'],
-  ['On a leash or carried in all common areas. Pets may not roam, and are not allowed in food service areas, the pools or the gardens and river walk.', 'Con correa o cargada en todas las áreas comunes. No pueden andar sueltas, ni entrar a áreas de comida, albercas, jardines o el andador del río.'],
-  ['Walks and exercise: the beach or the boulevard outside the entrance. Always pick up after your pet.', 'Paseos y ejercicio: la playa o el bulevar afuera de la entrada. Siempre recoge los desechos.'],
-  ['Never leave a pet alone in a common area. No pets kept for business.', 'Nunca dejes una mascota sola en un área común. No se permiten mascotas con fines comerciales.'],
-  ['Owners pay for any damage their pet causes. A dog that keeps barking and disturbing neighbors may have to leave.', 'El dueño paga los daños que cause su mascota. Un perro que ladra y molesta puede tener que salir.'],
-  ['Registered guide dogs are not counted as pets.', 'Los perros guía registrados no cuentan como mascotas.']
-];
-var PET_PHR_ = [
-  ['It’s an emergency. My dog / cat is sick.', 'Es una emergencia. Mi perro / gato está enfermo.', 'ehs OO-nah eh-mehr-HEN-see-ah. mee PEH-rroh / GAH-toh ehs-TAH en-FEHR-moh'],
-  ['Are you seeing emergencies now?', '¿Atienden urgencias ahora?', 'ah-tee-EN-den oor-HEN-see-ahs ah-OH-rah'],
-  ['He ate something toxic.', 'Comió algo tóxico.', 'koh-mee-OH AHL-goh TOHK-see-koh'],
-  ['He bit a toad.', 'Mordió un sapo.', 'mor-dee-OH oon SAH-poh'],
-  ['I need a health certificate to travel.', 'Necesito un certificado de salud para viajar.', 'neh-seh-SEE-toh oon sehr-tee-fee-KAH-doh deh sah-LOOD PAH-rah vee-ah-HAR'],
-  ['How much does it cost?', '¿Cuánto cuesta?', 'KWAN-toh KWEHS-tah']
-];
-
-/* Vets and pet stores near Paraiso II, closest first (Nearby data; nothing new is read) */
-function petNear_(want, max) {
-  var all = (typeof plItems_ === 'function') ? plItems_() : [], out = [];
-  var isVet = function (it) { var s = (typeof itemKinds_ === 'function' ? itemKinds_(it).map(function (x) { return x.k; }).join(' ') : '') + ' ' + (it.name || ''); return /veterinar|\bvets?\b|animal hospital|hospital animal/i.test(s); };
-  all.forEach(function (it) {
-    if (typeof lvShown_ === 'function' && !lvShown_(it)) return;
-    if (typeof plCatsOf_ === 'function' && plCatsOf_(it).indexOf('pets') === -1) return;
-    if ((want === 'vet') !== isVet(it)) return;
-    out.push(it);
-  });
-  out.sort(function (a, b) { return plMi_(a) - plMi_(b); });
-  return out.slice(0, max);
-}
-function petNearHtml_(want) {
-  var L = L_, list = petNear_(want, 3);
-  if (!list.length) return '<div class="pet-note">' + escapeHtml_(L('Nearby places are still loading. Open Nearby to see them.', 'Los lugares cercanos aún se están cargando. Abre Cercanos para verlos.')) + '</div>';
-  return '<div class="emp-grid">' + list.map(function (it) {
-    var key = nbKeyOf_(it), bits = [plDistLab_(Math.round(plMi_(it) * 10) / 10) + L(' from Paraiso II', ' de Paraiso II')], r = plRating_(it), o = plOpen_(it);
-    if (r) bits.push('★ ' + r.toFixed(1));
-    if (o && o.st) bits.push(o.st === 'h24' ? L('Open 24 h', 'Abierto 24 h') : o.st === 'open' ? L('Open now', 'Abierto ahora') : L('Closed now', 'Cerrado ahora'));
-    return emCardHtml_({ n: it.name || '', d: bits.join(' · '), go: ['appOpen_(\'place\',\'' + String(key).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;') + '\')', ['Details: call and directions ›', 'Detalles: llamar y cómo llegar ›']] },
-      want === 'vet' ? 'plus' : 'bag', want === 'vet' ? '#0D9488' : '#2B7BB9');
-  }).join('') + '</div>';
-}
-function petTtl_(id, ic, c, en, es) { return '<div class="emp-ttl" id="pt' + id + '">' + emIc_(ic, c, 16) + escapeHtml_(L_(en, es)) + '</div>'; }
-function petTo_(id) { var el = document.getElementById('pt' + id); if (el) try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); } }
-function petPageHtml_() {
-  var L = L_, en = L('en', 'es') === 'en';
-  var tiles = [['er', 'plus', '#DC2626', 'Emergency vets', 'Urgencias'], ['near', 'pin', '#0D9488', 'Vets nearby', 'Vets cerca'], ['hotel', 'home', '#EA580C', 'Pet hotels', 'Hoteles'], ['sit', 'user', '#DB2777', 'Sitters', 'Cuidadores'],
-    ['org', 'heart', '#7C3AED', 'Rescue groups', 'Rescatistas'], ['fly', 'plane', '#1D4ED8', 'Flying', 'Viajar'], ['tips', 'sun', '#CA8A04', 'Hazards & tips', 'Riesgos y consejos'], ['rules', 'key', '#0B6FA4', 'Paraiso II rules', 'Reglas P II']];
-  var h = '<div class="emp"><div class="emp-hero pet-hero"><p id="petTitle">' + escapeHtml_(L('Pets in Mazatlán', 'Mascotas en Mazatlán')) + '<span>' + escapeHtml_(L('Vets, care, travel and rules · checked Dec 2026', 'Veterinarios, cuidado, viajes y reglas · revisado dic 2026')) + '</span></p>' +
-    '<div class="emp-sos"><a href="tel:+526691769607">' + escapeHtml_(telVerb_() + ' ' + L('24-hour vet', 'vet 24 h')) + '<small>Hospital Veterinario Mazatlán</small></a><a href="tel:911">' + escapeHtml_(telVerb_() + ' 911') + '<small>' + escapeHtml_(L('People in danger', 'Personas en peligro')) + '</small></a></div></div>';
-  h += '<div class="emp-ttl">' + escapeHtml_(L('Jump to', 'Ir a')) + '</div><div class="emp-tiles pet-tiles">' + tiles.map(function (t) {
-    return '<button type="button" class="emp-tl" onclick="petTo_(\'' + t[0] + '\')">' + emIc_(t[1], t[2]) + escapeHtml_(L(t[3], t[4])) + '</button>';
-  }).join('') + '</div>';
-  h += petTtl_('er', 'plus', '#DC2626', '24-hour emergency vets', 'Veterinarios de urgencia 24 horas') + '<div class="emp-grid">' + PET_VETS_.map(function (r) { return emCardHtml_(r, 'plus', '#0D9488'); }).join('') + '</div>';
-  h += petTtl_('near', 'pin', '#0D9488', 'Vets near Paraiso II (closest first)', 'Veterinarios cerca de Paraiso II (más cercanos primero)') + petNearHtml_('vet') +
-    petTtl_('store', 'bag', '#2B7BB9', 'Pet stores and supplies nearby', 'Tiendas de mascotas cerca') + petNearHtml_('store') +
-    '<div class="emp-bt" style="margin:0 0 4px"><button type="button" class="pri" onclick="appOpen_(\'places\',\'c:pets\')">' + escapeHtml_(L('All pet places in Nearby ›', 'Todos los lugares de mascotas en Cercanos ›')) + '</button></div>';
-  h += petTtl_('hotel', 'home', '#EA580C', 'Pet hotels and boarding', 'Hoteles y pensiones para mascotas') +
-    '<div class="pet-note">' + escapeHtml_(L('Call ahead: most ask for current vaccines and flea/tick treatment, and want to meet your pet first. Book early for the holidays.', 'Llama antes: casi todos piden vacunas al día y tratamiento contra pulgas y garrapatas, y quieren conocer a tu mascota. Reserva temprano en temporada alta.')) + '</div>' +
-    '<div class="emp-grid">' + PET_HOTELS_.map(function (r) { return emCardHtml_(r, 'home', '#EA580C'); }).join('') + '</div>';
-  h += petTtl_('sit', 'user', '#DB2777', 'Pet sitters and walkers', 'Cuidadores y paseadores') +
-    emCardHtml_({ n: ['Recommended by neighbors', 'Recomendados por vecinos'], d: ['Sitters, walkers and groomers neighbors have used, with ratings, in Contractors › Pet care.', 'Cuidadores, paseadores y estéticas que han usado los vecinos, con calificaciones, en Contratistas › Mascotas.'],
-      go: ["appOpen_('contractors','pets')", ['Open Contractors › Pet care ›', 'Abrir Contratistas › Mascotas ›']] }, 'user', '#DB2777');
-  h += petTtl_('org', 'heart', '#7C3AED', 'Rescue, adoption, spay and neuter', 'Rescate, adopción y esterilización') + '<div class="emp-grid">' + PET_ORGS_.map(function (r) { return emCardHtml_(r, 'heart', '#7C3AED'); }).join('') + '</div>' +
-    '<div class="pet-list"><h4>' + escapeHtml_(L('Free rabies shots', 'Vacuna antirrábica gratis')) + '</h4><p>' + escapeHtml_(L('Mexico’s National Rabies Vaccination Week for dogs and cats is free at public health modules, usually in spring with a catch-up week later in the year. Sinaloa’s health department announces the dates; the shot is due every year.', 'La Semana Nacional de Vacunación Antirrábica Canina y Felina es gratis en módulos de salud, normalmente en primavera, con una semana de refuerzo más adelante. La Secretaría de Salud de Sinaloa anuncia las fechas; la vacuna es cada año.')) + '</p></div>';
-  h += (typeof petFlyHtml_ === 'function' ? petFlyHtml_() : '') + (typeof petTipsHtml_ === 'function' ? petTipsHtml_() : '');
-  h += petTtl_('rules', 'key', '#0B6FA4', 'Paraiso II pet rules', 'Reglas de mascotas de Paraiso II') + '<div class="pet-list"><ul>' + PET_RULES_.map(function (r) { return '<li>' + escapeHtml_(L(r[0], r[1])) + '</li>'; }).join('') + '</ul>' +
-    '<p>' + escapeHtml_(L('From the 2026 Bylaws (Article 47) and the 2026 Common Areas rules (Article 15). Register your pet in TownSq’s Pet Registry; the full documents are in TownSq › Documents › Reglamentos/Regulations.', 'Del Reglamento de Administración 2026 (Artículo 47) y del Reglamento de Áreas Comunes 2026 (Artículo 15). Registra a tu mascota en el Registro de Mascotas de TownSq; los documentos completos están en TownSq › Documentos › Reglamentos/Regulations.')) + '</p>' +
-    '<div class="emp-bt"><a class="pri" href="https://app.townsq.io" target="_blank" rel="noopener">' + escapeHtml_(L('Open TownSq', 'Abrir TownSq')) + '</a></div></div>';
-  h += petTtl_('es', 'chat', '#0D9488', 'Spanish at the vet', 'Español con el veterinario') + '<div class="pet-ph">' + PET_PHR_.map(function (p) {
-    return '<div><b>' + escapeHtml_(p[1]) + '</b>' + (en ? '<i>' + escapeHtml_(p[2]) + '</i><span>' + escapeHtml_(p[0]) + '</span>' : '') + '</div>';
-  }).join('') + '</div>';
-  return h + '<p class="emp-ft">' + escapeHtml_(L('Hours and rules change: call before you go, and check the official pages linked here before you travel.', 'Los horarios y reglas cambian: llama antes de ir y revisa las páginas oficiales enlazadas antes de viajar.')) + '</p></div>';
-}
-APP_SCR.pets = { t: ['Pets', 'Mascotas'], build: function (body) { body.innerHTML = petPageHtml_(); } };
-</script>
-
-<style>
-/* Pets screen, part 2 (Dec 6, 2026): Flying with pets (tabs + airline cards) and Hazards & tips. Look = p_app_pets / p_app_emerg. */
-.petf-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#DCE6F4;border-radius:14px;padding:4px;margin-bottom:8px}
-.petf-tabs button{border:0;background:transparent;border-radius:11px;padding:8px 4px;font:inherit;font-size:.86rem;font-weight:800;color:#0B2A55;cursor:pointer;line-height:1.2}
-.petf-tabs button.on{background:#fff;color:#1D4ED8;box-shadow:0 1px 3px rgba(15,40,90,.15)}
-.petf-warn{background:#FEF2F2;box-shadow:0 0 0 1px #FECACA;border-radius:16px;padding:11px 13px;margin-bottom:8px;font-size:.88rem;font-weight:700;color:#7F1D1D;line-height:1.45}
-.petf-warn b{display:block;font-size:.98rem;font-weight:900;color:#991B1B;margin-bottom:2px}
-</style>
-<script>
-/* ============ Flying with pets + Hazards & tips (Dec 6, 2026) ============
- * Rules checked Dec 6, 2026 on the official pages linked: USDA APHIS (U.S. → Mexico: dog screwworm certificate since Aug 3, 2026;
- * Mexico listed as screwworm-affected since Nov 22, 2024 for dogs returning), CDC Dog Import Form (only CDC form for dogs from
- * low-risk countries like Mexico), CFIA (Canada → Mexico: no health certificate; into Canada: rabies certificate), SENASICA
- * Frequent Traveler Pet Program, and each airline's own pet page. Tips: Ecología Mazatlán heat warning (May 2026), vet sources on
- * toad poisoning, brown-dog-tick ehrlichiosis in Sinaloa. */
-Object.assign(APP_ICO_, { plane: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>' });
-var PETF_ = { tab: 'in' };
-var PETF_TABS_ = {
-  in: [
-    { h: ['Flying in from the U.S.', 'Llegando desde EE. UU.'], li: [
-      ['<b>Dogs:</b> a screwworm (NWS) inspection certificate from a USDA-accredited vet, issued no more than 5 days before you land. No USDA endorsement needed. Airlines check it at check-in.', '<b>Perros:</b> certificado de inspección de gusano barrenador (NWS) de un veterinario acreditado por el USDA, emitido máximo 5 días antes de llegar. No necesita sello del USDA. La aerolínea lo revisa al documentar.'],
-      ['<b>Cats:</b> no paperwork needed.', '<b>Gatos:</b> no necesitan documentos.'],
-      ['At the airport, SENASICA (Mexico’s animal-health agency) looks your pet over for parasites and wounds before you leave the arrivals area.', 'En el aeropuerto, SENASICA revisa a tu mascota (parásitos y heridas) antes de salir de llegadas.'],
-      ['Bring only that day’s food. Carry your pet’s rabies record too.', 'Trae solo la comida de ese día. Lleva también el comprobante de vacuna antirrábica.']],
-      links: [['https://www.aphis.usda.gov/pet-travel/us-to-another-country-export/pet-travel-us-mexico', ['USDA: U.S. to Mexico', 'USDA: EE. UU. a México']]] },
-    { h: ['Flying in from Canada', 'Llegando desde Canadá'], li: [
-      ['No health certificate needed. SENASICA inspects dogs and cats on arrival, the same way.', 'No se necesita certificado de salud. SENASICA revisa perros y gatos al llegar, igual.']],
-      links: [['https://inspection.canada.ca/en/animal-health/terrestrial-animals/exports/pets/mexico', ['CFIA: pets to Mexico', 'CFIA: mascotas a México']]] },
-    { h: ['Coming and going often?', '¿Vas y vienes seguido?'], li: [
-      ['SENASICA’s free Frequent Traveler Pet Program registers your dog or cat once so later arrivals go faster.', 'El Programa Mascota Viajero Frecuente de SENASICA es gratis: registras a tu perro o gato una vez y las siguientes llegadas son más rápidas.']],
-      links: [['https://www.gob.mx/cms/uploads/attachment/file/896352/Frequent_Traveler_Pet_Program.pdf', ['How to sign up (PDF)', 'Cómo inscribirte (PDF)']]] }],
-  out: [
-    { h: ['Flying to the U.S.', 'Volando a EE. UU.'], li: [
-      ['<b>Dogs:</b> at least 6 months old, with a microchip.', '<b>Perros:</b> mínimo 6 meses de edad y con microchip.'],
-      ['<b>Dogs:</b> the free online CDC Dog Import Form. Fill it out before you fly and keep the receipt. A new one is needed after 6 months or when leaving from a different country.', '<b>Perros:</b> el formulario gratuito en línea de los CDC (CDC Dog Import Form). Llénalo antes de volar y guarda el recibo. Se necesita uno nuevo después de 6 meses o si sales de otro país.'],
-      ['<b>Dogs:</b> a screwworm certificate: inspected within 5 days before the flight, signed by an official government vet in Mexico. Ask your vet to set it up early.', '<b>Perros:</b> certificado de gusano barrenador: revisión dentro de los 5 días antes del vuelo, firmado por un veterinario oficial del gobierno de México. Pide a tu veterinario que lo tramite con tiempo.'],
-      ['<b>Cats:</b> no U.S. federal paperwork. Some states and airlines still ask for a health certificate.', '<b>Gatos:</b> sin documentos federales de EE. UU. Algunos estados y aerolíneas sí piden certificado de salud.']],
-      links: [['https://www.cdc.gov/importation/dogs/dog-import-form-instructions.html', ['CDC Dog Import Form', 'Formulario de los CDC']], ['https://www.aphis.usda.gov/pet-travel/another-country-to-us-import/dogs', ['USDA: dogs into the U.S.', 'USDA: perros a EE. UU.']]] },
-    { h: ['Flying to Canada', 'Volando a Canadá'], li: [
-      ['Dogs and cats 3 months and older: a valid rabies vaccination certificate, in English or French.', 'Perros y gatos de 3 meses o más: certificado de vacuna antirrábica vigente, en inglés o francés.']],
-      links: [['https://inspection.canada.ca/importing-food-plants-animals/pets', ['CFIA: pets into Canada', 'CFIA: mascotas a Canadá']]] }],
-  mx: [
-    { h: ['Flights inside Mexico', 'Vuelos dentro de México'], li: [
-      ['Mexican airlines ask for a current vaccination card and a vet’s health certificate (certificado de salud).', 'Las aerolíneas mexicanas piden cartilla de vacunación al día y certificado de salud de un veterinario.'],
-      ['Cabin limit on Volaris and Viva Aerobus: 10 kg (22 lb) for pet and carrier together. Volaris takes 2 cabin pets per flight, one per passenger.', 'Límite en cabina en Volaris y Viva Aerobus: 10 kg entre mascota y transportadora. Volaris acepta 2 mascotas en cabina por vuelo, una por pasajero.'],
-      ['Snub-nosed breeds (pugs, Persian cats): only Aeroméxico takes them, in the cabin.', 'Razas de nariz chata (pug, gato persa): solo Aeroméxico las acepta, en cabina.']], links: [] }]
-};
-var PETF_AIR_ = [
-  ['Alaska Airlines', ['Cabin: yes · checked bag: yes · no cargo to or from Mexico. Kennels to Mexico: absorbent lining only (like shredded paper). Up to 2 animals per family per flight into the U.S. from Mexico.', 'Cabina: sí · equipaje documentado: sí · sin carga hacia o desde México. Jaulas a México: solo material absorbente (papel picado). Máximo 2 animales por familia por vuelo a EE. UU. desde México.'], 'https://www.alaskaair.com/content/travel-info/policies/pets-traveling-international'],
-  ['American Airlines', ['Cabin: yes · checked bag: no (bigger pets go by American Airlines Cargo). The dog certificate is checked at check-in.', 'Cabina: sí · equipaje documentado: no (las más grandes van por American Airlines Cargo). El certificado del perro se revisa al documentar.'], 'https://www.aa.com/i18n/travel-info/special-assistance/pets.jsp'],
-  ['Delta', ['Cabin: yes, with all entry papers · checked bag: no (Delta Cargo).', 'Cabina: sí, con todos los documentos de entrada · equipaje documentado: no (Delta Cargo).'], 'https://www.delta.com/us/en/pet-travel/overview'],
-  ['United', ['Cabin only (dogs and cats), when space is available.', 'Solo en cabina (perros y gatos), si hay espacio.'], 'https://www.united.com/ual/en/us/fly/travel/animals.html'],
-  ['Sun Country', ['No pets on international flights (trained service dogs only).', 'No acepta mascotas en vuelos internacionales (solo perros de servicio).'], 'https://www.suncountry.com'],
-  ['WestJet', ['Cabin and checked bag. Reserve your pet’s space at least 48 hours before the flight.', 'Cabina y equipaje documentado. Reserva el lugar de tu mascota al menos 48 horas antes.'], 'https://www.westjet.com/en-ca/pets'],
-  ['Air Canada', ['Cabin (soft-sided carriers only) and the baggage compartment.', 'Cabina (solo transportadoras blandas) y compartimento de equipaje.'], 'https://www.aircanada.com/ca/en/aco/home/plan/special-assistance/pets.html'],
-  ['Aeroméxico', ['Cabin and checked hold. The only Mexican airline that takes snub-nosed breeds (cabin only).', 'Cabina y bodega. La única aerolínea mexicana que acepta razas de nariz chata (solo en cabina).'], 'https://aeromexico.com/es_mx/vuelos-con-mascotas'],
-  ['Volaris', ['Cabin up to 10 kg with carrier (2 per flight) and checked hold.', 'Cabina hasta 10 kg con transportadora (2 por vuelo) y bodega.'], 'https://cms.volaris.com/es/informacion-util/servicios-opcionales/viaja-con-tu-mascota/'],
-  ['Viva Aerobus', ['Cabin up to 10 kg with carrier (book ahead, space is limited) and checked hold.', 'Cabina hasta 10 kg con transportadora (reserva antes, hay poco espacio) y bodega.'], 'https://www.vivaaerobus.com']
-];
-var PET_TIPS_ = [
-  ['Heat', 'Calor', ['Walk early in the morning or after sunset: hot sand and pavement burn paws. Shade and fresh water all day, and never leave a pet in a parked car. The city warns of heat stroke and dehydration in pets every hot season.', 'Pasea temprano o después del atardecer: la arena y el pavimento calientes queman las patas. Sombra y agua fresca todo el día, y nunca dejes a una mascota en un auto. El municipio advierte cada temporada de calor sobre golpes de calor y deshidratación.']],
-  ['Toads (rainy season)', 'Sapos (temporada de lluvias)', ['Big toads come out after rain, mostly at dawn and dusk, and their skin poison is dangerous to dogs. Signs: foaming, pawing at the mouth, bright red gums. Rinse the mouth with water (don’t let your dog swallow it) and go to a vet right away. Don’t give milk.', 'Después de la lluvia salen sapos grandes, sobre todo al amanecer y anochecer, y su veneno es peligroso para los perros. Señales: espuma, se talla el hocico, encías muy rojas. Enjuaga el hocico con agua (sin que la trague) y ve al veterinario de inmediato. No le des leche.']],
-  ['Ticks and heartworm', 'Garrapatas y gusano del corazón', ['The brown dog tick spreads ehrlichiosis, which is common in Sinaloa, and mosquitoes spread heartworm. Ask your vet about year-round monthly prevention for both.', 'La garrapata café del perro transmite ehrlichiosis, común en Sinaloa, y los mosquitos transmiten el gusano del corazón. Pregunta a tu veterinario por prevención mensual todo el año.']],
-  ['Scorpions', 'Alacranes', ['Scorpions are common here. If your pet is stung (sudden crying, drooling, limping), call a vet; small pets are at most risk.', 'Los alacranes son comunes aquí. Si a tu mascota le pica uno (llora de repente, babea, cojea), llama al veterinario; las mascotas pequeñas corren más riesgo.']],
-  ['Fireworks nights', 'Noches de cohetes', ['New Year’s Eve and Carnaval (February) bring big fireworks. Keep pets inside with windows closed and an ID tag on, and ask your vet ahead of time about calming options.', 'Año Nuevo y Carnaval (febrero) traen muchos cohetes. Deja a tu mascota adentro con ventanas cerradas y placa de identificación, y pregunta antes a tu veterinario por opciones para calmarla.']],
-  ['Lost or found pet', 'Mascota perdida o encontrada', ['1) Search the building and tell the guards at the gate. 2) Call nearby vets and Amigos de los Animales. 3) Post a clear photo in local neighborhood groups. 4) Keep the microchip registry and ID tag up to date with a number that works in Mexico (WhatsApp is best).', '1) Busca en el edificio y avisa a los guardias de la entrada. 2) Llama a veterinarios cercanos y a Amigos de los Animales. 3) Publica una foto clara en grupos de vecinos. 4) Mantén el registro del microchip y la placa con un número que funcione en México (de preferencia WhatsApp).']],
-  ['Animal mistreatment', 'Maltrato animal', ['Happening right now: call 911. Otherwise report it to the city Ecology office (Dirección de Ecología). Write down the address and time and take photos if it is safe.', 'Si está pasando ahora: llama al 911. Si no, denúncialo a la Dirección de Ecología del municipio. Anota dirección y hora y toma fotos si es seguro.']]
-];
-function petfTab_(k) { PETF_.tab = k; var w = document.getElementById('petfBody'); if (w) w.innerHTML = petfBodyHtml_(); Array.prototype.forEach.call(document.querySelectorAll('.petf-tabs button'), function (b) { var on = b.getAttribute('data-k') === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
-function petfBodyHtml_() {
-  var L = L_;
-  return (PETF_TABS_[PETF_.tab] || []).map(function (s) {
-    return '<div class="pet-list"><h4>' + escapeHtml_(emL_(s.h)) + '</h4><ul>' + s.li.map(function (x) { return '<li>' + L(x[0], x[1]) + '</li>'; }).join('') + '</ul>' + // li text is our own fixed HTML (bold labels only)
-      (s.links.length ? '<div class="emp-bt">' + s.links.map(function (k) { return '<a href="' + k[0] + '" target="_blank" rel="noopener">' + escapeHtml_(emL_(k[1]) + ' ›') + '</a>'; }).join('') + '</div>' : '') + '</div>';
-  }).join('');
-}
-function petFlyHtml_() {
-  var L = L_, tabs = [['in', 'Coming to Mazatlán', 'Llegar a Mazatlán'], ['out', 'Leaving Mazatlán', 'Salir de Mazatlán'], ['mx', 'Within Mexico', 'Dentro de México']];
-  return petTtl_('fly', 'plane', '#1D4ED8', 'Flying with pets', 'Viajar en avión con mascotas') +
-    '<div class="petf-warn"><b>' + escapeHtml_(L('Dogs: screwworm certificates both ways', 'Perros: certificado de gusano barrenador de ida y vuelta')) + '</b>' + escapeHtml_(L('Since Aug 3, 2026, dogs flying into Mexico from the U.S. need one, and dogs flying back to the U.S. need another. Each must be done within 5 days of the flight, so plan two vet visits. Cats are not affected.', 'Desde el 3 de agosto de 2026, los perros que vuelan de EE. UU. a México necesitan uno, y al regresar a EE. UU. necesitan otro. Cada uno debe hacerse dentro de los 5 días antes del vuelo: planea dos visitas al veterinario. Los gatos no lo necesitan.')) + '</div>' +
-    '<div class="petf-tabs" role="group" aria-label="' + escapeHtml_(L('Which trip', 'Qué viaje')) + '">' + tabs.map(function (t) {
-      return '<button type="button" data-k="' + t[0] + '" class="' + (PETF_.tab === t[0] ? 'on' : '') + '" aria-pressed="' + (PETF_.tab === t[0]) + '" onclick="petfTab_(\'' + t[0] + '\')">' + escapeHtml_(L(t[1], t[2])) + '</button>';
-    }).join('') + '</div><div id="petfBody">' + petfBodyHtml_() + '</div>' +
-    '<div class="emp-ttl" style="font-size:.98rem">' + escapeHtml_(L('Airlines that fly to Mazatlán', 'Aerolíneas que vuelan a Mazatlán')) + '</div>' +
-    '<div class="pet-note">' + escapeHtml_(L('Book your pet with the airline right after you buy your ticket: cabin spots are limited. Rules change, so check the airline’s page before you fly.', 'Reserva a tu mascota con la aerolínea en cuanto compres tu boleto: los lugares en cabina son pocos. Las reglas cambian; revisa la página de la aerolínea antes de volar.')) + '</div>' +
-    '<div class="emp-grid">' + PETF_AIR_.map(function (a) { return emCardHtml_({ n: a[0], d: a[1], web: a[2], webBtn: [a[0] + ' pet rules ›', 'Reglas de mascotas de ' + a[0] + ' ›'] }, 'plane', '#1D4ED8'); }).join('') + '</div>';
-}
-function petTipsHtml_() {
-  var L = L_;
-  return petTtl_('tips', 'sun', '#CA8A04', 'Local hazards and tips', 'Riesgos locales y consejos') + '<div class="emp-grid">' + PET_TIPS_.map(function (t) {
-    return '<div class="pet-list" style="margin:0 0 8px"><h4>' + escapeHtml_(L(t[0], t[1])) + '</h4><p style="margin:0;color:#0B2A55;font-size:.9rem">' + escapeHtml_(emL_(t[2])) + '</p></div>';
-  }).join('') + '</div>';
-}
 </script>
 
 <style>
@@ -26130,9 +25891,9 @@ var OWN_TILES_ = [
 ];
 function ownHubHtml_() {
   var L = L_;
-  // Tile order (user, Dec 5, 2026): Owner's Guide, Owner's Market, Paradise Flight Tracker (was Paradise Arrivals), Suggestions, Property Suggestions, Vote for Me (Dec 6), Stellar Staff! last;
+  // Tile order (user, Dec 5, 2026): Owner's Guide, Owner's Market, Paradise Flight Tracker (was Paradise Arrivals), Suggestions, Property Suggestions, Vote for Me (Dec 6), Your Pets in Paradise (Dec 7), Stellar Staff! last;
   // any tile not listed follows in the order added.
-  var ord = ['guide', 'board', 'flights', 'sugg', 'prop', 'vote', 'staff'], pos = function (t) { var i = ord.indexOf(t.k); return i < 0 ? ord.length + OWN_TILES_.indexOf(t) : i; };
+  var ord = ['guide', 'board', 'flights', 'sugg', 'prop', 'vote', 'pets', 'staff'], pos = function (t) { var i = ord.indexOf(t.k); return i < 0 ? ord.length + OWN_TILES_.indexOf(t) : i; };
   var tiles = OWN_TILES_.filter(function (t) { return !t.show || t.show(); }).sort(function (a, b) { return pos(a) - pos(b); });
   return '<div class="own-hub">' + appGridHtml_(tiles.map(function (t) {
     return { k: 'own-' + t.k + (t.img && typeof NB !== 'undefined' && NB.lang === 'es' ? '-es' : ''), lk: 'own', ico: t.ico, label: L(t.en, t.es), n: typeof t.n === 'function' ? t.n() : (t.n || ''), color: t.img ? "url('" + t.img + "') center top/cover no-repeat #1e3a8a" : (typeof aphArt_ === 'function' ? aphArt_(t.art) : '#7c3aed'), js: t.js };
@@ -27705,6 +27466,16 @@ function ogHtml_() {
        L('<b>💬 Notes:</b> add your thoughts to any idea. <b>Nobody sees how you voted or who wrote a note</b> except the admin; others see "An owner".', '<b>💬 Notas:</b> agrega tus comentarios a cualquier idea. <b>Nadie ve cómo votaste ni quién escribió una nota</b>, excepto el administrador; los demás ven "Un propietario".'),
        L('When the admin takes an idea forward, it moves to <b>Website</b> or <b>Property Suggestions</b> (tab <b>Moved to Suggestions</b>, with a <b>See its progress</b> button). If you voted Yes, you get its progress updates. Ideas that won\'t be used go to <b>Archived</b>.', 'Cuando el administrador avanza una idea, pasa a <b>Sugerencias del sitio</b> o <b>de la propiedad</b> (pestaña <b>En Sugerencias</b>, con un botón <b>Ver su avance</b>). Si votaste Sí, recibes sus novedades. Las ideas que no se usarán pasan a <b>Archivadas</b>.')],
       [['vote', 'Open Vote for Me! ideas', 'Abrir ¡Vota por mí! Ideas']]],
+    ['pets', '🐾', L('Your Pets in Paradise', 'Tus mascotas en el paraíso'),
+      L('Everything for pet owners in one place. Open it from the <b>Your Pets in Paradise</b> tile on the Owner\'s Page.', 'Todo para quienes tienen mascotas en un solo lugar. Ábrela desde el mosaico <b>Tus mascotas en el paraíso</b> en la Página de propietarios.'),
+      [],
+      [L('A <b>Call 24-hour vet</b> button at the top, then <b>Jump to</b> tiles for each part of the page.', 'Un botón <b>Llamar vet 24 h</b> arriba, y luego botones <b>Ir a</b> para cada parte de la página.'),
+       L('<b>Emergency vets</b> open 24 hours, plus the <b>closest vets and pet stores</b> to Paraiso II from Nearby, with distance and open now.', '<b>Veterinarios de urgencia</b> abiertos 24 horas, y los <b>veterinarios y tiendas de mascotas más cercanos</b> a Paraiso II, de Cercanos, con distancia y si están abiertos.'),
+       L('<b>Pet hotels</b>, <b>sitters and walkers</b> recommended by neighbors (Contractors › Pet care), and <b>rescue, adoption, spay and neuter</b> groups.', '<b>Hoteles para mascotas</b>, <b>cuidadores y paseadores</b> recomendados por vecinos (Contratistas › Mascotas) y grupos de <b>rescate, adopción y esterilización</b>.'),
+       L('<b>Flying with pets:</b> what Mexico, the U.S. and Canada ask for (including the 2026 dog screwworm certificates), flights inside Mexico, and each airline\'s pet rules with links.', '<b>Viajar con mascotas:</b> lo que piden México, EE. UU. y Canadá (incluye los certificados de gusano barrenador para perros de 2026), vuelos dentro de México y las reglas de cada aerolínea con enlaces.'),
+       L('<b>Local hazards and tips</b> (heat, toads, ticks, scorpions, fireworks, lost pets, reporting mistreatment), the <b>Paraiso II pet rules</b> from the 2026 bylaws, and <b>Spanish phrases</b> for the vet.', '<b>Riesgos locales y consejos</b> (calor, sapos, garrapatas, alacranes, cohetes, mascotas perdidas, denunciar maltrato), las <b>reglas de mascotas de Paraiso II</b> del reglamento 2026 y <b>frases en español</b> para el veterinario.'),
+       L('The 24-hour pet emergency vet is also listed for everyone in <b>Emergency & Essential Contacts</b>.', 'El veterinario de urgencias 24 horas también aparece para todos en <b>Emergencias y contactos</b>.')],
+      [['pets', 'Open Your Pets in Paradise', 'Abrir Tus mascotas en el paraíso']]],
     ['lists', '📝', L('Lists', 'Listas'),
       L('Shopping lists, to-dos and more, right inside the app. Find <b>Lists</b> at the top of the Home screen.', 'Listas de compras, pendientes y más, dentro de la app. Busca <b>Listas</b> arriba en la pantalla de Inicio.'),
       [],
@@ -30112,6 +29883,270 @@ function vfmSoon_(ms) {
 }
 function vfmBoot_() { if (window.__vfmBooted) return; window.__vfmBooted = true; vfmSoon_(10000); } // page load when already signed in
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', vfmBoot_); else vfmBoot_();
+</script>
+
+<style>
+/* ============ Your Pets in Paradise (Dec 6, 2026; moved to the Owner's Page Dec 7, 2026) ============
+ * Owners-only full screen #petOv, opened from its picture tile on the Owner's Page (OWN_TILES_ 'pets', user's picture site/pets/hero.jpg
+ * 1376x768 + tile.jpg 800x447; English name is in the picture, Spanish shows a bar). Same light look and
+ * card builder as that page (.emp-*, emCardHtml_ in p_app_emerg); only the extras live here. Flying with pets, hazards and
+ * tips are in p_own_pets_fly. Sizes in rem (Text size setting). */
+.pet-hero{background:linear-gradient(135deg,#0F766E,#14B8A6)}
+html:root body #petOv[id].tk-cover{--ap-bg:#EEF3FA;--ap-card:#fff;--ap-bd:#D6E2F0;--ap-tx:#0B2A55;--ap-mu:#2F4A75;--tkbg-base:#EEF3FA;background:#EEF3FA!important;color:#0B2A55}
+#petOv .emp{padding:0 12px 16px}
+.pet-pic{position:relative;border-radius:20px;overflow:hidden;margin:8px 0 10px;box-shadow:0 8px 22px rgba(12,74,110,.25);line-height:0;background:#1e293b}
+.pet-pic img{display:block;width:100%;height:auto}
+.pet-pic .es{line-height:1.3;background:rgba(22,48,107,.92);color:#fff3d6;font-weight:900;text-align:center;padding:7px 6px;font-size:1.02rem}
+/* Owner's Page tile = the picture: English hides the label (it's in the picture), Spanish shows a bar (same as Vote for Me!) */
+#ownOv .ap-t[data-k^="own-pets"]{justify-content:flex-end;padding:0;overflow:hidden;text-shadow:none;aspect-ratio:1.79;min-height:0;min-width:0;width:100%}
+#ownOv .ap-t[data-k^="own-pets"]>span:first-child{display:none}
+#ownOv .ap-t[data-k^="own-pets"] .ap-tx{width:100%}
+#ownOv .ap-t[data-k="own-pets"] .ap-tx{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#ownOv .ap-t[data-k="own-pets-es"] .ap-tx{display:block;background:rgba(22,48,107,.92);color:#fff3d6;padding:6px 4px;font-weight:800;opacity:1}
+.pet-hero .emp-sos a{color:#B91C1C!important}
+.emp-tiles.pet-tiles{grid-template-columns:repeat(4,1fr)}
+.pet-note{background:#FFF7ED;border-radius:14px;padding:10px 12px;margin:0 0 8px;font-size:.86rem;font-weight:700;color:#7C2D12;line-height:1.45}
+.pet-list{background:#fff;border-radius:18px;padding:12px 14px;margin-bottom:8px;box-shadow:0 1px 3px rgba(15,40,90,.1)}
+.pet-list h4{margin:0 0 6px;font-size:.98rem;font-weight:900;color:#0B2A55}
+.pet-list ul{margin:0;padding-left:1.15em}.pet-list li{font-size:.9rem;font-weight:600;color:#0B2A55;line-height:1.45;margin:4px 0}
+.pet-list li b{font-weight:900}.pet-list p{margin:6px 0 0;font-size:.84rem;font-weight:600;color:#2F4A75;line-height:1.45}
+.pet-ph{display:grid;gap:8px}
+.pet-ph div{background:#fff;border-radius:14px;padding:10px 12px;box-shadow:0 1px 3px rgba(15,40,90,.1)}
+.pet-ph b{display:block;font-size:.95rem;font-weight:900;color:#0B2A55}.pet-ph i{display:block;font-size:.84rem;font-weight:800;color:#1D4ED8;font-style:normal;margin-top:2px}
+.pet-ph span{display:block;font-size:.84rem;font-weight:600;color:#2F4A75;margin-top:2px}
+@media (max-width:420px){.emp-tiles.pet-tiles{grid-template-columns:repeat(3,1fr)}}
+@media (min-width:760px){.pet-ph{grid-template-columns:1fr 1fr}}
+</style>
+<script>
+/* ============ Pets screen (Dec 6, 2026) ============
+ * Sources checked Dec 6, 2026: Hospital Veterinario Mazatlán (Google/Facebook: open 24 hours); veterinarialomasdemazatlan.com
+ * /emergencias.html (24-hour emergency line); AlphaVet (Google listing: night/weekend emergencies by phone); pet hotels from their
+ * own Facebook pages (Papuchy, PET studio, La Terraza del Perro); Amigos de los Animales (maztravel.com, spcai.org); Mazatlán
+ * Animal Rescue (GoFundMe charity page, 501(c)(3)); Paraiso II rules from TownSq: Bylaws 2026 Art. 47 and Common Areas 2026
+ * Art. 15. Vets / pet stores near Paraiso II come from Nearby (globalDiningData, already loaded; no extra reads). */
+var PET_VETS_ = [
+  { pet: 1, n: ['Hospital Veterinario Mazatlán', 'Hospital Veterinario Mazatlán'], tag: ['24 hours', '24 horas'], d: ['Río San Lorenzo 212, Palos Prietos · open 24 hours, every day', 'Río San Lorenzo 212, Palos Prietos · abierto 24 horas, todos los días'],
+    map: 'Hospital Veterinario Mazatlán, Río San Lorenzo 212, Palos Prietos, Mazatlán', nums: [['669 176 9607', '+526691769607', ['24-hour vet', 'Veterinario 24 horas']]] },
+  { n: ['Clínica Veterinaria Lomas de Mazatlán', 'Clínica Veterinaria Lomas de Mazatlán'], tag: ['24-hour emergencies', 'Urgencias 24 horas'], d: ['Sierra Rumorosa 145, Lomas de Mazatlán', 'Sierra Rumorosa 145, Lomas de Mazatlán'],
+    web: 'https://veterinarialomasdemazatlan.com/emergencias.html', webBtn: ['Website', 'Sitio web'], map: 'Clínica Veterinaria Lomas de Mazatlán, Sierra Rumorosa 145, Mazatlán', nums: [['669 983 8040', '+526699838040', ['Emergency line', 'Línea de urgencias']]] },
+  { n: ['Hospital Veterinario AlphaVet', 'Hospital Veterinario AlphaVet'], tag: ['Nights & weekends: call', 'Noches y fines: llama'], d: ['Los Pulpos 3814, Real Pacífico (north, near Cerritos) · after hours, call first', 'Los Pulpos 3814, Real Pacífico (al norte, cerca de Cerritos) · fuera de horario, llama antes'],
+    map: 'Hospital Veterinario AlphaVet, Los Pulpos 3814, Real Pacífico, Mazatlán', nums: [['669 333 6049', '+526693336049']] }
+];
+var PET_HOTELS_ = [
+  { n: ['PET studio', 'PET studio'], d: ['Dog hotel, daycare and grooming, cage-free · Av. Prados del Sol 3201, Prados del Sol', 'Hotel, guardería y estética canina, sin jaulas · Av. Prados del Sol 3201, Prados del Sol'],
+    map: 'PET studio, Av. Prados del Sol 3201, Mazatlán', nums: [['669 218 8501', '+526692188501']] },
+  { n: ['Papuchy: hotel and grooming', 'Papuchy: hotel y estética'], d: ['Small dogs only (up to 15 kg / 33 lb) and a cat hotel · Libramiento 2 #15999, Torremolinos Costa Azul', 'Solo perros chicos (hasta 15 kg) y hotel felino · Libramiento 2 #15999, Torremolinos Costa Azul'],
+    map: 'Estética Canina y Hotel Guardería Papuchy, Libramiento 2 15999, Mazatlán', nums: [['669 925 0000', '+526699250000']] },
+  { n: ['La Terraza del Perro', 'La Terraza del Perro'], d: ['Dog hotel, daycare and training · Av. José Santos Partida #11915, Valles del Ejido. New dogs try a daycare day before a hotel stay.', 'Hotel, guardería y entrenamiento · Av. José Santos Partida #11915, Valles del Ejido. Los perros nuevos van un día a guardería antes de hospedarse.'],
+    map: 'La Terraza del Perro, Av. José Santos Partida 11915, Mazatlán', nums: [['669 929 0313', '+526699290313']] }
+];
+var PET_ORGS_ = [
+  { n: ['Amigos de los Animales (Mazatlán Humane Society)', 'Amigos de los Animales (Sociedad Protectora de Mazatlán)'], d: ['Shelter, adoptions, spay and neuter, since 1996 · Libramiento Playas 3, Francisco Villa (next to the OXXO)', 'Refugio, adopciones, esterilización, desde 1996 · Libramiento Playas 3, Francisco Villa (junto al OXXO)'],
+    map: 'Amigos de los Animales, Libramiento Playas 3, Francisco Villa, Mazatlán', nums: [['669 986 4235', '+526699864235']] },
+  { n: ['Mazatlán Animal Rescue', 'Mazatlán Animal Rescue'], d: ['Rescues sick and injured street animals since 2014, with Hope Sanctuary; adoptions, fostering. U.S. charity: donations are tax-deductible.', 'Rescata animales de la calle enfermos o heridos desde 2014, con Hope Sanctuary; adopciones, hogares temporales. Organización de EE. UU.: donativos deducibles.'],
+    web: 'https://www.gofundme.com/charity/mazatlan-animal-rescue-inc', webBtn: ['Donate', 'Donar'] },
+  { n: ['City of Mazatlán: Ecology office', 'Ayuntamiento: Dirección de Ecología'], d: ['Runs the city animal-welfare rules, low-cost spay and neuter days, and takes animal-abuse reports. Abuse happening right now: call 911.', 'Aplica el reglamento de protección animal, organiza jornadas de esterilización y recibe denuncias de maltrato. Si está pasando ahora: llama al 911.'],
+    nums: [['911', '911', ['Abuse happening now', 'Maltrato en este momento']]] }
+];
+var PET_RULES_ = [
+  ['Only owners may keep pets. Guests and renters may not have pets on the property.', 'Solo los propietarios pueden tener mascotas. Huéspedes y arrendatarios no pueden tener mascotas en la propiedad.'],
+  ['Dogs and cats: one pet up to 13.5 kg (30 lb), or two pets with a combined weight up to 11.5 kg (25 lb). Small birds and fish are allowed.', 'Perros y gatos: una mascota de hasta 13.5 kg (30 lb), o dos con un peso combinado de hasta 11.5 kg (25 lb). Pájaros pequeños y peces están permitidos.'],
+  ['You need the property administrator’s written permission first, for each pet. It can be taken back if the pet disturbs others or the rules are not followed.', 'Primero necesitas permiso por escrito del administrador, por cada mascota. Se puede retirar si la mascota molesta o no se siguen las reglas.'],
+  ['On a leash or carried in all common areas. Pets may not roam, and are not allowed in food service areas, the pools or the gardens and river walk.', 'Con correa o cargada en todas las áreas comunes. No pueden andar sueltas, ni entrar a áreas de comida, albercas, jardines o el andador del río.'],
+  ['Walks and exercise: the beach or the boulevard outside the entrance. Always pick up after your pet.', 'Paseos y ejercicio: la playa o el bulevar afuera de la entrada. Siempre recoge los desechos.'],
+  ['Never leave a pet alone in a common area. No pets kept for business.', 'Nunca dejes una mascota sola en un área común. No se permiten mascotas con fines comerciales.'],
+  ['Owners pay for any damage their pet causes. A dog that keeps barking and disturbing neighbors may have to leave.', 'El dueño paga los daños que cause su mascota. Un perro que ladra y molesta puede tener que salir.'],
+  ['Registered guide dogs are not counted as pets.', 'Los perros guía registrados no cuentan como mascotas.']
+];
+var PET_PHR_ = [
+  ['It’s an emergency. My dog / cat is sick.', 'Es una emergencia. Mi perro / gato está enfermo.', 'ehs OO-nah eh-mehr-HEN-see-ah. mee PEH-rroh / GAH-toh ehs-TAH en-FEHR-moh'],
+  ['Are you seeing emergencies now?', '¿Atienden urgencias ahora?', 'ah-tee-EN-den oor-HEN-see-ahs ah-OH-rah'],
+  ['He ate something toxic.', 'Comió algo tóxico.', 'koh-mee-OH AHL-goh TOHK-see-koh'],
+  ['He bit a toad.', 'Mordió un sapo.', 'mor-dee-OH oon SAH-poh'],
+  ['I need a health certificate to travel.', 'Necesito un certificado de salud para viajar.', 'neh-seh-SEE-toh oon sehr-tee-fee-KAH-doh deh sah-LOOD PAH-rah vee-ah-HAR'],
+  ['How much does it cost?', '¿Cuánto cuesta?', 'KWAN-toh KWEHS-tah']
+];
+
+/* Vets and pet stores near Paraiso II, closest first (Nearby data; nothing new is read) */
+function petNear_(want, max) {
+  var all = (typeof plItems_ === 'function') ? plItems_() : [], out = [];
+  var isVet = function (it) { var s = (typeof itemKinds_ === 'function' ? itemKinds_(it).map(function (x) { return x.k; }).join(' ') : '') + ' ' + (it.name || ''); return /veterinar|\bvets?\b|animal hospital|hospital animal/i.test(s); };
+  all.forEach(function (it) {
+    if (typeof lvShown_ === 'function' && !lvShown_(it)) return;
+    if (typeof plCatsOf_ === 'function' && plCatsOf_(it).indexOf('pets') === -1) return;
+    if ((want === 'vet') !== isVet(it)) return;
+    out.push(it);
+  });
+  out.sort(function (a, b) { return plMi_(a) - plMi_(b); });
+  return out.slice(0, max);
+}
+function petNearHtml_(want) {
+  var L = L_, list = petNear_(want, 3);
+  if (!list.length) return '<div class="pet-note">' + escapeHtml_(L('Nearby places are still loading. Open Nearby to see them.', 'Los lugares cercanos aún se están cargando. Abre Cercanos para verlos.')) + '</div>';
+  return '<div class="emp-grid">' + list.map(function (it) {
+    var key = nbKeyOf_(it), bits = [plDistLab_(Math.round(plMi_(it) * 10) / 10) + L(' from Paraiso II', ' de Paraiso II')], r = plRating_(it), o = plOpen_(it);
+    if (r) bits.push('★ ' + r.toFixed(1));
+    if (o && o.st) bits.push(o.st === 'h24' ? L('Open 24 h', 'Abierto 24 h') : o.st === 'open' ? L('Open now', 'Abierto ahora') : L('Closed now', 'Cerrado ahora'));
+    return emCardHtml_({ n: it.name || '', d: bits.join(' · '), go: ['appOpen_(\'place\',\'' + String(key).replace(/\\/g, '\\\\').replace(/'/g, "\\'").replace(/"/g, '&quot;') + '\')', ['Details: call and directions ›', 'Detalles: llamar y cómo llegar ›']] },
+      want === 'vet' ? 'plus' : 'bag', want === 'vet' ? '#0D9488' : '#2B7BB9');
+  }).join('') + '</div>';
+}
+function petTtl_(id, ic, c, en, es) { return '<div class="emp-ttl" id="pt' + id + '">' + emIc_(ic, c, 16) + escapeHtml_(L_(en, es)) + '</div>'; }
+function petTo_(id) { var el = document.getElementById('pt' + id); if (el) try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); } }
+function petPageHtml_() {
+  var L = L_, en = L('en', 'es') === 'en';
+  var tiles = [['er', 'plus', '#DC2626', 'Emergency vets', 'Urgencias'], ['near', 'pin', '#0D9488', 'Vets nearby', 'Vets cerca'], ['hotel', 'home', '#EA580C', 'Pet hotels', 'Hoteles'], ['sit', 'user', '#DB2777', 'Sitters', 'Cuidadores'],
+    ['org', 'heart', '#7C3AED', 'Rescue groups', 'Rescatistas'], ['fly', 'plane', '#1D4ED8', 'Flying', 'Viajar'], ['tips', 'sun', '#CA8A04', 'Hazards & tips', 'Riesgos y consejos'], ['rules', 'key', '#0B6FA4', 'Paraiso II rules', 'Reglas P II']];
+  var h = '<div class="emp"><div class="pet-pic"><img src="' + PET_IMG_ + 'hero.jpg?v=1" alt="' + escapeHtml_(L('Your Pets in Paradise', 'Tus mascotas en el paraíso')) + '">' + (en ? '' : '<div class="es">Tus mascotas en el paraíso</div>') + '</div>' +
+    '<div class="emp-hero pet-hero"><p id="petTitle">' + escapeHtml_(L('Vets, care, travel and Paraiso II rules', 'Veterinarios, cuidado, viajes y reglas de Paraiso II')) + '<span>' + escapeHtml_(L('Checked Dec 2026', 'Revisado dic 2026')) + '</span></p>' +
+    '<div class="emp-sos"><a href="tel:+526691769607">' + escapeHtml_(telVerb_() + ' ' + L('24-hour vet', 'vet 24 h')) + '<small>Hospital Veterinario Mazatlán</small></a><a href="tel:911">' + escapeHtml_(telVerb_() + ' 911') + '<small>' + escapeHtml_(L('People in danger', 'Personas en peligro')) + '</small></a></div></div>';
+  h += '<div class="emp-ttl">' + escapeHtml_(L('Jump to', 'Ir a')) + '</div><div class="emp-tiles pet-tiles">' + tiles.map(function (t) {
+    return '<button type="button" class="emp-tl" onclick="petTo_(\'' + t[0] + '\')">' + emIc_(t[1], t[2]) + escapeHtml_(L(t[3], t[4])) + '</button>';
+  }).join('') + '</div>';
+  h += petTtl_('er', 'plus', '#DC2626', '24-hour emergency vets', 'Veterinarios de urgencia 24 horas') + '<div class="emp-grid">' + PET_VETS_.map(function (r) { return emCardHtml_(r, 'plus', '#0D9488'); }).join('') + '</div>';
+  h += petTtl_('near', 'pin', '#0D9488', 'Vets near Paraiso II (closest first)', 'Veterinarios cerca de Paraiso II (más cercanos primero)') + petNearHtml_('vet') +
+    petTtl_('store', 'bag', '#2B7BB9', 'Pet stores and supplies nearby', 'Tiendas de mascotas cerca') + petNearHtml_('store') +
+    '<div class="emp-bt" style="margin:0 0 4px"><button type="button" class="pri" onclick="appOpen_(\'places\',\'c:pets\')">' + escapeHtml_(L('All pet places in Nearby ›', 'Todos los lugares de mascotas en Cercanos ›')) + '</button></div>';
+  h += petTtl_('hotel', 'home', '#EA580C', 'Pet hotels and boarding', 'Hoteles y pensiones para mascotas') +
+    '<div class="pet-note">' + escapeHtml_(L('Call ahead: most ask for current vaccines and flea/tick treatment, and want to meet your pet first. Book early for the holidays.', 'Llama antes: casi todos piden vacunas al día y tratamiento contra pulgas y garrapatas, y quieren conocer a tu mascota. Reserva temprano en temporada alta.')) + '</div>' +
+    '<div class="emp-grid">' + PET_HOTELS_.map(function (r) { return emCardHtml_(r, 'home', '#EA580C'); }).join('') + '</div>';
+  h += petTtl_('sit', 'user', '#DB2777', 'Pet sitters and walkers', 'Cuidadores y paseadores') +
+    emCardHtml_({ n: ['Recommended by neighbors', 'Recomendados por vecinos'], d: ['Sitters, walkers and groomers neighbors have used, with ratings, in Contractors › Pet care.', 'Cuidadores, paseadores y estéticas que han usado los vecinos, con calificaciones, en Contratistas › Mascotas.'],
+      go: ["appOpen_('contractors','pets')", ['Open Contractors › Pet care ›', 'Abrir Contratistas › Mascotas ›']] }, 'user', '#DB2777');
+  h += petTtl_('org', 'heart', '#7C3AED', 'Rescue, adoption, spay and neuter', 'Rescate, adopción y esterilización') + '<div class="emp-grid">' + PET_ORGS_.map(function (r) { return emCardHtml_(r, 'heart', '#7C3AED'); }).join('') + '</div>' +
+    '<div class="pet-list"><h4>' + escapeHtml_(L('Free rabies shots', 'Vacuna antirrábica gratis')) + '</h4><p>' + escapeHtml_(L('Mexico’s National Rabies Vaccination Week for dogs and cats is free at public health modules, usually in spring with a catch-up week later in the year. Sinaloa’s health department announces the dates; the shot is due every year.', 'La Semana Nacional de Vacunación Antirrábica Canina y Felina es gratis en módulos de salud, normalmente en primavera, con una semana de refuerzo más adelante. La Secretaría de Salud de Sinaloa anuncia las fechas; la vacuna es cada año.')) + '</p></div>';
+  h += (typeof petFlyHtml_ === 'function' ? petFlyHtml_() : '') + (typeof petTipsHtml_ === 'function' ? petTipsHtml_() : '');
+  h += petTtl_('rules', 'key', '#0B6FA4', 'Paraiso II pet rules', 'Reglas de mascotas de Paraiso II') + '<div class="pet-list"><ul>' + PET_RULES_.map(function (r) { return '<li>' + escapeHtml_(L(r[0], r[1])) + '</li>'; }).join('') + '</ul>' +
+    '<p>' + escapeHtml_(L('From the 2026 Bylaws (Article 47) and the 2026 Common Areas rules (Article 15). Register your pet in TownSq’s Pet Registry; the full documents are in TownSq › Documents › Reglamentos/Regulations.', 'Del Reglamento de Administración 2026 (Artículo 47) y del Reglamento de Áreas Comunes 2026 (Artículo 15). Registra a tu mascota en el Registro de Mascotas de TownSq; los documentos completos están en TownSq › Documentos › Reglamentos/Regulations.')) + '</p>' +
+    '<div class="emp-bt"><a class="pri" href="https://app.townsq.io" target="_blank" rel="noopener">' + escapeHtml_(L('Open TownSq', 'Abrir TownSq')) + '</a></div></div>';
+  h += petTtl_('es', 'chat', '#0D9488', 'Spanish at the vet', 'Español con el veterinario') + '<div class="pet-ph">' + PET_PHR_.map(function (p) {
+    return '<div><b>' + escapeHtml_(p[1]) + '</b>' + (en ? '<i>' + escapeHtml_(p[2]) + '</i><span>' + escapeHtml_(p[0]) + '</span>' : '') + '</div>';
+  }).join('') + '</div>';
+  return h + '<p class="emp-ft">' + escapeHtml_(L('Hours and rules change: call before you go, and check the official pages linked here before you travel.', 'Los horarios y reglas cambian: llama antes de ir y revisa las páginas oficiales enlazadas antes de viajar.')) + '</p></div>';
+}
+var PET_IMG_ = 'https://paraiso2.github.io/pets/', PET_ = { open: false };
+function petOk_() { return typeof ownOk_ === 'function' && ownOk_(); } // owners, co-owners, admin (never guests or Office), like the rest of the Owner's Page
+if (typeof OWN_TILES_ !== 'undefined') OWN_TILES_.push({ k: 'pets', art: 'pets', img: PET_IMG_ + 'tile.jpg?v=1', ico: '🐾', en: 'Your Pets in Paradise', es: 'Tus mascotas en el paraíso', js: 'petOpen_()' });
+function petOpen_() {
+  if (PET_.open || !petOk_()) return;
+  PET_.open = true;
+  if (typeof appFonts_ === 'function') appFonts_();
+  if (typeof dkFonts_ === 'function') dkFonts_();
+  if (typeof tkBgCss_ === 'function') tkBgCss_();
+  var ov = document.createElement('div'); ov.id = 'petOv'; ov.className = 'tip-ov tk-cover'; ov.setAttribute('data-nt', '1');
+  document.body.appendChild(ov); document.body.classList.add('tip-lock');
+  if (typeof tkCoverPlace_ === 'function') tkCoverPlace_();
+  tkBackOpen_('pets', petClose_);
+  petRender_(true);
+}
+function petClose_() {
+  if (!PET_.open) return;
+  PET_.open = false; tkBackDone_('pets');
+  var ov = document.getElementById('petOv'); if (ov) ov.remove();
+  if (typeof ownUnlock_ === 'function' && typeof OWN_ !== 'undefined' && OWN_.open) { ownUnlock_(); if (OWN_.view === 'hub') ownRender_(); } else document.body.classList.remove('tip-lock');
+}
+function petRender_(top) {
+  var ov = document.getElementById('petOv'); if (!ov) return;
+  var y = ov.scrollTop;
+  ov.innerHTML = tkBackHtml_('petClose_()', 'petBackBar', typeof ownUpOpt_ === 'function' ? ownUpOpt_('petClose_()') : null) + petPageHtml_();
+  ov.scrollTop = top ? 0 : y;
+}
+function petLang_() { if (PET_.open) petRender_(); }
+</script>
+
+<style>
+/* Your Pets in Paradise, part 2 (Dec 6-7, 2026): Flying with pets (tabs + airline cards) and Hazards & tips. Look = p_own_pets / p_app_emerg. */
+.petf-tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:#DCE6F4;border-radius:14px;padding:4px;margin-bottom:8px}
+.petf-tabs button{border:0;background:transparent;border-radius:11px;padding:8px 4px;font:inherit;font-size:.86rem;font-weight:800;color:#0B2A55;cursor:pointer;line-height:1.2}
+.petf-tabs button.on{background:#fff;color:#1D4ED8;box-shadow:0 1px 3px rgba(15,40,90,.15)}
+.petf-warn{background:#FEF2F2;box-shadow:0 0 0 1px #FECACA;border-radius:16px;padding:11px 13px;margin-bottom:8px;font-size:.88rem;font-weight:700;color:#7F1D1D;line-height:1.45}
+.petf-warn b{display:block;font-size:.98rem;font-weight:900;color:#991B1B;margin-bottom:2px}
+</style>
+<script>
+/* ============ Flying with pets + Hazards & tips (Dec 6, 2026) ============
+ * Rules checked Dec 6, 2026 on the official pages linked: USDA APHIS (U.S. → Mexico: dog screwworm certificate since Aug 3, 2026;
+ * Mexico listed as screwworm-affected since Nov 22, 2024 for dogs returning), CDC Dog Import Form (only CDC form for dogs from
+ * low-risk countries like Mexico), CFIA (Canada → Mexico: no health certificate; into Canada: rabies certificate), SENASICA
+ * Frequent Traveler Pet Program, and each airline's own pet page. Tips: Ecología Mazatlán heat warning (May 2026), vet sources on
+ * toad poisoning, brown-dog-tick ehrlichiosis in Sinaloa. */
+Object.assign(APP_ICO_, { plane: '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/>' });
+var PETF_ = { tab: 'in' };
+var PETF_TABS_ = {
+  in: [
+    { h: ['Flying in from the U.S.', 'Llegando desde EE. UU.'], li: [
+      ['<b>Dogs:</b> a screwworm (NWS) inspection certificate from a USDA-accredited vet, issued no more than 5 days before you land. No USDA endorsement needed. Airlines check it at check-in.', '<b>Perros:</b> certificado de inspección de gusano barrenador (NWS) de un veterinario acreditado por el USDA, emitido máximo 5 días antes de llegar. No necesita sello del USDA. La aerolínea lo revisa al documentar.'],
+      ['<b>Cats:</b> no paperwork needed.', '<b>Gatos:</b> no necesitan documentos.'],
+      ['At the airport, SENASICA (Mexico’s animal-health agency) looks your pet over for parasites and wounds before you leave the arrivals area.', 'En el aeropuerto, SENASICA revisa a tu mascota (parásitos y heridas) antes de salir de llegadas.'],
+      ['Bring only that day’s food. Carry your pet’s rabies record too.', 'Trae solo la comida de ese día. Lleva también el comprobante de vacuna antirrábica.']],
+      links: [['https://www.aphis.usda.gov/pet-travel/us-to-another-country-export/pet-travel-us-mexico', ['USDA: U.S. to Mexico', 'USDA: EE. UU. a México']]] },
+    { h: ['Flying in from Canada', 'Llegando desde Canadá'], li: [
+      ['No health certificate needed. SENASICA inspects dogs and cats on arrival, the same way.', 'No se necesita certificado de salud. SENASICA revisa perros y gatos al llegar, igual.']],
+      links: [['https://inspection.canada.ca/en/animal-health/terrestrial-animals/exports/pets/mexico', ['CFIA: pets to Mexico', 'CFIA: mascotas a México']]] },
+    { h: ['Coming and going often?', '¿Vas y vienes seguido?'], li: [
+      ['SENASICA’s free Frequent Traveler Pet Program registers your dog or cat once so later arrivals go faster.', 'El Programa Mascota Viajero Frecuente de SENASICA es gratis: registras a tu perro o gato una vez y las siguientes llegadas son más rápidas.']],
+      links: [['https://www.gob.mx/cms/uploads/attachment/file/896352/Frequent_Traveler_Pet_Program.pdf', ['How to sign up (PDF)', 'Cómo inscribirte (PDF)']]] }],
+  out: [
+    { h: ['Flying to the U.S.', 'Volando a EE. UU.'], li: [
+      ['<b>Dogs:</b> at least 6 months old, with a microchip.', '<b>Perros:</b> mínimo 6 meses de edad y con microchip.'],
+      ['<b>Dogs:</b> the free online CDC Dog Import Form. Fill it out before you fly and keep the receipt. A new one is needed after 6 months or when leaving from a different country.', '<b>Perros:</b> el formulario gratuito en línea de los CDC (CDC Dog Import Form). Llénalo antes de volar y guarda el recibo. Se necesita uno nuevo después de 6 meses o si sales de otro país.'],
+      ['<b>Dogs:</b> a screwworm certificate: inspected within 5 days before the flight, signed by an official government vet in Mexico. Ask your vet to set it up early.', '<b>Perros:</b> certificado de gusano barrenador: revisión dentro de los 5 días antes del vuelo, firmado por un veterinario oficial del gobierno de México. Pide a tu veterinario que lo tramite con tiempo.'],
+      ['<b>Cats:</b> no U.S. federal paperwork. Some states and airlines still ask for a health certificate.', '<b>Gatos:</b> sin documentos federales de EE. UU. Algunos estados y aerolíneas sí piden certificado de salud.']],
+      links: [['https://www.cdc.gov/importation/dogs/dog-import-form-instructions.html', ['CDC Dog Import Form', 'Formulario de los CDC']], ['https://www.aphis.usda.gov/pet-travel/another-country-to-us-import/dogs', ['USDA: dogs into the U.S.', 'USDA: perros a EE. UU.']]] },
+    { h: ['Flying to Canada', 'Volando a Canadá'], li: [
+      ['Dogs and cats 3 months and older: a valid rabies vaccination certificate, in English or French.', 'Perros y gatos de 3 meses o más: certificado de vacuna antirrábica vigente, en inglés o francés.']],
+      links: [['https://inspection.canada.ca/importing-food-plants-animals/pets', ['CFIA: pets into Canada', 'CFIA: mascotas a Canadá']]] }],
+  mx: [
+    { h: ['Flights inside Mexico', 'Vuelos dentro de México'], li: [
+      ['Mexican airlines ask for a current vaccination card and a vet’s health certificate (certificado de salud).', 'Las aerolíneas mexicanas piden cartilla de vacunación al día y certificado de salud de un veterinario.'],
+      ['Cabin limit on Volaris and Viva Aerobus: 10 kg (22 lb) for pet and carrier together. Volaris takes 2 cabin pets per flight, one per passenger.', 'Límite en cabina en Volaris y Viva Aerobus: 10 kg entre mascota y transportadora. Volaris acepta 2 mascotas en cabina por vuelo, una por pasajero.'],
+      ['Snub-nosed breeds (pugs, Persian cats): only Aeroméxico takes them, in the cabin.', 'Razas de nariz chata (pug, gato persa): solo Aeroméxico las acepta, en cabina.']], links: [] }]
+};
+var PETF_AIR_ = [
+  ['Alaska Airlines', ['Cabin: yes · checked bag: yes · no cargo to or from Mexico. Kennels to Mexico: absorbent lining only (like shredded paper). Up to 2 animals per family per flight into the U.S. from Mexico.', 'Cabina: sí · equipaje documentado: sí · sin carga hacia o desde México. Jaulas a México: solo material absorbente (papel picado). Máximo 2 animales por familia por vuelo a EE. UU. desde México.'], 'https://www.alaskaair.com/content/travel-info/policies/pets-traveling-international'],
+  ['American Airlines', ['Cabin: yes · checked bag: no (bigger pets go by American Airlines Cargo). The dog certificate is checked at check-in.', 'Cabina: sí · equipaje documentado: no (las más grandes van por American Airlines Cargo). El certificado del perro se revisa al documentar.'], 'https://www.aa.com/i18n/travel-info/special-assistance/pets.jsp'],
+  ['Delta', ['Cabin: yes, with all entry papers · checked bag: no (Delta Cargo).', 'Cabina: sí, con todos los documentos de entrada · equipaje documentado: no (Delta Cargo).'], 'https://www.delta.com/us/en/pet-travel/overview'],
+  ['United', ['Cabin only (dogs and cats), when space is available.', 'Solo en cabina (perros y gatos), si hay espacio.'], 'https://www.united.com/ual/en/us/fly/travel/animals.html'],
+  ['Sun Country', ['No pets on international flights (trained service dogs only).', 'No acepta mascotas en vuelos internacionales (solo perros de servicio).'], 'https://www.suncountry.com'],
+  ['WestJet', ['Cabin and checked bag. Reserve your pet’s space at least 48 hours before the flight.', 'Cabina y equipaje documentado. Reserva el lugar de tu mascota al menos 48 horas antes.'], 'https://www.westjet.com/en-ca/pets'],
+  ['Air Canada', ['Cabin (soft-sided carriers only) and the baggage compartment.', 'Cabina (solo transportadoras blandas) y compartimento de equipaje.'], 'https://www.aircanada.com/ca/en/aco/home/plan/special-assistance/pets.html'],
+  ['Aeroméxico', ['Cabin and checked hold. The only Mexican airline that takes snub-nosed breeds (cabin only).', 'Cabina y bodega. La única aerolínea mexicana que acepta razas de nariz chata (solo en cabina).'], 'https://aeromexico.com/es_mx/vuelos-con-mascotas'],
+  ['Volaris', ['Cabin up to 10 kg with carrier (2 per flight) and checked hold.', 'Cabina hasta 10 kg con transportadora (2 por vuelo) y bodega.'], 'https://cms.volaris.com/es/informacion-util/servicios-opcionales/viaja-con-tu-mascota/'],
+  ['Viva Aerobus', ['Cabin up to 10 kg with carrier (book ahead, space is limited) and checked hold.', 'Cabina hasta 10 kg con transportadora (reserva antes, hay poco espacio) y bodega.'], 'https://www.vivaaerobus.com']
+];
+var PET_TIPS_ = [
+  ['Heat', 'Calor', ['Walk early in the morning or after sunset: hot sand and pavement burn paws. Shade and fresh water all day, and never leave a pet in a parked car. The city warns of heat stroke and dehydration in pets every hot season.', 'Pasea temprano o después del atardecer: la arena y el pavimento calientes queman las patas. Sombra y agua fresca todo el día, y nunca dejes a una mascota en un auto. El municipio advierte cada temporada de calor sobre golpes de calor y deshidratación.']],
+  ['Toads (rainy season)', 'Sapos (temporada de lluvias)', ['Big toads come out after rain, mostly at dawn and dusk, and their skin poison is dangerous to dogs. Signs: foaming, pawing at the mouth, bright red gums. Rinse the mouth with water (don’t let your dog swallow it) and go to a vet right away. Don’t give milk.', 'Después de la lluvia salen sapos grandes, sobre todo al amanecer y anochecer, y su veneno es peligroso para los perros. Señales: espuma, se talla el hocico, encías muy rojas. Enjuaga el hocico con agua (sin que la trague) y ve al veterinario de inmediato. No le des leche.']],
+  ['Ticks and heartworm', 'Garrapatas y gusano del corazón', ['The brown dog tick spreads ehrlichiosis, which is common in Sinaloa, and mosquitoes spread heartworm. Ask your vet about year-round monthly prevention for both.', 'La garrapata café del perro transmite ehrlichiosis, común en Sinaloa, y los mosquitos transmiten el gusano del corazón. Pregunta a tu veterinario por prevención mensual todo el año.']],
+  ['Scorpions', 'Alacranes', ['Scorpions are common here. If your pet is stung (sudden crying, drooling, limping), call a vet; small pets are at most risk.', 'Los alacranes son comunes aquí. Si a tu mascota le pica uno (llora de repente, babea, cojea), llama al veterinario; las mascotas pequeñas corren más riesgo.']],
+  ['Fireworks nights', 'Noches de cohetes', ['New Year’s Eve and Carnaval (February) bring big fireworks. Keep pets inside with windows closed and an ID tag on, and ask your vet ahead of time about calming options.', 'Año Nuevo y Carnaval (febrero) traen muchos cohetes. Deja a tu mascota adentro con ventanas cerradas y placa de identificación, y pregunta antes a tu veterinario por opciones para calmarla.']],
+  ['Lost or found pet', 'Mascota perdida o encontrada', ['1) Search the building and tell the guards at the gate. 2) Call nearby vets and Amigos de los Animales. 3) Post a clear photo in local neighborhood groups. 4) Keep the microchip registry and ID tag up to date with a number that works in Mexico (WhatsApp is best).', '1) Busca en el edificio y avisa a los guardias de la entrada. 2) Llama a veterinarios cercanos y a Amigos de los Animales. 3) Publica una foto clara en grupos de vecinos. 4) Mantén el registro del microchip y la placa con un número que funcione en México (de preferencia WhatsApp).']],
+  ['Animal mistreatment', 'Maltrato animal', ['Happening right now: call 911. Otherwise report it to the city Ecology office (Dirección de Ecología). Write down the address and time and take photos if it is safe.', 'Si está pasando ahora: llama al 911. Si no, denúncialo a la Dirección de Ecología del municipio. Anota dirección y hora y toma fotos si es seguro.']]
+];
+function petfTab_(k) { PETF_.tab = k; var w = document.getElementById('petfBody'); if (w) w.innerHTML = petfBodyHtml_(); Array.prototype.forEach.call(document.querySelectorAll('.petf-tabs button'), function (b) { var on = b.getAttribute('data-k') === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); }); }
+function petfBodyHtml_() {
+  var L = L_;
+  return (PETF_TABS_[PETF_.tab] || []).map(function (s) {
+    return '<div class="pet-list"><h4>' + escapeHtml_(emL_(s.h)) + '</h4><ul>' + s.li.map(function (x) { return '<li>' + L(x[0], x[1]) + '</li>'; }).join('') + '</ul>' + // li text is our own fixed HTML (bold labels only)
+      (s.links.length ? '<div class="emp-bt">' + s.links.map(function (k) { return '<a href="' + k[0] + '" target="_blank" rel="noopener">' + escapeHtml_(emL_(k[1]) + ' ›') + '</a>'; }).join('') + '</div>' : '') + '</div>';
+  }).join('');
+}
+function petFlyHtml_() {
+  var L = L_, tabs = [['in', 'Coming to Mazatlán', 'Llegar a Mazatlán'], ['out', 'Leaving Mazatlán', 'Salir de Mazatlán'], ['mx', 'Within Mexico', 'Dentro de México']];
+  return petTtl_('fly', 'plane', '#1D4ED8', 'Flying with pets', 'Viajar en avión con mascotas') +
+    '<div class="petf-warn"><b>' + escapeHtml_(L('Dogs: screwworm certificates both ways', 'Perros: certificado de gusano barrenador de ida y vuelta')) + '</b>' + escapeHtml_(L('Since Aug 3, 2026, dogs flying into Mexico from the U.S. need one, and dogs flying back to the U.S. need another. Each must be done within 5 days of the flight, so plan two vet visits. Cats are not affected.', 'Desde el 3 de agosto de 2026, los perros que vuelan de EE. UU. a México necesitan uno, y al regresar a EE. UU. necesitan otro. Cada uno debe hacerse dentro de los 5 días antes del vuelo: planea dos visitas al veterinario. Los gatos no lo necesitan.')) + '</div>' +
+    '<div class="petf-tabs" role="group" aria-label="' + escapeHtml_(L('Which trip', 'Qué viaje')) + '">' + tabs.map(function (t) {
+      return '<button type="button" data-k="' + t[0] + '" class="' + (PETF_.tab === t[0] ? 'on' : '') + '" aria-pressed="' + (PETF_.tab === t[0]) + '" onclick="petfTab_(\'' + t[0] + '\')">' + escapeHtml_(L(t[1], t[2])) + '</button>';
+    }).join('') + '</div><div id="petfBody">' + petfBodyHtml_() + '</div>' +
+    '<div class="emp-ttl" style="font-size:.98rem">' + escapeHtml_(L('Airlines that fly to Mazatlán', 'Aerolíneas que vuelan a Mazatlán')) + '</div>' +
+    '<div class="pet-note">' + escapeHtml_(L('Book your pet with the airline right after you buy your ticket: cabin spots are limited. Rules change, so check the airline’s page before you fly.', 'Reserva a tu mascota con la aerolínea en cuanto compres tu boleto: los lugares en cabina son pocos. Las reglas cambian; revisa la página de la aerolínea antes de volar.')) + '</div>' +
+    '<div class="emp-grid">' + PETF_AIR_.map(function (a) { return emCardHtml_({ n: a[0], d: a[1], web: a[2], webBtn: [a[0] + ' pet rules ›', 'Reglas de mascotas de ' + a[0] + ' ›'] }, 'plane', '#1D4ED8'); }).join('') + '</div>';
+}
+function petTipsHtml_() {
+  var L = L_;
+  return petTtl_('tips', 'sun', '#CA8A04', 'Local hazards and tips', 'Riesgos locales y consejos') + '<div class="emp-grid">' + PET_TIPS_.map(function (t) {
+    return '<div class="pet-list" style="margin:0 0 8px"><h4>' + escapeHtml_(L(t[0], t[1])) + '</h4><p style="margin:0;color:#0B2A55;font-size:.9rem">' + escapeHtml_(emL_(t[2])) + '</p></div>';
+  }).join('') + '</div>';
+}
 </script>
 
 <style>
