@@ -15682,7 +15682,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '799', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '800', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16569,13 +16569,29 @@ En un grupo compartido, quien crea una lista elige quién la ve. Cada artículo 
 💬 Chat: cada lista de un grupo compartido tiene su propio chat, y cada artículo puede tener su plática (toca + plática junto a él). Envía texto, emojis, fotos y enlaces, o toca 🎤 para dictar. Sin notificaciones, salvo que quien envía marque un mensaje ❗ Urgente; los mensajes nuevos salen como números rojos en 📝 Listas, la lista, 💬 Chat y el artículo. 🔍 busca en los chats de la lista mientras escribes.
 
 Secciones, orden, ocultar marcados, deshacer, inglés/español y sin conexión funcionan. El botón ⓘ tiene una Guía rápida.`] }
-  ] },
+  ] }
+];
+</script>
+
+
+<script>
+/* ============ Features list, part 2 (split Dec 6, 2026 - size limit) ============
+ * The rest of FT_USER (p_features_user): Contacts & services, Phone app, Computer, Your account, Settings & help. Same format. */
+FT_USER.push(
   { i: '☎️', c: '#c0392b', en: 'Contacts & services', es: 'Contactos y servicios', items: [
     { i: '🆘', t: ['Emergency & Essential Contacts', 'Emergencias y contactos'], go: 'contacts',
       s: ['Key numbers and offices, each linked so you can call or visit in one tap.', 'Números y oficinas clave, cada uno con enlace para llamar o visitar con un toque.'],
       d: ['Phone app: big 911 and 065 buttons, search, and every number as a tap-to-call button.', 'App del teléfono: botones grandes de 911 y 065, búsqueda y cada número como botón para llamar.'] },
     { i: '🏠', t: ['Home Services', 'Servicios del hogar'], go: 'homesvc',
-      s: ['Water (JUMAPAM), electricity (CFE), gas, internet and drinking-water delivery, with links and numbers.', 'Agua (JUMAPAM), luz (CFE), gas, internet y garrafones a domicilio, con enlaces y teléfonos.'] },
+      s: ['Water (JUMAPAM), power (CFE), gas, internet and drinking water: tap to call, pay your bill, and emergency numbers up top.', 'Agua (JUMAPAM), luz (CFE), gas, internet y agua para beber: toca para llamar, paga tu recibo y números de emergencia arriba.'],
+      d: [`• Big buttons for no water or a leak (073), power out (071) and smelling gas (911).
+• A colored card for each service with tap-to-call numbers and a Pay bill link to the provider's own site; More about… opens the details.
+• A/C tip: how CFE's high-use DAC rate can double or triple your power bill.
+• Paying bills: where to pay CFE, JUMAPAM and internet online or in person, and a link to Property management in Contractors.`,
+          `• Botones grandes para sin agua o fuga (073), sin luz (071) y olor a gas (911).
+• Una tarjeta de color por servicio con teléfonos para llamar y un enlace Pagar recibo al sitio del proveedor; Más sobre… abre los detalles.
+• Consejo del aire: cómo la tarifa DAC de alto consumo de la CFE puede duplicar o triplicar tu recibo.
+• Pagar recibos: dónde pagar CFE, JUMAPAM e internet en línea o en persona, y enlace a Administración de propiedades en Contratistas.`] },
     { i: '🛠️', t: ['Contractors', 'Contratistas'], go: 'contractors',
       s: ['Neighbor-recommended contractors, property managers and real estate agents: search, see ratings, WhatsApp or call in one tap.', 'Contratistas, administradores de propiedades y agentes de bienes raíces recomendados por vecinos: busca, ve calificaciones y manda WhatsApp o llama con un toque.'],
       d: [`• Tiles show the trades that have someone listed, with a count. More trades opens the rest; tap one to be the first to recommend.
@@ -16792,9 +16808,8 @@ Todo se guarda al tocarlo. Cancelar cambios regresa a como estaba al abrir Confi
       s: ['Everything the dashboard can do, in English and Spanish, with a Take me there button.', 'Todo lo que hace el tablero, en inglés y español, con un botón Llévame ahí.'],
       d: ['Phone app: the ? next to the bell, or the Me tab. Computer: ✨ Features at the top.', 'App del teléfono: el ? junto a la campana, o en Yo. Computadora: ✨ Funciones arriba.'] }
   ] }
-];
+);
 </script>
-
 
 <!-- p_app_install: "📲 Get the app" (Nov 20, 2026) - link under the title next to Features (+ a row in the app-style Me tab).
      Works with the wrapper site (paraiso2.github.io): Android/computers = one-tap install (the wrapper holds the browser's
@@ -20269,6 +20284,124 @@ function ctqDraw_() {
   out.innerHTML = '<div class="ctq-m" data-nt="1">' + escapeHtml_(es) + '</div>' + (L_('en', 'es') === 'en' ? '<div class="ctq-e">' + escapeHtml_('Means: ' + en) + '</div>' : '') +
     '<a class="ctq-go" href="' + escapeHtml_(wa + '?text=' + encodeURIComponent(es)) + '" target="_blank" rel="noopener">' + escapeHtml_(L_('Send on WhatsApp ›', 'Enviar por WhatsApp ›')) + '</a>';
 }
+</script>
+
+<style>
+/* ============ Home Services page (Dec 6, 2026, approved mockup) ============ */
+.hsv-hero{border-radius:22px;padding:16px;background:linear-gradient(135deg,#0E7490,#0369A1 50%,#CA8A04);color:#fff}
+.hsv-hero h3{margin:0;font-size:22px;color:#fff}.hsv-hero p{margin:3px 0 0;font-size:13.5px;color:#FEF9C3;font-weight:700}
+.hsv-sos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.hsv-sos a{border-radius:15px;padding:9px 4px;text-align:center;color:#fff;font-size:12.5px;font-weight:800;line-height:1.3;text-decoration:none}.hsv-sos b{display:block;font-size:19px}
+.hsv-chips{display:flex;gap:6px;overflow-x:auto;margin:2px 0 4px;padding-bottom:4px;scrollbar-width:none}
+.hsv-chips button{flex:0 0 auto;background:var(--ap-card);border:1px solid var(--ap-bd);border-radius:18px;padding:7px 12px;font:inherit;font-size:13px;font-weight:800;color:var(--ap-tx);cursor:pointer}
+.hsv-sv{border-radius:20px;padding:14px;margin:12px 0 0;color:#fff;scroll-margin-top:72px}
+.hsv-t{display:flex;gap:10px;align-items:center}.hsv-ic{width:42px;height:42px;border-radius:21px;background:rgba(255,255,255,.22);display:flex;align-items:center;justify-content:center;font-size:21px;flex:0 0 auto}
+.hsv-t h4{margin:0;font-size:17px;color:#fff}.hsv-t h4 a{color:#fff}.hsv-sub{font-size:13px;font-weight:700;color:#fff}
+.hsv-btns{display:flex;flex-wrap:wrap;gap:7px;margin-top:10px}
+.hsv-btns a,.hsv-btns button{background:#fff;border:0;border-radius:15px;padding:8px 12px;font:inherit;font-size:13.5px;font-weight:800;text-decoration:none;cursor:pointer;line-height:1.25}
+.hsv-btns a small{display:block;font-size:11px;font-weight:700}
+.hsv-tip{background:rgba(0,0,0,.2);border-radius:13px;padding:9px 11px;font-size:13.5px;line-height:1.45;margin-top:10px;font-weight:600}
+.hsv-more{display:block;background:none;border:0;padding:0;margin-top:9px;font:inherit;font-size:13px;font-weight:800;color:#fff;text-decoration:underline;cursor:pointer;text-align:left}
+.hsv-note{font-size:13.5px;line-height:1.45;margin-top:6px;font-weight:600}.hsv-note a{color:#fff}
+.hsv-pv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}
+@media(min-width:900px){.hsv-pv{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.hsv-p{background:rgba(0,0,0,.2);border-radius:14px;padding:10px;min-width:0}
+.hsv-p>b{display:block;font-size:15px}.hsv-p>b a{color:#fff}
+.hsv-p .hsv-btns{margin-top:7px;gap:5px}.hsv-p .hsv-btns a{padding:6px 9px;font-size:12.5px;width:100%;box-sizing:border-box}
+.hsv-card{background:var(--ap-card);border:1px solid var(--ap-bd);border-radius:18px;padding:13px 14px;font-size:14px;line-height:1.5;color:var(--ap-tx);margin-top:8px}
+.hsv-card ul{margin:0;padding-left:18px}.hsv-card li{margin:0 0 6px}.hsv-card a{color:var(--ap-ac);font-weight:800}
+.hsv-sec{display:flex;align-items:center;gap:8px;margin:18px 2px 0;scroll-margin-top:72px}.hsv-sec h2{margin:0;font-size:19px;color:var(--ap-tx)}
+.hsv-off{border:2px dashed #93C5FD;background:var(--ap-card);color:var(--ap-tx)}.hsv-off h4{color:var(--ap-tx)}.hsv-off .hsv-sub{color:var(--ap-tx)}
+</style>
+<script>
+/* ============ Home Services (Dec 6, 2026, approved mockup) ============
+ * APP_SCR.dkHs (phone tile + computer Home Support button). Numbers, names and notes are READ from the classic Home Services
+ * card (#hsContainer in p_body_layout, via ctaRead_ in p_app_wx), so they are still edited in ONE place (Contacts uses it too).
+ * This file adds the look plus extras: emergency strip, pay-bill links, A/C (DAC) tip, Paying bills, links to other pages.
+ * Paraiso II office card: first, owners only (ownOk_); details still to come (HS_OFFICE_). When they are filled in, move them
+ * to an owner-only server read (KEEP in gh_shim) - page code is public. "More about…" notes start closed. No server calls. */
+var HS_OFFICE_ = { phone: '', wa: '', email: '', hours: ['', ''] }; // user will supply (Dec 6, 2026)
+var HS_PAY_ = { // official pay/login pages (checked Dec 6, 2026)
+  jumapam: 'https://pagoenlinea.jumapam.gob.mx', cfe: 'https://app.cfe.mx/Aplicaciones/CCFE/MiEspacio/login.aspx',
+  telmex: 'https://telmex.com/web/asistencia/canales-digitales-de-pago', totalplay: 'https://www.mitotalplay.com.mx',
+  izzi: 'https://www.izzi.mx/login', mega: 'https://serviciosenlineav2.megacable.com.mx'
+};
+function hsKey_(name) { var n = String(name || '').toLowerCase(); for (var k in HS_PAY_) if (n.indexOf(k) !== -1) return k; return ''; }
+function hsGo_(k) { var el = document.getElementById('hsS_' + k); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+function hsTel_(n, col) {
+  var t = String(n.tel || ''), ic = /^tel:/i.test(t) ? '📞' : /map|goo\.gl|maps/i.test(t) ? '📍' : /wa\.me|whatsapp/i.test(t) ? '💬' : '🌐', ext = /^https?:/i.test(t);
+  return '<a href="' + escapeHtml_(ext ? safeUrl_(t) : t) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + ' style="color:' + col + '">' + ic + ' ' + escapeHtml_(n.txt) + (n.lab ? '<small>' + escapeHtml_(n.lab) + '</small>' : '') + '</a>';
+}
+function hsPay_(k, col) { return HS_PAY_[k] ? '<a href="' + HS_PAY_[k] + '" target="_blank" rel="noopener" style="color:' + col + '">💳 ' + escapeHtml_(L_('Pay bill', 'Pagar recibo')) + '</a>' : ''; }
+function hsNote_(r, id) { // opens/closes in place (a re-render would jump back to the top)
+  if (!r.note) return '';
+  var lab = L_('More about ', 'Más sobre ') + r.name.split(' — ')[0];
+  return '<button type="button" class="hsv-more" aria-expanded="false" onclick="var n=this.nextElementSibling,o=n.hidden;n.hidden=!o;this.setAttribute(\'aria-expanded\',o);this.firstChild.textContent=o?\'▾ \':\'▸ \'">' +
+    '<span>▸ </span>' + escapeHtml_(lab) + '</button><div class="hsv-note" hidden>' + r.note + '</div>';
+}
+function hsUtil_(r, o) { // a whole card for one utility (water, power)
+  var k = hsKey_(r.name), id = 'u' + k;
+  return '<div class="hsv-sv" id="hsS_' + o.sec + '" style="background:' + o.col + '"><div class="hsv-t"><span class="hsv-ic">' + o.ico + '</span><div><h4>' +
+    (r.href ? '<a href="' + escapeHtml_(safeUrl_(r.href)) + '" target="_blank" rel="noopener">' + escapeHtml_(r.name) + '</a>' : escapeHtml_(r.name)) + '</h4><div class="hsv-sub">' + escapeHtml_(L_(o.sub[0], o.sub[1])) + '</div></div></div>' +
+    '<div class="hsv-btns">' + r.nums.map(function (n) { return hsTel_(n, o.col); }).join('') + hsPay_(k, o.col) + '</div>' +
+    (o.tip ? '<div class="hsv-tip">' + escapeHtml_(L_(o.tip[0], o.tip[1])) + '</div>' : '') + hsNote_(r, id) + '</div>';
+}
+function hsGroup_(g, o) { // a card holding several providers side by side (gas, internet, drinking water)
+  return '<div class="hsv-sv" id="hsS_' + o.sec + '" style="background:' + o.col + '"><div class="hsv-t"><span class="hsv-ic">' + o.ico + '</span><div><h4>' + escapeHtml_(g.cat.replace(/^\W+/, '')) + '</h4>' +
+    '<div class="hsv-sub">' + escapeHtml_(L_(o.sub[0], o.sub[1])) + '</div></div></div>' +
+    '<div class="hsv-pv">' + g.rows.map(function (r, i) {
+      var k = hsKey_(r.name), id = o.sec + i;
+      return '<div class="hsv-p"><b>' + (r.href ? '<a href="' + escapeHtml_(safeUrl_(r.href)) + '" target="_blank" rel="noopener">' + escapeHtml_(r.name) + '</a>' : escapeHtml_(r.name)) + '</b>' +
+        '<div class="hsv-btns">' + r.nums.map(function (n) { return hsTel_(n, o.col); }).join('') + hsPay_(k, o.col) + '</div>' + hsNote_(r, id) + '</div>';
+    }).join('') + '</div>' + (o.extra || '') + '</div>';
+}
+function hsOffice_() { // owners only; placeholder until the details are added
+  if (typeof ownOk_ !== 'function' || !ownOk_()) return '';
+  var o = HS_OFFICE_, has = o.phone || o.wa || o.email || o.hours[0];
+  return '<div class="hsv-sv hsv-off"><div class="hsv-t"><span class="hsv-ic" style="background:#1D4ED8">🏢</span><div><h4>' + escapeHtml_(L_('Paraiso II office', 'Oficina de Paraiso II')) + '</h4>' +
+    '<div class="hsv-sub">' + escapeHtml_(has ? L_(o.hours[0], o.hours[1]) : L_('Phone, WhatsApp and hours coming soon. Owners only.', 'Teléfono, WhatsApp y horario muy pronto. Solo propietarios.')) + '</div></div></div>' +
+    (has ? '<div class="hsv-btns">' + (o.phone ? '<a href="tel:' + escapeHtml_(o.phone) + '" style="color:#1D4ED8">📞 ' + escapeHtml_(o.phone) + '</a>' : '') +
+      (o.wa ? '<a href="https://wa.me/' + escapeHtml_(String(o.wa).replace(/\D/g, '')) + '" target="_blank" rel="noopener" style="color:#15803D">💬 WhatsApp</a>' : '') +
+      (o.email ? '<a href="mailto:' + escapeHtml_(o.email) + '" style="color:#1D4ED8">✉️ ' + escapeHtml_(o.email) + '</a>' : '') + '</div>' : '') + '</div>';
+}
+APP_SCR.dkHs = {
+  t: ['Home Services', 'Servicios del hogar'],
+  build: function (body) {
+    var groups = typeof ctaRead_ === 'function' ? ctaRead_('hsContainer') : [];
+    var rows = [].concat.apply([], groups.map(function (g) { return g.rows; }));
+    var water = rows.filter(function (r) { return hsKey_(r.name) === 'jumapam'; })[0], power = rows.filter(function (r) { return hsKey_(r.name) === 'cfe'; })[0];
+    var gas = groups.filter(function (g) { return /gas/i.test(g.cat); })[0], net = groups.filter(function (g) { return /internet/i.test(g.cat); })[0];
+    var drink = groups.filter(function (g) { return /garraf|drinking|potable|beber/i.test(g.cat); })[0];
+    var chip = function (k, en, es) { return '<button type="button" onclick="hsGo_(\'' + k + '\')">' + escapeHtml_(L_(en, es)) + '</button>'; };
+    var h = hsOffice_() +
+      '<div class="hsv-hero"' + (hsOffice_() ? ' style="margin-top:12px"' : '') + '><h3>💡 ' + escapeHtml_(L_('Keep the lights on', 'Que no falte nada')) + '</h3><p>' +
+        escapeHtml_(L_('Water, power, gas and internet at Paraiso II', 'Agua, luz, gas e internet en Paraiso II')) + '</p></div>' +
+      '<div class="hsv-sos"><a href="tel:073" style="background:#0369A1"><b>💧 073</b>' + escapeHtml_(L_('No water / leak', 'Sin agua / fuga')) + '</a>' +
+        '<a href="tel:071" style="background:#A16207"><b>⚡ 071</b>' + escapeHtml_(L_('Power out', 'Sin luz')) + '</a>' +
+        '<a href="tel:911" style="background:#B91C1C"><b>🔥 911</b>' + escapeHtml_(L_('Smell gas', 'Huele a gas')) + '</a></div>' +
+      '<div class="hsv-chips">' + chip('water', '💧 Water', '💧 Agua') + chip('power', '⚡ Power', '⚡ Luz') + chip('gas', '🔥 Gas', '🔥 Gas') +
+        chip('net', '📶 Internet', '📶 Internet') + chip('drink', '🚰 Drinking water', '🚰 Agua para beber') + chip('bills', '💳 Paying bills', '💳 Pagar recibos') + '</div>';
+    if (water) h += hsUtil_(water, { sec: 'water', ico: '💧', col: '#0369A1', sub: ['City water and sewer', 'Agua y drenaje de la ciudad'] });
+    if (power) h += hsUtil_(power, { sec: 'power', ico: '⚡', col: '#A16207', sub: ['National power company · billed every 2 months', 'Compañía nacional de luz · recibo cada 2 meses'],
+      tip: ['⚠️ Lots of A/C? If your yearly average goes over your area\'s limit, CFE moves you to the DAC high-use rate, with no subsidy, so each kWh costs 2–3 times more.',
+        '⚠️ ¿Mucho aire acondicionado? Si tu promedio anual pasa el límite de tu zona, la CFE te cambia a la tarifa DAC de alto consumo, sin subsidio, y cada kWh cuesta 2 a 3 veces más.'] });
+    if (gas) h += hsGroup_(gas, { sec: 'gas', ico: '🔥', col: '#B45309', sub: ['Truck refills the building tank or cylinders · prices capped weekly', 'La pipa llena el tanque del edificio o cilindros · precios máximos cada semana'] });
+    if (net) h += hsGroup_(net, { sec: 'net', ico: '📶', col: '#6D28D9', sub: ['Ask the office which are wired here before signing up', 'Pregunta en la oficina cuáles llegan aquí antes de contratar'],
+      extra: '<div class="hsv-btns"><button type="button" style="color:#6D28D9" onclick="appOpen_(\'tv\')">📶 ' + escapeHtml_(L_('Phone, TV & Internet guide ›', 'Guía de teléfono, TV e internet ›')) + '</button></div>' });
+    if (drink) h += hsGroup_(drink, { sec: 'drink', ico: '🚰', col: '#0E7490', sub: ['Paraiso II filters its water; some residents still prefer bottled', 'Paraiso II filtra su agua; algunos residentes prefieren garrafón'] });
+    h += '<div class="hsv-sec" id="hsS_bills"><span style="font-size:20px">💳</span><h2>' + escapeHtml_(L_('Paying bills', 'Pagar recibos')) + '</h2></div><div class="hsv-card"><ul>' +
+      '<li><b>CFE:</b> ' + escapeHtml_(L_('online in ', 'en línea en ')) + '<a href="' + HS_PAY_.cfe + '" target="_blank" rel="noopener">Mi Espacio CFE</a>' +
+        escapeHtml_(L_(', the CFE Contigo app (can pay automatically), your bank app, or cash at a CFEmático machine.', ', la app CFE Contigo (puede pagar automático), la app de tu banco o en efectivo en un CFEmático.')) + '</li>' +
+      '<li><b>JUMAPAM:</b> ' + escapeHtml_(L_('online at ', 'en línea en ')) + '<a href="' + HS_PAY_.jumapam + '" target="_blank" rel="noopener">pagoenlinea.jumapam.gob.mx</a>' +
+        escapeHtml_(L_(', Aquamático machines, or stores like Walmart, Soriana, Aurrerá and Kiosko. Not OXXO since February 2026.', ', cajeros Aquamático o tiendas como Walmart, Soriana, Aurrerá y Kiosko. Ya no en OXXO desde febrero de 2026.')) + '</li>' +
+      '<li><b>' + escapeHtml_(L_('Internet:', 'Internet:')) + '</b> ' + [['telmex', 'Mi Telmex'], ['totalplay', 'Mi Totalplay'], ['izzi', 'Mi izzi'], ['mega', 'Mi Mega']].map(function (p) {
+        return '<a href="' + HS_PAY_[p[0]] + '" target="_blank" rel="noopener">' + p[1] + '</a>'; }).join(' · ') + '</li>' +
+      '<li>' + escapeHtml_(L_('Keep your CFE service number (top right of the bill) handy for calls and payments.', 'Ten a la mano tu número de servicio CFE (arriba a la derecha del recibo) para llamadas y pagos.')) + '</li>' +
+      '<li>' + escapeHtml_(L_('Away a lot? A property manager can pay them for you: ', '¿Viajas mucho? Un administrador de propiedades puede pagarlos por ti: ')) +
+        '<a href="javascript:void(0)" onclick="appOpen_(\'contractors\',\'mgmt\')">' + escapeHtml_(L_('Contractors › Property management', 'Contratistas › Administración de propiedades')) + '</a></li></ul></div>';
+    body.innerHTML = h;
+  }
+};
 </script>
 
 <style>
@@ -31104,7 +31237,7 @@ APP_SCR.dkNews = {
   host: function () { return [document.getElementById('mainFeedCard')]; }
 };
 APP_SCR.dkEm = { t: ['Emergency & Essential Contacts', 'Emergencias y contactos'], build: function () { var c = document.getElementById('emCard'); if (c) c.classList.remove('em-closed'); }, host: function () { return [document.getElementById('emCard')]; } };
-APP_SCR.dkHs = { t: ['Home Services', 'Servicios del hogar'], build: function () { var c = document.getElementById('hsCard'); if (c) c.classList.remove('hs-closed'); }, host: function () { return [document.getElementById('hsCard')]; } };
+// APP_SCR.dkHs (Home Services) lives in p_app_homesvc (Dec 6, 2026 redesign).
 APP_SCR.dkReq = { t: ['Requests & Help', 'Solicitudes y ayuda'], build: function (body) { body.innerHTML = '<div class="dk-adm-pg" id="dkReqPg"></div>'; dkAdmPg_(); } };
 APP_SCR.dkSug = { t: ['Suggestions', 'Sugerencias'], build: function (body) { body.innerHTML = '<div class="dk-adm-pg" id="dkSugPg"></div>'; dkAdmPg_(); } };
 APP_SCR.dkWho = { t: ['Who\'s Who', 'Quién es quién'], build: function (body) { body.innerHTML = '<div class="dk-adm-pg" id="dkWhoPg"></div>'; dkAdmPg_(); } };
