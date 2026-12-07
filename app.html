@@ -15682,7 +15682,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '795', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '796', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -28835,7 +28835,7 @@ function vfmListHtml_(m) {
   var L = L_, all = VFM_.ideas || [], cnt = {}; all.forEach(function (x) { cnt[x.st] = (cnt[x.st] || 0) + 1; });
   if (VFM_.tab !== 'open' && !cnt[VFM_.tab]) VFM_.tab = 'open';
   var list = all.filter(function (x) { return x.st === VFM_.tab; });
-  var h = vfmHero_() + m + '<p class="vfm-intro">🗳️ ' + vfmE_(L('Vote on each idea and add notes. The ideas with the most support get built first.', 'Vota por cada idea y agrega notas. Las ideas con más apoyo se hacen primero.')) + '</p>' +
+  var h = vfmHero_() + m + '<p class="vfm-intro">🗳️ ' + vfmE_(L('Vote on each idea and add notes.', 'Vota por cada idea y agrega notas.')) + '</p>' +
     '<p class="vfm-priv">🔒 ' + vfmE_(L('Nobody sees how you voted or who wrote a note. Only the totals are shown.', 'Nadie ve cómo votaste ni quién escribió una nota. Solo se muestran los totales.')) + '<br>📊 ' +
       vfmE_(L('Score: Yes +2, Maybe +1, Not for me -1. You can change your vote any time.', 'Puntaje: Sí +2, Tal vez +1, No para mí -1. Puedes cambiar tu voto cuando quieras.')) + '</p>' +
     '<div class="vfm-bar">' + VFM_TABS_.filter(function (k) { return k[0] === 'open' || cnt[k[0]]; }).map(function (k) {
