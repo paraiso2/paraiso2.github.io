@@ -15680,7 +15680,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '792', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '793', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16429,8 +16429,8 @@ Toca una línea para abrir su postal:
 Oculta cualquier línea que no necesites; Mostrar todo en su sección las regresa.`] },
     { i: '⭐', t: ['Stellar Staff!', '¡Personal estelar!'], lk: 'in', go: 'staff',
       s: ['Meet the people who make Paraiso II shine, by section, with a picture, nickname and job.', 'Conoce a quienes hacen brillar a Paraiso II, por sección, con foto, apodo y puesto.'],
-      d: ['Sections: Office, La Palapa, Security, Grounds, Maintenance and Housekeeping. Tap a picture for their full bio postcard (on a computer, hover a card for a short bio). Signed-in neighbors only; signed-out visitors are asked to sign in.',
-          'Secciones: Oficina, La Palapa, Seguridad, Jardines, Mantenimiento y Limpieza. Toca una foto para ver su postal con biografía completa (en la computadora, pasa el mouse para una biografía corta). Solo vecinos con sesión; a los demás se les pide iniciar sesión.'] },
+      d: ['Sections: Office, La Palapa, Security, Grounds, Maintenance and Housekeeping. Tap a picture for their full bio postcard (on a computer, hover a card for a short bio). 🗣️ Speech bubbles under each card show how much English they speak; tap them for what that means. Signed-in neighbors only; signed-out visitors are asked to sign in.',
+          'Secciones: Oficina, La Palapa, Seguridad, Jardines, Mantenimiento y Limpieza. Toca una foto para ver su postal con biografía completa (en la computadora, pasa el mouse para una biografía corta). 🗣️ Las burbujas bajo cada tarjeta muestran cuánto inglés habla; tócalas para ver qué significa. Solo vecinos con sesión; a los demás se les pide iniciar sesión.'] },
     { i: '👑', t: ['Owner\'s Page', 'Página de propietarios'], lk: 'own', go: 'owners', // Dec 2, 2026 (user): Owner's section items are NOT listed here - only this mention; details live in the Owner's Guide
       s: ['Owners only: more owner features are on the Owner\'s Page — look there for more information.', 'Solo propietarios: hay más funciones para propietarios en la Página de propietarios — búscala ahí para más información.'] },
     { i: '🌴', t: ['La Palapa', 'La Palapa'], go: 'palapa',
@@ -16496,7 +16496,9 @@ Aeropuerto: quién puede recogerte, empresas de traslado con Llamar / WhatsApp /
       d: [`In Getting Around > Ways to get around, open Uber · DiDi · InDrive, ECO taxi, Pulmonía or Auriga and tap + Add a driver (or ⭐ My drivers at the top for all of them).
 
 • Driver basics: name, service, the unit number painted on the car, and the license plate.
-• Your info: a photo (take one or choose one), phone/WhatsApp, what you call them, vehicle, how much English they speak, when and where to find them, prices you paid, your star rating and notes.
+• Your info: a photo (take one or choose one), phone/WhatsApp, what you call them, vehicle, when and where to find them, prices you paid, your star rating, shared notes (other owners see them) and 🔒 personal notes (only you).
+• 🗣️ English: vote how well they speak English (A little English, Chats easily, Speaks well). The speech bubbles fill to all owners' average with the number of votes; who voted stays private. Tap the bubbles for details.
+• Neighbors' drivers show as full rows: tap one to see their card, or ♡ to add them to your drivers.
 • 💬 WhatsApp opens a ready-made message in Spanish; 📍 Pick me up adds the Paraiso II map link; 📞 Call; 📤 Share sends the driver's details (and photo) to family or guests.
 • ❤️ keeps a driver at the top of your list.
 
@@ -16504,7 +16506,9 @@ Each driver is saved once. If another owner already has them, you're offered to 
           `En Cómo moverse > Cómo moverte, abre Uber · DiDi · InDrive, Eco taxi, Pulmonía o Auriga y toca + Agregar chofer (o ⭐ Mis choferes arriba para verlos todos).
 
 • Datos del chofer: nombre, servicio, el número de unidad pintado en el auto y la placa.
-• Tu información: una foto (tómala o elígela), teléfono/WhatsApp, cómo le dices, vehículo, cuánto inglés habla, cuándo y dónde encontrarlo, precios que pagaste, tu calificación y notas.
+• Tu información: una foto (tómala o elígela), teléfono/WhatsApp, cómo le dices, vehículo, cuándo y dónde encontrarlo, precios que pagaste, tu calificación, notas compartidas (otros propietarios las ven) y 🔒 notas personales (solo tú).
+• 🗣️ Inglés: vota qué tan bien habla inglés (Un poco de inglés, Conversa con facilidad, Habla bien inglés). Las burbujas se llenan al promedio de todos los propietarios con el número de votos; quién votó es privado. Toca las burbujas para ver detalles.
+• Los choferes de vecinos aparecen completos: toca uno para ver su tarjeta, o ♡ para agregarlo a tus choferes.
 • 💬 WhatsApp abre un mensaje listo en español; 📍 Recógeme agrega el mapa de Paraiso II; 📞 Llamar; 📤 Compartir envía los datos del chofer (y la foto) a tu familia o invitados.
 • ❤️ deja a un chofer arriba en tu lista.
 
@@ -26641,7 +26645,7 @@ function ogHtml_() {
     L('What owners can do, and how each decision is made', 'Lo que pueden hacer los propietarios y cómo se decide cada cosa') + (typeof akHtml_ === 'function' ? ' ' + akHtml_('own') : '') + '</div></div>' +
     '<div class="gd-chips">' + secs.map(function (s) { return '<button type="button" class="gd-chip" data-jump="og-' + s[0] + '">' + s[1] + ' ' + gdE_(s[2].split(':')[0]) + '</button>'; }).join('') + '</div>';
   h += secs.map(function (s) { return ogSec_(s[0], s[1], s[2], s[3], s[4], s[5], s[6]); }).join('');
-  h += gdNote_('', L('Coming soon', 'Próximamente'), L('<b>My drivers</b> (save your favorite drivers in Getting Around) and more owner sections.', '<b>Mis choferes</b> (guarda tus choferes favoritos en Cómo moverse) y más secciones para propietarios.'));
+  h += gdNote_('', L('My drivers', 'Mis choferes'), L('In <b>Getting Around</b>, save your favorite drivers, vote on how well each one speaks English (who voted stays private), keep shared notes for other owners and personal notes just for you, and add drivers your neighbors already saved.', 'En <b>Cómo moverse</b>, guarda tus choferes favoritos, vota qué tan bien habla inglés cada uno (quién votó es privado), deja notas compartidas para otros propietarios y notas personales solo para ti, y agrega choferes que tus vecinos ya guardaron.'));
   return h;
 }
 </script>
@@ -29031,16 +29035,19 @@ function ossNoteShow_() {
 .drv-row.eng-nb{border:1px dashed var(--primary)}
 </style>
 <script>
-/* ---------------- English rating (Dec 2, 2026) - ADMIN PREVIEW ----------------
- * engBeta_() = admins (also in Standard view). Everyone else: My drivers shows the under-construction banner (engUc_) and staff cards
- * show nothing new. Turning it on for others later = change engBeta_ / engUc_ here and DRV_GUESTS in drivers_eng.gs.
+/* ---------------- English rating (Dec 2, 2026; RELEASED to everyone Dec 6, 2026 - ENG_LIVE_) ----------------
+ * engBeta_() = the English rating + new My drivers look is on (ENG_LIVE_ true = everyone; false = admins only, with My drivers
+ * under construction for others via engUc_). engAdm_() = admin-only bits: "Preview as a guest" (people staying here still wait on
+ * DRV_GUESTS in drivers_eng.gs - a separate decision).
  * Hooks (typeof-guarded) in p_drivers: drvTopHtml_/drvWayHtml_/drvBadge_/drvOpen_ (under construction), drvRowHtml_ (tally),
  *   drvWayHtml_ + drvListHtml_ (neighbors' drivers as full rows, guest preview), drvHtml_ (views pcard/gcard + admin "Preview as a guest"),
  *   drvCardHtml_ (engMyCardHtml_), drvEditHtml_ (vote bubbles, shared + personal notes), drvFetch_/drvTake_ (guest answer).
  * Hooks in p_staff: stfItHtml_ (engStaffHtml_ under each card), stfClick_ (eng / engSet).
  * ----------------------------------------------------------------------------- */
 var ENG_ = { open: '', n: 0, busy: false };
-function engBeta_() { return typeof NB !== 'undefined' && NB.role === 'admin'; }
+var ENG_LIVE_ = true; // Dec 6, 2026 (user): released to everyone
+function engAdm_() { return typeof NB !== 'undefined' && NB.role === 'admin'; }
+function engBeta_() { return ENG_LIVE_ || engAdm_(); }
 function engUc_() { return !engBeta_(); }
 function engUcHtml_() {
   return '<div class="drv-box eng-uc"><div class="drv-hd">🚧 ' + escapeHtml_(L_('My drivers', 'Mis choferes')) + '</div><div class="drv-msg">' +
@@ -29117,7 +29124,7 @@ function engStaffSet_(id, lvl) {
 }
 
 /* ---------- drivers ---------- */
-function engGuest_() { return engBeta_() && typeof DRV_ !== 'undefined' && !!DRV_.asGuest; }
+function engGuest_() { return engAdm_() && typeof DRV_ !== 'undefined' && !!DRV_.asGuest; }
 function engRowTally_(d) { return engTallyHtml_(d.eng, 'r' + d.id); }
 function engRowBal_(d) { return engTallyBal_(d.eng, d.me ? d.me.eng || 0 : undefined, 'r' + d.id); }
 function engPoolRowsHtml_(pool) { // neighbors' drivers as full rows (owner view): tap = their card, heart = add to my drivers
@@ -29206,9 +29213,9 @@ function engPoolCardHtml_() { // a neighbor's driver I haven't added
 
 /* ---------- people staying here (admin preview: "Preview as a guest") ---------- */
 function engPrevBar_() {
-  if (!engBeta_()) return '';
+  if (!engAdm_()) return '';
   var on = !!DRV_.asGuest;
-  return '<div class="eng-prev">👁 ' + escapeHtml_(on ? L_('Guest preview (what people staying here will see)', 'Vista de invitado (lo que verán los huéspedes)') : L_('Admin preview — only admins see these changes', 'Vista previa de admin — solo los admins ven estos cambios')) +
+  return '<div class="eng-prev">👁 ' + escapeHtml_(on ? L_('Guest preview (what people staying here will see)', 'Vista de invitado (lo que verán los huéspedes)') : L_('Admin: the view for people staying here isn\'t open yet', 'Admin: la vista para huéspedes aún no está abierta')) +
     '<button type="button" class="ga-btn" onclick="engAsGuest_(' + (on ? 'false' : 'true') + ')">' + escapeHtml_(on ? L_('Back to owner view', 'Volver a vista de propietario') : L_('Preview as a guest', 'Ver como invitado')) + '</button></div>';
 }
 function engAsGuest_(on) { DRV_.asGuest = !!on; DRV_.glist = null; DRV_.stack = []; DRV_.view = 'list'; DRV_.id = ''; DRV_.msg = ''; ENG_.open = ''; drvRender_(); drvRefreshGa_(); drvFetch_(false, true); }
