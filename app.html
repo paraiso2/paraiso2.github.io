@@ -15710,7 +15710,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '803', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '804', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -25973,7 +25973,8 @@ function gaEst_(km) {
 function gaBusTxt_() { var f = (typeof BUS_FARES !== 'undefined') ? BUS_FARES : { noac: 13, sc: 16 }; return '$' + f.noac + '–' + f.sc; }
 function gaRng_(r) { return r ? '$' + r[0] + '–' + r[1] : '—'; }
 function gaFareGrid_(km, bus) {
-  var e = gaEst_(km), cell = function (m, v) { return '<div class="ga-f ga-c-' + m + '"><span>' + escapeHtml_(gaModeN_(m === 'uber' ? 'uber' : m).replace(' / DiDi', '')) + '</span><b>' + v + '</b></div>'; };
+  var e = gaEst_(km), best = typeof gaBestM_ === 'function' ? gaBestM_(e, bus) : '';
+  var cell = function (m, v) { return '<div class="ga-f ga-c-' + m + '">' + (m === best ? '<i>' + escapeHtml_(L_('Cheapest', 'Más barato')) + '</i>' : '') + '<span>' + escapeHtml_(gaModeN_(m === 'uber' ? 'uber' : m).replace(' / DiDi', '')) + '</span><b>' + v + '</b></div>'; };
   return '<div class="ga-fares">' + cell('bus', bus ? gaBusTxt_() : '—') + cell('uber', e ? gaRng_(e.uber) : '…') + cell('eco', e ? gaRng_(e.eco) : '…') + cell('pulmonia', e ? gaRng_(e.pulmonia) : '…') + '</div>';
 }
 function gaTimeTxt_(r) { // 'Walk 38 min · Drive 9 min · 3.2 km' (walk only when <= 45 min)
@@ -26002,7 +26003,7 @@ function gaPaidHtml_(dest) {
       escapeHtml_(p[best].n === 1 ? L_('1 report', '1 reporte') : L_('avg of ' + p[best].n, 'promedio de ' + p[best].n)) + ')'
     : escapeHtml_(L_('No neighbor reports yet', 'Aún no hay reportes de vecinos'));
   var form = GA_.pay === dest ? gaPayForm_(dest) : '';
-  return '<div class="ga-nb">' + h + ' · <button type="button" class="ga-lk" data-dest="' + escapeHtml_(dest) + '" onclick="gaPayOpen_(this.getAttribute(\'data-dest\'))">+ ' + escapeHtml_(L_('I paid…', 'Yo pagué…')) + '</button></div>' + form;
+  return '<div class="ga-nb">' + h + ' · <button type="button" class="ga-lk" data-dest="' + escapeHtml_(dest) + '" onclick="gaPayOpen_(this.getAttribute(\'data-dest\'))">+ ' + escapeHtml_(L_('Share what you paid', 'Comparte cuánto pagaste')) + '</button></div>' + form;
 }
 function gaPayForm_(dest) {
   var modes = (dest === 'airport' ? ['uber', 'taxi', 'transfer', 'eco'] : dest === 'boat' ? ['boat'] : ['uber', 'eco', 'pulmonia', 'auriga', 'bus']);
@@ -26031,8 +26032,8 @@ function gaCruiseToday_() { try { return (typeof crShips_ === 'function' && type
 /* ---------------- Tab 1: From Paraiso II ---------------- */
 function gaDestCard_(p) {
   var r = gaRoute_(p.k), km = r && r.dkm;
-  var h = '<div class="ga-card"><div class="ga-hd"><a href="' + gaMap_(p.q) + '" target="_blank" rel="noopener">' + escapeHtml_(L_(p.n[0], p.n[1])) + '</a><span>' + escapeHtml_(gaKm_(km)) + '</span></div>' +
-    '<div class="ga-tm">' + escapeHtml_(gaTimeTxt_(r)) + ' · <a href="' + gaDir_(p.q) + '" target="_blank" rel="noopener">' + escapeHtml_(L_('Route ›', 'Ruta ›')) + '</a></div>' + gaFareGrid_(km, p.bus);
+  var h = '<div class="ga-card"><div class="ga-dh">' + (typeof gaIcoHtml_ === 'function' ? gaIcoHtml_(p.k) : '') + '<div class="ga-hd"><a href="' + gaMap_(p.q) + '" target="_blank" rel="noopener">' + escapeHtml_(L_(p.n[0], p.n[1])) + '</a><span>' + escapeHtml_(gaKm_(km)) + '</span></div></div>' +
+    '<div class="ga-tm">' + escapeHtml_(gaTimeTxt_(r)) + ' · <a class="ga-rt" href="' + gaDir_(p.q) + '" target="_blank" rel="noopener">📍 ' + escapeHtml_(L_('Route on map ›', 'Ruta en el mapa ›')) + '</a></div>' + gaFareGrid_(km, p.bus);
   if (p.boat) h += '<div class="ga-tip">⛵ <b>' + escapeHtml_(L_('No car? Possible shortcut:', '¿Sin auto? Posible atajo:')) + '</b> ' +
     escapeHtml_(L_('a small boat across the marina channel saves the long walk around (not verified yet) — ', 'una lanchita cruza el canal de la marina y te ahorra la vuelta (aún sin verificar) — ')) +
     '<button type="button" class="ga-lk" onclick="gaWayGo_(\'boat\')">' + escapeHtml_(L_('see Water taxi ›', 'ver Lancha ›')) + '</button></div>';
@@ -26057,8 +26058,8 @@ function gaFromHtml_() {
   h += gaCustomCard_();
   var rest = [];
   GA_PLACES.forEach(function (p) { if (p.top || GA_.more) h += gaDestCard_(p); else rest.push(L(p.n[0], p.n[1])); });
-  h += rest.length ? '<button type="button" class="ga-more" onclick="GA_.more=true;gaRender_()">' + escapeHtml_(L('Show more: ', 'Ver más: ') + rest.join(' · ')) + '</button>'
-    : '<button type="button" class="ga-more" onclick="GA_.more=false;gaRender_()">' + escapeHtml_(L('Show fewer', 'Ver menos')) + '</button>';
+  h += rest.length ? '<button type="button" class="ga-more" aria-expanded="false" onclick="GA_.more=true;gaRender_()">▸ ' + escapeHtml_(L(rest.length + ' more places: ', rest.length + ' lugares más: ') + rest.join(' · ')) + '</button>'
+    : '<button type="button" class="ga-more" aria-expanded="true" onclick="GA_.more=false;gaRender_()">▴ ' + escapeHtml_(L('Show fewer places', 'Ver menos lugares')) + '</button>';
   h += '<p class="ga-note">' + escapeHtml_(L('Fares are estimates for the whole ride, one way — the Uber/DiDi app shows the real price. Walking time shows only when it\'s ' + GA_WALK_MAX + ' min or less.',
     'Las tarifas son estimadas por todo el viaje, un sentido — la app de Uber/DiDi muestra el precio real. El tiempo a pie se muestra solo si es de ' + GA_WALK_MAX + ' min o menos.')) + '</p>';
   return h;
@@ -26116,7 +26117,7 @@ function gaWaysHtml_() {
   var L = L_;
   return (typeof drvTopHtml_ === 'function' ? drvTopHtml_() : '') + gaWays_().map(function (w) {
     var open = GA_.way === w.k;
-    return '<div class="ga-way' + (open ? ' open' : '') + '" id="gaWay_' + w.k + '"><button type="button" class="bs-rh" aria-expanded="' + open + '" onclick="gaWay_(\'' + w.k + '\')"><span style="font-size:1.5rem" aria-hidden="true">' + w.ico + '</span>' +
+    return '<div class="ga-way ga-wk-' + w.k + (open ? ' open' : '') + '" id="gaWay_' + w.k + '"><button type="button" class="bs-rh" aria-expanded="' + open + '" onclick="gaWay_(\'' + w.k + '\')"><span style="font-size:1.5rem" aria-hidden="true">' + w.ico + '</span>' +
       '<span class="ga-wn"><b>' + escapeHtml_(w.n) + (typeof drvBadge_ === 'function' ? drvBadge_(w.k) : '') + '</b><span>' + escapeHtml_(w.s) + '</span></span>' + (w.tag ? '<span class="ga-m ga-c-' + w.tag[0] + '">' + escapeHtml_(w.tag[1]) + '</span>' : '') +
       '<span class="bs-cv">' + (open ? '▴' : '▾') + '</span></button>' + (open ? '<div class="ga-wb">' + (typeof drvWayHtml_ === 'function' ? drvWayHtml_(w.k) : '') + w.b() + '</div>' : '') + '</div>';
   }).join('') + '<p class="ga-note">' + escapeHtml_(L('Full tipping details: ', 'Propinas completas: ')) + '<button type="button" class="ga-lk" onclick="gaGo_(\'tipOpen_\')">' + escapeHtml_(L('Tipping Guide ›', 'Guía de propinas ›')) + '</button> · ' +
@@ -26227,9 +26228,8 @@ function gaHtml_() {
   var L = L_, tabs = [['from', L('From Paraiso II', 'Desde Paraiso II')], ['ways', L('Ways to get around', 'Cómo moverte')], ['airport', L('Airport', 'Aeropuerto')], ['out', L('Out of town', 'Fuera de la ciudad')]];
   var body = GA_.tab === 'ways' ? gaWaysHtml_() : GA_.tab === 'airport' ? gaAirportHtml_() : GA_.tab === 'out' ? gaOutHtml_() : gaFromHtml_();
   return tkBackHtml_('gaClose_()', 'gaBack') + '<div class="tip-sec" role="dialog" aria-label="' + L('Getting Around', 'Cómo moverse') + '">' +
-    '<div class="tip-hdr" style="display:block"><h2>🚕 ' + L('Getting Around', 'Cómo moverse') + '</h2>' +
-    '<div class="ga-sub">' + escapeHtml_(L('All figures in pesos · estimates as of Nov 2026', 'Todo en pesos · estimados a nov 2026')) + '</div></div>' +
-    '<div class="tip-body"><div class="ga-tabs" role="tablist">' + tabs.map(function (t) {
+    '<div class="tip-body"><div class="ga-hero"><h2>🚕 ' + L('Getting around Mazatlán', 'Cómo moverse en Mazatlán') + '</h2>' +
+    '<div class="ga-sub">' + escapeHtml_(L('Fares from Paraiso II in pesos · estimates as of Nov 2026', 'Tarifas desde Paraiso II en pesos · estimados a nov 2026')) + '</div></div><div class="ga-tabs" role="tablist">' + tabs.map(function (t) {
       return '<button type="button" role="tab" class="ga-tab' + (GA_.tab === t[0] ? ' on' : '') + '" aria-selected="' + (GA_.tab === t[0]) + '" onclick="gaTab_(\'' + t[0] + '\')">' + escapeHtml_(t[1]) + '</button>';
     }).join('') + '</div>' + body +
     '<div class="tp-foot"><span>' + escapeHtml_(L('Prices change — agree on street fares before you ride.', 'Los precios cambian — acuerda la tarifa antes de subir.')) + '</span><span>' + escapeHtml_(L('Updated Nov 2026', 'Actualizado nov 2026')) + '</span></div>' +
@@ -26315,6 +26315,59 @@ function gaBoot_() {
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', gaBoot_); else gaBoot_();
 window.addEventListener('load', gaBoot_);
+</script>
+
+<style>
+/* ============ Getting Around: modern look (Dec 6, 2026, approved mockup) ============
+ * Everything is scoped to #gaOv so the Nearby place cards (which share .ga-f/.ga-m) keep their look.
+ * One color per way to travel everywhere on the page: bus green, Uber/DiDi blue, ECO taxi pink, Pulmonía gold. */
+#gaOv .ga-hero{border-radius:22px;padding:16px;background:linear-gradient(135deg,#C2410C,#E8913A 45%,#0E7490);color:#fff;margin-bottom:12px}
+#gaOv .ga-hero h2{margin:0;font-size:1.45rem;color:#fff}#gaOv .ga-hero .ga-sub{margin-top:4px;color:#FFF3E0;font-size:.95rem;font-weight:700}
+#gaOv .ga-tabs{gap:5px;background:var(--card-bg);border:1px solid var(--border-color);border-radius:20px;padding:5px}
+#gaOv .ga-tab{border:0;border-radius:15px;background:transparent;min-height:42px;font-weight:800}
+#gaOv .ga-tab.on{border:0;background:#F29A4A;color:#fff}
+#gaOv .ga-m{border:0;color:#fff;background:var(--ga-c);border-radius:10px;padding:4px 10px}
+#gaOv .ga-c-bus{--ga-c:#15803D}#gaOv .ga-c-uber{--ga-c:#1D4ED8}#gaOv .ga-c-eco{--ga-c:#BE185D}#gaOv .ga-c-pulmonia{--ga-c:#A16207}
+#gaOv .ga-c-auriga{--ga-c:#B91C1C}#gaOv .ga-c-boat{--ga-c:#0E7490}#gaOv .ga-c-taxi{--ga-c:#6D28D9}#gaOv .ga-c-transfer{--ga-c:#0F766E}
+#gaOv .ga-card{border-radius:18px;padding:13px}
+#gaOv .ga-dh{display:flex;gap:11px;align-items:center}
+#gaOv .ga-di{width:44px;height:44px;border-radius:13px;display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex:0 0 auto}
+#gaOv .ga-dh .ga-hd{flex:1;min-width:0}
+#gaOv .ga-fares{gap:6px;padding-top:8px}
+#gaOv .ga-f{position:relative;border:0;background:var(--ga-c);border-radius:12px;padding:8px 2px}
+#gaOv .ga-f span,#gaOv .ga-f b{color:#fff}
+#gaOv .ga-f i{position:absolute;top:-9px;left:50%;transform:translateX(-50%);background:#FDE047;color:#713F12;border-radius:8px;padding:0 6px;font-style:normal;font-size:.68rem;font-weight:800;white-space:nowrap}
+#gaOv .ga-tip{border:0;background:#134E4A;color:#ECFEFF;border-radius:12px}#gaOv .ga-tip .ga-lk{color:#99F6E4}
+#gaOv .ga-rt{display:inline-block;margin-left:2px;padding:3px 10px;border-radius:12px;border:1px solid var(--border-color);font-weight:800;text-decoration:none}
+#gaOv .ga-more{border-radius:14px;border:1px solid var(--border-color);background:var(--card-bg);color:var(--text-main);font-weight:800}
+/* Ways tab: each way gets its own color card */
+#gaOv .ga-way{border:0;border-radius:18px;background:var(--ga-c,var(--card-bg));color:#fff}
+#gaOv .ga-way.open{border:0;box-shadow:0 0 0 3px #F29A4A}
+#gaOv .ga-way .bs-rh{color:#fff}#gaOv .ga-way .bs-cv{color:#fff}
+#gaOv .ga-way .ga-wn b,#gaOv .ga-way .ga-wn span{color:#fff}
+#gaOv .ga-way .ga-m{background:rgba(255,255,255,.25)}
+#gaOv .ga-way .ga-wb{color:#fff}#gaOv .ga-way .ga-wb .ga-note{color:#fff}
+#gaOv .ga-way .ga-mini div,#gaOv .ga-way .ga-warn{background:rgba(0,0,0,.22);color:#fff;border-color:#FDE047}
+#gaOv .ga-way .ga-btn{background:#fff;color:var(--ga-c,#0B3A6B)!important}
+#gaOv .ga-way .ga-lk,#gaOv .ga-way a:not(.ga-btn){color:#fff;text-decoration:underline}
+#gaOv .ga-way .ap,#gaOv .ga-way .ap *{color:inherit}
+#gaOv .ga-wk-bus{--ga-c:#15803D}#gaOv .ga-wk-apps{--ga-c:#1D4ED8}#gaOv .ga-wk-eco{--ga-c:#BE185D}#gaOv .ga-wk-pulmonia{--ga-c:#A16207}
+#gaOv .ga-wk-auriga{--ga-c:#B91C1C}#gaOv .ga-wk-boat{--ga-c:#0E7490}#gaOv .ga-wk-stone{--ga-c:#0F766E}#gaOv .ga-wk-car{--ga-c:#475569}
+/* Airport / Out of town: rounder cards, colored table header */
+#gaOv .ga-tbl{border-radius:16px}#gaOv .ga-tr:first-child{background:#6D28D9;color:#fff}
+#gaOv .ga-alert,#gaOv .ga-warn{border-radius:14px}
+</style>
+<script>
+/* ============ Getting Around: modern look helpers (Dec 6, 2026) ============
+ * GA_ICO_: icon + tile color per destination (gaDestCard_ in p_getting_around). gaBestM_: which fare chip gets the "Cheapest" tag. */
+var GA_ICO_ = { marina: ['⛵', '#0E7490'], dorada: ['🏖️', '#C2410C'], centro: ['🏛️', '#7C3AED'], galerias: ['🛍️', '#BE185D'], granplaza: ['🛒', '#1D4ED8'],
+  acuario: ['🐠', '#0891B2'], mercado: ['🧺', '#A16207'], stone: ['🏝️', '#0F766E'], cruise: ['🚢', '#1E40AF'], busstation: ['🚌', '#15803D'],
+  hmarina: ['🏥', '#B91C1C'], hsharp: ['🏥', '#B91C1C'], airport: ['✈️', '#6D28D9'] };
+function gaIcoHtml_(k) { var i = GA_ICO_[k] || ['📍', '#475569']; return '<span class="ga-di" style="background:' + i[1] + '" aria-hidden="true">' + i[0] + '</span>'; }
+function gaBestM_(e, bus) { // lowest starting price wins; the bus is always cheapest where it runs
+  if (bus) return 'bus'; if (!e) return '';
+  var best = '', lo = Infinity; ['uber', 'eco', 'pulmonia'].forEach(function (m) { if (e[m] && e[m][0] < lo) { lo = e[m][0]; best = m; } }); return best;
+}
 </script>
 
 <style>
