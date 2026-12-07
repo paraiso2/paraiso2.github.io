@@ -15682,7 +15682,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '794', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '795', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -28724,6 +28724,14 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .vfm-v[disabled]{cursor:default}
 [data-theme="dark"] .vfm-v:not(.on){background:#0c4a6e;border-color:#1e4b8a;color:#e0f2fe}
 [data-theme="dark"] .vfm-v:not(.on) .n{color:#bae6fd}
+.vfm-meter{display:flex;align-items:center;gap:8px;margin:8px 0 0;font-weight:900}
+.vfm-meter .lb{font-size:.88rem;color:#1d4ed8}
+.vfm-meter .tr{flex:1;height:12px;border-radius:999px;background:#dbeafe;overflow:hidden;border:1px solid #93c5fd}
+.vfm-meter i{display:block;height:100%;border-radius:999px}
+.vfm-meter i.pos{background:linear-gradient(90deg,#86efac,#16a34a)}.vfm-meter i.neg{background:linear-gradient(90deg,#fca5a5,#dc2626)}
+.vfm-meter b{min-width:40px;text-align:right;font-size:1.05rem;color:#15336e}.vfm-meter b.pos{color:#15803d}.vfm-meter b.neg{color:#b91c1c}
+[data-theme="dark"] .vfm-meter .lb{color:#bae6fd}[data-theme="dark"] .vfm-meter .tr{background:#0b2545;border-color:#1e4b8a}
+[data-theme="dark"] .vfm-meter b{color:#fff}[data-theme="dark"] .vfm-meter b.pos{color:#4ade80}[data-theme="dark"] .vfm-meter b.neg{color:#fca5a5}
 .vfm-tot{font-weight:800;font-size:.88rem;margin:6px 0 0;color:#1d4ed8}
 [data-theme="dark"] .vfm-tot{color:#bae6fd}
 .vfm-ft{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:8px}
@@ -28783,6 +28791,13 @@ function vfmHero_() {
   return '<div class="vfm-hero">' + img + (VFM_.live ? '' : '<span class="pv">' + L_('Admin preview', 'Vista de admin') + '</span>') + '</div>';
 }
 function vfmTot_(c) { return (c.y || 0) + (c.m || 0) + (c.n || 0); }
+// Score (user, Dec 6, 2026): Yes +2, Maybe +1, Not for me -1. A changed vote just replaces the old one, so the score follows.
+function vfmScore_(c) { return 2 * (c.y || 0) + (c.m || 0) - (c.n || 0); }
+function vfmMeterHtml_(c) {
+  var tot = vfmTot_(c), sc = vfmScore_(c), pct = !tot ? 0 : sc >= 0 ? Math.round(100 * sc / (2 * tot)) : Math.round(100 * -sc / tot);
+  return '<div class="vfm-meter"><span class="lb">' + vfmE_(L_('Score', 'Puntaje')) + '</span><span class="tr"><i class="' + (sc < 0 ? 'neg' : 'pos') + '" style="width:' + pct + '%"></i></span>' +
+    '<b class="' + (sc < 0 ? 'neg' : sc > 0 ? 'pos' : '') + '">' + (sc > 0 ? '+' : '') + sc + '</b></div>';
+}
 function vfmVotesHtml_(x) {
   var tot = vfmTot_(x.c), shut = x.st !== 'open';
   return '<div class="vfm-votes">' + [['y', '👍', 'Yes, I\'d use it', 'Sí, lo usaría'], ['m', '🤔', 'Maybe', 'Tal vez'], ['n', '👎', 'Not for me', 'No para mí']].map(function (k) {
@@ -28790,7 +28805,7 @@ function vfmVotesHtml_(x) {
     return '<button type="button" class="vfm-v ' + k[0] + (on ? ' on' : '') + '" data-a="vote" data-v="' + x.id + '" data-k="' + k[0] + '"' + (shut ? ' disabled' : '') + ' aria-pressed="' + on + '">' +
       '<span class="i">' + k[1] + '</span><span>' + vfmE_(L_(k[2], k[3])) + '</span><span class="n">' + n + '</span>' +
       '<span class="fill" style="width:' + (tot ? Math.round(100 * n / tot) : 0) + '%"></span></button>';
-  }).join('') + '</div><div class="vfm-tot">' + vfmE_(tot ? L_(tot + (tot === 1 ? ' vote' : ' votes'), tot + (tot === 1 ? ' voto' : ' votos')) : L_('No votes yet - be the first!', 'Aún no hay votos. ¡Sé el primero!')) +
+  }).join('') + '</div>' + vfmMeterHtml_(x.c) + '<div class="vfm-tot">' + vfmE_(tot ? L_(tot + (tot === 1 ? ' vote' : ' votes'), tot + (tot === 1 ? ' voto' : ' votos')) : L_('No votes yet - be the first!', 'Aún no hay votos. ¡Sé el primero!')) +
     (x.mv && !shut ? ' · ' + vfmE_(L_('Tap your choice again to take it back', 'Toca otra vez tu elección para quitarla')) : '') + '</div>';
 }
 function vfmNotesHtml_(x) {
@@ -28821,14 +28836,15 @@ function vfmListHtml_(m) {
   if (VFM_.tab !== 'open' && !cnt[VFM_.tab]) VFM_.tab = 'open';
   var list = all.filter(function (x) { return x.st === VFM_.tab; });
   var h = vfmHero_() + m + '<p class="vfm-intro">🗳️ ' + vfmE_(L('Vote on each idea and add notes. The ideas with the most support get built first.', 'Vota por cada idea y agrega notas. Las ideas con más apoyo se hacen primero.')) + '</p>' +
-    '<p class="vfm-priv">🔒 ' + vfmE_(L('Nobody sees how you voted or who wrote a note. Only the totals are shown.', 'Nadie ve cómo votaste ni quién escribió una nota. Solo se muestran los totales.')) + '</p>' +
+    '<p class="vfm-priv">🔒 ' + vfmE_(L('Nobody sees how you voted or who wrote a note. Only the totals are shown.', 'Nadie ve cómo votaste ni quién escribió una nota. Solo se muestran los totales.')) + '<br>📊 ' +
+      vfmE_(L('Score: Yes +2, Maybe +1, Not for me -1. You can change your vote any time.', 'Puntaje: Sí +2, Tal vez +1, No para mí -1. Puedes cambiar tu voto cuando quieras.')) + '</p>' +
     '<div class="vfm-bar">' + VFM_TABS_.filter(function (k) { return k[0] === 'open' || cnt[k[0]]; }).map(function (k) {
       return '<button type="button" class="vfm-b sm' + (VFM_.tab === k[0] ? ' on' : '') + '" data-a="tab" data-v="' + k[0] + '">' + vfmE_(L(k[1], k[2])) + ' (' + (cnt[k[0]] || 0) + ')</button>'; }).join('') +
     '</div><div class="vfm-bar"><span class="sp"></span><button type="button" class="vfm-b sm' + (VFM_.sort === 'grp' ? ' on' : '') + '" data-a="sort" data-v="grp">🗂️ ' + vfmE_(L('By topic', 'Por tema')) + '</button>' +
     '<button type="button" class="vfm-b sm' + (VFM_.sort === 'top' ? ' on' : '') + '" data-a="sort" data-v="top">🏆 ' + vfmE_(L('Most wanted', 'Más pedidas')) + '</button></div>';
   if (!list.length) h += '<div class="vfm-empty">' + vfmE_(L('No ideas here yet.', 'Aún no hay ideas aquí.')) + '</div>';
   else if (VFM_.sort === 'top') {
-    list.slice().sort(function (a, b) { return (b.c.y * 2 + b.c.m) - (a.c.y * 2 + a.c.m) || a.ord - b.ord; }).forEach(function (x) { h += vfmCardHtml_(x); });
+    list.slice().sort(function (a, b) { return vfmScore_(b.c) - vfmScore_(a.c) || vfmTot_(b.c) - vfmTot_(a.c) || a.ord - b.ord; }).forEach(function (x) { h += vfmCardHtml_(x); });
   } else {
     Object.keys(VFM_GRP_).forEach(function (g) {
       var l = list.filter(function (x) { return (VFM_GRP_[x.grp] ? x.grp : 'new') === g; }); if (!l.length) return;
