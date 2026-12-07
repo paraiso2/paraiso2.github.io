@@ -15682,7 +15682,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '798', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '799', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16577,9 +16577,17 @@ Secciones, orden, ocultar marcados, deshacer, inglés/español y sin conexión f
     { i: '🏠', t: ['Home Services', 'Servicios del hogar'], go: 'homesvc',
       s: ['Water (JUMAPAM), electricity (CFE), gas, internet and drinking-water delivery, with links and numbers.', 'Agua (JUMAPAM), luz (CFE), gas, internet y garrafones a domicilio, con enlaces y teléfonos.'] },
     { i: '🛠️', t: ['Contractors', 'Contratistas'], go: 'contractors',
-      s: ['Neighbor-recommended contractors by category: call or WhatsApp in one tap.', 'Contratistas recomendados por vecinos, por categoría: llama o manda WhatsApp con un toque.'],
-      d: ['Categories: General Maintenance, A/C, Plumbing, Electric, Remodels, Decorating, Maids & Housekeeping, Airport transfers and Other. Heart your favorites, rate 1–5 stars and comment (anonymous to neighbors). Recommend one and it shows right away. Added one yourself? Open it to edit or delete it.',
-          'Categorías: Mantenimiento general, Aire acondicionado, Plomería, Electricidad, Remodelaciones, Decoración, Limpieza, Traslados al aeropuerto y Otros. Marca favoritos, califica de 1 a 5 estrellas y comenta (anónimo para los vecinos). Recomienda uno y sale al momento. ¿Agregaste uno? Ábrelo para editarlo o borrarlo.'] }
+      s: ['Neighbor-recommended contractors, property managers and real estate agents: search, see ratings, WhatsApp or call in one tap.', 'Contratistas, administradores de propiedades y agentes de bienes raíces recomendados por vecinos: busca, ve calificaciones y manda WhatsApp o llama con un toque.'],
+      d: [`• Tiles show the trades that have someone listed, with a count. More trades opens the rest; tap one to be the first to recommend.
+• Search by name or trade. Each card shows stars, trades, English, price level, and WhatsApp and Call buttons.
+• Ask for a quote in Spanish: pick what you need and WhatsApp opens with a polite Spanish message (your unit included), with the English meaning shown.
+• Heart your favorites, rate 1–5 stars and comment (anonymous to neighbors), and say when you hired them.
+• Recommend one and it shows right away, with optional price level, pesos or dollars, factura and "has worked in Paraiso II". Added one yourself? Open it to edit or delete it.`,
+          `• Los recuadros muestran los oficios que tienen a alguien, con el número. Más oficios abre el resto; toca uno para ser el primero en recomendar.
+• Busca por nombre u oficio. Cada tarjeta muestra estrellas, oficios, inglés, nivel de precio y botones de WhatsApp y Llamar.
+• Pide un presupuesto por WhatsApp: elige lo que necesitas y se abre WhatsApp con un mensaje amable en español (con tu unidad).
+• Marca favoritos, califica de 1 a 5 estrellas y comenta (anónimo para los vecinos), y di cuándo los contrataste.
+• Recomienda uno y sale al momento, con nivel de precio, pesos o dólares, factura y "ha trabajado en Paraiso II" (opcionales). ¿Agregaste uno? Ábrelo para editarlo o borrarlo.`] }
   ] },
   { i: '📱', c: '#2c3e50', en: 'Phone app', es: 'App del teléfono', items: [
     { i: '📱', t: ['App-style phone layout', 'Diseño tipo app'], go: 'home',
@@ -19794,10 +19802,6 @@ function apaGo_() {
 <style>
 /* ============ App layout: Contractors (Nov 20, 2026) ============ */
 /* Dec 1, 2026: scoped to the Contractors rows (ap-card list of buttons) - plain .ct-row/.ct-list also styled the Contacts screen (p_app_wx) and pushed its call buttons off phones */
-.ap-card.ct-list{padding:2px 14px}
-button.ct-row{display:flex;gap:12px;align-items:center;width:100%;padding:12px 0;border:0;border-bottom:1px solid var(--ap-line);background:none;color:var(--ap-tx);text-align:left;cursor:pointer;font-family:inherit}
-button.ct-row:last-child{border-bottom:0}
-button.ct-row .x{flex:1;min-width:0}button.ct-row b{display:block;font-size:16px}button.ct-row .s{font-size:13px;color:var(--ap-mu)}
 .ct-st{color:#F2B33D;letter-spacing:1px}
 .ct-tags{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 0}
 .ct-tag{padding:4px 10px;border-radius:12px;background:var(--ap-bg);border:1px solid var(--ap-bd);font-size:12px;font-weight:700}
@@ -19821,12 +19825,21 @@ button.ct-row .x{flex:1;min-width:0}button.ct-row b{display:block;font-size:16px
  * (Call / WhatsApp / ♥, rating, your rating + comment, neighbor comments) -> Recommend one (shared add form).
  * Ratings/comments reuse Nearby's NeighborReviews (key "c:<id>": getNeighborReviews/saveNeighborReview + nbRevListHtml_),
  * favorites are prefs.cfav (ctSetFav). Data: contractors.gs (ctList, ctAdd, ctEdit, ctSetFav, ctRemove, ctCatOk).
- * Dec 2, 2026: the person who added a contractor (c.mine) gets Edit (ctEdit screen) and Delete on its detail page. */
+ * Dec 2, 2026: the person who added a contractor (c.mine) gets Edit (ctEdit screen) and Delete on its detail page.
+ * Dec 6, 2026 redesign: main screen + cards + detail header in p_app_ct_cards, Spanish quote message in p_app_ct_quote;
+ * optional details price (1-3), pay (mxn,usd), fac (factura), inp (worked in Paraiso II); "when hired" goes in front of the comment. */
 var CT_ = { list: null, extra: [], cat: '', sort: 'top', loading: false, gone: {}, ed: {} }; // gone/ed: your deletes/edits this visit, so the device copy shown first can't bring back the old version
-var CT_CAT_NAMES = { maint: ['General Maintenance', 'Mantenimiento general', '🛠️'], ac: ['A/C', 'Aire acondicionado', '❄️'], plumb: ['Plumbing', 'Plomería', '🚰'],
-  elec: ['Electric', 'Electricidad', '⚡'], remodel: ['Remodels', 'Remodelaciones', '🏗️'], decor: ['Decorating', 'Decoración', '🎨'], maids: ['Maids & Housekeeping', 'Limpieza del hogar', '🧹'],
-  airport: ['Airport transfers', 'Transporte al aeropuerto', '✈️'] }; // also listed in Getting Around > Airport (p_getting_around)
-var CT_ORDER_ = ['maint', 'ac', 'plumb', 'elec', 'remodel', 'decor', 'maids', 'airport'];
+// [English, Spanish, emoji, tile color]. Dec 6, 2026: more trades, real estate and property management; the main screen shows only trades with someone listed.
+var CT_CAT_NAMES = { maint: ['Handyman & repairs', 'Mantenimiento y reparaciones', '🛠️', '#B45309'], ac: ['A/C', 'Aire acondicionado', '❄️', '#0E7490'],
+  plumb: ['Plumbing', 'Plomería', '🚰', '#0369A1'], elec: ['Electric', 'Electricidad', '⚡', '#CA8A04'], appl: ['Appliance repair', 'Reparación de aparatos', '🧊', '#0F766E'],
+  paint: ['Painting', 'Pintura', '🖌️', '#DB2777'], carp: ['Carpentry', 'Carpintería', '🪚', '#92400E'], alum: ['Windows & screens', 'Cancelería y mosquiteros', '🪟', '#2563EB'],
+  iron: ['Ironwork', 'Herrería', '⚙️', '#475569'], lock: ['Locksmith', 'Cerrajería', '🔑', '#A16207'], pest: ['Pest control', 'Fumigación', '🐜', '#4D7C0F'],
+  remodel: ['Remodels', 'Remodelaciones', '🏗️', '#C2410C'], decor: ['Decorating', 'Decoración', '🎨', '#9333EA'], uphol: ['Upholstery', 'Tapicería', '🛋️', '#BE185D'],
+  maids: ['Maids & Housekeeping', 'Limpieza del hogar', '🧹', '#0891B2'], mgmt: ['Property management', 'Administración de propiedades', '📋', '#1D4ED8'],
+  realty: ['Real estate', 'Bienes raíces', '🏡', '#15803D'], tvnet: ['TV & internet install', 'Instalación de TV e internet', '📡', '#6D28D9'],
+  movers: ['Movers', 'Mudanzas', '🚚', '#B91C1C'], pets: ['Pet care', 'Cuidado de mascotas', '🐾', '#D97706'],
+  airport: ['Airport transfers', 'Transporte al aeropuerto', '✈️', '#7C3AED'] }; // airport is also listed in Getting Around > Airport (p_getting_around)
+var CT_ORDER_ = ['maint', 'ac', 'plumb', 'elec', 'appl', 'paint', 'carp', 'alum', 'iron', 'lock', 'pest', 'remodel', 'decor', 'uphol', 'maids', 'mgmt', 'realty', 'tvnet', 'movers', 'pets', 'airport'];
 function ctCatName_(k) { var n = CT_CAT_NAMES[k]; return n ? L_(n[0], n[1]) : (k === 'other' ? L_('Other', 'Otro') : k); }
 function ctLoad_(force, then) {
   if (CT_.list && !force) { if (then) then(); return; }
@@ -19854,51 +19867,13 @@ APP_SCR.contractors = {
   t: ['Contractors', 'Contratistas'],
   build: function (body, arg) {
     if (arg) CT_.cat = arg;
-    body.innerHTML = '<p class="ap-mu" style="margin:0 2px 12px">' + escapeHtml_(L_('Trusted by your neighbors at Paraiso II', 'Recomendados por tus vecinos de Paraiso II')) + '</p><div id="ctBody"><div class="ap-card ap-mu">' + escapeHtml_(L_('Loading…', 'Cargando…')) + '</div></div>';
+    CT_.more = false; // More trades starts closed every visit (Dec 6, 2026)
+    body.innerHTML = '<div id="ctBody"><div class="ap-card ap-mu">' + escapeHtml_(L_('Loading…', 'Cargando…')) + '</div></div>';
     ctLoad_(false, ctRender_);
     return { act: '<button type="button" class="ap-act" onclick="appOpen_(\'ctAdd\')">＋ ' + escapeHtml_(L_('Recommend one', 'Recomendar')) + (typeof akHtml_ === 'function' ? akHtml_('in') : '') + '</button>' };
   }
 };
-function ctRender_() {
-  var b = document.getElementById('ctBody'); if (!b || !CT_.list) return;
-  var cats = CT_ORDER_.concat(CT_.extra);
-  var items = cats.map(function (k) {
-    var inCat = CT_.list.filter(function (c) { return ctIn_(c, k); });
-    var mine = inCat.filter(function (c) { return ctFav_(c.id); }).length;
-    var n = CT_CAT_NAMES[k] ? CT_CAT_NAMES[k][2] : '🔧';
-    return { ico: n, label: ctCatName_(k), n: inCat.length + ' ' + (k === 'maids' ? L_('recommended', 'recomendadas') : (inCat.length === 1 ? L_('contractor', 'contratista') : L_('contractors', 'contratistas'))),
-      hearts: mine || '', js: "CT_.cat='" + k.replace(/'/g, "\\'") + "';ctRender_();setTimeout(function(){var l=document.getElementById('ctList');if(l)l.scrollIntoView({behavior:'smooth',block:'start'})},30)" };
-  });
-  var others = CT_.list.filter(function (c) { return c.cats.indexOf('other') !== -1; });
-  items.push({ ico: '➕', label: L_('Other…', 'Otros…'), n: others.length ? others.length + ' ' + L_('listed', 'en lista') : L_('Suggest one', 'Sugiere uno'), js: others.length ? "CT_.cat='other';ctRender_()" : "appOpen_('ctAdd')" });
-  var h = appGridHtml_(items, 'g2');
-  if (CT_.cat) {
-    var list = CT_.list.filter(function (c) { return ctIn_(c, CT_.cat); }).map(function (c) { var a = ctAvg_(c.id); return { c: c, a: a }; });
-    list.sort(function (x, y) {
-      if (CT_.sort === 'az') return x.c.name.localeCompare(y.c.name);
-      if (CT_.sort === 'most') return (y.a.n - x.a.n) || (y.a.avg - x.a.avg);
-      return (y.a.avg - x.a.avg) || (y.a.n - x.a.n) || x.c.name.localeCompare(y.c.name);
-    });
-    var title = CT_.cat === '__fav' ? L_('My contractors', 'Mis contratistas') : ctCatName_(CT_.cat);
-    h += '<div class="ap-sec" id="ctList"><h2>' + escapeHtml_(title) + '</h2><select class="ct-sort" aria-label="Sort" onchange="CT_.sort=this.value;ctRender_()">' +
-      [['top', L_('Top rated', 'Mejor calificados')], ['most', L_('Most rated', 'Más calificados')], ['az', 'A–Z']].map(function (o) { return '<option value="' + o[0] + '"' + (CT_.sort === o[0] ? ' selected' : '') + '>' + escapeHtml_(o[1]) + '</option>'; }).join('') + '</select></div>';
-    h += list.length ? '<div class="ap-card ct-list">' + list.map(function (x) {
-      var c = x.c, also = c.cats.filter(function (k) { return k !== CT_.cat && k !== 'other'; }).map(ctCatName_);
-      var sub = (c.other ? c.other : ctCatName_(c.cats[0] || 'other')) + (also.length ? ' · ' + L_('also ', 'también ') + also.join(', ') : '');
-      return '<button type="button" class="ct-row" onclick="appOpen_(\'ct\',\'' + c.id + '\')"><span class="x"><b data-nt="1">' + escapeHtml_(c.name) + (ctFav_(c.id) ? ' <span style="color:#F07AA6">♥</span>' : '') + '</b>' +
-        '<span class="s">' + escapeHtml_(sub) + '</span><br><span class="s">' + (x.a.n ? ctStars_(x.a.avg) + ' ' + x.a.n + ' ' + escapeHtml_(L_('neighbor ratings', 'calificaciones')) : escapeHtml_(L_('No ratings yet', 'Sin calificaciones aún'))) +
-        (x.a.c ? ' · ' + x.a.c + ' ' + escapeHtml_(L_('comments', 'comentarios')) : '') + '</span></span><span class="ap-mu">›</span></button>';
-    }).join('') + '</div>' : '<div class="ap-card ap-mu">' + escapeHtml_(L_('No one listed here yet. Know someone good? Tap Recommend one.', 'Aún no hay nadie aquí. ¿Conoces a alguien bueno? Toca Recomendar.')) + '</div>';
-    if (CT_.cat === 'other' && NB.role === 'admin' && !NB.std) { // admin: make a suggested category real
-      var seen = {}; others.forEach(function (c) { if (c.other) seen[c.other] = 1; });
-      var ks = Object.keys(seen);
-      if (ks.length) h += '<div class="ap-card" style="margin-top:10px"><b>' + escapeHtml_(L_('Admin: make a suggested category real', 'Admin: convertir una sugerencia en categoría')) + '</b><div class="af-chips" style="margin-top:8px">' +
-        ks.map(function (k) { return '<button type="button" class="af-chip" onclick="ctCatOk_(this)" data-v="' + escapeHtml_(k) + '">+ ' + escapeHtml_(k) + '</button>'; }).join('') + '</div></div>';
-    }
-  }
-  if (!NB.role) h += '<p class="ap-mu" style="margin:12px 2px">' + escapeHtml_(L_('Sign in to see neighbor ratings and comments.', 'Entra para ver calificaciones y comentarios de vecinos.')) + '</p>';
-  b.innerHTML = h;
-}
+// ctRender_ (main screen) lives in p_app_ct_cards (Dec 6, 2026 redesign).
 function ctCatOk_(btn) {
   nbRun_('ctCatOk', [NB.token, btn.getAttribute('data-v'), NB.dev], function (r) { if (r && r.ok) ctLoad_(true, ctRender_); else alert((r && r.error) || 'Could not save.'); });
 }
@@ -19912,17 +19887,15 @@ APP_SCR.ct = {
     var c = (CT_.list || []).filter(function (x) { return x.id === id; })[0];
     if (!c) { body.innerHTML = '<div class="ap-card ap-mu">' + escapeHtml_(L_('Not found.', 'No encontrado.')) + '</div>'; return; }
     var a = ctAvg_(id), revs = ctRevs_(id), mine = revs.filter(function (r) { return r.mine; })[0] || {}, fav = ctFav_(id);
-    var langs = c.langs.map(function (l) { return l === 'en' ? L_('Speaks English', 'Habla inglés') : L_('Speaks Spanish', 'Habla español'); });
-    var tags = c.cats.filter(function (k) { return k !== 'other'; }).map(ctCatName_).concat(c.other ? [c.other] : []).concat(langs);
     var wa = ctWa_(c.wa || c.phone);
-    var h = '<div class="ap-card"><div class="ct-tags" style="margin:0">' + tags.map(function (t) { return '<span class="ct-tag">' + escapeHtml_(t) + '</span>'; }).join('') + '</div>' +
+    var h = ctHeadHtml_(c, a) + // p_app_ct_cards: big name, trades, score row, facts
       '<div class="ct-btns"><a href="tel:' + escapeHtml_(ctTel_(c.phone)) + '">' + appIco_('phone', 18) + escapeHtml_(L_('Call', 'Llamar')) + '</a>' +
       (wa ? '<a href="' + escapeHtml_(wa) + '" target="_blank" rel="noopener">' + appIco_('chat', 18) + 'WhatsApp</a>' : '<span></span>') +
       '<button type="button" class="' + (fav ? 'on' : '') + '" aria-pressed="' + fav + '" onclick="ctFavTap_(\'' + id + '\')">' + appIco_('heart', 18, fav ? 'currentColor' : '') + escapeHtml_(fav ? L_('Favorited', 'Favorito') : L_('Favorite', 'Favorito')) + '</button></div>' +
-      (c.who ? '<p class="ap-mu" style="margin:10px 0 0;font-size:12px" data-nt="1">' + escapeHtml_(L_('Added by ', 'Agregado por ') + c.who) + '</p>' : '') + '</div>';
+      (wa && typeof ctqHtml_ === 'function' ? ctqHtml_(c) : '') + // p_app_ct_quote: ask for a quote in Spanish
+      (c.who ? '<p class="ap-mu" style="margin:10px 2px 0;font-size:12px" data-nt="1">' + escapeHtml_(L_('Added by ', 'Agregado por ') + c.who) + '</p>' : '');
     if (NB.role) {
-      h += '<div class="ct-avg"><b>' + (a.n ? a.avg.toFixed(1) : '–') + '</b><span>' + ctStars_(a.avg) + ' <span class="ap-mu">' + a.n + ' ' + escapeHtml_(L_('ratings', 'calificaciones')) + '</span></span></div>';
-      h += '<div class="ap-card">' + afHtml_('ctrF', [{ k: 'rating', t: 'stars', label: L_('Your rating', 'Tu calificación') }, { k: 'comment', t: 'area', label: mine.comment ? L_('Your comment', 'Tu comentario') : L_('Add a comment', 'Agrega un comentario'),
+      h += '<div class="ap-sec"><h2>' + escapeHtml_(L_('Your review', 'Tu reseña')) + '</h2></div><div class="ap-card">' + afHtml_('ctrF', [{ k: 'rating', t: 'stars', label: L_('Your rating', 'Tu calificación') }, ctHiredField_(), { k: 'comment', t: 'area', label: mine.comment ? L_('Your comment', 'Tu comentario') : L_('Add a comment', 'Agrega un comentario'),
         ph: L_('Neighbors see this without your name', 'Los vecinos lo ven sin tu nombre') }], { btn: L_('Post', 'Publicar'), go: 'ctRevGo_' }) + '</div>';
       h += '<div class="ap-sec"><h2>' + escapeHtml_(L_('Neighbor comments', 'Comentarios de vecinos')) + '</h2></div><div class="ap-card nb-revs" data-key="c:' + escapeHtml_(id) + '">' + nbRevListHtml_(revs) + '</div>';
     } else h += '<div class="ap-card" style="margin-top:12px"><p style="margin:0 0 10px">' + escapeHtml_(L_('Sign in to rate, comment and see neighbor reviews.', 'Entra para calificar, comentar y ver reseñas de vecinos.')) + '</p><button type="button" class="ap-act" onclick="nbOpenPanel_()">' + escapeHtml_(L_('Sign in', 'Entrar')) + '</button></div>';
@@ -19931,9 +19904,11 @@ APP_SCR.ct = {
       '<button type="button" class="ap-out" onclick="ctRemove_(this,\'' + id + '\',1)">' + escapeHtml_(L_('Delete', 'Borrar')) + '</button></div>';
     else if (NB.role === 'admin' && !NB.std) h += '<button type="button" class="ap-out" onclick="ctRemove_(this,\'' + id + '\')">' + escapeHtml_(L_('Admin: remove from list', 'Admin: quitar de la lista')) + '</button>';
     body.innerHTML = h;
+    if (typeof ctqDraw_ === 'function') ctqDraw_(); // p_app_ct_quote
     if (NB.role) { // prefill your own rating/comment
       var st = body.querySelector('#ctrF .af-stars'); if (st && mine.rating) afStar_(st.children[0], Number(mine.rating));
-      var ta = body.querySelector('#ctrF textarea'); if (ta && mine.comment) ta.value = mine.comment;
+      var hs = ctHiredSplit_(mine.comment), ta = body.querySelector('#ctrF textarea'); if (ta && hs.text) ta.value = hs.text;
+      var hm = body.querySelector('#ctrF .ct-hired'); if (hm && hs.m) hm.value = hs.m;
     }
   }
 };
@@ -19948,6 +19923,7 @@ function ctFavTap_(id) {
 function ctRevGo_() {
   var top = APP_.stack[APP_.stack.length - 1], id = top && top.arg, c = (CT_.list || []).filter(function (x) { return x.id === id; })[0]; if (!c) return;
   var v = afGet_('ctrF');
+  v.comment = ctHiredJoin_('ctrF', v.comment); // "🗓️ Hired Nov 2026 · comment" (p_app_ct_cards)
   afBusy_('ctrF', true);
   nbRun_('saveNeighborReview', [NB.token, 'c:' + id, c.name, v.rating, v.comment, NB.dev], function (r) {
     afBusy_('ctrF', false);
@@ -19979,7 +19955,12 @@ function ctInfoFields_(c) {
     { k: 'phone', t: 'tel', label: L_('Phone', 'Teléfono'), req: true, ph: '669 …', val: c ? c.phone : '' },
     { k: 'waSame', t: 'toggle', label: L_('WhatsApp is the same number', 'WhatsApp es el mismo número'), on: waSame },
     { k: 'wa', t: 'tel', label: L_('WhatsApp (if different)', 'WhatsApp (si es otro)'), ph: '669 …', val: c && !waSame ? c.wa : '' },
-    { k: 'langs', t: 'chips', label: L_('Languages', 'Idiomas'), opts: [['es', 'Español'], ['en', 'English']], on: c ? c.langs : ['es'] }
+    { k: 'langs', t: 'chips', label: L_('Languages', 'Idiomas'), opts: [['es', 'Español'], ['en', 'English']], on: c ? c.langs : ['es'] },
+    // Dec 6, 2026: optional details
+    { k: 'priceH', t: 'html', html: ctPriceHtml_(c ? c.price : 0) },
+    { k: 'pay', t: 'chips', label: L_('Takes payment in', 'Acepta pago en'), hint: L_('optional', 'opcional'), opts: [['mxn', L_('Pesos', 'Pesos')], ['usd', L_('US dollars', 'Dólares')]], on: c && c.pay ? c.pay.split(',') : [] },
+    { k: 'fac', t: 'toggle', label: L_('Gives a factura (official receipt)', 'Da factura'), on: !!(c && c.fac) },
+    { k: 'inp', t: 'toggle', label: L_('Has worked in Paraiso II', 'Ha trabajado en Paraiso II'), on: !!(c && c.inp) }
   ];
 }
 // Checks shared by Recommend and Edit; returns the contractor details to send, or null after showing what's missing.
@@ -19989,7 +19970,8 @@ function ctInfoGet_(fid, v) {
   if (!cats.length) { afMsg_(fid, L_('Please pick what they do.', 'Elige qué hacen.'), 'err'); return null; }
   if (v.phone.replace(/\D/g, '').length < 7) { afMsg_(fid, L_('Please enter a phone number.', 'Escribe un teléfono.'), 'err'); return null; }
   if (!ccOk_(v.phone) || (!v.waSame && !ccOk_(v.wa))) { afMsg_(fid, ccMsg_(), 'err'); return null; }
-  return { name: v.name, cats: cats, other: v.catsOther, phone: v.phone, wa: v.waSame ? v.phone : v.wa, langs: v.langs || [] };
+  return { name: v.name, cats: cats, other: v.catsOther, phone: v.phone, wa: v.waSame ? v.phone : v.wa, langs: v.langs || [],
+    price: ctPriceGet_(fid), pay: v.pay || [], fac: !!v.fac, inp: !!v.inp };
 }
 APP_SCR.ctAdd = {
   t: ['Recommend a contractor', 'Recomendar contratista'],
@@ -19998,6 +19980,7 @@ APP_SCR.ctAdd = {
     ctLoad_(false);
     body.innerHTML = afHtml_('ctaF', ctInfoFields_(null).concat([
       { k: 'rating', t: 'stars', label: L_('Your rating', 'Tu calificación'), req: true },
+      ctHiredField_(),
       { k: 'comment', t: 'area', label: L_('Your comment', 'Tu comentario'), ph: L_('Price, how fast they came, would you hire them again?', '¿Precio, qué tan rápido llegaron, los volverías a contratar?') },
       { k: 'fav', t: 'toggle', label: L_('Add to my favorites', 'Agregar a mis favoritos'), on: true }
     ]), { btn: L_('Share with neighbors', 'Compartir con vecinos'), go: 'ctaGo_', note: L_('Shows up right away. Your name is never shown to neighbors.', 'Aparece de inmediato. Tu nombre nunca se muestra a los vecinos.') });
@@ -20013,7 +19996,7 @@ function ctaGo_() {
   var v = afGet_('ctaF'), c = ctInfoGet_('ctaF', v);
   if (!c) return;
   if (!v.rating) { afMsg_('ctaF', L_('Please add your rating.', 'Agrega tu calificación.'), 'err'); return; }
-  c.rating = v.rating; c.comment = v.comment; c.fav = v.fav;
+  c.rating = v.rating; c.comment = ctHiredJoin_('ctaF', v.comment); c.fav = v.fav;
   afBusy_('ctaF', true); afMsg_('ctaF', L_('Saving…', 'Guardando…'));
   nbRun_('ctAdd', [NB.token, c, NB.dev], function (r) {
     afBusy_('ctaF', false);
@@ -20045,10 +20028,246 @@ function cteGo_() {
   nbRun_('ctEdit', [NB.token, id, c, NB.dev], function (r) {
     afBusy_('cteF', false);
     if (!r || !r.ok) { afMsg_('cteF', (r && r.error === 'SIGNIN') ? L_('Please sign in again.', 'Vuelve a entrar.') : ((r && r.error) || L_('Could not save.', 'No se pudo guardar.')), 'err'); return; }
-    var e = CT_.ed[id] = { name: c.name, cats: c.cats, other: c.other || '', phone: c.phone.replace(/\D/g, ''), wa: String(c.wa || '').replace(/\D/g, ''), langs: c.langs }; // show the change at once
+    var e = CT_.ed[id] = { name: c.name, cats: c.cats, other: c.other || '', phone: c.phone.replace(/\D/g, ''), wa: String(c.wa || '').replace(/\D/g, ''), langs: c.langs,
+      price: c.price || 0, pay: (c.pay || []).join(','), fac: c.fac, inp: c.inp }; // show the change at once
     (CT_.list || []).forEach(function (x) { if (x.id === id) for (var k in e) x[k] = e[k]; });
     appBack_(); ctLoad_(true, function () { if (APP_.stack.length && APP_.stack[APP_.stack.length - 1].id === 'ct') appRender_(); });
   }, function (r) { afBusy_('cteF', false); afMsg_('cteF', (r && r.error) || L_('Could not save.', 'No se pudo guardar.'), 'err'); });
+}
+</script>
+
+<style>
+/* ============ Contractors redesign (Dec 6, 2026, approved mockup): hero, search, colored trade tiles, cards ============ */
+.cth{border-radius:22px;padding:16px;background:linear-gradient(135deg,#B45309,#A8703C 45%,#0E7490);color:#fff}
+.cth h3{margin:0;font-size:22px;color:#fff}.cth p{margin:3px 0 0;font-size:13.5px;color:#FFF3E0;font-weight:700}
+.cth .cth-n{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.cth .cth-n span{background:rgba(255,255,255,.22);border-radius:12px;padding:4px 10px;font-size:12.5px;font-weight:800}
+.cts{display:block;width:100%;box-sizing:border-box;margin:12px 0;background:var(--ap-card);border:1px solid var(--ap-bd);border-radius:22px;padding:11px 16px;font:inherit;font-size:15px;color:var(--ap-tx)}
+.ctg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+@media(min-width:700px){.ctg{grid-template-columns:repeat(6,minmax(0,1fr))}}
+@media(min-width:900px){.ctg{grid-template-columns:repeat(7,minmax(0,1fr))}.ctcl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.ctcl .ctc{margin:0}}
+.ctg button{position:relative;border:2px solid transparent;border-radius:16px;padding:10px 4px 8px;color:#fff;font:inherit;font-size:12px;font-weight:800;line-height:1.2;cursor:pointer;min-height:72px}
+.ctg button i{display:block;font-style:normal;font-size:22px;margin-bottom:3px}
+.ctg button b{position:absolute;top:4px;right:5px;background:#fff;color:#0B3A6B;border-radius:9px;font-size:11px;padding:0 6px}
+.ctg button.on{border-color:#fff;box-shadow:0 0 0 2px #F29A4A}
+.ctg button.ctg-add{background:var(--ap-card);border:2px dashed #5B8FB0;color:var(--ap-tx)}
+.ctg-more{display:block;width:100%;margin:8px 0 0;min-height:42px;border-radius:14px;border:1px solid var(--ap-bd);background:var(--ap-card);color:var(--ap-tx);font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.ctg-note{margin:10px 2px 6px;font-size:13px;font-weight:700;color:var(--ap-tx)}
+.ctl-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:16px 2px 8px}.ctl-h h2{margin:0;font-size:18px;color:var(--ap-tx)}
+.ctl-h .ctl-x{background:none;border:0;color:var(--ap-ac);font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.ctc{background:var(--ap-card);border:1px solid var(--ap-bd);border-radius:18px;padding:12px;margin:0 0 9px;cursor:pointer}
+.ctc-t{display:flex;gap:11px;align-items:center}
+.ctav{width:44px;height:44px;border-radius:22px;color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+.ctc-n{font-size:16px;font-weight:800;color:var(--ap-tx)}.ctc-s{font-size:13px;color:var(--ap-tx);font-weight:600}
+.ctbd{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.ctbd span{font-size:12px;font-weight:800;border-radius:10px;padding:3px 9px;color:#fff}
+.ctbd .ct-en{background:#14532D;color:#DCFCE7}.ctbd .ct-pr{background:#7C2D12;color:#FFEDD5}.ctbd .ct-fv{background:#831843;color:#FCE7F3}
+.ctq2{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:10px}
+.ctq2 a{border-radius:13px;padding:9px;text-align:center;font-size:14px;font-weight:800;text-decoration:none;color:#fff}
+.ctd-h{display:flex;gap:13px;align-items:center}.ctd-h .ctav{width:60px;height:60px;border-radius:30px;font-size:22px}
+.ctd-h .ctbd{margin-top:0}
+.ctd-sc{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+.ctd-sc div{background:var(--ap-card);border:1px solid var(--ap-bd);border-radius:14px;padding:8px;text-align:center;font-size:12px;font-weight:700;color:var(--ap-tx)}
+.ctd-sc b{display:block;font-size:21px;color:var(--ap-tx)}
+.ctd-f{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.ctd-f span{background:var(--ap-card);border:1px solid var(--ap-bd);border-radius:12px;padding:5px 10px;font-size:13px;font-weight:700;color:var(--ap-tx)}
+.ctp{display:flex;gap:6px}.ctp button{flex:1;min-height:42px;border-radius:14px;border:1px solid var(--ap-bd);background:var(--ap-card);color:var(--ap-tx);font:inherit;font-size:15px;font-weight:800;cursor:pointer}
+.ctp button.on{background:#F29A4A;border-color:#F29A4A;color:#fff}
+select.ct-hired{width:100%;min-height:44px;border-radius:14px;border:1px solid var(--ap-bd);background:var(--ap-card);color:var(--ap-tx);font:inherit;font-size:15px;padding:8px 10px}
+</style>
+<script>
+/* ============ Contractors redesign (Dec 6, 2026) ============
+ * ctRender_: hero with live counts, search, tiles ONLY for trades with someone listed (+ My contractors, + Recommend),
+ * cards with WhatsApp/Call right on them. ctHeadHtml_: detail page header. Price buttons and "when hired" helpers for the forms.
+ * Data/detail/forms stay in p_app_contractors; the Spanish quote message is p_app_ct_quote. */
+function ctCol_(k) { var n = CT_CAT_NAMES[k]; return n ? n[3] : '#A8703C'; }
+function ctIco_(k) { var n = CT_CAT_NAMES[k]; return n ? n[2] : '🔧'; }
+function ctTrades_(c) { // trade names without repeats (a promoted "Other" could show twice)
+  var out = [], seen = {};
+  c.cats.filter(function (k) { return k !== 'other'; }).concat(c.other ? [c.other] : []).forEach(function (k) {
+    var n = ctCatName_(k), key = n.toLowerCase(); if (!seen[key]) { seen[key] = 1; out.push({ k: k, n: n }); }
+  });
+  return out;
+}
+function ctInit_(name) { var w = String(name || '').trim().split(/\s+/); return ((w[0] || '?')[0] + (w[1] ? w[1][0] : (w[0] || '').slice(1, 2))).toUpperCase(); }
+function ctPrice_(p) { return p ? '$$$'.slice(0, p) : ''; }
+function ctMatch_(c, q) {
+  if (!q) return true;
+  var t = ctNorm_(c.name + ' ' + ctTrades_(c).map(function (x) { return x.n + ' ' + (CT_CAT_NAMES[x.k] ? CT_CAT_NAMES[x.k][0] + ' ' + CT_CAT_NAMES[x.k][1] : ''); }).join(' '));
+  return t.indexOf(ctNorm_(q)) !== -1;
+}
+function ctRender_() {
+  var b = document.getElementById('ctBody'); if (!b || !CT_.list) return;
+  var L = CT_.list, favN = L.filter(function (c) { return ctFav_(c.id); }).length, enN = L.filter(function (c) { return c.langs.indexOf('en') !== -1; }).length;
+  var h = '<div class="cth"><h3>🛠️ ' + escapeHtml_(L_('Trusted by your neighbors', 'Recomendados por tus vecinos')) + '</h3><p>' + escapeHtml_(L_('Contractors, property managers and real estate at Paraiso II', 'Contratistas, administradores y bienes raíces en Paraiso II')) + '</p>' +
+    '<div class="cth-n"><span>' + L.length + ' ' + escapeHtml_(L.length === 1 ? L_('pro', 'experto') : L_('pros', 'expertos')) + '</span>' +
+    (enN ? '<span>🇺🇸 ' + enN + ' ' + escapeHtml_(L_('speak English', 'hablan inglés')) + '</span>' : '') + (favN ? '<span>❤️ ' + favN + ' ' + escapeHtml_(L_('of yours', 'tuyos')) + '</span>' : '') + '</div></div>' +
+    '<input class="cts" type="search" id="ctQ" placeholder="🔍 ' + escapeHtml_(L_('Search name or trade…', 'Busca nombre u oficio…')) + '" value="' + escapeHtml_(CT_.q || '') + '" oninput="CT_.q=this.value;ctList_()">';
+  var tiles = CT_ORDER_.concat(CT_.extra).concat(['other']).map(function (k) { return { k: k, n: L.filter(function (c) { return ctIn_(c, k); }).length }; }).filter(function (t) { return t.n; });
+  var tile = function (k, ico, label, n, bg, cls) {
+    return '<button type="button" class="' + (cls || '') + (CT_.cat === k ? ' on' : '') + '" style="' + (bg ? 'background:' + bg : '') + '" onclick="ctPick_(\'' + String(k).replace(/'/g, "\\'") + '\')"><i>' + ico + '</i>' + escapeHtml_(label) + (n ? '<b>' + n + '</b>' : '') + '</button>';
+  };
+  var empty = CT_ORDER_.filter(function (k) { return !L.some(function (c) { return ctIn_(c, k); }); });
+  h += '<div class="ctg">' + (favN ? tile('__fav', '❤️', L_('My contractors', 'Mis contratistas'), favN, '#BE185D') : '') +
+    tiles.map(function (t) { return tile(t.k, ctIco_(t.k), ctCatName_(t.k), t.n, ctCol_(t.k)); }).join('') +
+    '<button type="button" class="ctg-add" onclick="appOpen_(\'ctAdd\')"><i>➕</i>' + escapeHtml_(L_('Recommend one', 'Recomendar')) + '</button></div>';
+  if (empty.length) h += '<button type="button" class="ctg-more" aria-expanded="' + !!CT_.more + '" onclick="CT_.more=!CT_.more;ctRender_()">' + (CT_.more ? '▾ ' : '▸ ') +
+    escapeHtml_(L_('More trades', 'Más oficios')) + ' (' + empty.length + ')</button>' +
+    (CT_.more ? '<p class="ctg-note">' + escapeHtml_(L_('No one listed yet. Tap one to be the first to recommend.', 'Aún no hay nadie. Toca uno para ser el primero en recomendar.')) + '</p><div class="ctg">' + empty.map(ctEmptyTile_).join('') + '</div>' : '');
+  h += '<div id="ctEmptyHit"></div><div id="ctList"></div>';
+  if (!NB.role) h += '<p class="ap-mu" style="margin:12px 2px">' + escapeHtml_(L_('Sign in to see neighbor ratings and comments.', 'Entra para ver calificaciones y comentarios de vecinos.')) + '</p>';
+  b.innerHTML = h;
+  ctList_();
+}
+function ctEmptyTile_(k) { // a trade with no one listed: dashed, opens Recommend with that trade picked
+  return '<button type="button" class="ctg-add" onclick="CT_.cat=\'' + k + '\';appOpen_(\'ctAdd\')"><i>' + ctIco_(k) + '</i>' + escapeHtml_(ctCatName_(k)) + '</button>';
+}
+function ctPick_(k) {
+  CT_.cat = CT_.cat === k ? '' : k; ctRender_();
+  setTimeout(function () { var l = document.getElementById('ctList'); if (l && CT_.cat) l.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 30);
+}
+function ctList_() { // just the list, so typing in search keeps the keyboard open
+  var box = document.getElementById('ctList'); if (!box || !CT_.list) return;
+  var eh = document.getElementById('ctEmptyHit'), q = ctNorm_(CT_.q || ''); // search also finds trades no one is listed in yet
+  if (eh) {
+    var hits = q.length >= 3 && !CT_.more ? CT_ORDER_.filter(function (k) { var n = CT_CAT_NAMES[k]; return ctNorm_(n[0] + ' ' + n[1]).indexOf(q) !== -1 && !CT_.list.some(function (c) { return ctIn_(c, k); }); }) : [];
+    eh.innerHTML = hits.length ? '<p class="ctg-note">' + escapeHtml_(L_('No one listed yet. Tap to be the first to recommend.', 'Aún no hay nadie. Toca para ser el primero en recomendar.')) + '</p><div class="ctg">' + hits.map(ctEmptyTile_).join('') + '</div>' : '';
+  }
+  var list = CT_.list.filter(function (c) { return (!CT_.cat || ctIn_(c, CT_.cat)) && ctMatch_(c, CT_.q); }).map(function (c) { return { c: c, a: ctAvg_(c.id) }; });
+  list.sort(function (x, y) {
+    if (CT_.sort === 'az') return x.c.name.localeCompare(y.c.name);
+    if (CT_.sort === 'most') return (y.a.n - x.a.n) || (y.a.avg - x.a.avg);
+    return (y.a.avg - x.a.avg) || (y.a.n - x.a.n) || x.c.name.localeCompare(y.c.name);
+  });
+  var title = CT_.cat === '__fav' ? '❤️ ' + L_('My contractors', 'Mis contratistas') : CT_.cat ? ctIco_(CT_.cat) + ' ' + ctCatName_(CT_.cat) : '⭐ ' + L_('All contractors', 'Todos los contratistas');
+  var h = '<div class="ctl-h"><h2>' + escapeHtml_(title) + '</h2><span>' + (CT_.cat ? '<button type="button" class="ctl-x" onclick="ctPick_(CT_.cat)">' + escapeHtml_(L_('Show all', 'Ver todos')) + '</button> ' : '') +
+    '<select class="ct-sort" aria-label="' + escapeHtml_(L_('Sort', 'Ordenar')) + '" onchange="CT_.sort=this.value;ctList_()">' +
+    [['top', L_('Top rated', 'Mejor calificados')], ['most', L_('Most rated', 'Más calificados')], ['az', 'A–Z']].map(function (o) { return '<option value="' + o[0] + '"' + (CT_.sort === o[0] ? ' selected' : '') + '>' + escapeHtml_(o[1]) + '</option>'; }).join('') + '</select></span></div>';
+  h += list.length ? '<div class="ctcl">' + list.map(function (x) { return ctCardHtml_(x.c, x.a); }).join('') + '</div>'
+    : '<div class="ap-card ap-mu">' + escapeHtml_(CT_.q ? L_('No one matches that search.', 'Nadie coincide con esa búsqueda.') : L_('No one listed here yet. Know someone good? Tap Recommend one.', 'Aún no hay nadie aquí. ¿Conoces a alguien bueno? Toca Recomendar.')) + '</div>';
+  if (CT_.cat === 'other' && NB.role === 'admin' && !NB.std) { // admin: make a suggested category real
+    var seen = {}; CT_.list.forEach(function (c) { if (c.other && c.cats.indexOf('other') !== -1) seen[c.other] = 1; });
+    var ks = Object.keys(seen);
+    if (ks.length) h += '<div class="ap-card" style="margin-top:10px"><b>' + escapeHtml_(L_('Admin: make a suggested category real', 'Admin: convertir una sugerencia en categoría')) + '</b><div class="af-chips" style="margin-top:8px">' +
+      ks.map(function (k) { return '<button type="button" class="af-chip" onclick="ctCatOk_(this)" data-v="' + escapeHtml_(k) + '">+ ' + escapeHtml_(k) + '</button>'; }).join('') + '</div></div>';
+  }
+  box.innerHTML = h;
+}
+function ctBadges_(c, trades) {
+  return '<div class="ctbd">' + trades.map(function (t) { return '<span style="background:' + ctCol_(t.k) + '">' + ctIco_(t.k) + ' ' + escapeHtml_(t.n) + '</span>'; }).join('') +
+    (c.langs.indexOf('en') !== -1 ? '<span class="ct-en">🇺🇸 ' + escapeHtml_(L_('English', 'Inglés')) + '</span>' : '') +
+    (c.price ? '<span class="ct-pr">' + ctPrice_(c.price) + '</span>' : '') + (ctFav_(c.id) ? '<span class="ct-fv">❤️ ' + escapeHtml_(L_('Yours', 'Tuyo')) + '</span>' : '') + '</div>';
+}
+function ctCardHtml_(c, a) {
+  var tr = ctTrades_(c), wa = ctWa_(c.wa || c.phone);
+  return '<div class="ctc" role="button" tabindex="0" onclick="appOpen_(\'ct\',\'' + c.id + '\')"><div class="ctc-t"><span class="ctav" style="background:' + ctCol_(tr[0] ? tr[0].k : '') + '">' + escapeHtml_(ctInit_(c.name)) + '</span>' +
+    '<div style="flex:1;min-width:0"><div class="ctc-n" data-nt="1">' + escapeHtml_(c.name) + '</div><div class="ctc-s">' +
+    (a.n ? ctStars_(a.avg) + ' ' + a.avg.toFixed(1) + ' · ' + a.n + ' ' + escapeHtml_(a.n === 1 ? L_('rating', 'calificación') : L_('ratings', 'calificaciones')) : escapeHtml_(L_('No ratings yet', 'Sin calificaciones aún'))) +
+    (a.c ? ' · ' + a.c + ' 💬' : '') + '</div></div><span class="ap-mu">›</span></div>' + ctBadges_(c, tr) +
+    '<div class="ctq2">' + (wa ? '<a href="' + escapeHtml_(wa) + '" target="_blank" rel="noopener" style="background:#15803D" onclick="event.stopPropagation()">💬 WhatsApp</a>' : '') +
+    '<a href="tel:' + escapeHtml_(ctTel_(c.phone)) + '" style="background:#1E3A8A' + (wa ? '' : ';grid-column:span 2') + '" onclick="event.stopPropagation()">📞 ' + escapeHtml_(L_('Call', 'Llamar')) + '</a></div></div>';
+}
+function ctHeadHtml_(c, a) { // detail page header
+  var tr = ctTrades_(c), pay = (c.pay || '').split(',').filter(String);
+  var facts = [];
+  if (c.langs.indexOf('en') === -1 && c.langs.indexOf('es') !== -1) facts.push('🇲🇽 ' + L_('Spanish only', 'Solo español')); // English shows as a badge
+  if (pay.length) facts.push('💵 ' + pay.map(function (p) { return p === 'usd' ? L_('US dollars', 'Dólares') : L_('Pesos', 'Pesos'); }).join(' · '));
+  if (c.fac) facts.push('🧾 ' + L_('Gives factura', 'Da factura'));
+  if (c.inp) facts.push('🏢 ' + L_('Has worked in Paraiso II', 'Ha trabajado en Paraiso II'));
+  return '<div class="ctd-h"><span class="ctav" style="background:' + ctCol_(tr[0] ? tr[0].k : '') + '">' + escapeHtml_(ctInit_(c.name)) + '</span><div style="min-width:0;flex:1">' + ctBadges_(c, tr) + '</div></div>' + // name is in the header bar
+    (NB.role ? '<div class="ctd-sc"><div><b>' + (a.n ? a.avg.toFixed(1) : '–') + '</b>' + ctStars_(a.avg) + '</div><div><b>' + a.n + '</b>' + escapeHtml_(a.n === 1 ? L_('neighbor', 'vecino') : L_('neighbors', 'vecinos')) + '</div>' +
+      '<div><b>' + (c.price ? ctPrice_(c.price) : '–') + '</b>' + escapeHtml_(L_('price', 'precio')) + '</div></div>' : '') +
+    (facts.length ? '<div class="ctd-f">' + facts.map(function (f) { return '<span>' + escapeHtml_(f) + '</span>'; }).join('') + '</div>' : '');
+}
+/* ---- form helpers: price ($/$$/$$$) and "when did you hire them?" ---- */
+function ctPriceHtml_(p) {
+  return '<div class="af-f"><label>' + escapeHtml_(L_('Price level', 'Nivel de precio')) + ' <span class="ap-mu" style="font-weight:600">' + escapeHtml_(L_('optional', 'opcional')) + '</span></label><div class="ctp">' +
+    [1, 2, 3].map(function (n) { return '<button type="button" data-v="' + n + '" class="' + (p === n ? 'on' : '') + '" onclick="var o=this.classList.contains(\'on\');this.parentNode.querySelectorAll(\'button\').forEach(function(x){x.classList.remove(\'on\')});if(!o)this.classList.add(\'on\')">' +
+      ctPrice_(n) + '</button>'; }).join('') + '</div></div>';
+}
+function ctPriceGet_(fid) { var b = document.querySelector('#' + fid + ' .ctp button.on'); return b ? Number(b.getAttribute('data-v')) : 0; }
+var CT_MON_ = [['Jan', 'ene'], ['Feb', 'feb'], ['Mar', 'mar'], ['Apr', 'abr'], ['May', 'may'], ['Jun', 'jun'], ['Jul', 'jul'], ['Aug', 'ago'], ['Sep', 'sep'], ['Oct', 'oct'], ['Nov', 'nov'], ['Dec', 'dic']];
+function ctHiredField_() {
+  var d = new Date(), opts = '<option value="">' + escapeHtml_(L_('— optional —', '— opcional —')) + '</option>';
+  for (var i = 0; i < 12; i++) {
+    var m = new Date(d.getFullYear(), d.getMonth() - i, 1), t = L_(CT_MON_[m.getMonth()][0], CT_MON_[m.getMonth()][1]) + ' ' + m.getFullYear();
+    opts += '<option>' + escapeHtml_(t) + '</option>';
+  }
+  opts += '<option>' + escapeHtml_(L_('Over a year ago', 'Hace más de un año')) + '</option>';
+  return { k: 'hiredH', t: 'html', html: '<div class="af-f"><label>' + escapeHtml_(L_('When did you hire them?', '¿Cuándo los contrataste?')) + '</label><select class="ct-hired">' + opts + '</select></div>' };
+}
+var CT_HIRED_RE_ = /^🗓️ ([^·]{3,30}) · ?/;
+function ctHiredSplit_(txt) { var m = String(txt || '').match(CT_HIRED_RE_); return m ? { m: m[1].replace(/^(Hired|Contratado) /, ''), text: String(txt).replace(CT_HIRED_RE_, '') } : { m: '', text: String(txt || '') }; }
+function ctHiredJoin_(fid, comment) {
+  var s = document.querySelector('#' + fid + ' .ct-hired'), m = s ? s.value : '', text = ctHiredSplit_(comment).text;
+  return m ? '🗓️ ' + L_('Hired ', 'Contratado ') + m + ' · ' + text : text;
+}
+</script>
+
+<style>
+/* ============ Contractors: ask for a quote in Spanish (Dec 6, 2026) ============ */
+.ctq{background:#15803D;border-radius:18px;padding:13px;margin-top:12px;color:#fff}
+.ctq b{font-size:16px}.ctq .ctq-s{font-size:13px;font-weight:700;margin-top:2px;color:#F0FDF4}
+.ctq .af-chips{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.ctq .ctq-c{border:0;border-radius:14px;padding:6px 11px;background:rgba(255,255,255,.22);color:#fff;font:inherit;font-size:13px;font-weight:800;cursor:pointer}
+.ctq .ctq-c.on{background:#fff;color:#15803D}
+.ctq .ctq-m{background:#DCFCE7;color:#14532D;border-radius:12px;padding:10px;font-size:14px;line-height:1.45;margin-top:10px;font-weight:600}
+.ctq .ctq-e{font-size:12.5px;margin-top:6px;color:#F0FDF4;font-weight:600}
+.ctq a.ctq-go{display:block;text-align:center;margin-top:10px;background:#fff;color:#15803D;border-radius:14px;padding:10px;font-weight:800;font-size:15px;text-decoration:none}
+</style>
+<script>
+/* ============ Contractors: ask for a quote in Spanish (Dec 6, 2026, approved mockup) ============
+ * On a contractor's page: pick what you need (jobs for their trade), and WhatsApp opens with a polite Spanish message
+ * (contractor's first name, Paraiso II, your unit when signed in) - English meaning shown under it. No server calls. */
+var CTQ_JOBS_ = { // [English, Spanish (as it goes in the message)]
+  plumb: [['Leak', 'una fuga'], ['Clogged drain', 'un drenaje tapado'], ['Water heater', 'el boiler'], ['Toilet', 'el inodoro'], ['Faucet', 'una llave']],
+  ac: [['Not cooling', 'el aire no enfría'], ['Cleaning / service', 'limpieza y mantenimiento del aire'], ['Leaking water', 'el aire gotea agua'], ['New unit', 'instalar un aire nuevo']],
+  elec: [['Outlet / switch', 'un contacto o apagador'], ['Lights', 'las luces'], ['Breaker keeps tripping', 'la pastilla se bota'], ['Ceiling fan', 'un ventilador de techo']],
+  maint: [['Small repairs', 'unas reparaciones pequeñas'], ['Hang pictures / TV', 'colgar cuadros o una TV'], ['Doors / drawers', 'puertas o cajones'], ['Caulking', 'sellar con silicón']],
+  appl: [['Refrigerator', 'el refrigerador'], ['Washer / dryer', 'la lavadora o secadora'], ['Stove / oven', 'la estufa o el horno'], ['Dishwasher', 'el lavavajillas']],
+  paint: [['One room', 'pintar un cuarto'], ['Whole unit', 'pintar todo el departamento'], ['Touch-ups', 'retoques de pintura']],
+  carp: [['Doors', 'las puertas'], ['Cabinets', 'los gabinetes'], ['Custom furniture', 'un mueble a la medida']],
+  alum: [['Window', 'una ventana'], ['Screens', 'mosquiteros'], ['Sliding door', 'una puerta corrediza']],
+  iron: [['Railing', 'un barandal'], ['Security door / bars', 'una puerta o protecciones de herrería'], ['Welding repair', 'una reparación de soldadura']],
+  lock: [['Locked out', 'me quedé afuera'], ['Change locks', 'cambiar chapas'], ['Copy keys', 'sacar copias de llaves']],
+  pest: [['Cockroaches', 'cucarachas'], ['Ants', 'hormigas'], ['General fumigation', 'una fumigación general']],
+  remodel: [['Kitchen', 'la cocina'], ['Bathroom', 'el baño'], ['Floors / tile', 'pisos o azulejo']],
+  decor: [['Curtains / blinds', 'cortinas o persianas'], ['Furnish the unit', 'amueblar el departamento'], ['Design advice', 'asesoría de diseño']],
+  uphol: [['Sofa', 'un sillón'], ['Chairs', 'unas sillas'], ['Cushions', 'unos cojines']],
+  maids: [['Weekly cleaning', 'limpieza semanal'], ['One-time deep clean', 'una limpieza profunda'], ['Cleaning after guests', 'limpieza después de huéspedes']],
+  mgmt: [['Paying my bills', 'pagar mis recibos'], ['Checking on the unit while I\'m away', 'revisar el departamento cuando no estoy'], ['Arranging maid service', 'organizar el servicio de limpieza'], ['Managing rentals', 'administrar rentas']],
+  realty: [['Buying', 'comprar una propiedad'], ['Selling', 'vender mi propiedad'], ['Renting out my unit', 'rentar mi departamento'], ['Finding a rental', 'encontrar una renta']],
+  tvnet: [['Install TV / internet', 'instalar TV o internet'], ['Mount a TV', 'colgar una TV'], ['Wi-Fi in every room', 'Wi-Fi en todos los cuartos']],
+  movers: [['Move in', 'una mudanza para llegar'], ['Move out', 'una mudanza para salir'], ['A few items', 'mover unas cosas']],
+  pets: [['Pet sitting', 'cuidar a mi mascota'], ['Dog walking', 'pasear a mi perro'], ['Grooming', 'estética para mi mascota']],
+  airport: [['Ride to the airport', 'un viaje al aeropuerto'], ['Pickup at the airport', 'recogerme en el aeropuerto']]
+};
+var CTQ_ = { id: '' };
+function ctqHtml_(c) {
+  var jobs = [], seen = {};
+  c.cats.forEach(function (k) { (CTQ_JOBS_[k] || []).forEach(function (j) { if (!seen[j[1]]) { seen[j[1]] = 1; jobs.push(j); } }); });
+  CTQ_.id = c.id;
+  return '<div class="ctq" id="ctqBox"><b>💬 ' + escapeHtml_(L_('Ask for a quote in Spanish', 'Pide un presupuesto por WhatsApp')) + '</b>' +
+    '<div class="ctq-s">' + escapeHtml_(L_('Pick what you need, we write it for you:', 'Elige lo que necesitas y lo escribimos por ti:')) + '</div>' +
+    (jobs.length ? '<div class="af-chips">' + jobs.map(function (j, i) { return '<button type="button" class="ctq-c" data-i="' + i + '" onclick="ctqTap_(this)">' + escapeHtml_(L_(j[0], j[1].charAt(0).toUpperCase() + j[1].slice(1))) + '</button>'; }).join('') + '</div>' : '') +
+    '<div id="ctqMsg"></div></div>';
+}
+function ctqTap_(btn) { btn.classList.toggle('on'); ctqDraw_(); }
+function ctqDraw_() {
+  var box = document.getElementById('ctqBox'), out = document.getElementById('ctqMsg'); if (!box || !out) return;
+  var c = (CT_.list || []).filter(function (x) { return x.id === CTQ_.id; })[0]; if (!c) return;
+  var jobs = [], seen = {};
+  c.cats.forEach(function (k) { (CTQ_JOBS_[k] || []).forEach(function (j) { if (!seen[j[1]]) { seen[j[1]] = 1; jobs.push(j); } }); });
+  var on = Array.prototype.map.call(box.querySelectorAll('.ctq-c.on'), function (b) { return jobs[Number(b.getAttribute('data-i'))]; }).filter(Boolean);
+  var first = String(c.name || '').trim().split(/\s+/)[0] || '';
+  first = first.length > 2 && first === first.toUpperCase() ? first.charAt(0) + first.slice(1).toLowerCase() : first;
+  var unit = (typeof NB !== 'undefined' && NB.role && NB.unit && NB.role !== 'office') ? String(NB.unit) : '';
+  var list = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' y ' + a[a.length - 1]; };
+  var listEn = function (a) { return a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1]; };
+  var es = 'Hola ' + first + ', soy de Paraiso II' + (unit ? ', unidad ' + unit : '') + '. Me recomendaron sus servicios. ' +
+    (on.length ? 'Necesito ayuda con ' + list(on.map(function (j) { return j[1]; })) + '. ' : '') + '¿Me podría dar un presupuesto? Gracias.';
+  var en = 'Hi ' + first + ', I\'m at Paraiso II' + (unit ? ', unit ' + unit : '') + '. You were recommended to me. ' +
+    (on.length ? 'I need help with: ' + listEn(on.map(function (j) { return j[0].toLowerCase(); })) + '. ' : '') + 'Could you give me a quote? Thank you.';
+  var wa = ctWa_(c.wa || c.phone);
+  out.innerHTML = '<div class="ctq-m" data-nt="1">' + escapeHtml_(es) + '</div>' + (L_('en', 'es') === 'en' ? '<div class="ctq-e">' + escapeHtml_('Means: ' + en) + '</div>' : '') +
+    '<a class="ctq-go" href="' + escapeHtml_(wa + '?text=' + encodeURIComponent(es)) + '" target="_blank" rel="noopener">' + escapeHtml_(L_('Send on WhatsApp ›', 'Enviar por WhatsApp ›')) + '</a>';
 }
 </script>
 
