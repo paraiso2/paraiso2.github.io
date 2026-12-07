@@ -15682,7 +15682,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '801', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '802', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16708,7 +16708,9 @@ El botón ☀️ Clima del encabezado oculta o muestra el panel, y una línea pe
       d: ['Map links open the Google Maps app, and going back returns you right where you were. Other links open in place, and Back brings you to the top of the dashboard.', 'Los enlaces de mapas abren la app de Google Maps y al regresar vuelves a donde estabas. Otros enlaces abren ahí mismo, y Atrás te lleva al inicio del tablero.'] },
     { i: '👆', t: ['Instant tap response', 'Respuesta al instante'],
       s: ['Every button lights up the moment you touch it, so you know the tap registered.', 'Cada botón se ilumina en cuanto lo tocas, para que sepas que sí se registró.'],
-      d: ['When a tap has to save something, the button stays dimmed with a soft glow until it\'s completely done.', 'Cuando un toque guarda algo, el botón queda atenuado con un brillo suave hasta que termina por completo.'] }
+      d: ['When a tap has to save something, the button stays dimmed with a soft glow until it\'s completely done.', 'Cuando un toque guarda algo, el botón queda atenuado con un brillo suave hasta que termina por completo.'] },
+    { i: '📋', t: ['Phone numbers on a computer', 'Teléfonos en la computadora'],
+      s: ['Computers can\'t make calls, so number buttons say Copy there: clicking copies the number to call from your phone. Phones say Call and dial.', 'Las computadoras no hacen llamadas, así que ahí los botones dicen Copiar: al hacer clic se copia el número para llamar desde tu teléfono. En el teléfono dicen Llamar y marcan.'] },
   ] },
   { i: '👤', c: '#d35400', en: 'Your account', es: 'Tu cuenta', items: [
     { i: '🔒', t: ['Locks on buttons', 'Candados en los botones'],
@@ -19904,7 +19906,7 @@ APP_SCR.ct = {
     var a = ctAvg_(id), revs = ctRevs_(id), mine = revs.filter(function (r) { return r.mine; })[0] || {}, fav = ctFav_(id);
     var wa = ctWa_(c.wa || c.phone);
     var h = ctHeadHtml_(c, a) + // p_app_ct_cards: big name, trades, score row, facts
-      '<div class="ct-btns"><a href="tel:' + escapeHtml_(ctTel_(c.phone)) + '">' + appIco_('phone', 18) + escapeHtml_(L_('Call', 'Llamar')) + '</a>' +
+      '<div class="ct-btns"><a href="tel:' + escapeHtml_(ctTel_(c.phone)) + '">' + appIco_('phone', 18) + escapeHtml_(telVerb_() + (telDesk_() ? ' ' + L_('number', 'número') : '')) + '</a>' +
       (wa ? '<a href="' + escapeHtml_(wa) + '" target="_blank" rel="noopener">' + appIco_('chat', 18) + 'WhatsApp</a>' : '<span></span>') +
       '<button type="button" class="' + (fav ? 'on' : '') + '" aria-pressed="' + fav + '" onclick="ctFavTap_(\'' + id + '\')">' + appIco_('heart', 18, fav ? 'currentColor' : '') + escapeHtml_(fav ? L_('Favorited', 'Favorito') : L_('Favorite', 'Favorito')) + '</button></div>' +
       (wa && typeof ctqHtml_ === 'function' ? ctqHtml_(c) : '') + // p_app_ct_quote: ask for a quote in Spanish
@@ -20177,7 +20179,7 @@ function ctCardHtml_(c, a) {
     (a.n ? ctStars_(a.avg) + ' ' + a.avg.toFixed(1) + ' · ' + a.n + ' ' + escapeHtml_(a.n === 1 ? L_('rating', 'calificación') : L_('ratings', 'calificaciones')) : escapeHtml_(L_('No ratings yet', 'Sin calificaciones aún'))) +
     (a.c ? ' · ' + a.c + ' 💬' : '') + '</div></div><span class="ap-mu">›</span></div>' + ctBadges_(c, tr) +
     '<div class="ctq2">' + (wa ? '<a href="' + escapeHtml_(wa) + '" target="_blank" rel="noopener" style="background:#15803D" onclick="event.stopPropagation()">💬 WhatsApp</a>' : '') +
-    '<a href="tel:' + escapeHtml_(ctTel_(c.phone)) + '" style="background:#1E3A8A' + (wa ? '' : ';grid-column:span 2') + '" onclick="event.stopPropagation()">📞 ' + escapeHtml_(L_('Call', 'Llamar')) + '</a></div></div>';
+    '<a href="tel:' + escapeHtml_(ctTel_(c.phone)) + '" style="background:#1E3A8A' + (wa ? '' : ';grid-column:span 2') + '" onclick="event.stopPropagation()">' + telIco_() + ' ' + escapeHtml_(telVerb_() + ' ' + L_('number', 'número')) + '</a></div></div>';
 }
 function ctHeadHtml_(c, a) { // detail page header
   var tr = ctTrades_(c), pay = (c.pay || '').split(',').filter(String);
@@ -20286,11 +20288,40 @@ function ctqDraw_() {
 }
 </script>
 
+<script>
+/* ============ Phone numbers on computers (Dec 6, 2026) ============
+ * A computer has no dialer, so a tel: link made Windows ask "Open Pick an app?" with no explanation. On computers
+ * (mouse, no touch) every phone-number link on the dashboard now COPIES the number and says so (appiToast_), and hovering
+ * shows "Click to copy this number" first. Phones keep tap-to-call. One document listener covers every page and pop-up.
+ * telVerb_() gives buttons the right word for the device (Call / Copy). */
+function telDesk_() { return !!(window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches); }
+function telVerb_() { return telDesk_() ? L_('Copy', 'Copiar') : L_('Call', 'Llamar'); }
+function telIco_() { return telDesk_() ? '📋' : '📞'; }
+function telLink_(el) { var a = el && el.closest ? el.closest('a[href^="tel:"]') : null; return a; }
+document.addEventListener('mouseover', function (e) {
+  var a = telLink_(e.target); if (!a || !telDesk_() || a.getAttribute('data-telt')) return;
+  a.setAttribute('data-telt', '1');
+  a.title = L_('Click to copy this number (calls only work from a phone)', 'Clic para copiar este número (las llamadas solo funcionan desde un teléfono)');
+}, true);
+document.addEventListener('click', function (e) {
+  var a = telLink_(e.target); if (!a || !telDesk_()) return;
+  e.preventDefault(); e.stopPropagation();
+  var num = decodeURIComponent(a.getAttribute('href').slice(4)).trim();
+  var msg = L_('Number copied: ', 'Número copiado: ') + num + L_('. Calls only work from a phone.', '. Las llamadas solo funcionan desde un teléfono.');
+  var done = function () { if (typeof appiToast_ === 'function') appiToast_(msg); };
+  try {
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(num).then(done, function () { if (typeof appiToast_ === 'function') appiToast_(L_('Number: ', 'Número: ') + num); });
+    else { var t = document.createElement('textarea'); t.value = num; document.body.appendChild(t); t.select(); document.execCommand('copy'); t.remove(); done(); }
+  } catch (x) { if (typeof appiToast_ === 'function') appiToast_(L_('Number: ', 'Número: ') + num); }
+}, true);
+</script>
+
 <style>
 /* ============ Home Services page (Dec 6, 2026, approved mockup) ============ */
 .hsv-hero{border-radius:22px;padding:16px;background:linear-gradient(135deg,#0E7490,#0369A1 50%,#CA8A04);color:#fff}
 .hsv-hero h3{margin:0;font-size:22px;color:#fff}.hsv-hero p{margin:3px 0 0;font-size:13.5px;color:#FEF9C3;font-weight:700}
-.hsv-sos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:12px 0}
+.hsv-sosh{margin:12px 2px 6px;font-size:14px;font-weight:800;color:var(--ap-tx)}
+.hsv-sos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 12px}
 .hsv-sos a{border-radius:15px;padding:9px 4px;text-align:center;color:#fff;font-size:12.5px;font-weight:800;line-height:1.3;text-decoration:none}.hsv-sos b{display:block;font-size:19px}
 .hsv-chips{display:flex;gap:6px;overflow-x:auto;margin:2px 0 4px;padding-bottom:4px;scrollbar-width:none}
 .hsv-chips button{flex:0 0 auto;background:var(--ap-card);border:1px solid var(--ap-bd);border-radius:18px;padding:7px 12px;font:inherit;font-size:13px;font-weight:800;color:var(--ap-tx);cursor:pointer}
@@ -20328,11 +20359,19 @@ var HS_PAY_ = { // official pay/login pages (checked Dec 6, 2026)
 };
 function hsKey_(name) { var n = String(name || '').toLowerCase(); for (var k in HS_PAY_) if (n.indexOf(k) !== -1) return k; return ''; }
 function hsGo_(k) { var el = document.getElementById('hsS_' + k); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
-function hsTel_(n, col) {
-  var t = String(n.tel || ''), ic = /^tel:/i.test(t) ? '📞' : /map|goo\.gl|maps/i.test(t) ? '📍' : /wa\.me|whatsapp/i.test(t) ? '💬' : '🌐', ext = /^https?:/i.test(t);
-  return '<a href="' + escapeHtml_(ext ? safeUrl_(t) : t) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + ' style="color:' + col + '">' + ic + ' ' + escapeHtml_(n.txt) + (n.lab ? '<small>' + escapeHtml_(n.lab) + '</small>' : '') + '</a>';
+function hsOrg_(name) { // "Water & sewer — JUMAPAM" -> "JUMAPAM", "Gaspasa (Gas del Pacífico)" -> "Gaspasa"
+  var n = String(name || ''), p = n.split(' — '); return (p[1] || p[0]).replace(/\s*\(.*\)\s*/g, '').trim();
 }
-function hsPay_(k, col) { return HS_PAY_[k] ? '<a href="' + HS_PAY_[k] + '" target="_blank" rel="noopener" style="color:' + col + '">💳 ' + escapeHtml_(L_('Pay bill', 'Pagar recibo')) + '</a>' : ''; }
+function hsTel_(n, col, org) { // every button says what it does and who it reaches (user, Dec 6, 2026: "humans are not psychic")
+  var t = String(n.tel || ''), isTel = /^tel:/i.test(t), ext = /^https?:/i.test(t);
+  var ic = isTel ? telIco_() : /map|goo\.gl|maps/i.test(t) ? '📍' : /wa\.me|whatsapp/i.test(t) ? '💬' : '🌐';
+  var isMap = /map|goo\.gl|maps/i.test(t), isWa = /wa\.me|whatsapp/i.test(t);
+  var txt = isTel ? telVerb_() + ' ' + (org ? org + ' · ' : '') : isMap ? L_('Open map', 'Abrir mapa') : isWa ? L_('Message on WhatsApp', 'Mensaje por WhatsApp') : L_('Open ', 'Abrir ') + n.txt;
+  return '<a href="' + escapeHtml_(ext ? safeUrl_(t) : t) + '"' + (ext ? ' target="_blank" rel="noopener"' : '') + ' style="color:' + col + '">' + ic + ' ' + escapeHtml_(txt) + (isTel ? '<span style="white-space:nowrap">' + escapeHtml_(n.txt) + '</span>' : '') +
+    (n.lab && !isWa ? '<small>' + escapeHtml_(n.lab) + '</small>' : '') + '</a>';
+}
+var HS_PAYN_ = { jumapam: 'JUMAPAM', cfe: 'CFE', telmex: 'Telmex', totalplay: 'Totalplay', izzi: 'izzi', mega: 'Megacable' };
+function hsPay_(k, col, short) { return HS_PAY_[k] ? '<a href="' + HS_PAY_[k] + '" target="_blank" rel="noopener" style="color:' + col + '">💳 ' + escapeHtml_(short ? L_('Pay bill online', 'Pagar recibo en línea') : L_('Pay your ', 'Paga tu recibo de ') + HS_PAYN_[k] + L_(' bill online', ' en línea')) + '</a>' : ''; }
 function hsNote_(r, id) { // opens/closes in place (a re-render would jump back to the top)
   if (!r.note) return '';
   var lab = L_('More about ', 'Más sobre ') + r.name.split(' — ')[0];
@@ -20343,7 +20382,7 @@ function hsUtil_(r, o) { // a whole card for one utility (water, power)
   var k = hsKey_(r.name), id = 'u' + k;
   return '<div class="hsv-sv" id="hsS_' + o.sec + '" style="background:' + o.col + '"><div class="hsv-t"><span class="hsv-ic">' + o.ico + '</span><div><h4>' +
     (r.href ? '<a href="' + escapeHtml_(safeUrl_(r.href)) + '" target="_blank" rel="noopener">' + escapeHtml_(r.name) + '</a>' : escapeHtml_(r.name)) + '</h4><div class="hsv-sub">' + escapeHtml_(L_(o.sub[0], o.sub[1])) + '</div></div></div>' +
-    '<div class="hsv-btns">' + r.nums.map(function (n) { return hsTel_(n, o.col); }).join('') + hsPay_(k, o.col) + '</div>' +
+    '<div class="hsv-btns">' + r.nums.map(function (n) { return hsTel_(n, o.col, hsOrg_(r.name)); }).join('') + hsPay_(k, o.col) + '</div>' +
     (o.tip ? '<div class="hsv-tip">' + escapeHtml_(L_(o.tip[0], o.tip[1])) + '</div>' : '') + hsNote_(r, id) + '</div>';
 }
 function hsGroup_(g, o) { // a card holding several providers side by side (gas, internet, drinking water)
@@ -20352,7 +20391,7 @@ function hsGroup_(g, o) { // a card holding several providers side by side (gas,
     '<div class="hsv-pv">' + g.rows.map(function (r, i) {
       var k = hsKey_(r.name), id = o.sec + i;
       return '<div class="hsv-p"><b>' + (r.href ? '<a href="' + escapeHtml_(safeUrl_(r.href)) + '" target="_blank" rel="noopener">' + escapeHtml_(r.name) + '</a>' : escapeHtml_(r.name)) + '</b>' +
-        '<div class="hsv-btns">' + r.nums.map(function (n) { return hsTel_(n, o.col); }).join('') + hsPay_(k, o.col) + '</div>' + hsNote_(r, id) + '</div>';
+        '<div class="hsv-btns">' + r.nums.map(function (n) { return hsTel_(n, o.col); }).join('') + hsPay_(k, o.col, 1) + '</div>' + hsNote_(r, id) + '</div>'; // tile heading names the company
     }).join('') + '</div>' + (o.extra || '') + '</div>';
 }
 function hsOfficeOk_() { // owners, co-owners, admin and Office members (Dec 6, 2026) - never guests or signed-out
@@ -20380,9 +20419,10 @@ APP_SCR.dkHs = {
     var h = hsOffice_() +
       '<div class="hsv-hero"' + (hsOffice_() ? ' style="margin-top:12px"' : '') + '><h3>💡 ' + escapeHtml_(L_('Keep the lights on', 'Que no falte nada')) + '</h3><p>' +
         escapeHtml_(L_('Water, power, gas and internet at Paraiso II', 'Agua, luz, gas e internet en Paraiso II')) + '</p></div>' +
-      '<div class="hsv-sos"><a href="tel:073" style="background:#0369A1"><b>💧 073</b>' + escapeHtml_(L_('No water / leak', 'Sin agua / fuga')) + '</a>' +
-        '<a href="tel:071" style="background:#A16207"><b>⚡ 071</b>' + escapeHtml_(L_('Power out', 'Sin luz')) + '</a>' +
-        '<a href="tel:911" style="background:#B91C1C"><b>🔥 911</b>' + escapeHtml_(L_('Smell gas', 'Huele a gas')) + '</a></div>' +
+      '<p class="hsv-sosh">' + escapeHtml_(L_('Emergency numbers', 'Números de emergencia')) + '</p><div class="hsv-sos">' +
+        '<a href="tel:073" style="background:#0369A1"><b>💧 073</b>' + escapeHtml_(telVerb_() + ' ' + L_('JUMAPAM (city water): no water or a leak', 'JUMAPAM (agua): sin agua o una fuga')) + '</a>' +
+        '<a href="tel:071" style="background:#A16207"><b>⚡ 071</b>' + escapeHtml_(telVerb_() + ' ' + L_('CFE (power company): power out', 'CFE (luz): se fue la luz')) + '</a>' +
+        '<a href="tel:911" style="background:#B91C1C"><b>🔥 911</b>' + escapeHtml_(telVerb_() + ' ' + L_('911 (emergency): you smell gas', '911 (emergencias): huele a gas')) + '</a></div>' +
       '<div class="hsv-chips">' + chip('water', '💧 Water', '💧 Agua') + chip('power', '⚡ Power', '⚡ Luz') + chip('gas', '🔥 Gas', '🔥 Gas') +
         chip('net', '📶 Internet', '📶 Internet') + chip('drink', '🚰 Drinking water', '🚰 Agua para beber') + chip('bills', '💳 Paying bills', '💳 Pagar recibos') + '</div>';
     if (water) h += hsUtil_(water, { sec: 'water', ico: '💧', col: '#0369A1', sub: ['City water and sewer', 'Agua y drenaje de la ciudad'] });
@@ -22364,7 +22404,7 @@ function ctaRowHtml_(r) {
   return '<div class="ct-row"><div class="nm"><b>' + escapeHtml_(r.name) + '</b>' + (r.href ? '<a href="' + escapeHtml_(safeUrl_(r.href)) + '" target="_blank" rel="noopener" data-nt="1" aria-label="' + escapeHtml_(L_('Website or map', 'Sitio web o mapa')) + '">' + appIco_(/maps/.test(r.href) ? 'pin' : 'globe', 18) + '</a>' : '') + '</div>' +
     (r.note ? '<div class="nt' + (CTA_.open[key] ? ' open' : '') + '" onclick="if(event.target.tagName!==\'A\')this.classList.toggle(\'open\')">' + r.note + '</div>' : '') +
     (r.nums.length ? '<div class="ct-calls">' + r.nums.map(function (n) {
-      return '<a href="' + escapeHtml_(n.tel) + '">' + appIco_('phone', 18) + '<span data-nt="1">' + escapeHtml_(n.txt) + (n.lab ? '<small>' + escapeHtml_(n.lab) + '</small>' : '') + '</span></a>';
+      return '<a href="' + escapeHtml_(n.tel) + '">' + appIco_('phone', 18) + '<span data-nt="1">' + escapeHtml_((/^tel:/i.test(n.tel) && typeof telVerb_ === 'function' ? telVerb_() + ' ' : '') + n.txt) + (n.lab ? '<small>' + escapeHtml_(n.lab) + '</small>' : '') + '</span></a>';
     }).join('') + '</div>' : '') + '</div>';
 }
 function ctaSecHtml_(title, groups, k) {
@@ -22388,8 +22428,8 @@ APP_SCR.contacts = {
     var h = '<div><div class="ev-top" data-nt="1"><button type="button" class="pl-cb" onclick="appBack_()" aria-label="' + escapeHtml_(L_('Back', 'Atrás')) + '">' + appIco_('back', 22) + '</button>' +
       '<div class="ev-tt"><h2 id="ctaTitle">' + escapeHtml_(L_('Contacts', 'Contactos')) + '</h2><div class="ev-sub">' + escapeHtml_(L_('Emergency · home services', 'Emergencias · servicios del hogar')) + '</div></div></div>' +
       '<label class="ev-q" data-nt="1">' + appIco_('search', 20) + '<input id="ctQ" type="search" autocomplete="off" placeholder="' + escapeHtml_(L_('Water, gas, hospital…', 'Agua, gas, hospital…')) + '" value="' + escapeHtml_(CTA_.qRaw || '') + '" oninput="ctaQIn_(this)"></label>';
-    if (!q) h += '<div class="ct-sos" data-nt="1"><a href="tel:911"><b>911</b><span>' + escapeHtml_(L_('Police · fire · ambulance', 'Policía · bomberos · ambulancia')) + '</span></a>' +
-      '<a href="tel:065"><b>065</b><span>' + escapeHtml_(L_('Red Cross ambulance', 'Ambulancia Cruz Roja')) + '</span></a></div>';
+    if (!q) h += '<div class="ct-sos" data-nt="1"><a href="tel:911"><b>911</b><span>' + escapeHtml_(telVerb_() + ' 911: ' + L_('police · fire · ambulance', 'policía · bomberos · ambulancia')) + '</span></a>' +
+      '<a href="tel:065"><b>065</b><span>' + escapeHtml_(telVerb_() + ' 065: ' + L_('Red Cross ambulance', 'ambulancia Cruz Roja')) + '</span></a></div>';
     h += '<div id="ctBody">' + (em.length ? ctaSecHtml_(L_('Emergency & Essential', 'Emergencias y esenciales'), em, 'em') : '') + (hs.length ? ctaSecHtml_(L_('Home Services', 'Servicios del hogar'), hs, 'hs') : '') +
       (!em.length && !hs.length ? '<div class="pl-none" data-nt="1">' + escapeHtml_(q ? L_('No contacts match.', 'Ningún contacto coincide.') : L_('Contacts are loading…', 'Los contactos se están cargando…')) + '</div>' : '') + '</div></div>';
     body.innerHTML = h;
