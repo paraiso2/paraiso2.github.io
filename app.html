@@ -1452,22 +1452,28 @@ span.ak.ak-own.ak-open{border:2.5px solid #60A5FA}span.ak.ak-own.ak-open svg{str
 #akTip{position:fixed;z-index:2147483000;background:#1E3A8A;color:#fff;font:700 calc(14px * var(--mz-tz,1))/1.35 system-ui,-apple-system,sans-serif;
   padding:.55em .8em;border-radius:10px;max-width:min(calc(260px * var(--mz-tz,1)),90vw);box-shadow:0 4px 14px rgba(0,0,0,.4);border:2px solid #FDE047;pointer-events:none}
 #akTip.own{border-color:#60A5FA}
+span.ak.ak-ofc{background:#0D9488;box-shadow:0 0 0 1.5px rgba(255,255,255,.9)}span.ak.ak-ofc svg{stroke:#fff}
+span.ak.ak-ofc.ak-open{border:2.5px solid #5EEAD4}span.ak.ak-ofc.ak-open svg{stroke:#99F6E4}
+#akTip.ofc{border-color:#5EEAD4} /* Dec 8, 2026: Office-level lock (teal, S = staff) */
 </style>
 <script>
 /* ===== ACCESS LOCKS (Dec 1, 2026) =====
  * ONE shared lock for every restricted button. Call akHtml_('in') or akHtml_('own') right after the button's label text.
  *   'in'  = yellow lock: needs to be signed in. Closed (solid) when signed out, open (outline) when signed in.
  *   'own' = blue lock with an O: owner level (owners, co-owners, Office). Closed for guests/visitors, open for owners.
+ *   'ofc' = teal lock with an S (Dec 8, 2026): Office level (Office staff + admin, e.g. the Office page). Open for them; only they see those buttons.
  * No lock for features open to everyone or admin-only. Locks never change who sees what - only add them to buttons people can already see.
  * Tapping a lock (or hovering on a computer) shows a short note in the viewer's language; the tap does not open the button.
  * RULE: every new sign-in-only or owner-level button gets the matching lock, and its FT_USER line gets lk:'in' / lk:'own'. */
 function akSigned_() { return typeof NB !== 'undefined' && !!(NB.token || NB.local); }
 function akOwner_() { return typeof NB !== 'undefined' && !!NB.token && (NB.std || NB.role === 'admin' || NB.kind !== 'guest'); }
+function akOffice_() { return typeof NB !== 'undefined' && !!NB.token && (NB.role === 'admin' || NB.unit === 'OFFICE'); }
+function akOpen_(kind) { return kind === 'ofc' ? akOffice_() : kind === 'own' ? akOwner_() : akSigned_(); }
 function akHtml_(kind) {
-  if (kind !== 'in' && kind !== 'own') return '';
-  var open = kind === 'own' ? akOwner_() : akSigned_();
+  if (kind !== 'in' && kind !== 'own' && kind !== 'ofc') return '';
+  var open = akOpen_(kind);
   var sh = open ? 'M8 11V9a4 4 0 00-7.5-2' : 'M8 11V8a4 4 0 018 0v3';
-  var o = kind === 'own' ? '<text x="12" y="21" text-anchor="middle" font-size="12" font-weight="900" font-family="Arial,sans-serif" fill="' + (open ? '#93C5FD' : '#fff') + '" stroke="none">O</text>' : '';
+  var o = kind !== 'in' ? '<text x="12" y="21" text-anchor="middle" font-size="12" font-weight="900" font-family="Arial,sans-serif" fill="' + (open ? (kind === 'ofc' ? '#99F6E4' : '#93C5FD') : '#fff') + '" stroke="none">' + (kind === 'ofc' ? 'S' : 'O') + '</text>' : '';
   return '<span class="ak ak-' + kind + (open ? ' ak-open' : '') + '" data-ak="' + kind + '" data-nt="1" role="img" aria-label="' + escapeHtml_(akTx_(kind)) + '">' +
     '<svg viewBox="-3 0 27 24" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + sh + '"/>' +
     '<rect x="4" y="10.5" width="16" height="12" rx="2"/>' + o + '</svg></span>';
@@ -1475,18 +1481,19 @@ function akHtml_(kind) {
 // Sign in / sign out: flip every lock already on the page (called at the end of nbRenderHeader_ in p_nb_core).
 function akRefresh_() {
   document.querySelectorAll('span.ak').forEach(function (el) {
-    var k = el.getAttribute('data-ak'), open = k === 'own' ? akOwner_() : akSigned_();
+    var k = el.getAttribute('data-ak'), open = akOpen_(k);
     if (el.classList.contains('ak-open') !== open) el.outerHTML = akHtml_(k);
   });
 }
 function akTx_(kind) {
+  if (kind === 'ofc') return L_('Office staff only — owners, guests and visitors can’t see this', 'Solo personal de la Oficina — propietarios, invitados y visitantes no lo ven');
   return kind === 'own' ? L_('Owners only — guests and visitors can’t see this', 'Solo propietarios — los invitados y visitantes no lo ven')
     : L_('Signed-in neighbors only', 'Solo vecinos con sesión iniciada');
 }
 var AK_ = { t: 0 };
 function akShow_(el) {
   var d = document.getElementById('akTip'); if (!d) { d = document.createElement('div'); d.id = 'akTip'; d.setAttribute('role', 'status'); d.setAttribute('data-nt', '1'); document.body.appendChild(d); }
-  var k = el.getAttribute('data-ak'); d.className = k === 'own' ? 'own' : ''; d.textContent = akTx_(k); d.style.display = 'block';
+  var k = el.getAttribute('data-ak'); d.className = k === 'own' || k === 'ofc' ? k : ''; d.textContent = akTx_(k); d.style.display = 'block';
   var r = el.getBoundingClientRect(), w = d.offsetWidth, h = d.offsetHeight;
   d.style.left = Math.max(8, Math.min(r.left - 10, window.innerWidth - w - 8)) + 'px';
   d.style.top = (r.bottom + 8 + h > window.innerHeight ? Math.max(8, r.top - h - 8) : r.bottom + 8) + 'px';
@@ -15868,7 +15875,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '814', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '815', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -18901,7 +18908,7 @@ function aphTiles_() {
      { k: 'contacts', ico: 'phone', label: L_('Contacts', 'Contactos'), color: A('contacts'), js: "appOpen_('contacts')" },
      { k: 'tv', ico: 'tv', label: L_('Phone, TV & Internet', 'Teléfono, TV e internet'), color: A('tv'), js: "appOpen_('tv')" },
      (typeof ownOk_ === 'function' && ownOk_()) ? { k: 'owners', lk: 'own', ico: '👑', label: L_('Owner\'s Page', 'Propietarios'), color: A('owners'), js: 'ownOpen_()' } : null, // Dec 1, 2026: owners + admin only (p_own_page)
-     (typeof ofcOk_ === 'function' && ofcOk_()) ? { k: 'office', ico: '🗂️', label: L_('Office', 'Oficina'), color: A('office'), js: 'ofcOpen_()' } : null] // Dec 8, 2026: admin + Office only (p_ofc_page)
+     (typeof ofcOk_ === 'function' && ofcOk_()) ? { k: 'office', lk: 'ofc', ico: '🗂️', label: L_('Office', 'Oficina'), color: A('office'), js: 'ofcOpen_()' } : null] // Dec 8, 2026: admin + Office only (p_ofc_page)
   ];
   return rows;
 }
@@ -26153,7 +26160,7 @@ function ownEdSave_() {
      Tiles OFC_TILES_: Stellar Staff! (real photos + editing + archived staff), La Palapa (palOpen_, already editable by admin + Office), Lists (flOpen_).
      Staff data = the Owner's Page data (OWN_ / ownGet in own_staff.gs, KEEP device copy); restore = ofcRestore (ofc_staff.gs). -->
 <style>
-#ofcOv{padding:0;background:var(--bg-color)}
+#ofcOv{padding:0;background:var(--bg-color);z-index:199} /* one below the pages it opens (Lists is preloaded earlier in the page, so it must sit on top by z-index) */
 #ofcOv .pal-sd{position:fixed;top:0;bottom:0;width:max(0px,calc(50vw - 490px));background-size:cover;pointer-events:none;z-index:0}
 #ofcOv .pal-sd.l{left:0;background-position:left top;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent);mask-image:linear-gradient(90deg,#000 55%,transparent)}
 #ofcOv .pal-sd.r{right:0;background-position:right top;-webkit-mask-image:linear-gradient(270deg,#000 55%,transparent);mask-image:linear-gradient(270deg,#000 55%,transparent)}
@@ -26162,6 +26169,7 @@ function ownEdSave_() {
 .ofc-hero{position:relative;border-radius:16px;overflow:hidden;margin:8px 0 12px;padding:20px 16px 16px;text-align:center;color:#fff;
   background:radial-gradient(circle at 14% 22%,rgba(253,224,71,.32),transparent 40%),radial-gradient(circle at 86% 78%,rgba(125,227,240,.35),transparent 45%),linear-gradient(160deg,#0f766e,#0e7490 55%,#1d4ed8)}
 .ofc-hero .cr{font-size:2rem;line-height:1}
+.ofc-hero .ofc-lk{position:absolute;top:10px;right:12px;line-height:1;z-index:1}
 .ofc-hero h2{margin:2px 0 0;font-family:'Pacifico',cursive;font-weight:400;font-size:2.2rem;line-height:1.25;color:#fde047;text-shadow:0 3px 0 #134e4a,0 6px 14px rgba(0,0,0,.35)}
 .ofc-hero .sb{font-weight:800;font-size:1.02rem;margin-top:4px;color:#fff}
 .ofc-soon{display:block;width:100%;box-sizing:border-box;margin:0 0 12px;padding:12px 14px;border:3px dashed #f59e0b;border-radius:14px;background:#fef3c7;color:#1e3a8a;
@@ -26207,7 +26215,7 @@ var OFC_TILES_ = [
   { k: 'lists', ico: '📝', color: 'linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.3)),linear-gradient(135deg,#8B83E6,#4C3FB8)', en: 'Lists', es: 'Listas', n: ['Office & personal lists', 'Listas de la oficina y personales'], js: 'ofcGo_(\'flOpen_\')' }
 ];
 function ofcHeroHtml_(sub) {
-  return '<div class="ofc-hero"><div class="cr">🗂️</div><h2>' + L_('Office', 'Oficina') + '</h2><div class="sb">' + escapeHtml_(sub) + '</div></div>';
+  return '<div class="ofc-hero"><div class="cr">🗂️</div>' + (typeof akHtml_ === 'function' ? '<div class="ofc-lk">' + akHtml_('ofc') + '</div>' : '') + '<h2>' + L_('Office', 'Oficina') + '</h2><div class="sb">' + escapeHtml_(sub) + '</div></div>';
 }
 function ofcSoonHtml_() {
   return ofcSoon_() ? '<button type="button" class="ofc-soon" data-a="soonOff"><b>' + L_('Coming soon!', '¡Próximamente!') + '</b>' +
@@ -32342,7 +32350,7 @@ var DK_BTNS = [
   { k: 'homesvc', g: 'support', g0: 'home', ic: 'house', en: 'Home Services', es: 'Servicios del hogar', d: function () { return L_('Water, power, gas, internet', 'Agua, luz, gas, internet'); }, go: function () { dkPage_('dkHs'); } },
   { k: 'tv', g: 'support', g0: 'home', ic: 'tv', en: 'Phone, TV & Internet', es: 'Teléfono, TV e internet', d: function () { return L_('Cell, Wi-Fi, streaming', 'Celular, Wi-Fi, streaming'); }, go: function () { dkPage_('tv'); } },
   { k: 'owners', lk: 'own', g: 'support', ic: 'crown', en: 'Owner\'s Page', es: 'Página de propietarios', ok: function () { return typeof ownOk_ === 'function' && ownOk_(); }, d: function () { return L_('Restricted!!!', '¡¡¡Restringido!!!'); }, go: function () { dkCall_('ownOpen_'); } }, // Dec 1, 2026: owners + admin only (p_own_page). Dec 3, 2026 (user): line under the name is ONLY Restricted!!! / ¡¡¡Restringido!!! - nothing else
-  { k: 'office', g: 'support', ic: 'book', en: 'Office', es: 'Oficina', ok: function () { return typeof ofcOk_ === 'function' && ofcOk_(); }, d: function () { return L_('Staff, La Palapa & Lists', 'Personal, La Palapa y Listas'); }, go: function () { dkCall_('ofcOpen_'); } }, // Dec 8, 2026: admin + Office only (p_ofc_page)
+  { k: 'office', lk: 'ofc', g: 'support', ic: 'book', en: 'Office', es: 'Oficina', ok: function () { return typeof ofcOk_ === 'function' && ofcOk_(); }, d: function () { return L_('Staff, La Palapa & Lists', 'Personal, La Palapa y Listas'); }, go: function () { dkCall_('ofcOpen_'); } }, // Dec 8, 2026: admin + Office only (p_ofc_page)
   { k: 'req', g: 'admin', ic: 'help', en: 'Requests & Help', es: 'Solicitudes y ayuda', d: function () { var b = DK_.bkt, n = b ? (b.sys.n || 0) + (b.help.n || 0) : 0; return n ? [L_(n + ' open', n + ' abiertas'), true] : L_('All handled', 'Todo atendido'); }, go: function () { dkPage_('dkReq'); } },
   { k: 'sug', g: 'admin', ic: 'bulb', en: 'Suggestions', es: 'Sugerencias', d: function () { var n = DK_.bkt ? DK_.bkt.sug.n || 0 : 0, oh = DK_.bkt ? DK_.bkt.sug.hold || 0 : 0, hl = oh ? L_(' · ' + oh + ' on hold', ' · ' + oh + ' en espera') : ''; return n ? [L_(n + ' new', n + ' nuevas') + hl, true] : (oh ? L_(oh + ' on hold', oh + ' en espera') : L_('Nothing new', 'Nada nuevo')); }, go: function () { dkPage_('dkSug'); } },
   { k: 'access', g: 'admin', ic: 'users', en: 'Neighbor Access', es: 'Acceso de vecinos', d: function () { var d = typeof NB !== 'undefined' && NB.lastAdmin, n = d && d.pending ? d.pending.length : 0; return n ? [L_(n + ' waiting for approval', n + ' esperan aprobación'), true] : L_('Accounts & sign-ups', 'Cuentas y registros'); }, go: function () { dkPage_('access'); } },
