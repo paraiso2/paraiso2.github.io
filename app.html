@@ -15875,7 +15875,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '816', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '817', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -26205,7 +26205,8 @@ function ofcOk_() { // admin + Office only (not admin Standard view, not View as
   if (typeof NB === 'undefined' || !NB.token || NB.preview) return false;
   return (NB.role === 'admin' && !NB.std) || NB.unit === 'OFFICE';
 }
-function ofcSoon_() { return typeof NB !== 'undefined' && NB.unit === 'OFFICE' && NB.role !== 'admin' && !OFC_.soonOff; } // Coming soon for Office (user, Dec 8)
+var OFC_LIVE_ = true; // Dec 8, 2026 (user): turned on for the Office - no Coming soon note (false = Office sees it again)
+function ofcSoon_() { return !OFC_LIVE_ && typeof NB !== 'undefined' && NB.unit === 'OFFICE' && NB.role !== 'admin' && !OFC_.soonOff; }
 function ofcUpOpt_(js) { // tkBackHtml_ opt: 🗂️ Office as a small wave button left of the blue bar, while the Office page is open underneath
   return OFC_.open ? { left: { js: js, ico: '🗂️', en: 'Office', es: 'Oficina' } } : null;
 }
@@ -32861,6 +32862,41 @@ function dkOwnPlace_() {
     dkOwnPlace_();
     // sign-in/out, language, header changes - batched (one check per 200 ms at most) and idempotent (only writes when something changed)
     if (typeof pageWatch_ === 'function') pageWatch_(function () { if (dkOwnInit_.w) return; dkOwnInit_.w = setTimeout(function () { dkOwnInit_.w = 0; dkOwnPlace_(); }, 200); });
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else setTimeout(go, 0);
+})();
+</script>
+
+<!-- COMPUTER HEADER / 🗂️ Office button (Dec 8, 2026, user: "a button for office at the top, like the Owner's page"). Admin + Office only (ofcOk_ in
+     p_ofc_page). Header row 2 after Lists, Suggestions/Help and Owner's Page (order 8; full layout in p_desk). Teal Office lock (akHtml_('ofc')).
+     Loads after p_desk_own (uses DK_, DK_IC_, dkHdrIcons_, pageWatch_). Phones: Office stays an Explore tile. -->
+<style>
+body.dk-on #dashHeader .hdr-btns #dkOfcBtn{order:8;--stk:#99F6E4;--stb:#0F766E}
+#dkOfcBtn{display:none}
+</style>
+<script>
+// drawn clipboard badge, like the other header icons (dkHdrIcons_ swaps the 🗂️ emoji for it)
+if (typeof DK_IC_ !== 'undefined') DK_IC_['\u{1F5C2}'] = '<svg viewBox="0 0 24 24"><rect x="5" y="4.5" width="14" height="17" rx="2" fill="#99F6E4" stroke="#0F766E" stroke-width="1.6"/><rect x="8.5" y="2.6" width="7" height="3.6" rx="1" fill="#F2B705" stroke="#0F766E" stroke-width="1.3"/><path d="M8.3 10.5h7.4M8.3 14h7.4M8.3 17.5h4.6" stroke="#0F766E" stroke-width="1.6" stroke-linecap="round"/></svg>';
+function dkOfcPlace_() {
+  var wrap = document.querySelector('#dashHeader>.hdr-btns'); if (!wrap) return;
+  var on = !!(typeof DK_ !== 'undefined' && DK_.on && typeof ofcOk_ === 'function' && ofcOk_() && !document.getElementById('dashHeader').classList.contains('caution'));
+  var b = document.getElementById('dkOfcBtn');
+  if (!b && on) {
+    b = document.createElement('button'); b.type = 'button'; b.className = 'dark-toggle'; b.id = 'dkOfcBtn'; b.setAttribute('data-nt', '1');
+    b.onclick = function () { if (typeof ofcOpen_ === 'function') ofcOpen_(); }; wrap.appendChild(b);
+  }
+  if (!b) return;
+  b.hidden = !on; b.style.display = on ? '' : 'none'; if (!on) return;
+  var t = L_('Office', 'Oficina'); if (b._lbl !== t) {
+    b._lbl = t; b.innerHTML = '\u{1F5C2}️ <span>' + escapeHtml_(t) + '</span>' + (typeof akHtml_ === 'function' ? akHtml_('ofc') : '');
+    if (typeof dkHdrIcons_ === 'function') dkHdrIcons_();
+  }
+  var tt = L_('Open the Office page: staff, La Palapa and Lists', 'Abrir la página de Oficina: personal, La Palapa y Listas'); if (b.title !== tt) b.title = tt;
+}
+(function dkOfcInit_() {
+  var go = function () {
+    dkOfcPlace_();
+    if (typeof pageWatch_ === 'function') pageWatch_(function () { if (dkOfcInit_.w) return; dkOfcInit_.w = setTimeout(function () { dkOfcInit_.w = 0; dkOfcPlace_(); }, 200); });
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else setTimeout(go, 0);
 })();
