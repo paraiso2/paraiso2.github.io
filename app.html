@@ -15,7 +15,7 @@
      A different sign-in on this device (mzToken) clears every kept copy. Safety check (smoke.py) enforces the list. */
   var KEEP = { getDiningData: 1, getDiningRefreshInfo: 1, getPlacesRefreshStatus: 1, nbHelpInfo: 1, nbGetLayoutDefault: 1,
     palGet: 1, stfGet: 1, ctList: 1, cwInfo: 1, gaInfo: 1, getNeighborReviews: 1, nbFavoriteCounts: 1, nbEventAccess: 1,
-    nbUnitData: 1, nsMine: 1, qaSummary: 1, nbDeployInfo: 1, getOurCalendar: 1, palFlyImgs: 1, ownGet: 1, drvGet: 1, bdGet: 1, bdThumbs: 1, fltGet: 1, ossGet: 1, vfmGet: 1, vaPhones: 1 };
+    nbUnitData: 1, nsMine: 1, qaSummary: 1, nbDeployInfo: 1, getOurCalendar: 1, palFlyImgs: 1, ownGet: 1, drvGet: 1, bdGet: 1, bdThumbs: 1, svcGet: 1, fltGet: 1, ossGet: 1, vfmGet: 1, vaPhones: 1 };
   // LIVE = reads that stay fresh on purpose (admin alerts, live conversations, one-off history pop-ups). Every read the page
   // makes must be in SAVED, KEEP or LIVE - the safety check stops a deploy with a new read that isn't sorted.
   var LIVE = { ossNotices: 1, getTickerSummary: 1, nbAdminData: 1, nbFlyerHistory: 1, nbReenableStatus: 1, palLog: 1, qaGet: 1, qaModData: 1, usgLog: 1 };
@@ -905,6 +905,7 @@ function tkCoverPlace_() {
  * top (no room on the sides). One <style>, built the first time a page opens. Lists (#flOv) keeps its own look.
  * TKBG_ = [key, selector(s), content width px, light colors, dark colors, emoji]. New page = one line here. */
 var TKBG_ = [
+  ['svc', '#svcOv', 1160, '#93c5fd,#a7f3d0,#fde68a', '#0c4a6e,#065f46,#713f12', '🧰🛠️🧹🔑💼🌴'],
   ['tip', '#tipOv', 1160, '#5eead4,#99f6e4,#fde68a', '#0f4c4a,#115e59,#78350f', '💵🍹🙏🌮🪙🌴'],
   ['bus', '#busOv', 1160, '#fde047,#fdba74,#fca5a5', '#713f12,#7c2d12,#7f1d1d', '🚌🚏🗺️🌴🎫☀️'],
   ['ga', '#gaOv', 1160, '#7dd3fc,#a5f3fc,#fde68a', '#0c4a6e,#155e75,#713f12', '🛺🚕✈️🛥️🛵🗺️'],
@@ -2567,6 +2568,7 @@ function nbAfterAuth_() {
   if (typeof drvSoon_ === 'function') drvSoon_(6000); // My drivers (owners): same, loads in the background (p_drivers)
   if (typeof ownSoon_ === 'function') ownSoon_(5000); // Owner's page (owners/admin; Office for the La Palapa editor): same (p_own_page)
   if (typeof fltSoon_ === 'function') fltSoon_(8000); // Flight Tracker (admin preview): same (p_flt)
+  if (typeof svcSoon_ === 'function') svcSoon_(7500); // Owner Services: owners also get the perks (p_own_svc)
   if (typeof bdSoon_ === 'function') bdSoon_(7000); // Owner's Market (admin preview): same (p_own_market)
   if (typeof vfmSoon_ === 'function') vfmSoon_(9000); // Vote for Me (p_vfm)
   if (typeof ossSoon_ === 'function') ossSoon_(8500); // Suggestions + Property Suggestions (admin preview): same (p_own_sugg)
@@ -11051,7 +11053,7 @@ function tipBoot_() {
   setTimeout(function () { tipInit_(0); }, 0);
   // Re-label and re-render when the dashboard language changes.
   try {
-    new MutationObserver(function () { tipSyncBtns_(); if (TIP_.open) tipRender_(); if (typeof busLang_ === 'function') busLang_(); if (typeof petLang_ === 'function') petLang_(); if (typeof crLang_ === 'function') crLang_(); if (typeof funLang_ === 'function') funLang_(); if (typeof gaLang_ === 'function') gaLang_(); if (typeof emFill_ === 'function') emFill_(); if (typeof skyLang_ === 'function') skyLang_(); if (typeof palLang_ === 'function') palLang_(); if (typeof stfLang_ === 'function') stfLang_(); if (typeof ownLang_ === 'function') ownLang_(); if (typeof bdLang_ === 'function') bdLang_(); if (typeof fltLang_ === 'function') fltLang_(); if (typeof ossLang_ === 'function') ossLang_(); if (typeof vfmLang_ === 'function') vfmLang_(); })
+    new MutationObserver(function () { tipSyncBtns_(); if (TIP_.open) tipRender_(); if (typeof busLang_ === 'function') busLang_(); if (typeof petLang_ === 'function') petLang_(); if (typeof crLang_ === 'function') crLang_(); if (typeof funLang_ === 'function') funLang_(); if (typeof gaLang_ === 'function') gaLang_(); if (typeof emFill_ === 'function') emFill_(); if (typeof skyLang_ === 'function') skyLang_(); if (typeof palLang_ === 'function') palLang_(); if (typeof stfLang_ === 'function') stfLang_(); if (typeof ownLang_ === 'function') ownLang_(); if (typeof bdLang_ === 'function') bdLang_(); if (typeof svcLang_ === 'function') svcLang_(); if (typeof fltLang_ === 'function') fltLang_(); if (typeof ossLang_ === 'function') ossLang_(); if (typeof vfmLang_ === 'function') vfmLang_(); })
       .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   } catch (e) {}
   // Staying just below the tickers is handled by tkCoverPlace_ (p_shared).
@@ -15866,7 +15868,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '812', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '813', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16143,7 +16145,7 @@ var FT_GO_ = {
   places: function () { if (ftApp_()) appOpen_('places'); else ftDk_('near') || ftFn_('lfOpen_'); },
   placeAdd: function () { ftScr_('placeAdd'); },
   fav: function () { if (ftApp_()) appOpen_('fav'); else ftDk_('nfav') || ftFn_('nfOpen_'); },
-  fun: function () { ftFn_('funOpen_'); }, staff: function () { ftFn_('stfOpen_'); }, owners: function () { ftFn_('ownOpen_'); }, flights: function () { ftFn_('ownOpen_'); ftFn_('fltOpen_'); }, ownSugg: function () { ftFn_('ownOpen_'); ftFn_('ossOpen_', 'own'); }, vote: function () { ftFn_('ownOpen_'); ftFn_('vfmOpen_'); }, propSugg: function () { ftFn_('ownOpen_'); ftFn_('ossOpen_', 'prop'); }, ownerGuide: function () { ftFn_('ogOpen_'); }, palapa: function () { ftFn_('palOpen_'); },
+  fun: function () { ftFn_('funOpen_'); }, staff: function () { ftFn_('stfOpen_'); }, svc: function () { ftFn_('svcOpen_'); }, owners: function () { ftFn_('ownOpen_'); }, flights: function () { ftFn_('ownOpen_'); ftFn_('fltOpen_'); }, ownSugg: function () { ftFn_('ownOpen_'); ftFn_('ossOpen_', 'own'); }, vote: function () { ftFn_('ownOpen_'); ftFn_('vfmOpen_'); }, propSugg: function () { ftFn_('ownOpen_'); ftFn_('ossOpen_', 'prop'); }, ownerGuide: function () { ftFn_('ogOpen_'); }, palapa: function () { ftFn_('palOpen_'); },
   tip: function () { ftFn_('tipOpen_'); }, bus: function () { ftFn_('busOpen_'); }, ga: function () { ftFn_('gaOpen_'); }, drivers: function () { ftFn_('gaOpen_', 'ways'); },
   cruise: function () { ftFn_('crBtn_') || ftFn_('crOpen_'); }, stone: function () { ftScr_('stone'); }, lists: function () { ftFn_('flOpen_'); },
   tv: function () { if (ftApp_()) appOpen_('tv'); else ftDk_('tv'); },
@@ -16614,6 +16616,10 @@ Toca una línea para abrir su postal:
 • Acerca de, Cómo llegar (con la ruta de camión cuando hay una), Consejos y Qué hacer.
 
 Oculta cualquier línea que no necesites; Mostrar todo en su sección las regresa.`] },
+    { i: '🧰', t: ['Owner Services', 'Servicios de propietarios'], go: 'svc', // Dec 8, 2026 (p_own_svc)
+      s: ['Businesses run by Paraiso II owners: one line each with their services; tap one to call, WhatsApp or visit their website.', 'Negocios de propietarios de Paraiso II: una línea por negocio con sus servicios; toca uno para llamar, escribir por WhatsApp o ver su sitio web.'],
+      d: ['On Home Base (computer), a tile next to Contractors (phone) and a category in the Owner\'s Market. Everyone can look. Owners can list their own business (one each) and see the owners-only perks (⭐), like discounts for owners.',
+          'En Home Base (computadora), un ícono junto a Contratistas (teléfono) y una categoría en el Mercado de propietarios. Todos pueden verlo. Los propietarios pueden anunciar su propio negocio (uno cada uno) y ver los beneficios solo para propietarios (⭐), como descuentos.'] },
     { i: '⭐', t: ['Stellar Staff!', '¡Personal estelar!'], lk: 'in', go: 'staff',
       s: ['Meet the people who make Paraiso II shine, by section, with a picture, nickname and job.', 'Conoce a quienes hacen brillar a Paraiso II, por sección, con foto, apodo y puesto.'],
       d: ['Sections: Office, La Palapa, Security, Grounds, Maintenance and Housekeeping. Tap a picture for their full bio postcard (on a computer, hover a card for a short bio). 🗣️ Speech bubbles under each card show how much English they speak; tap them for what that means. Signed-in neighbors only; signed-out visitors are asked to sign in.',
@@ -17187,7 +17193,7 @@ var USG_GAP = 30 * 60000;
 // Extra places on top of the Configure sections (checked first: more specific).
 var USG_SECS = [
   ['tipping', '#tipOv,#tipBtnD,#tipBtnM,.tip-wrap-m'], ['bus', '#busOv,#busBtnD,#busBtnM,.bus-wrap-m'], ['cruise', '#crOv,#crUp,#crBtnD,#crBtnM,#crHz,#crTomPop,.ap-t[data-k="cruise"]'], ['fun', '#funOv,#funBtnD,#funBtnM,.ap-t[data-k="fun"]'], ['sky', '#skyOv,#skyBtnD,#skyBtnM,.ap-t[data-k="sky"]'], ['ga', '#gaOv,#gaBtnD,#gaBtnM,.ap-t[data-k="ga"]'], ['drivers', '#drvOv'], ['board', '#bdOv'], ['flights', '#fltOv'], ['sugg', '#ossOv'], ['vote', '#vfmOv'],
-  ['acctGuide', '#agOv'], ['ownerGuide', '#ogOv'], ['favorites', '#nfOv,#nfBtn'], ['configure', '#cfgOv,#cfgBtn'], ['chat', '#chatOv,#chatBtn'],
+  ['acctGuide', '#agOv'], ['ownerServices', '#svcOv,.ap-t[data-k="svc"]'], ['ownerGuide', '#ogOv'], ['favorites', '#nfOv,#nfBtn'], ['configure', '#cfgOv,#cfgBtn'], ['chat', '#chatOv,#chatBtn'],
   ['contractors', '#appScr[data-scr="contractors"],#appScr[data-scr="ct"],#appScr[data-scr="ctAdd"],#appScr[data-scr="ctEdit"]'], ['addPlace', '#appScr[data-scr="placeAdd"]'],
   ['guides', '#appScr[data-scr="stone"],#appScr[data-scr="tv"]'], ['appPlaces', '#appScr[data-scr="places"],#appScr[data-scr="place"]'],
   ['appEvents', '#appScr[data-scr="events"],#appScr[data-scr="evd"],#appScr[data-scr="evAdd"],#appScr[data-scr="evList"]'], ['appNews', '#appScr[data-scr="news"],#appScr[data-scr="newsClassic"]'], ['appWeather', '#appScr[data-scr="weather"],#appScr[data-scr="wxClassic"]'],
@@ -18891,6 +18897,7 @@ function aphTiles_() {
      { k: 'ga', ico: '🚕', label: L_('Getting Around', 'Cómo moverse'), color: A('ga'), js: 'gaOpen_()' }, // p_getting_around
      { k: 'bus', ico: 'bus', label: L_('Bus Routes', 'Camiones'), color: A('bus'), js: 'busOpen_()' }],
     [{ k: 'contractors', ico: 'tools', label: L_('Contractors', 'Contratistas'), color: A('contractors'), js: "appOpen_('contractors')" },
+     { k: 'svc', ico: '🧰', label: L_('Owner Services', 'Servicios de propietarios'), color: A('contractors'), js: 'svcOpen_()' }, // Dec 8, 2026 p_own_svc
      { k: 'contacts', ico: 'phone', label: L_('Contacts', 'Contactos'), color: A('contacts'), js: "appOpen_('contacts')" },
      { k: 'tv', ico: 'tv', label: L_('Phone, TV & Internet', 'Teléfono, TV e internet'), color: A('tv'), js: "appOpen_('tv')" },
      (typeof ownOk_ === 'function' && ownOk_()) ? { k: 'owners', lk: 'own', ico: '👑', label: L_('Owner\'s Page', 'Propietarios'), color: A('owners'), js: 'ownOpen_()' } : null] // Dec 1, 2026: owners + admin only (p_own_page)
@@ -27430,6 +27437,7 @@ function ogHtml_() {
       [gdPic_('o_board.jpg', L('The Owner\'s Market', 'El Mercado de propietarios')), gdPic_('o_board_ad.jpg', L('An ad with photos and details', 'Un anuncio con fotos y detalles')), gdPic_('o_board_watch.jpg', L('The watch list', 'La lista de búsqueda'))],
       [L('The main board shows only categories that have ads. Tap one to see its ads, or use <b>Go to a category</b> or the <b>search</b> box (it looks in titles, prices and details).', 'El tablero principal muestra solo las categorías con anuncios. Toca una para ver sus anuncios, o usa <b>Ir a una categoría</b> o la <b>búsqueda</b> (busca en títulos, precios y detalles).'),
        L('<b>+ Post an ad:</b> pick the category, add a title, price and details, and as many photos as you like (Add photos or Take a photo). The first photo is the cover; tap ★ to choose another. Condo ads ask for the usual condo facts and whether it\'s in Paraiso II or elsewhere. A Paraiso II condo ad is for one unit: pick the building and unit, then one of the ready-made titles. An Elsewhere condo needs its full address. Price has a currency choice (MXN, USD or CAD).', '<b>+ Publicar un anuncio:</b> elige la categoría, agrega título, precio, detalles y todas las fotos que quieras (Agregar fotos o Tomar foto). La primera foto es la portada; toca ★ para elegir otra. Los anuncios de condominio piden los datos usuales y si está en Paraiso II o en otro lugar. Un anuncio de condominio en Paraiso II es de una unidad: elige la torre y la unidad, y uno de los títulos ya hechos. Un condominio en Otro lugar necesita su dirección completa. El precio tiene opción de moneda (MXN, USD o CAD).'),
+       L('<b>Owner Services:</b> a card on the board (also on Home Base and the phone) lists businesses run by owners. Tap <b>List my business</b> to add yours (one per owner) with an optional <b>owners-only perk</b> like a discount — only owners see it. Business ads posted in other categories are pointed to Owner Services.', '<b>Servicios de propietarios:</b> una tarjeta en el tablero (también en Home Base y en el teléfono) muestra los negocios de propietarios. Toca <b>Anunciar mi negocio</b> para agregar el tuyo (uno por propietario) con un <b>beneficio solo para propietarios</b> opcional, como un descuento — solo los propietarios lo ven. Los anuncios de negocio publicados en otras categorías se envían a Servicios de propietarios.'),
        L('<b>Paraiso II or Elsewhere:</b> the condo lists open on Paraiso II; tap <b>Elsewhere</b> to see condos outside the complex. Ads are checked when you post: a repeat of an ad already up, or a Paraiso II condo ad that mentions another address, other units or a link to many listings, shows you why. You can fix it, move it to Elsewhere, or ask the admin to approve it (only you see it until then, and you get an alert with the answer).', '<b>Paraiso II u Otro lugar:</b> las listas de condominios abren en Paraiso II; toca <b>Otro lugar</b> para ver condominios fuera del conjunto. Los anuncios se revisan al publicar: si repite un anuncio ya publicado, o si un anuncio de condominio en Paraiso II menciona otra dirección, otras unidades o un enlace a muchos anuncios, te dice por qué. Puedes corregirlo, pasarlo a Otro lugar o pedir al admin que lo apruebe (solo tú lo ves hasta entonces y recibes un aviso con la respuesta).'),
        L('<b>Phone / WhatsApp</b> is optional; when you add one, pick the country code (+52 Mexico or +1 US/Canada). Each ad also has a button to message you in the dashboard chat.', '<b>Teléfono / WhatsApp</b> es opcional; si lo agregas, elige la clave del país (+52 México o +1 EE. UU./Canadá). Cada anuncio también tiene un botón para escribirte en el chat del panel.'),
        L('Ads show in each reader\'s language, with the date posted. Lower your price and the ad gets a <b>Price reduced!</b> ribbon and shows under <b>Price drops</b>.', 'Los anuncios se ven en el idioma de cada lector, con la fecha de publicación. Si bajas el precio, el anuncio muestra <b>¡Bajó de precio!</b> y aparece en <b>Bajaron de precio</b>.'),
@@ -27768,6 +27776,8 @@ function bdHomeHtml_(m) {
     '<button type="button" class="bd-b" data-a="mine">📋 ' + L_('My posts & favorites', 'Mis anuncios y favoritos') + (nf ? ' · ♥ ' + nf : '') + '</button>' +
     '<button type="button" class="bd-b" data-a="watch">👁 ' + L_('Watch list', 'Lista de búsqueda') + (BD_.watch.length ? ' · ' + BD_.watch.length : '') + '</button></div>';
   var cats = [BD_DROPS_].concat(BD_CATS_).map(function (c) { return { c: c, ads: BD_.ads.filter(function (a) { return bdInCat_(a, c.k) && !a.exp && !a.gone; }) }; }).filter(function (x) { return x.ads.length; });
+  var nsv = typeof svcCount_ === 'function' ? svcCount_() : 0; // Dec 8, 2026: Owner Services card (opens p_own_svc); placeholders only count
+  if (nsv) cats.push({ c: BD_SVC_, ads: new Array(nsv).join(',').split(',').map(function () { return { mine: 1 }; }) });
   if (!cats.length) return h + '<div class="bd-empty">' + L_('No ads yet — be the first to post one!', 'Aún no hay anuncios — ¡publica el primero!') + '</div>';
   var q = BD_.q || '';
   h += '<div class="bd-srch"><span class="mg">🔎</span><input type="search" id="bdQ" data-j="q" enterkeyhint="search" autocomplete="off" value="' + bdE_(q) + '" placeholder="' +
@@ -28033,7 +28043,7 @@ function bdEditHtml_(m) {
 }
 function bdChange_(e) {
   var el = e.target;
-  if (el && el.getAttribute && el.getAttribute('data-j') === 'cat') { if (el.value) bdGo_('cat', el.value); return; }
+  if (el && el.getAttribute && el.getAttribute('data-j') === 'cat') { if (el.value === 'services') svcOpen_('market'); else if (el.value) bdGo_('cat', el.value); return; }
   var p = el && el.getAttribute && el.getAttribute('data-w'), w = BD_.w; if (!p || !w) return;
   if (p.indexOf('f.') === 0) w.f[p.slice(2)] = el.value; else w[p] = el.value;
   w.dirty = true;
@@ -28244,9 +28254,9 @@ function bdChkErr_(r) {
 function bdFlagHtml_() {
   var r = BD_.flag || {}, fl = r.flags || [], dup = fl.some(function (x) { return /^dup/.test(x.k); });
   return '<div class="bd-flag"><h3>' + L_('Before we post this…', 'Antes de publicar…') + '</h3><div style="font-weight:700">' +
-    (dup ? L_('This looks like a repeat of an ad that is already up.', 'Parece repetir un anuncio que ya está publicado.') : L_('Paraiso II categories are only for Paraiso II condos, one unit per ad.', 'Las categorías de Paraiso II son solo para condominios de Paraiso II, una unidad por anuncio.')) + '</div>' +
+    (dup ? L_('This looks like a repeat of an ad that is already up.', 'Parece repetir un anuncio que ya está publicado.') : r.svc ? L_('Business ads go in Owner Services, where everyone can find them.', 'Los anuncios de negocios van en Servicios de propietarios, donde todos los encuentran.') : L_('Paraiso II categories are only for Paraiso II condos, one unit per ad.', 'Las categorías de Paraiso II son solo para condominios de Paraiso II, una unidad por anuncio.')) + '</div>' +
     fl.map(function (x) { return '<div class="why">' + (x.c ? '<b>' + bdE_(L_(x.c.en, x.c.es)) + ':</b> ' : '') + bdE_(L_(x.en, x.es)) + '</div>'; }).join('') +
-    '<div class="bd-bar">' + (r.move ? '<button type="button" class="bd-b go" data-a="fmove">📍 ' + L_('Move it to Elsewhere', 'Pasarlo a Otro lugar') + '</button>' : '') +
+    '<div class="bd-bar">' + (r.svc ? '<button type="button" class="bd-b go" data-a="fsvc">🧰 ' + L_('Move it to Owner Services', 'Pasarlo a Servicios de propietarios') + '</button>' : '') + (r.move ? '<button type="button" class="bd-b go" data-a="fmove">📍 ' + L_('Move it to Elsewhere', 'Pasarlo a Otro lugar') + '</button>' : '') +
     '<button type="button" class="bd-b blue" data-a="fask">🛡️ ' + L_('Ask admin to approve it', 'Pedir al admin que lo apruebe') + '</button>' +
     '<button type="button" class="bd-b" data-a="fedit">✏️ ' + L_('Go back and edit', 'Volver a editar') + '</button></div></div>';
 }
@@ -28342,6 +28352,7 @@ var BD_PICK_ = {
   cur: [['MXN', 'MXN', 'MXN'], ['USD', 'USD', 'USD'], ['CAD', 'CAD', 'CAD']],
   mon: [['1', 'Jan', 'ene'], ['2', 'Feb', 'feb'], ['3', 'Mar', 'mar'], ['4', 'Apr', 'abr'], ['5', 'May', 'may'], ['6', 'Jun', 'jun'], ['7', 'Jul', 'jul'], ['8', 'Aug', 'ago'], ['9', 'Sep', 'sep'], ['10', 'Oct', 'oct'], ['11', 'Nov', 'nov'], ['12', 'Dec', 'dic']]
 };
+var BD_SVC_ = { k: 'services', en: 'Owner Services', es: 'Servicios de propietarios', ico: '🧰', c: '#0b4f6c' }; // Dec 8, 2026: opens Owner Services (p_own_svc), not a list of ads
 var BD_DROPS_ = { k: 'drops', en: 'Price drops', es: 'Bajaron de precio', ico: '🔻', c: '#dc2626', img: 'https://paraiso2.github.io/board/drops.jpg?v=1' }; // a "category" made of every ad with a lowered price
 function bdSoldWord_(a) { // the stamp / button word for each kind of ad
   var k = a.cat;
@@ -28578,11 +28589,13 @@ function bdClick_(e) {
   var a = b.getAttribute('data-a'), v = b.getAttribute('data-v');
   if (a === 'fav') { e.stopPropagation(); bdFav_(v); return; }
   if (a === 'cpick') { bdCpOpen_(b); return; }
+  if (a === 'fsvc') { var sw = BD_.w; BD_.flag = null; bdRender_(true); svcFromAd_(sw); return; } // business ad -> Owner Services (p_own_svc_form)
   if (/^(side|tpl|fedit|fask|fmove|rev|rvok|rvmv|rvno)$/.test(a)) { bdChkClick_(a, v); return; } // p_own_market_check
   if (a === 'back') bdBack_();
   else if (a === 'home') bdHome_();
   else if (a === 'ownpg') bdOwnPg_();
   else if (a === 'qx') { var qi = document.getElementById('bdQ'); bdSearch_(''); if (qi) { qi.value = ''; qi.focus(); } }
+  else if (a === 'cat' && v === 'services') svcOpen_('market');
   else if (a === 'cat') bdGo_('cat', v);
   else if (a === 'ad') bdGo_('ad', v);
   else if (a === 'mine') bdGo_('mine');
@@ -28635,6 +28648,329 @@ function bdBoot_() {
   bdSoon_(BD_.deep ? 2500 : 10000); // opened from a watch-list alert: load sooner and open that ad
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bdBoot_); else bdBoot_();
+</script>
+
+<!-- Owner Services: Is this your business? / recommend it elsewhere / list-my-business form / duplicate flag / photos. Loads before p_own_svc (core). -->
+<script>
+var SVC_PERKS_ = [['10% off for owners', '10% de descuento para propietarios'], ['20% off for owners', '20% de descuento para propietarios'], ['Owners can make offers', 'Los propietarios pueden hacer ofertas'], ['Free for owners', 'Gratis para propietarios']];
+function svcBlank_() { return { id: '', name: '', svc: '', desc: '', cc: '+52', phone: '', web: '', perk: '', ph: [], dirty: false }; }
+function svcFormViews_() {
+  var v = SVC_.view, m = svcMsgHtml_();
+  if (v === 'ask') return m + '<div class="svc-card"><h3>' + L_('Is this your business?', '¿Es tu negocio?') + '</h3><div style="font-weight:700">' +
+    L_('Owner Services is for businesses that Paraiso II owners run themselves.', 'Servicios de propietarios es para negocios que manejan los propios propietarios de Paraiso II.') + '</div>' +
+    '<button type="button" class="svc-b go" data-a="yes">' + L_('Yes, it\'s my business', 'Sí, es mi negocio') + '</button>' +
+    '<button type="button" class="svc-b" data-a="no">' + L_('No, it\'s one I like', 'No, es uno que me gusta') + '</button></div>';
+  if (v === 'notmine') {
+    var k = function (id, t) { return '<button type="button" class="svc-kind' + (SVC_.kind === id ? ' on' : '') + '" data-a="kind" data-v="' + id + '">' + (SVC_.kind === id ? '✔ ' : '') + t + '</button>'; };
+    return m + '<div class="svc-card"><h3>' + L_('Recommend it in the right place', 'Recomiéndalo en el lugar correcto') + '</h3><div style="font-weight:700">' +
+      L_('A business you like goes where neighbors look for it. What kind is it?', 'Un negocio que te gusta va donde los vecinos lo buscan. ¿Qué tipo es?') + '</div>' +
+      k('svc', '🛠️ ' + L_('A service (cleaning, repairs, a driver…) → Contractors', 'Un servicio (limpieza, reparaciones, chofer…) → Contratistas')) +
+      k('place', '🏪 ' + L_('A shop, restaurant or place → Nearby Locations', 'Una tienda, restaurante o lugar → Lugares cercanos')) +
+      '<label class="svc-f">' + L_('Its name', 'Su nombre') + '<input type="text" data-w="name" value="' + escapeHtml_((SVC_.w || {}).name || '') + '"></label>' +
+      (SVC_.kind === 'svc' ? '<label class="svc-f">' + L_('Its phone (optional)', 'Su teléfono (opcional)') + '<input type="tel" data-w="phone" value="' + escapeHtml_((SVC_.w || {}).phone || '') + '"></label>' : '') +
+      '<button type="button" class="svc-b go" data-a="put">' + (SVC_.kind === 'svc' ? L_('Put it in Contractors for me', 'Ponerlo en Contratistas por mí') : L_('Put it in Nearby Locations for me', 'Ponerlo en Lugares cercanos por mí')) + '</button>' +
+      '<button type="button" class="svc-b" data-a="back">' + L_('Cancel', 'Cancelar') + '</button></div>';
+  }
+  if (v === 'flag') return m + '<div class="svc-card" style="border:3px solid #e07a2f"><h3 style="color:#9a3f06">' + L_('Before we list this…', 'Antes de publicar…') + '</h3><div style="font-weight:700">' +
+    L_('Each business can be listed only once.', 'Cada negocio se puede anunciar solo una vez.') + '</div>' + ((SVC_.flag || {}).flags || []).map(svcWhyHtml_).join('') +
+    '<button type="button" class="svc-b blue" data-a="ask">🛡️ ' + L_('Ask admin to approve it', 'Pedir al admin que lo apruebe') + '</button>' +
+    '<button type="button" class="svc-b" data-a="fedit">✏️ ' + L_('Go back and edit', 'Volver a editar') + '</button></div>';
+  return m + svcFormHtml_();
+}
+function svcIn_(k, t, label, ph, area) {
+  var w = SVC_.w, val = escapeHtml_(w[k] || '');
+  return '<label class="svc-f">' + label + (area ? '<textarea data-w="' + k + '" maxlength="1500">' + val + '</textarea>' : '<input type="' + t + '" data-w="' + k + '" value="' + val + '"' + (ph ? ' placeholder="' + escapeHtml_(ph) + '"' : '') + '>') + '</label>';
+}
+function svcFormHtml_() {
+  var w = SVC_.w || (SVC_.w = svcBlank_());
+  return '<div class="svc-card"><h3>' + (w.id ? '✏️ ' + L_('Edit my listing', 'Editar mi anuncio') : '🧰 ' + L_('List my business', 'Anunciar mi negocio')) + '</h3>' +
+    svcIn_('name', 'text', L_('Business or your name *', 'Negocio o tu nombre *')) +
+    svcIn_('svc', 'text', L_('Services (separate with commas) *', 'Servicios (separados por comas) *'), L_('e.g. House cleaning, laundry', 'ej. Limpieza de casa, lavandería')) +
+    svcIn_('desc', 'text', L_('About your business', 'Sobre tu negocio'), '', true) +
+    '<div style="display:flex;gap:6px;align-items:flex-end"><label class="svc-f" style="flex:0 0 auto">' + L_('Code', 'Clave') + '<select data-w="cc"><option value="+52"' + (w.cc !== '+1' ? ' selected' : '') + '>+52 México</option><option value="+1"' + (w.cc === '+1' ? ' selected' : '') + '>+1 US/Canada</option></select></label>' +
+    '<div style="flex:1;min-width:0">' + svcIn_('phone', 'tel', L_('Phone / WhatsApp *', 'Teléfono / WhatsApp *')) + '</div></div>' +
+    svcIn_('web', 'text', L_('Website (optional)', 'Sitio web (opcional)'), 'https://…') +
+    '<div class="svc-perk"><b style="font-size:.95rem">⭐ ' + L_('Owners-only perk (optional)', 'Beneficio solo para propietarios (opcional)') + '</b><div class="svc-tip" style="margin:4px 0 6px">' +
+    L_('Only owners see this part. Tap an idea or write your own.', 'Solo los propietarios ven esta parte. Toca una idea o escribe la tuya.') + '</div><div class="svc-ideas">' +
+    SVC_PERKS_.map(function (p, i) { return '<button type="button" data-a="perk" data-v="' + i + '">' + escapeHtml_(L_(p[0], p[1])) + '</button>'; }).join('') + '</div>' +
+    '<input type="text" data-w="perk" aria-label="' + escapeHtml_(L_('Owners-only perk', 'Beneficio para propietarios')) + '" value="' + escapeHtml_(w.perk || '') + '" style="margin-top:6px;width:100%;box-sizing:border-box;padding:10px;border:2px solid #e0b48a;border-radius:10px;font-size:1rem;color:#12355b;font-family:inherit"></div>' +
+    '<div style="font-weight:800">📷 ' + L_('Photos', 'Fotos') + (w.ph.length ? ' (' + w.ph.length + ')' : '') + '</div>' +
+    (w.ph.length ? '<div class="svc-phs">' + w.ph.map(function (p, i) { return '<div class="it" style="background-image:url(\'' + (p.src || bdDrive_(p.id, 300)) + '\')"><button type="button" data-a="rmph" data-v="' + i + '" aria-label="' + escapeHtml_(L_('Remove photo', 'Quitar foto')) + '">✕</button></div>'; }).join('') + '</div>' : '') +
+    (SVC_.up ? '<div class="svc-tip">' + L_('Uploading photos… ', 'Subiendo fotos… ') + SVC_.up + '</div>' : '') +
+    '<button type="button" class="svc-b blue" data-a="addph">🖼️ ' + L_('Add photos', 'Agregar fotos') + '</button>' +
+    '<button type="button" class="svc-b go" data-a="save"' + (SVC_.up || SVC_.busy ? ' disabled' : '') + '>' + (SVC_.busy ? L_('Saving…', 'Guardando…') : (w.id ? L_('Save changes', 'Guardar cambios') : L_('List it', 'Publicarlo'))) + '</button>' +
+    '<button type="button" class="svc-b" data-a="back">' + L_('Cancel', 'Cancelar') + '</button>' +
+    '<div class="svc-tip">' + L_('Everyone sees your listing right away; only owners see your perk.', 'Todos ven tu anuncio de inmediato; solo los propietarios ven tu beneficio.') + '</div></div>';
+}
+function svcInput_(e) {
+  var p = e.target && e.target.getAttribute && e.target.getAttribute('data-w'); if (!p) return;
+  SVC_.w = SVC_.w || svcBlank_(); SVC_.w[p] = e.target.value; SVC_.w.dirty = true;
+}
+function svcSync_() { var ov = document.getElementById('svcOv'); if (!ov || !SVC_.w) return; ov.querySelectorAll('[data-w]').forEach(function (el) { SVC_.w[el.getAttribute('data-w')] = el.value; }); }
+function svcFormClick_(a, v) {
+  if (a === 'add') { SVC_.w = svcBlank_(); svcGo_('ask'); }
+  else if (a === 'yes') { svcGo_('form'); }
+  else if (a === 'no') { SVC_.kind = 'svc'; svcGo_('notmine'); }
+  else if (a === 'kind') { svcSync_(); SVC_.kind = v; svcRender_(); }
+  else if (a === 'put') { svcSync_(); svcPut_(); }
+  else if (a === 'edit') { var x = svcGet_(v); if (!x) return; SVC_.w = { id: x.id, name: x.name, svc: x.svc, desc: x.desc, cc: x.cc, phone: x.phone, web: x.web, perk: x.perk || '', lang: x.lang, ph: (x.ph || []).map(function (p) { return { id: p }; }) }; svcGo_('form'); }
+  else if (a === 'perk') { svcSync_(); var p = SVC_PERKS_[Number(v)]; if (p) { SVC_.w.perk = L_(p[0], p[1]); SVC_.w.dirty = true; svcRender_(); } }
+  else if (a === 'rmph') { svcSync_(); SVC_.w.ph.splice(Number(v), 1); SVC_.w.dirty = true; svcRender_(); }
+  else if (a === 'addph') { svcSync_(); svcPick_(); }
+  else if (a === 'save') svcSave_(false);
+  else if (a === 'ask') svcSave_(true);
+  else if (a === 'fedit') { SVC_.flag = null; SVC_.view = 'form'; svcRender_(true); }
+}
+// "No, it's one I like": open Contractors > Recommend or Nearby > Add a place with what they typed
+function svcPut_() {
+  var w = SVC_.w || {}, kind = SVC_.kind, name = w.name || '', phone = w.phone || '';
+  svcClose_(); if (typeof BD_ !== 'undefined' && BD_.open && typeof bdClose_ === 'function') bdClose_(); if (typeof OWN_ !== 'undefined' && OWN_.open && typeof ownClose_ === 'function') ownClose_();
+  appOpen_(kind === 'svc' ? 'ctAdd' : 'placeAdd');
+  setTimeout(function () {
+    var f = document.getElementById(kind === 'svc' ? 'ctaF' : 'apaF'); if (!f) return;
+    var set = function (k, val) { var i = f.querySelector('input[data-k="' + k + '"]'); if (i && val) { i.value = val; try { i.dispatchEvent(new Event('input', { bubbles: true })); } catch (e) {} } };
+    if (kind === 'svc') { set('name', name); set('phone', phone); } else set('q', name);
+  }, 400);
+}
+function svcPick_() {
+  var i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = true; i.style.display = 'none'; document.body.appendChild(i);
+  i.onchange = function () {
+    var fs = Array.prototype.slice.call(i.files || []); i.remove(); if (!fs.length) return;
+    var w = SVC_.w; SVC_.up = (SVC_.up || 0) + fs.length; svcRender_();
+    var next = function () {
+      var f = fs.shift(); if (!f) return;
+      var done = function () { SVC_.up = Math.max(0, SVC_.up - 1); if (SVC_.w === w) { svcSync_(); svcRender_(); } next(); };
+      flyerShrink_(f, function (b64) {
+        nbRun_('bdPhoto', [NB.token, NB.dev, b64], function (r) { if (r && r.ok) { w.ph.push({ id: r.id, src: 'data:image/jpeg;base64,' + b64 }); w.dirty = true; } done(); }, done);
+      }, done, 1280);
+    };
+    next();
+  };
+  i.click();
+}
+function svcSave_(ask) {
+  var w = SVC_.w; if (!w || SVC_.busy || SVC_.up) return;
+  if (SVC_.view === 'form') svcSync_();
+  if (!String(w.name || '').trim() || !String(w.svc || '').trim() || String(w.phone || '').replace(/\D/g, '').length < 7) {
+    SVC_.msg = L_('Please fill in the name, services and phone.', 'Llena el nombre, los servicios y el teléfono.'); SVC_.err = true; SVC_.view = 'form'; svcRender_(true); return;
+  }
+  SVC_.busy = true; svcRender_();
+  var rec = { id: w.id, lang: w.lang || (NB.lang === 'es' ? 'es' : 'en'), name: w.name, svc: w.svc, desc: w.desc, cc: w.cc || '+52', phone: w.phone, web: w.web, perk: w.perk,
+    ph: w.ph.map(function (p) { return p.id; }), ask: ask ? 1 : 0 };
+  nbRun_('svcSave', [NB.token, NB.dev, rec], function (r) {
+    SVC_.busy = false;
+    if (r && r.error === 'FLAG') { SVC_.flag = r; SVC_.view = 'flag'; SVC_.msg = ''; svcRender_(true); return; }
+    if (!r || !r.ok) { SVC_.msg = r && r.error === 'HAVE' ? L_('You already have a listing – edit that one instead.', 'Ya tienes un anuncio – edita ese.') : L_('Could not save. Please try again.', 'No se pudo guardar. Intenta de nuevo.'); SVC_.err = true; svcRender_(true); return; }
+    svcTake_(r); SVC_.w = null; SVC_.flag = null; SVC_.stack = [{ view: 'list', id: '' }]; SVC_.view = 'one'; SVC_.id = r.id; SVC_.err = false;
+    SVC_.msg = (svcGet_(r.id) || {}).pend ? L_('Sent to admin for approval. Only you can see it until then; you\'ll get an alert with the answer.', 'Enviado al admin para su aprobación. Solo tú lo ves hasta entonces; recibirás un aviso con la respuesta.')
+      : (w.id ? L_('Saved.', 'Guardado.') : L_('Your business is listed!', '¡Tu negocio está anunciado!'));
+    svcRender_(true);
+  }, function () { SVC_.busy = false; SVC_.msg = L_('Could not save. Please try again.', 'No se pudo guardar. Intenta de nuevo.'); SVC_.err = true; svcRender_(); });
+}
+// From a flagged Owner's Market ad: start the listing with what they typed there
+function svcFromAd_(w) {
+  svcOpen_('market');
+  SVC_.w = svcBlank_(); SVC_.w.name = (w && w.title) || ''; SVC_.w.desc = (w && w.details) || ''; SVC_.w.phone = ((w && w.f && w.f.phone) || '').replace(/^\+\d+\s*/, ''); SVC_.w.dirty = true;
+  if (svcMine_()) { SVC_.msg = L_('You already have a listing – edit that one instead.', 'Ya tienes un anuncio – edita ese.'); SVC_.err = true; svcRender_(); return; }
+  svcGo_('form');
+}
+</script>
+
+<!-- Owner Services (Dec 8, 2026): businesses run by Paraiso II owners. Core: look, state, open/close, list, one listing, admin review, background load. Form + checks: p_own_svc_form (loads first). Server own_svc.gs. -->
+<style>
+#svcOv .svc-col { max-width: 720px; margin: 0 auto; padding: 0 14px 40px; color: #12355b; }
+#svcOv .svc-hd { background: #fff8e6; border-radius: 16px; padding: 14px 16px; margin: 6px 0 12px; box-shadow: 0 3px 10px rgba(0, 0, 0, .2); }
+#svcOv .svc-hd h2 { margin: 0; font-size: 1.6rem; color: #0b4f6c; }
+#svcOv .svc-hd .sb { font-weight: 700; font-size: .95rem; color: #1d4f86; margin-top: 2px; }
+#svcOv .svc-b { border: 0; border-radius: 12px; padding: 12px 14px; font-family: inherit; font-weight: 800; font-size: 1rem; cursor: pointer; background: #fff; color: #0b4f6c; box-shadow: inset 0 0 0 2px #0b4f6c; text-decoration: none; display: block; text-align: center; }
+#svcOv .svc-b.go { background: #1e8e4e; color: #fff; box-shadow: none; }
+#svcOv .svc-b.blue { background: #0b4f6c; color: #fff; box-shadow: none; }
+#svcOv .svc-bar { display: flex; flex-direction: column; gap: 8px; margin: 0 0 12px; }
+#svcOv .svc-list { background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); }
+#svcOv .svc-row { display: flex; align-items: center; gap: 10px; width: 100%; text-align: left; background: #fff; border: 0; border-bottom: 1px solid #e3d6c0; padding: 12px 14px; cursor: pointer; color: #12355b; font-family: inherit; }
+#svcOv .svc-row:last-child { border-bottom: 0; }
+#svcOv .svc-row .tx { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+#svcOv .svc-row .nm { font-size: 1.05rem; font-weight: 800; }
+#svcOv .svc-row .br { font-size: .9rem; font-weight: 700; color: #1d4f86; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#svcOv .svc-row .ar { font-size: 1.5rem; font-weight: 800; color: #0b4f6c; }
+#svcOv .svc-tag { align-self: flex-start; border-radius: 10px; padding: 2px 8px; font-size: .78rem; font-weight: 800; background: #ffe7b8; color: #6b3200; }
+#svcOv .svc-tag.decl { background: #ffd9d6; color: #8a1c13; }
+#svcOv .svc-card { background: #fff; border-radius: 16px; padding: 14px; box-shadow: 0 2px 8px rgba(0, 0, 0, .18); display: flex; flex-direction: column; gap: 10px; }
+#svcOv .svc-card h3 { margin: 0; font-size: 1.45rem; line-height: 1.2; }
+#svcOv .svc-who { font-weight: 700; font-size: .9rem; color: #1d4f86; }
+#svcOv .svc-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+#svcOv .svc-chips span { background: #e3f0f7; color: #0b4f6c; border-radius: 14px; padding: 4px 10px; font-size: .88rem; font-weight: 800; }
+#svcOv .svc-perk { background: #fff4e6; border: 2px solid #e07a2f; border-radius: 12px; padding: 10px 12px; }
+#svcOv .svc-perk b { display: block; font-size: .8rem; color: #9a3f06; }
+#svcOv .svc-perk div { font-size: 1.05rem; font-weight: 800; }
+#svcOv .svc-pics { display: flex; gap: 6px; overflow-x: auto; }
+#svcOv .svc-pics img { height: 150px; border-radius: 10px; flex: 0 0 auto; }
+#svcOv .svc-msg { background: #1e7a45; color: #fff; border-radius: 12px; padding: 10px 12px; font-weight: 700; margin: 0 0 12px; }
+#svcOv .svc-msg.err { background: #b3261e; }
+#svcOv .svc-why { background: #fff4e6; border-radius: 10px; padding: 9px 11px; font-weight: 700; color: #6b3200; }
+#svcOv .svc-why b { color: #9a3f06; } #svcOv .svc-why i { color: #12355b; }
+#svcOv .svc-empty { background: #fff; border-radius: 14px; padding: 16px; text-align: center; font-weight: 700; }
+#svcOv label.svc-f { display: flex; flex-direction: column; gap: 4px; font-weight: 800; }
+#svcOv .svc-f input, #svcOv .svc-f textarea, #svcOv .svc-f select, #svcOv .svc-rvn { width: 100%; box-sizing: border-box; padding: 10px; border: 2px solid #9dbfd0; border-radius: 10px; font-size: 1rem; color: #12355b; background: #fff; font-family: inherit; }
+#svcOv .svc-f textarea { min-height: 90px; }
+#svcOv .svc-tip { font-size: .88rem; font-weight: 700; color: #1d4f86; }
+#svcOv .svc-ideas { display: flex; flex-wrap: wrap; gap: 6px; }
+#svcOv .svc-ideas button { width: auto; display: inline-block; flex: 0 0 auto;  background: #fff; color: #9a3f06; border: 1px solid #e07a2f; border-radius: 14px; padding: 5px 10px; font-weight: 800; font-size: .85rem; cursor: pointer; font-family: inherit; }
+#svcOv .svc-kind { text-align: left; border-radius: 12px; padding: 12px; font-weight: 800; font-size: 1rem; cursor: pointer; color: #12355b; background: #fff; border: 2px solid #9dbfd0; font-family: inherit; }
+#svcOv .svc-kind.on { background: #e3f3ea; border-color: #1e8e4e; }
+#svcOv .svc-phs { display: flex; flex-wrap: wrap; gap: 6px; }
+#svcOv .svc-phs .it { position: relative; width: 84px; height: 84px; border-radius: 10px; background: #cfe6ee center/cover; }
+#svcOv .svc-phs .it button { position: absolute; top: 2px; right: 2px; border: 0; border-radius: 50%; width: 26px; height: 26px; background: #b3261e; color: #fff; font-weight: 800; cursor: pointer; }
+</style>
+<script>
+/* ---------- Owner Services / Servicios de propietarios (Dec 8, 2026; user) ----------
+ * Opened from: Home Base postcard (computer, DK_BTNS 'svc' in p_desk), a phone tile next to Contractors (p_app_home), and the
+ * 'services' card on the Owner's Market board (BD_SVC_ in p_own_market). Everyone sees the list: ONE line per owner (name or company +
+ * short list of services), tap = the full listing. Owners-only perk (⭐) shows only to owners (server never sends it to others).
+ * Views SVC_.view: list | one | ask (is this your business?) | notmine (Contractors / Nearby Locations) | form | flag | rev (admin).
+ * Data: svcGet (KEEP, public), background load svcSoon_ (page load + nbAfterAuth_). Phone Back steps back (svcBack_). */
+var SVC_ = { open: false, d: null, at: 0, key: '', loading: false, view: 'list', id: '', w: null, msg: '', err: false, flag: null, kind: 'svc', from: '' };
+function svcTok_() { return (typeof NB !== 'undefined' && NB.token) || ''; }
+function svcOwner_() { return typeof ownOk_ === 'function' && ownOk_(); }
+function svcCount_() { return SVC_.d ? SVC_.d.list.filter(function (x) { return !x.pend && !x.decl; }).length : 0; }
+function svcTx_(a, k) { var l = (typeof NB !== 'undefined' && NB.lang === 'es') ? 'es' : 'en', t = a.t || {}; return (t[l] && t[l][k]) || (t[a.lang] && t[a.lang][k]) || a[k] || ''; }
+function svcSvcs_(a) { return String(svcTx_(a, 'svc')).split(/[,;·\n]+/).map(function (x) { return x.trim(); }).filter(Boolean); }
+function svcGet_(id) { return SVC_.d ? SVC_.d.list.filter(function (x) { return x.id === id; })[0] || null : null; }
+function svcMine_() { return SVC_.d ? SVC_.d.list.filter(function (x) { return x.mine && !x.decl; })[0] || null : null; }
+function svcOpen_(from) {
+  if (SVC_.open) return;
+  SVC_.open = true; SVC_.view = 'list'; SVC_.stack = []; SVC_.msg = ''; SVC_.from = from || '';
+  var ov = document.createElement('div'); ov.id = 'svcOv'; ov.className = 'tip-ov tk-cover'; ov.setAttribute('data-nt', '1');
+  document.body.appendChild(ov); document.body.classList.add('tip-lock');
+  ov.addEventListener('click', svcClick_); ov.addEventListener('input', svcInput_); ov.addEventListener('change', svcInput_);
+  if (typeof tkCoverPlace_ === 'function') tkCoverPlace_();
+  tkBackOpen_('svc', svcBack_);
+  if (SVC_.d && SVC_.key !== svcTok_()) SVC_.d = null;
+  svcRender_(true);
+  if (!SVC_.d || Date.now() - SVC_.at > 5 * 60000) svcFetch_(false);
+}
+function svcClose_() {
+  if (!SVC_.open) return;
+  SVC_.open = false; SVC_.w = null; SVC_.flag = null; SVC_.view = 'list'; tkBackDone_('svc');
+  var ov = document.getElementById('svcOv'); if (ov) ov.remove();
+  var other = (typeof BD_ !== 'undefined' && BD_.open) || (typeof OWN_ !== 'undefined' && OWN_.open);
+  if (!other) document.body.classList.remove('tip-lock');
+}
+function svcGo_(view, id) { SVC_.stack.push({ view: SVC_.view, id: SVC_.id }); SVC_.view = view; if (id) SVC_.id = id; SVC_.msg = ''; SVC_.err = false; SVC_.flag = null; tkStep_(); svcRender_(true); }
+function svcBack_() {
+  if (SVC_.view === 'form' && SVC_.w && SVC_.w.dirty && !confirm(L_('Leave without saving?', '¿Salir sin guardar?'))) { tkBackOpen_('svc', svcBack_); return; }
+  var p = (SVC_.stack || []).pop(); if (!p) { svcClose_(); return; }
+  SVC_.view = p.view; SVC_.id = p.id; SVC_.msg = ''; SVC_.flag = null; if (p.view !== 'form') SVC_.w = null;
+  tkBackOpen_('svc', svcBack_); svcRender_(true);
+}
+function svcLang_() { if (SVC_.open) svcRender_(); }
+function svcRender_(top) {
+  var ov = document.getElementById('svcOv'); if (!ov) return;
+  var y = ov.scrollTop;
+  ov.innerHTML = tkBackHtml_('svcClose_()', 'svcBackBar', { right: SVC_.from === 'market' && typeof bdOpen_ === 'function' ? { js: 'svcClose_()', ico: '📌', en: 'Owner\'s Market', es: 'Mercado de propietarios', sen: 'Market', ses: 'Mercado' } : null }) +
+    '<div class="svc-col">' + svcHtml_() + '</div>';
+  ov.scrollTop = top ? 0 : y;
+}
+function svcMsgHtml_() { return SVC_.msg ? '<div class="svc-msg' + (SVC_.err ? ' err' : '') + '">' + escapeHtml_(SVC_.msg) + '</div>' : ''; }
+function svcHtml_() {
+  var head = '<div class="svc-hd"><h2>🧰 ' + L_('Owner Services', 'Servicios de propietarios') + '</h2><div class="sb">' + L_('Businesses run by Paraiso II owners', 'Negocios de propietarios de Paraiso II') + '</div></div>';
+  if (!SVC_.d) return head + '<div class="svc-empty">' + (SVC_.err && SVC_.msg ? escapeHtml_(SVC_.msg) : L_('Loading…', 'Cargando…')) + '</div>';
+  if (SVC_.view === 'one') return svcOneHtml_();
+  if (SVC_.view === 'rev') return svcRevHtml_();
+  if (SVC_.view !== 'list' && typeof svcFormViews_ === 'function') return svcFormViews_(); // p_own_svc_form
+  return head + svcMsgHtml_() + svcListHtml_();
+}
+function svcListHtml_() {
+  var D = SVC_.d, h = '', mine = svcMine_(), own = svcOwner_(), rv = D.admin ? D.list.filter(function (x) { return x.pend; }).length : 0;
+  if (rv) h += '<div class="svc-bar"><button type="button" class="svc-b go" data-a="rev">🛡️ ' + L_('Review flagged listings', 'Revisar anuncios marcados') + ' (' + rv + ')</button></div>';
+  if (own) h += '<div class="svc-bar"><button type="button" class="svc-b go" data-a="' + (mine ? 'one' : 'add') + '"' + (mine ? ' data-v="' + mine.id + '"' : '') + '>' +
+    (mine ? '✏️ ' + L_('See or edit my listing', 'Ver o editar mi anuncio') : '+ ' + L_('List my business', 'Anunciar mi negocio')) + '</button></div>';
+  var list = D.list.filter(function (x) { return (!x.pend && !x.decl) || x.mine; });
+  if (!list.length) return h + '<div class="svc-empty">' + L_('No businesses listed yet.', 'Aún no hay negocios anunciados.') + (own ? ' ' + L_('Be the first!', '¡Sé el primero!') : '') + '</div>';
+  return h + '<div class="svc-list">' + list.map(function (a) {
+    return '<button type="button" class="svc-row" data-a="one" data-v="' + a.id + '"><span class="tx"><span class="nm">' + escapeHtml_(a.name) + '</span><span class="br">' + escapeHtml_(svcSvcs_(a).join(' · ')) + '</span>' +
+      (a.perk ? '<span class="svc-tag">⭐ ' + L_('Owner perk', 'Beneficio para propietarios') + '</span>' : '') +
+      (a.pend ? '<span class="svc-tag">⏳ ' + L_('Waiting for admin review – only you see it', 'Esperando revisión del admin – solo tú lo ves') + '</span>' : '') +
+      (a.decl ? '<span class="svc-tag decl">⛔ ' + L_('Not approved – only you see it', 'No aprobado – solo tú lo ves') + '</span>' : '') +
+      '</span><span class="ar" aria-hidden="true">›</span></button>';
+  }).join('') + '</div>';
+}
+function svcOneHtml_() {
+  var a = svcGet_(SVC_.id); if (!a) return svcMsgHtml_() + '<div class="svc-empty">' + L_('This listing was removed.', 'Este anuncio fue eliminado.') + '</div>';
+  var dig = (a.cc + a.phone).replace(/\D/g, ''), nm = escapeHtml_(a.name), perk = svcTx_(a, 'perk');
+  var h = svcMsgHtml_() + '<div class="svc-card">';
+  if (a.ph && a.ph.length && typeof bdDrive_ === 'function') h += '<div class="svc-pics">' + a.ph.map(function (p) { return '<img src="' + bdDrive_(p, 600) + '" alt="' + nm + '" loading="lazy">'; }).join('') + '</div>';
+  h += '<h3>' + nm + '</h3><div class="svc-who">' + L_('Run by an owner', 'De un propietario') + ' · ' + L_('Unit ', 'Unidad ') + escapeHtml_(typeof bdUnitTx_ === 'function' ? bdUnitTx_(a.unit) : a.unit) + '</div>' +
+    '<div class="svc-chips">' + svcSvcs_(a).map(function (s) { return '<span>' + escapeHtml_(s) + '</span>'; }).join('') + '</div>';
+  if (svcTx_(a, 'desc')) h += '<div style="font-size:1rem;line-height:1.45;white-space:pre-line">' + escapeHtml_(svcTx_(a, 'desc')) + '</div>';
+  if (a.perk) h += '<div class="svc-perk"><b>⭐ ' + L_('OWNERS ONLY', 'SOLO PROPIETARIOS') + '</b><div>' + escapeHtml_(perk) + '</div></div>';
+  if (a.pend) h += '<div class="svc-why">⏳ ' + L_('Waiting for admin review – only you and the admin see it.', 'Esperando revisión del admin – solo tú y el admin lo ven.') + '</div>';
+  if (a.decl) h += '<div class="svc-why">⛔ ' + L_('Not approved', 'No aprobado') + (a.rev && a.rev.note ? ': ' + escapeHtml_(a.rev.note) : '') + '</div>';
+  h += '<a class="svc-b go" href="tel:+' + dig + '">📞 ' + L_('Call ', 'Llamar a ') + nm + ' (' + escapeHtml_(a.cc + ' ' + a.phone) + ')</a>' +
+    '<a class="svc-b blue" href="https://wa.me/' + dig + '" target="_blank" rel="noopener">💬 ' + L_('WhatsApp ', 'WhatsApp a ') + nm + '</a>';
+  if (a.web) h += '<a class="svc-b" href="' + escapeHtml_(/^https?:/i.test(a.web) ? a.web : 'https://' + a.web) + '" target="_blank" rel="noopener">🌐 ' + L_('Open the website of ', 'Abrir el sitio web de ') + nm + '</a>';
+  if (a.edit) h += '<div class="svc-bar" style="margin:4px 0 0"><button type="button" class="svc-b" data-a="edit" data-v="' + a.id + '">✏️ ' + L_('Edit this listing', 'Editar este anuncio') + '</button>' +
+    '<button type="button" class="svc-b" data-a="del" data-v="' + a.id + '">🗑️ ' + L_('Remove this listing', 'Quitar este anuncio') + '</button></div>';
+  return h + '<button type="button" class="svc-b" data-a="back">‹ ' + L_('Back to Owner Services', 'Volver a Servicios de propietarios') + '</button></div>';
+}
+function svcWhyHtml_(x) { // the exact check that failed, what it found, the other listing (user, Dec 8, 2026)
+  var o = x.d && svcGet_(x.d);
+  return '<div class="svc-why"><b>⚠️ ' + L_('Check failed: ', 'Revisión fallida: ') + escapeHtml_(L_(x.c.en, x.c.es)) + '</b><br>' + escapeHtml_(L_(x.en, x.es)) +
+    '<br>🔎 ' + L_('Found: ', 'Encontrado: ') + '<i>' + escapeHtml_(x.m || '') + '</i><br>📄 ' + L_('Other listing: ', 'Otro anuncio: ') + escapeHtml_(x.o || '') +
+    (o ? ' <button type="button" class="svc-b blue" style="display:inline-block;padding:4px 10px;font-size:.85rem" data-a="one" data-v="' + o.id + '">' + L_('Open it', 'Abrirlo') + '</button>' : '') + '</div>';
+}
+function svcRevHtml_() {
+  var list = SVC_.d.list.filter(function (x) { return x.pend; }), h = svcMsgHtml_() + '<div class="svc-hd"><h2>🛡️ ' + L_('Flagged listings', 'Anuncios marcados') + '</h2></div>';
+  if (!list.length) return h + '<div class="svc-empty">' + L_('Nothing waiting for review.', 'Nada esperando revisión.') + '</div>';
+  return h + list.map(function (a) {
+    return '<div class="svc-card" style="margin-bottom:12px"><h3 style="font-size:1.15rem">' + escapeHtml_(a.name) + '</h3><div class="svc-who">' + L_('Unit ', 'Unidad ') + escapeHtml_(a.unit) + ' · ' + escapeHtml_(a.who) + '</div>' +
+      a.pend.map(svcWhyHtml_).join('') + '<label class="svc-f">' + L_('Note to the poster (optional)', 'Nota para quien publicó (opcional)') + '<input type="text" class="svc-rvn" id="svcRvN_' + a.id + '" maxlength="300"></label>' +
+      '<div class="svc-bar" style="margin:0"><button type="button" class="svc-b go" data-a="rvok" data-v="' + a.id + '">✔ ' + L_('Approve', 'Aprobar') + '</button>' +
+      '<button type="button" class="svc-b" data-a="rvno" data-v="' + a.id + '">⛔ ' + L_('Decline', 'Rechazar') + '</button>' +
+      '<button type="button" class="svc-b blue" data-a="one" data-v="' + a.id + '">👁 ' + L_('Open the listing', 'Abrir el anuncio') + '</button></div></div>';
+  }).join('');
+}
+function svcClick_(e) {
+  var b = e.target.closest && e.target.closest('[data-a]'); if (!b) return;
+  var a = b.getAttribute('data-a'), v = b.getAttribute('data-v');
+  if (a === 'back') svcBack_();
+  else if (a === 'one') svcGo_('one', v);
+  else if (a === 'rev') svcGo_('rev');
+  else if (a === 'rvok' || a === 'rvno') svcRev_(v, a === 'rvok' ? 'ok' : 'no');
+  else if (a === 'del') svcDel_(v);
+  else if (typeof svcFormClick_ === 'function') svcFormClick_(a, v, b); // p_own_svc_form
+}
+function svcTake_(r) { SVC_.d = { list: r.list || [], owner: !!r.owner, admin: !!r.admin, signed: !!r.signed }; SVC_.at = Date.now(); SVC_.key = svcTok_(); SVC_.err = false; }
+function svcFetch_(bg) {
+  if (bg && SVC_.d && SVC_.key === svcTok_() && Date.now() - SVC_.at < 5 * 60000) return;
+  if (SVC_.loading) return;
+  SVC_.loading = true;
+  var key = svcTok_(), fail = function () { SVC_.loading = false; if (!bg && !SVC_.d) { SVC_.msg = L_('Could not load. Please try again.', 'No se pudo cargar. Intenta de nuevo.'); SVC_.err = true; svcRender_(); } };
+  google.script.run.withSuccessHandler(function (r) { // quiet call (device copy first, then a version check)
+    SVC_.loading = false;
+    if (!r || !r.ok) { fail(); return; }
+    if (key !== svcTok_()) return;
+    svcTake_(r);
+    if (SVC_.open && SVC_.view !== 'form') svcRender_();
+    if (typeof dkDescSoon_ === 'function') dkDescSoon_();
+  }).withFailureHandler(fail).svcGet(key, NB.dev);
+}
+function svcSoon_(ms) { if (SVC_.key !== svcTok_()) { SVC_.d = null; SVC_.key = ''; } clearTimeout(SVC_.st); SVC_.st = setTimeout(function () { svcFetch_(true); }, ms || 3000); }
+function svcRev_(id, what) {
+  var n = document.getElementById('svcRvN_' + id);
+  nbRun_('svcReview', [NB.token, NB.dev, id, what, n ? n.value : ''], function (r) {
+    if (!r || !r.ok) { SVC_.msg = L_('Could not save. Please try again.', 'No se pudo guardar. Intenta de nuevo.'); SVC_.err = true; svcRender_(); return; }
+    svcTake_(r); SVC_.msg = L_('Done – the poster gets an alert: ', 'Listo – quien publicó recibe un aviso: ') + (what === 'ok' ? L_('Approved', 'Aprobado') : L_('Declined', 'Rechazado')) + '.'; svcRender_();
+  });
+}
+function svcDel_(id) {
+  if (!confirm(L_('Remove this listing?', '¿Quitar este anuncio?'))) return;
+  nbRun_('svcRemove', [NB.token, NB.dev, id], function (r) {
+    if (!r || !r.ok) { SVC_.msg = L_('Could not remove it. Please try again.', 'No se pudo quitar. Intenta de nuevo.'); SVC_.err = true; svcRender_(); return; }
+    svcTake_(r); SVC_.stack = []; SVC_.view = 'list'; SVC_.msg = L_('Listing removed.', 'Anuncio eliminado.'); SVC_.err = false; svcRender_(true);
+  });
+}
+(function () { var go = function () { svcSoon_(12000); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); })(); // public list: after the first screen (S5)
 </script>
 
 <!-- FLIGHT TRACKER (flt_ family, Dec 4, 2026; ADMIN PREVIEW). Pieces, in page order: p_flt_style (look) -> p_flt_views (cards, add form,
@@ -31757,6 +32093,7 @@ var DK_IC = {
   bulb: 'M9 18h6M10 21h4M12 3a6 6 0 00-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0012 3z',
   users: 'M16 19v-1a4 4 0 00-4-4H7a4 4 0 00-4 4v1M9.5 10a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM21 19v-1a4 4 0 00-3-3.9M16 3.1a3.5 3.5 0 010 6.8',
   crown: 'M3 19h18M4 16L3 7l5 4 4-7 4 7 5-4-1 9z',
+  tools: 'M4 8h16v11H4zM9 8V5h6v3M4 13h16',
   staff: 'M9 11a3.5 3.5 0 100-7 3.5 3.5 0 000 7zM2 20v-1a5 5 0 015-5h4a5 5 0 015 5v1M19 3l.9 2.1L22 6l-2.1.9L19 9l-.9-2.1L16 6l2.1-.9z',
   buoy: 'M12 21a9 9 0 100-18 9 9 0 000 18zM12 16a4 4 0 100-8 4 4 0 000 8zM5.6 5.6l3.6 3.6M14.8 14.8l3.6 3.6M18.4 5.6l-3.6 3.6M9.2 14.8l-3.6 3.6',
   chart: 'M4 20V10M10 20V4M16 20v-7M22 20H2', gauge: 'M4 15a8 8 0 1116 0M12 15l4-5', id: 'M3 5h18v14H3zM8 11a2 2 0 100-4 2 2 0 000 4zM5 16c.5-2 5.5-2 6 0M14 9h4M14 13h4'
@@ -31793,6 +32130,7 @@ var DK_BTNS = [
   { k: 'expat', g: 'know', ic: 'bulb', en: 'Expat Insider', es: 'Expat Insider', d: function () { return L_('Living in Mexico tips', 'Consejos para vivir en México'); }, go: function () { dkPage_('dkNews', 'Expat Insider'); } }, // Dec 1, 2026
   { k: 'palapa', g: 'home', ic: 'palm', en: 'La Palapa', es: 'La Palapa', d: function () { return L_('Pool bar menus & hours', 'Menús y horario del bar'); }, go: function () { dkCall_('palOpen_'); } },
   { k: 'contractors', g: 'home', ic: 'wrench', en: 'Contractors', es: 'Contratistas', d: function () { var n = (typeof CT_ !== 'undefined' && CT_ && CT_.list) ? CT_.list.length : 0; return n ? L_(n + ' recommended by neighbors', n + ' recomendados por vecinos') : L_('Neighbor-recommended', 'Recomendados por vecinos'); }, go: function () { dkPage_('contractors'); } },
+  { k: 'svc', g: 'home', ic: 'tools', en: 'Owner Services', es: 'Servicios de propietarios', d: function () { var n = typeof svcCount_ === 'function' ? svcCount_() : 0; return n ? L_(n + ' businesses run by owners', n + ' negocios de propietarios') : L_('Businesses run by owners', 'Negocios de propietarios'); }, go: function () { dkCall_('svcOpen_'); } }, // Dec 8, 2026 p_own_svc, everyone
   { k: 'staff', lk: 'in', g: 'home', ic: 'staff', en: 'Stellar Staff!', es: '¡Personal estelar!', ok: function () { return typeof stfOk_ === 'function' && stfOk_(); }, d: function () { var n = typeof stfCount_ === 'function' ? stfCount_() : 0; return n ? L_(n + ' Paraiso II stars', n + ' estrellas de Paraiso II') : ((typeof stfIn_ === 'function' && !stfIn_()) ? L_('Sign in to meet the staff', 'Inicia sesión para conocer al personal') : L_('Office, La Palapa, Security, Grounds', 'Oficina, La Palapa, Seguridad, Jardines')); }, go: function () { dkCall_('stfOpen_'); } }, // p_staff, button for everyone; staff shown to signed-in only (editing admin)
   { k: 'emerg', g: 'support', g0: 'home', ic: 'plus', en: 'Emergency & Essential Contacts', es: 'Emergencias y contactos', d: function () { return L_('911, Red Cross, consulates', '911, Cruz Roja, consulados'); }, go: function () { dkPage_('dkEm'); } },
   { k: 'homesvc', g: 'support', g0: 'home', ic: 'house', en: 'Home Services', es: 'Servicios del hogar', d: function () { return L_('Water, power, gas, internet', 'Agua, luz, gas, internet'); }, go: function () { dkPage_('dkHs'); } },
