@@ -15866,7 +15866,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '810', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '811', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -27429,7 +27429,8 @@ function ogHtml_() {
       L('Classified ads just for owners: condos and garages for sale or rent, furniture, things to give away, lend or find. Open it from the <b>Owner\'s Market</b> tile on the Owner\'s Page.', 'Anuncios clasificados solo para propietarios: condominios y cocheras en venta o renta, muebles, cosas para regalar, prestar o buscar. Ábrelo desde el mosaico <b>Mercado de propietarios</b> en la Página de propietarios.'),
       [gdPic_('o_board.jpg', L('The Owner\'s Market', 'El Mercado de propietarios')), gdPic_('o_board_ad.jpg', L('An ad with photos and details', 'Un anuncio con fotos y detalles')), gdPic_('o_board_watch.jpg', L('The watch list', 'La lista de búsqueda'))],
       [L('The main board shows only categories that have ads. Tap one to see its ads, or use <b>Go to a category</b> or the <b>search</b> box (it looks in titles, prices and details).', 'El tablero principal muestra solo las categorías con anuncios. Toca una para ver sus anuncios, o usa <b>Ir a una categoría</b> o la <b>búsqueda</b> (busca en títulos, precios y detalles).'),
-       L('<b>+ Post an ad:</b> pick the category, add a title, price and details, and as many photos as you like (Add photos or Take a photo). The first photo is the cover; tap ★ to choose another. Condo ads ask for the usual condo facts and whether it\'s in Paraiso II or elsewhere.', '<b>+ Publicar un anuncio:</b> elige la categoría, agrega título, precio, detalles y todas las fotos que quieras (Agregar fotos o Tomar foto). La primera foto es la portada; toca ★ para elegir otra. Los anuncios de condominio piden los datos usuales y si está en Paraiso II o en otro lugar.'),
+       L('<b>+ Post an ad:</b> pick the category, add a title, price and details, and as many photos as you like (Add photos or Take a photo). The first photo is the cover; tap ★ to choose another. Condo ads ask for the usual condo facts and whether it\'s in Paraiso II or elsewhere. A Paraiso II condo ad is for one unit: pick the building and unit, then one of the ready-made titles. An Elsewhere condo needs its full address. Price has a currency choice (MXN, USD or CAD).', '<b>+ Publicar un anuncio:</b> elige la categoría, agrega título, precio, detalles y todas las fotos que quieras (Agregar fotos o Tomar foto). La primera foto es la portada; toca ★ para elegir otra. Los anuncios de condominio piden los datos usuales y si está en Paraiso II o en otro lugar. Un anuncio de condominio en Paraiso II es de una unidad: elige la torre y la unidad, y uno de los títulos ya hechos. Un condominio en Otro lugar necesita su dirección completa. El precio tiene opción de moneda (MXN, USD o CAD).'),
+       L('<b>Paraiso II or Elsewhere:</b> the condo lists open on Paraiso II; tap <b>Elsewhere</b> to see condos outside the complex. Ads are checked when you post: a repeat of an ad already up, or a Paraiso II condo ad that mentions another address, other units or a link to many listings, shows you why. You can fix it, move it to Elsewhere, or ask the admin to approve it (only you see it until then, and you get an alert with the answer).', '<b>Paraiso II u Otro lugar:</b> las listas de condominios abren en Paraiso II; toca <b>Otro lugar</b> para ver condominios fuera del conjunto. Los anuncios se revisan al publicar: si repite un anuncio ya publicado, o si un anuncio de condominio en Paraiso II menciona otra dirección, otras unidades o un enlace a muchos anuncios, te dice por qué. Puedes corregirlo, pasarlo a Otro lugar o pedir al admin que lo apruebe (solo tú lo ves hasta entonces y recibes un aviso con la respuesta).'),
        L('<b>Phone / WhatsApp</b> is optional; when you add one, pick the country code (+52 Mexico or +1 US/Canada). Each ad also has a button to message you in the dashboard chat.', '<b>Teléfono / WhatsApp</b> es opcional; si lo agregas, elige la clave del país (+52 México o +1 EE. UU./Canadá). Cada anuncio también tiene un botón para escribirte en el chat del panel.'),
        L('Ads show in each reader\'s language, with the date posted. Lower your price and the ad gets a <b>Price reduced!</b> ribbon and shows under <b>Price drops</b>.', 'Los anuncios se ven en el idioma de cada lector, con la fecha de publicación. Si bajas el precio, el anuncio muestra <b>¡Bajó de precio!</b> y aparece en <b>Bajaron de precio</b>.'),
        L('Mark an ad <b>Sold</b> (or Rented, Taken, Found, On loan) when you\'re done; it stays a few days so people see it went, then comes off. Free ads come off after 7 days unless you renew them.', 'Marca tu anuncio <b>Vendido</b> (o Rentado, Ya se lo llevaron, Encontrado, Prestado) cuando termines; se queda unos días para que se vea, y luego sale. Los anuncios gratis salen a los 7 días si no los renuevas.'),
@@ -27762,7 +27763,7 @@ function bdSearch_(v) { // typing: redraw only the results so the box keeps its 
 /* ---------- home: categories that have ads ---------- */
 function bdOwnPg_() { if (BD_.view === 'edit' && BD_.w && BD_.w.dirty && !confirm(L_('Leave without saving?', '¿Salir sin guardar?'))) return; bdClose_(); }
 function bdHomeHtml_(m) {
-  var nf = BD_.fav.filter(function (id) { return bdAd_(id); }).length, h = bdSign_() + m +
+  var nf = BD_.fav.filter(function (id) { return bdAd_(id); }).length, h = bdSign_() + m + bdRevBtn_() +
     '<div class="bd-bar"><button type="button" class="bd-b go" data-a="new">+ ' + L_('Post an ad', 'Publicar un anuncio') + '</button>' +
     '<button type="button" class="bd-b" data-a="mine">📋 ' + L_('My posts & favorites', 'Mis anuncios y favoritos') + (nf ? ' · ♥ ' + nf : '') + '</button>' +
     '<button type="button" class="bd-b" data-a="watch">👁 ' + L_('Watch list', 'Lista de búsqueda') + (BD_.watch.length ? ' · ' + BD_.watch.length : '') + '</button></div>';
@@ -27795,7 +27796,7 @@ function bdCardHtml_(a, i) {
   var heart = '<button type="button" class="bd-hrt" data-a="fav" data-v="' + a.id + '" aria-label="' + bdE_(L_('Favorite', 'Favorito')) + '">' + (fav ? '♥' : '♡') + '</button>';
   var ph = '<div class="bd-ph' + (!(a.ph || []).length && c.nop ? ' bd-nop' : '') + '"' + bdThAttr_(a, pic) + (pic ? // nop: no photo = slim strip (most Wanted ads have none)
     ' style="background-image:url(\'' + pic + '\')"' : '') + '>' + (pic ? '' : c.ico) + (n ? '<span class="bd-cnt">📷 ' + n + '</span>' : '') + marks + '</div>';
-  var price = c.np ? '' : bdTx_(a, 'price'), prH = price ? (was ? '<span class="bd-was">' + bdE_(was) + '</span>' : '') + bdE_(price) : '';
+  var price = c.np ? '' : bdPriceTx_(a), prH = price ? (was ? '<span class="bd-was">' + bdE_(was) + '</span>' : '') + bdE_(price) : '';
   if (c.post) {
     var facts = bdFacts_(a);
     return '<div class="bd-pc' + (a.sold ? ' bd-isold' : '') + '" data-a="ad" data-v="' + a.id + '" style="--tc:' + c.c + '">' + heart + ph.replace('</div>', '<span class="bd-stamp">' + bdE_(L_(c.st[0], c.st[1])) + '</span></div>') +
@@ -27808,8 +27809,9 @@ function bdCardHtml_(a, i) {
 }
 function bdCatHtml_(m) {
   var c = bdCat_(BD_.cat), ads = BD_.ads.filter(function (a) { return bdInCat_(a, c.k) && !a.exp && !a.gone; });
+  var sd = bdSide_(c, ads); if (sd) ads = sd.ads; // Dec 8, 2026: Paraiso II | Elsewhere (p_own_market_check)
   var h = bdUp_();
-  h += c.post ? '<div class="bd-post-h">' + c.ico + ' ' + bdE_(L_(c.en, c.es)) + '</div><div class="bd-post-s">' + ads.length + ' ' + (ads.length === 1 ? L_('listing', 'anuncio') : L_('listings', 'anuncios')) + ' · Paraiso II</div>'
+  h += c.post ? '<div class="bd-post-h">' + c.ico + ' ' + bdE_(L_(c.en, c.es)) + '</div><div class="bd-post-s">' + ads.length + ' ' + (ads.length === 1 ? L_('listing', 'anuncio') : L_('listings', 'anuncios')) + ' · ' + bdE_(sd ? sd.name : 'Paraiso II') + '</div>' + (sd ? sd.h : '')
     : '<div class="bd-sign"><h2>' + c.ico + ' ' + bdE_(L_(c.en, c.es)) + '</h2><div class="sb">' + ads.length + ' ' + (ads.length === 1 ? L_('ad', 'anuncio') : L_('ads', 'anuncios')) + '</div></div>';
   h += m + '<div class="bd-bar"><button type="button" class="bd-b go" data-a="new" data-v="' + (c.k === 'drops' ? '' : c.k) + '">+ ' + L_('Post an ad', 'Publicar un anuncio') + '</button></div>';
   if (!ads.length) return h + '<div class="bd-empty">' + L_('No ads here right now.', 'No hay anuncios aquí por ahora.') + '</div>';
@@ -27832,7 +27834,7 @@ function bdAdHtml_(m) {
     if (ph.length > 1) h += '<div class="bd-strip">' + ph.map(function (p, i) { return '<button type="button" data-a="pic" data-v="' + i + '" class="' + (i === ix ? 'on' : '') + '" style="background-image:url(\'' + bdDrive_(p, 200) + '\')" aria-label="' + bdE_(L_('Photo ', 'Foto ') + (i + 1)) + '"></button>'; }).join('') + '</div>';
   }
   h += '<div class="bd-row"><span class="bd-tag" style="--tc:' + c.c + '">' + c.ico + ' ' + bdE_(L_(c.en, c.es)) + '</span><span class="bd-dt">' + L_('Posted ', 'Publicado ') + bdDate_(a.posted) + '</span></div>' +
-    '<div class="bd-h">' + bdE_(bdTx_(a, 'title')) + '</div>' + (!c.np && bdTx_(a, 'price') ? '<div class="bd-pr" style="font-size:1.35rem">' + (bdWas_(a) ? '<span class="bd-was">' + bdE_(bdWas_(a)) + '</span>' : '') + bdE_(bdTx_(a, 'price')) +
+    '<div class="bd-h">' + bdE_(bdTx_(a, 'title')) + '</div>' + (!c.np && bdTx_(a, 'price') ? '<div class="bd-pr" style="font-size:1.35rem">' + (bdWas_(a) ? '<span class="bd-was">' + bdE_(bdWas_(a)) + '</span>' : '') + bdE_(bdPriceTx_(a)) +
       (bdWas_(a) ? ' <span class="bd-tg exp" style="vertical-align:middle">🔻 ' + L_('Price reduced!', '¡Bajó de precio!') + '</span>' : '') + '</div>' : '') + bdSeaHtml_(a);
   var yn = function (k, en, es) { if (f[k]) kv.push([L_(en, es), bdPick_('yn', f[k])]); };
   if (a.cat === 'garage') {
@@ -27841,7 +27843,7 @@ function bdAdHtml_(m) {
     kv.push([L_('Type', 'Tipo'), L_('Covered, enclosed, ground floor', 'Techada, cerrada, planta baja')]);
     yn('power', 'Power outlet', 'Contacto eléctrico');
   } else if (c.post) {
-    if (f.loc) kv.push([L_('Location', 'Ubicación'), f.loc === 'p2' ? 'Paraiso II' : bdE_(L_('Elsewhere', 'Otro lugar') + (f.area ? ' – ' + f.area : ''))]);
+    if (f.loc) kv.push([L_('Location', 'Ubicación'), bdLocTx_(f)]);
     var where = [f.tower ? bdPick_('tower', f.tower) : '', f.floor ? L_('Floor ', 'Piso ') + f.floor : '', f.unitNo ? L_('Unit ', 'Depto. ') + f.unitNo : ''].filter(Boolean).join(' · ');
     if (where && f.loc !== 'else') kv.push([L_('Tower / unit', 'Torre / depto.'), bdE_(where)]);
     if (f.beds) kv.push([L_('Bedrooms', 'Recámaras'), bdE_(f.beds)]); if (f.baths) kv.push([L_('Bathrooms', 'Baños'), bdE_(f.baths)]);
@@ -27975,12 +27977,14 @@ function bdLinksHtml_(t) {
 function bdLab_(t, inner) { return '<label>' + bdE_(t) + inner + '</label>'; }
 function bdEditHtml_(m) {
   var w = BD_.w; if (!w) return bdUp_() + m;
+  if (BD_.flag) return bdUp_() + bdFlagHtml_(); // Dec 8, 2026: the ad was flagged (p_own_market_check)
   if (w.cat === 'borrow' && !w.f.bl) w.f.bl = 'lend';
   var c = bdCat_(w.cat), f = w.f, h = bdUp_() + m + '<div class="bd-sheet"><div class="bd-h" style="margin-top:0">' + (w.id ? '✏️ ' + L_('Edit your ad', 'Editar tu anuncio') : '📌 ' + L_('Post an ad', 'Publicar un anuncio')) + '</div>';
   if (w.lang && w.lang !== NB.lang) h += '<div class="bd-msg">' + L_('This ad was written in Spanish — edit it in Spanish; it is translated for everyone else when you save.', 'Este anuncio se escribió en inglés — edítalo en inglés; se traduce para los demás al guardar.') + '</div>';
   h += '<div class="bd-form">' + bdLab_(L_('Category', 'Categoría'), bdCpWrap_('<select data-w="cat">' + BD_CATS_.map(function (x) { return '<option value="' + x.k + '"' + (x.k === w.cat ? ' selected' : '') + '>' + x.ico + ' ' + bdE_(L_(x.en, x.es)) + '</option>'; }).join('') + '</select>')) +
-    bdLab_(L_('Title *', 'Título *'), bdIn_('title', w.title, 'text', c.post ? L_('e.g. 2BR ocean view, Tower B', 'ej. 2 rec. vista al mar, Torre B') : L_('e.g. Rattan sofa + 2 chairs', 'ej. Sofá de ratán + 2 sillas'))) +
-    (c.np ? '' : bdLab_(w.cat === 'wanted' ? L_('Budget (optional)', 'Presupuesto (opcional)') : L_('Price', 'Precio'), bdIn_('price', w.price, 'text', w.cat === 'condoRent' ? L_('e.g. $1,600 USD / month', 'ej. $28,000 MXN al mes') : w.cat === 'wanted' ? L_('e.g. up to $2,000 MXN', 'ej. hasta $2,000 MXN') : L_('e.g. $6,500 MXN', 'ej. $6,500 MXN'))));
+    (bdP2_(w) ? '' : bdLab_(L_('Title *', 'Título *'), bdIn_('title', w.title, 'text', c.post ? L_('e.g. 2BR ocean view', 'ej. 2 rec. vista al mar') : L_('e.g. Rattan sofa + 2 chairs', 'ej. Sofá de ratán + 2 sillas')))) +
+    (c.np ? '' : bdLab_(w.cat === 'wanted' ? L_('Budget (optional)', 'Presupuesto (opcional)') : L_('Price', 'Precio'), '<span class="bd-prc">' + bdIn_('price', w.price, 'text', w.cat === 'condoRent' ? L_('e.g. $1,600 / month', 'ej. $28,000 al mes') : w.cat === 'wanted' ? L_('e.g. up to $2,000', 'ej. hasta $2,000') : L_('e.g. $6,500', 'ej. $6,500')) +
+      bdSel_('cur', 'cur', w.f.cur || '', true).replace('>—<', '>' + bdE_(L_('Currency', 'Moneda')) + '<').replace('<select ', '<select aria-label="' + bdE_(L_('Currency', 'Moneda')) + '" ') + '</span>'));
   if (w.cat === 'free') h += '<div class="bd-msg">🎁 ' + L_('Free ads come down by themselves after 7 days. You can repost from My posts.', 'Los anuncios gratis se quitan solos después de 7 días. Puedes volver a publicar desde Mis anuncios.') + '</div>';
   if (w.cat === 'borrow') h += bdLab_(L_('Lend or borrow?', '¿Prestar o pedir prestado?'), bdSel_('bl', 'bl', f.bl || 'lend', false));
   if (w.cat === 'garage') {
@@ -27988,10 +27992,12 @@ function bdEditHtml_(m) {
       bdLab_(L_('Length (m)', 'Largo (m)'), bdIn_('f.len', f.len, 'number')) + bdLab_(L_('Width (m)', 'Ancho (m)'), bdIn_('f.wid', f.wid, 'number')) + bdLab_(L_('Height clearance (m)', 'Altura libre (m)'), bdIn_('f.hgt', f.hgt, 'number')) +
       bdLab_(L_('Tower', 'Torre'), bdSel_('tower', 'tower', f.tower, true)) + bdLab_(L_('Power outlet', 'Contacto eléctrico'), bdSel_('power', 'yn', f.power, true)) + '</div></fieldset>';
   } else if (c.post) {
-    var p2 = f.loc !== 'else';
+    // Dec 8, 2026: Paraiso II = building + unit from the real list and a preset title (p_own_market_check); Elsewhere = full address
     h += '<fieldset class="bd-fs"><legend>' + L_('The condo', 'El condominio') + '</legend><div class="bd-g2">' +
-      bdLab_(L_('Location *', 'Ubicación *'), bdSel_('loc', 'loc', f.loc, true)) + (f.loc === 'else' ? bdLab_(L_('Area / building', 'Zona / edificio'), bdIn_('f.area', f.area, 'text', L_('e.g. Cerritos, El Cid', 'ej. Cerritos, El Cid'))) : '') +
-      (p2 ? bdLab_(L_('Tower', 'Torre'), bdSel_('tower', 'tower', f.tower, true)) + bdLab_(L_('Floor', 'Piso'), bdIn_('f.floor', f.floor)) + bdLab_(L_('Unit #', 'Depto. #'), bdIn_('f.unitNo', f.unitNo)) : bdLab_(L_('Floor', 'Piso'), bdIn_('f.floor', f.floor))) +
+      bdLab_(L_('Location *', 'Ubicación *'), bdSel_('loc', 'loc', f.loc, true)) +
+      (f.loc === 'p2' ? bdLab_(L_('Building and unit *', 'Torre y unidad *'), bdUnitSel_(w)) : f.loc === 'else' ? bdLab_(L_('Floor', 'Piso'), bdIn_('f.floor', f.floor)) : '') + '</div>' +
+      (f.loc === 'else' ? bdLab_(L_('Full address *', 'Dirección completa *'), bdIn_('f.area', f.area, 'text', L_('Street, number, unit, colonia', 'Calle, número, depto., colonia'))) : '') +
+      (f.loc === 'p2' ? bdTplHtml_(w) : '') + '<div class="bd-g2">' +
       bdLab_(L_('Bedrooms', 'Recámaras'), bdIn_('f.beds', f.beds, 'number')) + bdLab_(L_('Bathrooms', 'Baños'), bdIn_('f.baths', f.baths, 'number')) + bdLab_(L_('Size (m²)', 'Tamaño (m²)'), bdIn_('f.size', f.size, 'number')) +
       bdLab_(L_('View', 'Vista'), bdSel_('view', 'view', f.view, true)) + bdLab_(L_('Furniture', 'Muebles'), bdSel_('furnished', 'furnished', f.furnished, true)) +
       bdLab_(L_('Parking included', 'Estacionamiento incluido'), bdSel_('parking', 'yn', f.parking, true)) + bdLab_(L_('Garage included', 'Cochera incluida'), bdSel_('garageInc', 'yn', f.garageInc, true)) +
@@ -28031,7 +28037,7 @@ function bdChange_(e) {
   var p = el && el.getAttribute && el.getAttribute('data-w'), w = BD_.w; if (!p || !w) return;
   if (p.indexOf('f.') === 0) w.f[p.slice(2)] = el.value; else w[p] = el.value;
   w.dirty = true;
-  if (p === 'cat' || p === 'f.loc') { BD_.keepY = true; bdRender_(); }
+  if (p === 'cat' || p === 'f.loc' || p === 'f.unit') { BD_.keepY = true; bdRender_(); }
 }
 function bdInputSync_() { // keep typed text when something redraws the form
   var ov = document.getElementById('bdOv'), w = BD_.w; if (!ov || !w) return;
@@ -28111,19 +28117,22 @@ function bdUpload_(files) {
 function bdSave_() {
   var w = BD_.w; if (!w || BD_.busy || BD_.up) return;
   bdInputSync_();
+  if (!bdChkPrep_(w)) { BD_.ask = 0; return; } // P2 condo: unit + preset title (p_own_market_check)
   if (!String(w.title || '').trim()) { BD_.msg = L_('Please add a title.', 'Agrega un título.'); BD_.err = true; BD_.keepY = false; bdRender_(true); return; }
   if (!ccOk_(w.f.phone)) { BD_.msg = ccMsg_(); BD_.err = true; BD_.keepY = false; bdRender_(true); return; } // +52 / +1 required (p_shared)
   if ((w.cat === 'condoSale' || w.cat === 'condoRent') && !w.f.loc) { BD_.msg = L_('Please choose where the condo is: Paraiso II or Elsewhere.', 'Elige dónde está el condominio: Paraiso II u Otro lugar.'); BD_.err = true; BD_.keepY = false; bdRender_(true); return; }
   BD_.busy = true; BD_.msg = ''; BD_.keepY = true; bdRender_();
   var rec = { id: w.id, cat: w.cat, lang: w.lang || (NB.lang === 'es' ? 'es' : 'en'), title: w.title, price: w.price, details: w.details, avail: w.avail, utils: w.utils, f: w.f,
-    ph: w.ph.map(function (p) { return p.id; }), thumb: w.ph[0] && w.ph[0].th ? w.ph[0].th : '' };
+    ph: w.ph.map(function (p) { return p.id; }), thumb: w.ph[0] && w.ph[0].th ? w.ph[0].th : '', ask: BD_.ask ? 1 : 0 };
+  BD_.ask = 0;
   nbRun_('bdSave', [NB.token, NB.dev, rec], function (r) {
     BD_.busy = false;
+    if (r && !r.ok && bdChkErr_(r)) return; // flagged / unit / address (p_own_market_check)
     if (!r || !r.ok) { BD_.msg = r && r.error === 'LOC' ? L_('Please choose where the condo is: Paraiso II or Elsewhere.', 'Elige dónde está el condominio: Paraiso II u Otro lugar.') : L_('Could not save. Please try again.', 'No se pudo guardar. Intenta de nuevo.'); BD_.err = true; BD_.keepY = true; bdRender_(); return; }
     bdTake_(r); BD_.w = null; // the form is done (Back from the ad goes where you were before the form)
     var tp = BD_.stack[BD_.stack.length - 1]; if (tp && tp.view === 'ad' && tp.id === r.id) BD_.stack.pop();
     BD_.drop = !w.id;
-    BD_.view = 'ad'; BD_.id = r.id; BD_.ix = 0; BD_.msg = w.id ? L_('Saved.', 'Guardado.') : L_('Your ad is posted!', '¡Tu anuncio está publicado!'); BD_.err = false;
+    BD_.view = 'ad'; BD_.id = r.id; BD_.ix = 0; BD_.msg = (bdAd_(r.id) || {}).pend ? L_('Sent to admin for approval. Only you can see this ad until then; you\'ll get an alert with the answer.', 'Enviado al admin para su aprobación. Solo tú ves este anuncio hasta entonces; recibirás un aviso con la respuesta.') : w.id ? L_('Saved.', 'Guardado.') : L_('Your ad is posted!', '¡Tu anuncio está publicado!'); BD_.err = false;
     bdRender_(true);
   }, function () { BD_.busy = false; BD_.msg = L_('Could not save. Please try again.', 'No se pudo guardar. Intenta de nuevo.'); BD_.err = true; BD_.keepY = true; bdRender_(); });
 }
@@ -28139,6 +28148,144 @@ function bdFav_(id) {
   if (on) BD_.fav.push(id); else BD_.fav = BD_.fav.filter(function (x) { return x !== id; });
   BD_.keepY = true; bdRender_();
   nbRun_('bdFav', [NB.token, NB.dev, id, on], function (r) { if (r && r.ok) { BD_.fav = r.fav || []; if (BD_.open) { BD_.keepY = true; bdRender_(); } } });
+}
+</script>
+
+<!-- Owner's Market: Paraiso II / Elsewhere condos, preset P2 titles, currency, flagged-ad pop-up, admin review (Dec 8, 2026). Server own_mkt_check.gs. Loads after p_own_market_form, before p_own_market. -->
+<style>
+#bdOv .bd-side { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border: 2px solid #0b4f6c; border-radius: 12px; overflow: hidden; background: #fff; margin: 0 0 12px; }
+#bdOv .bd-side button { border: 0; padding: 11px 6px; font-family: inherit; font-weight: 800; font-size: 1rem; line-height: 1.2; cursor: pointer; background: #fff; color: #0b4f6c; }
+#bdOv .bd-side button.on { background: #0b4f6c; color: #fff; }
+#bdOv .bd-side-n { background: #fff; color: #12355b; border-radius: 10px; padding: 8px 10px; font-weight: 700; font-size: .92rem; margin: 0 0 12px; }
+#bdOv .bd-tpl { display: flex; flex-direction: column; gap: 6px; margin: 4px 0 10px; }
+#bdOv .bd-tpl button { text-align: left; border-radius: 10px; padding: 10px 12px; font-family: inherit; font-weight: 700; font-size: .98rem; line-height: 1.3; cursor: pointer; color: #12355b; background: #fff; border: 2px solid #9dbfd0; }
+#bdOv .bd-tpl button.on { background: #e3f3ea; border-color: #1e8e4e; }
+#bdOv .bd-tpl-h { font-weight: 800; color: #12355b; margin-top: 6px; }
+#bdOv .bd-tpl-s { font-size: .88rem; font-weight: 700; color: #1d4f86; }
+#bdOv .bd-prc { display: flex; gap: 6px; } #bdOv .bd-prc input { flex: 1; min-width: 0; } #bdOv .bd-prc select { width: auto; flex: 0 0 auto; }
+#bdOv .bd-flag { background: #fff; border: 3px solid #e07a2f; border-radius: 14px; padding: 14px; color: #12355b; }
+#bdOv .bd-flag h3 { margin: 0 0 4px; font-size: 1.25rem; color: #9a3f06; }
+#bdOv .bd-flag .why { background: #fff4e6; border-radius: 10px; padding: 9px 11px; margin: 8px 0 0; font-weight: 700; color: #6b3200; }
+#bdOv .bd-flag .bd-bar { flex-direction: column; align-items: stretch; }
+#bdOv .bd-rv { background: #fff; border-radius: 14px; padding: 12px; margin: 0 0 12px; color: #12355b; box-shadow: 0 2px 8px rgba(11, 79, 108, .15); }
+#bdOv .bd-rv .t { font-weight: 800; font-size: 1.05rem; }
+#bdOv .bd-rv .u { font-weight: 700; color: #1d4f86; font-size: .92rem; }
+#bdOv .bd-rv .why { background: #fff4e6; border-radius: 8px; padding: 8px; margin: 8px 0; font-weight: 700; color: #6b3200; font-size: .92rem; }
+#bdOv .bd-rv input { width: 100%; box-sizing: border-box; margin: 4px 0 8px; padding: 9px 10px; border: 2px solid #9dbfd0; border-radius: 8px; font-size: 1rem; color: #12355b; }
+#bdOv .bd-rv .bd-bar { margin: 0; }
+#bdOv .bd-tg.pend { background: #ffe7b8; color: #6b3200; } #bdOv .bd-tg.decl { background: #ffd9d6; color: #8a1c13; }
+</style>
+<script>
+/* ---------- Paraiso II / Elsewhere condo ads (Dec 8, 2026; user) ----------
+ * P2 condo ads: pick the building + unit (BD_.units from bdGet, real units) and one of the preset titles (BD_.tpl, both
+ * languages, from own_mkt_check.gs) - no typed title. Elsewhere: full address required (f.area), shown as a Maps link.
+ * Category list of a condo category: Paraiso II | Elsewhere switch, ALWAYS opens on Paraiso II (BD_.side reset in bdGo_);
+ * hidden while there are no Elsewhere ads. Save answers FLAG -> BD_.flag pop-up: Move to Elsewhere (P2, not a duplicate),
+ * Ask admin to approve (BD_.ask -> rec.ask), Go back and edit. Admin: Review flagged ads (n) on the board -> view 'rev'. */
+function bdCondoK_(k) { return k === 'condoSale' || k === 'condoRent'; }
+function bdP2_(w) { return !!(w && bdCondoK_(w.cat) && w.f && w.f.loc === 'p2'); }
+function bdUnitTx_(u) { var m = String(u || '').match(/^(.*?)([AB])$/); return m ? m[1] + '-' + m[2] : String(u || ''); }
+function bdOldUnit_(f) { var n = String(f.unitNo || '').toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/[AB]$/, ''); return n && f.tower ? n + f.tower : ''; }
+function bdTplList_(w) { var u = bdUnitTx_(w.f.unit) || '…'; return ((BD_.tpl || {})[w.cat] || []).map(function (t) { return L_(t[0], t[1]).replace('{u}', u); }); }
+function bdUnitSel_(w) {
+  if (!w.f.unit && bdOldUnit_(w.f)) w.f.unit = bdOldUnit_(w.f);
+  return '<select data-w="f.unit"><option value="">' + bdE_(L_('Choose…', 'Elige…')) + '</option>' + (BD_.units || []).map(function (u) {
+    return '<option value="' + bdE_(u) + '"' + (u === w.f.unit ? ' selected' : '') + '>' + bdE_(bdUnitTx_(u)) + '</option>'; }).join('') + '</select>';
+}
+function bdTplHtml_(w) {
+  var on = Number(w.f.tpl) || 0;
+  return '<div class="bd-tpl-h">' + L_('Pick a title *', 'Elige un título *') + '</div><div class="bd-tpl">' + bdTplList_(w).map(function (t, i) {
+    return '<button type="button" class="' + (i === on ? 'on' : '') + '" data-a="tpl" data-v="' + i + '">' + (i === on ? '✔ ' : '') + bdE_(t) + '</button>'; }).join('') +
+    '</div><div class="bd-tpl-s">' + L_('Paraiso II ads use these titles so each ad is about one unit. People reading in Spanish see the Spanish version.', 'Los anuncios de Paraiso II usan estos títulos para que cada anuncio sea de una unidad. Quien lee en inglés ve la versión en inglés.') + '</div>';
+}
+function bdPriceTx_(a) { // price text + the chosen currency when the text doesn't already say it
+  var p = bdTx_(a, 'price'), cur = (a.f || {}).cur;
+  return p && cur && !/\b(mxn|usd|cad|pesos?|dlls?|dollars?|d[oó]lares)\b/i.test(p) ? p + ' ' + cur : p;
+}
+function bdLocTx_(f) { // the Location line inside an ad (Elsewhere address = Maps link)
+  if (f.loc === 'p2') return 'Paraiso II' + (f.unit ? ' · ' + L_('Unit ', 'Unidad ') + bdE_(bdUnitTx_(f.unit)) : '');
+  if (!f.area) return bdE_(L_('Elsewhere', 'Otro lugar'));
+  return bdE_(L_('Elsewhere', 'Otro lugar')) + ' – <a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(f.area + ', Mazatlán, Sinaloa') + '" target="_blank" rel="noopener">' + bdE_(f.area) + '</a>';
+}
+function bdChkTags_(a) {
+  if (a.pend) return '<span class="bd-tg pend">⏳ ' + L_('Waiting for admin review – only you see it', 'Esperando revisión del admin – solo tú lo ves') + '</span>';
+  if (a.decl) return '<span class="bd-tg decl">⛔ ' + L_('Not approved', 'No aprobado') + (a.rev && a.rev.note ? ': ' + bdE_(a.rev.note) : '') + ' – ' + L_('only you see it. Edit it to try again.', 'solo tú lo ves. Edítalo para intentar de nuevo.') + '</span>';
+  return '';
+}
+// condo category: Paraiso II | Elsewhere switch (null for other categories)
+function bdSide_(c, ads) {
+  if (!bdCondoK_(c.k)) return null;
+  var p2 = ads.filter(function (a) { return (a.f || {}).loc !== 'else'; }), el = ads.filter(function (a) { return (a.f || {}).loc === 'else'; });
+  var side = BD_.side === 'else' ? 'else' : 'p2';
+  if (!el.length && side === 'p2') return { ads: p2, h: '', name: 'Paraiso II' };
+  return { ads: side === 'p2' ? p2 : el, name: side === 'p2' ? 'Paraiso II' : L_('Elsewhere', 'Otro lugar'),
+    h: '<div class="bd-side" role="tablist"><button type="button" role="tab" class="' + (side === 'p2' ? 'on' : '') + '" data-a="side" data-v="p2">Paraiso II (' + p2.length + ')</button>' +
+      '<button type="button" role="tab" class="' + (side === 'else' ? 'on' : '') + '" data-a="side" data-v="else">' + L_('Elsewhere', 'Otro lugar') + ' (' + el.length + ')</button></div>' +
+      (side === 'else' ? '<div class="bd-side-n">' + L_('Condos outside Paraiso II.', 'Condominios fuera de Paraiso II.') + '</div>' : '') };
+}
+// before saving: P2 condo needs a unit; its title is the picked preset
+function bdChkPrep_(w) {
+  if (!bdP2_(w)) return true;
+  if (!w.f.unit) { BD_.msg = L_('Please choose the building and unit.', 'Elige la torre y la unidad.'); BD_.err = true; BD_.keepY = false; bdRender_(true); return false; }
+  w.f.tpl = String(Number(w.f.tpl) || 0); w.title = bdTplList_(w)[Number(w.f.tpl)] || w.title;
+  return true;
+}
+// save answered with a problem: true = handled here
+function bdChkErr_(r) {
+  if (!r || !r.error) return false;
+  if (r.error === 'FLAG') { BD_.flag = r; BD_.msg = ''; bdRender_(true); return true; }
+  if (r.error === 'UNIT') { BD_.msg = L_('Please choose the building and unit.', 'Elige la torre y la unidad.'); }
+  else if (r.error === 'ADDR') { BD_.msg = L_('Please add the full address.', 'Agrega la dirección completa.'); }
+  else return false;
+  BD_.err = true; BD_.keepY = false; bdRender_(true); return true;
+}
+function bdFlagHtml_() {
+  var r = BD_.flag || {}, fl = r.flags || [], dup = fl.some(function (x) { return /^dup/.test(x.k); });
+  return '<div class="bd-flag"><h3>' + L_('Before we post this…', 'Antes de publicar…') + '</h3><div style="font-weight:700">' +
+    (dup ? L_('This looks like a repeat of an ad that is already up.', 'Parece repetir un anuncio que ya está publicado.') : L_('Paraiso II categories are only for Paraiso II condos, one unit per ad.', 'Las categorías de Paraiso II son solo para condominios de Paraiso II, una unidad por anuncio.')) + '</div>' +
+    fl.map(function (x) { return '<div class="why">' + bdE_(L_(x.en, x.es)) + '</div>'; }).join('') +
+    '<div class="bd-bar">' + (r.move ? '<button type="button" class="bd-b go" data-a="fmove">📍 ' + L_('Move it to Elsewhere', 'Pasarlo a Otro lugar') + '</button>' : '') +
+    '<button type="button" class="bd-b blue" data-a="fask">🛡️ ' + L_('Ask admin to approve it', 'Pedir al admin que lo apruebe') + '</button>' +
+    '<button type="button" class="bd-b" data-a="fedit">✏️ ' + L_('Go back and edit', 'Volver a editar') + '</button></div></div>';
+}
+// admin: flagged ads waiting
+function bdRevAds_() { return BD_.admin ? (BD_.ads || []).filter(function (a) { return a.pend; }) : []; }
+function bdRevBtn_() { var n = bdRevAds_().length; return n ? '<div class="bd-bar"><button type="button" class="bd-b go" data-a="rev">🛡️ ' + L_('Review flagged ads', 'Revisar anuncios marcados') + ' (' + n + ')</button></div>' : ''; }
+function bdRevHtml_(m) {
+  var ads = bdRevAds_(), h = bdUp_() + '<div class="bd-sign"><h2>🛡️ ' + L_('Flagged ads to review', 'Anuncios marcados para revisar') + '</h2></div>' + m;
+  if (!ads.length) return h + '<div class="bd-empty">' + L_('No ads waiting for review.', 'No hay anuncios esperando revisión.') + '</div>';
+  return h + ads.map(function (a) {
+    var c = bdCat_(a.cat), p2 = bdCondoK_(a.cat) && (a.f || {}).loc === 'p2';
+    return '<div class="bd-rv"><div class="t">' + c.ico + ' ' + bdE_(bdTx_(a, 'title')) + '</div><div class="u">' + bdE_(L_(c.en, c.es)) + ' · ' + L_('Unit ', 'Unidad ') + bdE_(bdUnitTx_(a.unit)) + ' · ' + bdE_(a.who) + '</div>' +
+      '<div class="why">' + a.pend.map(function (x) { return bdE_(L_(x.en, x.es)); }).join('<br>') + '</div>' +
+      '<label style="font-weight:800">' + L_('Note to the poster (optional)', 'Nota para quien publicó (opcional)') + '<input type="text" id="bdRvN_' + a.id + '" maxlength="300"></label>' +
+      '<div class="bd-bar"><button type="button" class="bd-b go" data-a="rvok" data-v="' + a.id + '">✔ ' + L_('Approve', 'Aprobar') + '</button>' +
+      (p2 ? '<button type="button" class="bd-b blue" data-a="rvmv" data-v="' + a.id + '">📍 ' + L_('Move to Elsewhere', 'Pasar a Otro lugar') + '</button>' : '') +
+      '<button type="button" class="bd-b" data-a="rvno" data-v="' + a.id + '">⛔ ' + L_('Decline', 'Rechazar') + '</button>' +
+      '<button type="button" class="bd-b blue" data-a="ad" data-v="' + a.id + '">👁 ' + L_('Open the ad', 'Abrir el anuncio') + '</button></div></div>';
+  }).join('');
+}
+function bdRev_(id, what) {
+  var n = document.getElementById('bdRvN_' + id), note = n ? n.value : '';
+  nbRun_('bdReview', [NB.token, NB.dev, id, what, note], function (r) {
+    if (!r || !r.ok) { BD_.msg = L_('Could not save. Please try again.', 'No se pudo guardar. Intenta de nuevo.'); BD_.err = true; BD_.keepY = true; bdRender_(); return; }
+    bdTake_(r); BD_.err = false;
+    BD_.msg = L_('Done – the poster gets an alert: ', 'Listo – quien publicó recibe un aviso: ') + { ok: L_('Approved', 'Aprobado'), move: L_('Moved to Elsewhere', 'Pasado a Otro lugar'), no: L_('Declined', 'Rechazado') }[what] + '.';
+    BD_.keepY = true; bdRender_();
+  }, function () { BD_.msg = L_('Could not save. Please try again.', 'No se pudo guardar. Intenta de nuevo.'); BD_.err = true; BD_.keepY = true; bdRender_(); });
+}
+function bdChkClick_(a, v) {
+  var w = BD_.w;
+  if (a === 'side') { BD_.side = v === 'else' ? 'else' : 'p2'; BD_.keepY = true; bdRender_(); }
+  else if (a === 'tpl' && w) { bdInputSync_(); w.f.tpl = String(v); w.dirty = true; BD_.keepY = true; bdRender_(); }
+  else if (a === 'fedit') { BD_.flag = null; BD_.keepY = false; bdRender_(true); }
+  else if (a === 'fask') { BD_.flag = null; BD_.ask = 1; bdSave_(); }
+  else if (a === 'fmove' && w) { BD_.flag = null; w.f.loc = 'else'; w.title = ''; delete w.f.unit; delete w.f.tpl; w.dirty = true;
+    BD_.msg = L_('Add the full address and a title to post it under Elsewhere.', 'Agrega la dirección completa y un título para publicarlo en Otro lugar.'); BD_.err = false; bdRender_(true); }
+  else if (a === 'rev') bdGo_('rev');
+  else if (a === 'rvok') bdRev_(v, 'ok');
+  else if (a === 'rvmv') bdRev_(v, 'move');
+  else if (a === 'rvno') bdRev_(v, 'no');
 }
 </script>
 
@@ -28182,6 +28329,7 @@ var BD_PICK_ = {
   bl: [['lend', 'I can lend it', 'Lo puedo prestar'], ['borrow', 'I\'d like to borrow it', 'Me gustaría que me lo prestaran']],
   mustGo: [['yes', 'Yes – everything must go', 'Sí – todo debe irse']],
   loc: [['p2', 'Paraiso II', 'Paraiso II'], ['else', 'Elsewhere', 'Otro lugar']],
+  cur: [['MXN', 'MXN', 'MXN'], ['USD', 'USD', 'USD'], ['CAD', 'CAD', 'CAD']],
   mon: [['1', 'Jan', 'ene'], ['2', 'Feb', 'feb'], ['3', 'Mar', 'mar'], ['4', 'Apr', 'abr'], ['5', 'May', 'may'], ['6', 'Jun', 'jun'], ['7', 'Jul', 'jul'], ['8', 'Aug', 'ago'], ['9', 'Sep', 'sep'], ['10', 'Oct', 'oct'], ['11', 'Nov', 'nov'], ['12', 'Dec', 'dic']]
 };
 var BD_DROPS_ = { k: 'drops', en: 'Price drops', es: 'Bajaron de precio', ico: '🔻', c: '#dc2626', img: 'https://paraiso2.github.io/board/drops.jpg?v=1' }; // a "category" made of every ad with a lowered price
@@ -28199,7 +28347,8 @@ function bdSeaHtml_(a) { // Seasonal / Leaving / Borrow & Lend / expired tags
   if (f.avFrom || f.avTo) x.push('<span class="bd-tg sea">📅 ' + L_('Available ', 'Disponible ') + [f.avFrom, f.avTo].filter(Boolean).map(function (m) { return bdPick_('mon', m); }).join('–') + '</span>');
   if (f.leave || f.mustGo) x.push('<span class="bd-tg go">🧳 ' + (f.leave ? L_('Leaving ', 'Se va el ') + bdDay_(f.leave) : '') + (f.leave && f.mustGo ? ' · ' : '') + (f.mustGo ? L_('Everything must go', 'Todo debe irse') : '') + '</span>');
   if (a.exp) x.push('<span class="bd-tg exp">⏰ ' + L_('Expired – only you see it', 'Venció – solo tú lo ves') + '</span>');
-  if (a.gone) x.push('<span class="bd-tg exp">' + L_('Off the board – only you see it', 'Ya no está en el tablero – solo tú lo ves') + '</span>');
+  var ck = typeof bdChkTags_ === 'function' ? bdChkTags_(a) : ''; // Dec 8, 2026: waiting for admin / not approved
+  if (ck) x.push(ck); else if (a.gone) x.push('<span class="bd-tg exp">' + L_('Off the board – only you see it', 'Ya no está en el tablero – solo tú lo ves') + '</span>');
   return x.length ? '<div class="bd-tags">' + x.join('') + '</div>' : '';
 }
 function bdDay_(ymd) { var m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return bdE_(ymd); try { return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString(NB.lang === 'es' ? 'es-MX' : 'en-US', { month: 'short', day: 'numeric' }); } catch (e) { return bdE_(ymd); } }
@@ -28348,8 +28497,8 @@ function bdClose_() {
 }
 function bdGo_(view, v) {
   BD_.stack.push({ view: BD_.view, cat: BD_.cat, id: BD_.id, w: BD_.w });
-  BD_.view = view; BD_.msg = ''; BD_.err = false; BD_.ix = 0;
-  if (view === 'cat') BD_.cat = v; else if (view === 'ad') BD_.id = v;
+  BD_.view = view; BD_.msg = ''; BD_.err = false; BD_.ix = 0; BD_.flag = null;
+  if (view === 'cat') { BD_.cat = v; BD_.side = 'p2'; } else if (view === 'ad') BD_.id = v; // condo lists always open on Paraiso II (Dec 8, 2026)
   tkStep_(); // phone Back returns to this view (p_shared)
   bdRender_(true);
 }
@@ -28357,7 +28506,7 @@ function bdBack_() { // phone Back + the ‹ buttons: one step back, then close
   if (BD_.view === 'edit' && BD_.w && BD_.w.dirty && !confirm(L_('Leave without saving?', '¿Salir sin guardar?'))) { tkBackOpen_('bd', bdBack_); return; }
   var p = BD_.stack.pop();
   if (!p) { bdClose_(); return; }
-  BD_.view = p.view; BD_.cat = p.cat; BD_.id = p.id; BD_.w = p.view === 'edit' ? p.w : null; BD_.msg = '';
+  BD_.view = p.view; BD_.cat = p.cat; BD_.id = p.id; BD_.w = p.view === 'edit' ? p.w : null; BD_.msg = ''; BD_.flag = null;
   tkBackOpen_('bd', bdBack_); bdRender_(true);
 }
 function bdLang_() { if (BD_.open) { BD_.keepY = true; bdRender_(); } }
@@ -28385,6 +28534,7 @@ function bdHtml_() {
   if (BD_.view === 'edit') return bdEditHtml_(m);
   if (BD_.view === 'mine') return bdMineHtml_(m);
   if (BD_.view === 'watch') return bdWatchHtml_(m);
+  if (BD_.view === 'rev') return bdRevHtml_(m);
   return bdHomeHtml_(m);
 }
 function bdSign_() {
@@ -28397,6 +28547,7 @@ function bdPrevName_() { // what the "‹ Back" button goes back to (the page yo
   if (p.view === 'cat') { var c = bdCat_(p.cat); return L_(c.en, c.es); }
   if (p.view === 'mine') return L_('My posts & favorites', 'Mis anuncios y favoritos');
   if (p.view === 'watch') return L_('Watch list', 'Lista de búsqueda');
+  if (p.view === 'rev') return L_('Flagged ads', 'Anuncios marcados');
   if (p.view === 'ad') { var a = bdAd_(p.id), t = a ? bdTx_(a, 'title') : ''; return t ? (t.length > 28 ? t.slice(0, 27) + '…' : t) : L_('the ad', 'el anuncio'); }
   if (p.view === 'edit') return L_('the form', 'el formulario');
   return '';
@@ -28408,7 +28559,7 @@ function bdUp_() { // Dec 2, 2026: big buttons - one page back, and straight bac
 }
 function bdHome_() { // straight back to the main board from anywhere inside it
   if (BD_.view === 'edit' && BD_.w && BD_.w.dirty && !confirm(L_('Leave without saving?', '¿Salir sin guardar?'))) return;
-  BD_.stack = []; BD_.view = 'home'; BD_.cat = ''; BD_.id = ''; BD_.w = null; BD_.msg = ''; BD_.err = false;
+  BD_.stack = []; BD_.view = 'home'; BD_.cat = ''; BD_.id = ''; BD_.w = null; BD_.msg = ''; BD_.err = false; BD_.flag = null;
   bdRender_(true);
 }
 
@@ -28417,6 +28568,7 @@ function bdClick_(e) {
   var a = b.getAttribute('data-a'), v = b.getAttribute('data-v');
   if (a === 'fav') { e.stopPropagation(); bdFav_(v); return; }
   if (a === 'cpick') { bdCpOpen_(b); return; }
+  if (/^(side|tpl|fedit|fask|fmove|rev|rvok|rvmv|rvno)$/.test(a)) { bdChkClick_(a, v); return; } // p_own_market_check
   if (a === 'back') bdBack_();
   else if (a === 'home') bdHome_();
   else if (a === 'ownpg') bdOwnPg_();
@@ -28442,7 +28594,7 @@ function bdClick_(e) {
 }
 
 /* ---------- load (background at sign-in + page load) ---------- */
-function bdTake_(r) { BD_.ads = r.ads || []; BD_.fav = r.fav || []; BD_.loved = r.loved || ''; BD_.lovedTh = r.lovedTh || ''; BD_.watch = r.watch || []; BD_.admin = !!r.admin; BD_.at = Date.now(); BD_.key = bdTok_(); BD_.err = false; }
+function bdTake_(r) { BD_.ads = r.ads || []; BD_.fav = r.fav || []; BD_.loved = r.loved || ''; BD_.lovedTh = r.lovedTh || ''; BD_.watch = r.watch || []; BD_.admin = !!r.admin; BD_.units = r.units || BD_.units || []; BD_.tpl = r.tpl || BD_.tpl || {}; BD_.at = Date.now(); BD_.key = bdTok_(); BD_.err = false; }
 function bdFetch_(bg) {
   if (!bdLive_()) { BD_.ads = null; BD_.key = ''; return; }
   if (bg && BD_.ads && BD_.key === bdTok_() && Date.now() - BD_.at < 5 * 60000) return;
