@@ -1393,6 +1393,65 @@ document.addEventListener('click', function (e) {
 }, true);
 </script>
 
+<style>
+/* Date in words under every date box (Dec 8, 2026). Own colors so it reads on light and dark forms alike. */
+.dtw{display:inline-block;margin:4px 0 0;padding:2px 10px;border-radius:999px;background:#e0f2fe;color:#15336e;font-weight:800;font-size:.9em;line-height:1.35;white-space:normal}
+.dtw:empty{display:none}
+</style>
+<script>
+/* ============ Date in words (Dec 8, 2026) ============
+ * A date box (<input type="date">) is drawn by the phone/browser in the DEVICE's language and order (an English-US
+ * phone shows mm/dd/yyyy even with the dashboard in Spanish), and a page can't change that. So right after every date
+ * box, anywhere in the app, a small pill spells the picked date out in the dashboard's language:
+ * "Saturday, December 12, 2026" / "sábado, 12 de diciembre de 2026". Free, no server calls.
+ * One document listener (input/change) + one MutationObserver that only fills date boxes added to the page.
+ * The pill is the box's next sibling with class dtw; language switch: dtwAll_() (also re-run on focus). */
+function dtwText_(v) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(String(v || ''))) return '';
+  try { return new Date(v + 'T12:00:00').toLocaleDateString(L_('en-US', 'es-MX'), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' }); } catch (e) { return ''; }
+}
+function dtwFill_(inp) {
+  if (!inp || inp.type !== 'date') return;
+  var p = inp.nextElementSibling;
+  if (!p || !p.classList || !p.classList.contains('dtw')) {
+    p = document.createElement('span'); p.className = 'dtw'; p.setAttribute('aria-live', 'polite');
+    inp.parentNode.insertBefore(p, inp.nextSibling);
+  }
+  var t = dtwText_(inp.value);
+  if (p.textContent !== t) p.textContent = t;
+}
+function dtwAll_(root) { try { (root || document).querySelectorAll('input[type=date]').forEach(dtwFill_); } catch (e) {} }
+['input', 'change', 'focusin'].forEach(function (ev) {
+  document.addEventListener(ev, function (e) { var t = e.target; if (t && t.tagName === 'INPUT' && t.type === 'date') dtwFill_(t); }, true);
+});
+// Boxes filled in by code (pre-filled forms, flyer scans) send no event: catch value set by script too.
+(function () {
+  try {
+    var d = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    if (!d || !d.set) return;
+    Object.defineProperty(HTMLInputElement.prototype, 'value', { configurable: true, enumerable: d.enumerable, get: d.get,
+      set: function (v) { d.set.call(this, v); if (this.type === 'date' && this.isConnected) { var me = this; setTimeout(function () { dtwFill_(me); }, 0); } } });
+  } catch (e) {}
+})();
+(function () {
+  var go = function () {
+    dtwAll_();
+    try {
+      new MutationObserver(function (ms) {
+        for (var i = 0; i < ms.length; i++) {
+          var a = ms[i].addedNodes;
+          for (var j = 0; j < a.length; j++) {
+            var n = a[j]; if (n.nodeType !== 1) continue;
+            if (n.tagName === 'INPUT') dtwFill_(n); else if (n.querySelector && n.querySelector('input[type=date]')) dtwAll_(n);
+          }
+        }
+      }).observe(document.body, { childList: true, subtree: true });
+    } catch (e) {}
+  };
+  if (document.body) go(); else document.addEventListener('DOMContentLoaded', go);
+})();
+</script>
+
 <!-- PAGES TAKE THE WHOLE SCREEN (Dec 4, 2026, user: "All things that open as a page should be the only thing viewable").
      Loads right after p_shared (uses pageWatch_, tkCritOn_, tkCoverPlace_).
      - tk-page: a Back-to-Dashboard page is open (.tip-ov.tk-cover, not the phone app's own tab screens #appScr) ->
@@ -4181,6 +4240,7 @@ var nbObs_ = null;
 function nbApplyLang_() {
   var es = NB.lang === 'es';
   document.documentElement.lang = NB.lang;
+  if (typeof dtwAll_ === 'function') dtwAll_(); // date-in-words pills follow the language (p_date_words)
   nbTrNode_(document.body, es);
   if (es && !nbObs_) {
     nbObs_ = true;
@@ -15875,7 +15935,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '819', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '820', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16526,7 +16586,7 @@ Quien publicó el evento puede cambiar su imagen: subir una foto, pegar un enlac
   { i: '➕', c: '#8e44ad', en: 'Add & ask about events', es: 'Agregar y preguntar', items: [
     { i: '✍️', t: ['Add your own events', 'Agrega tus eventos'], lk: 'in', go: 'evAdd',
       s: ['Signed in, post events with dates, times and details, shown in each reader\'s language.', 'Con sesión iniciada, publica eventos con fechas, horas y detalles, en el idioma de cada lector.'],
-      d: ['Events you add are hearted for you, editable with ✏️, and clean themselves up after they end.', 'Tus eventos quedan con ♥, se editan con ✏️ y se borran solos al terminar.'] },
+      d: ['Events you add are hearted for you, editable with ✏️, and clean themselves up after they end. Under every date box the date is spelled out in your language (e.g. Saturday, December 12, 2026), since your phone may show the box as month/day or day/month.', 'Tus eventos quedan con ♥, se editan con ✏️ y se borran solos al terminar. Debajo de cada casilla de fecha, la fecha aparece escrita en tu idioma (p. ej. sábado, 12 de diciembre de 2026), porque tu teléfono puede mostrar la casilla como mes/día o día/mes.'] },
     { i: '📷', t: ['Scan a flyer', 'Escanear un volante'], lk: 'in', go: 'evAdd',
       s: ['Take or choose a photo of a flyer and the event form fills itself in for you to check.', 'Toma o elige una foto de un volante y el formulario se llena solo para que lo revises.'],
       d: [`• A flyer with several events lists them first so you pick which to post. It counts as one scan (up to 3 a day).
