@@ -12223,8 +12223,25 @@ function crsHtml_(pic, l, ymd) {
         (a[1] - a[5] > 12 ? '<div class="st" style="left:' + X(cx) + ';top:' + Y(a[5]) + ';height:' + Y(a[1] - a[5]) + '"></div>' : '') +
         '<button type="button" class="tg' + (a[6] < 0 ? ' l' : a[6] > 0 ? ' r' : '') + (isT && now >= s.dep ? ' gone' : '') + '" style="left:' + X(a[4]) + ';top:' + Y(a[5]) + '" onclick="' + oc + '" aria-label="' + lab + '">🚢 ' + escapeHtml_(s.ship) + '</button>';
     }).join('');
-    return '<div class="crs" data-nt="1"><div class="in" style="--ar:' + (P.w / P.h).toFixed(4) + ';--py:' + P.py + '">' + h + '</div></div>';
+    var x0 = P.w, x1 = 0; sp.slice(0, CRS_.l.length).forEach(function (a) { x0 = Math.min(x0, a[0], a[4]); x1 = Math.max(x1, a[2], a[4]); });
+    return '<div class="crs" data-nt="1"><div class="in" data-ar="' + (P.w / P.h).toFixed(4) + '" data-py="' + P.py + '" data-cx="' + ((x0 + x1) / 2 / P.w).toFixed(4) + '" style="--ar:' + (P.w / P.h).toFixed(4) + ';--py:' + P.py + '">' + h + '</div></div>';
   } catch (e) { return ''; }
+}
+/* Dec 8, 2026: computer weather panel - its photo box is taller than wide, so the cover fit trims the picture's sides and a ship near
+ * the edge (e.g. the 2nd ship on the night picture) fell off. When ships are on the picture, slide the framing sideways so all ships
+ * and their tags sit in view: the photo, its ship-light overlays (same size/fit) and the tap layer all move together. Called by
+ * dkPhotoDraw_ (p_desk_wx) and on panel resize. Phones keep the normal centered framing. */
+function crsFit_(box) {
+  try {
+    var hero = box && box.querySelector('.ap-hero'); if (!hero) return; // first .ap-hero = the current picture (a fading old one comes after)
+    var inn = hero.querySelector('.crs .in'); if (!inn || !inn.getAttribute('data-cx')) return;
+    var bw = hero.clientWidth, bh = hero.clientHeight; if (!bw || !bh) return;
+    var ar = Number(inn.getAttribute('data-ar')), cx = Number(inn.getAttribute('data-cx')), py = Number(inn.getAttribute('data-py')), W = Math.max(bw, bh * ar);
+    var L = Math.min(0, Math.max(bw - W, bw / 2 - cx * W));
+    inn.style.left = L + 'px';
+    var pos = (W > bw ? (L / (bw - W) * 100).toFixed(2) : '50') + '% ' + (py * 100) + '%';
+    Array.prototype.forEach.call(hero.children, function (n) { if (n.tagName === 'IMG') n.style.objectPosition = pos; });
+  } catch (e) {}
 }
 function crsShow_(i) {
   var s = CRS_.l[i]; if (!s || document.getElementById('crsPop')) return;
@@ -16035,7 +16052,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '825', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '826', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -32554,6 +32571,8 @@ function dkPhotoDraw_() {
   var hero = document.getElementById('dkHero'); if (!hero || typeof aphHeroHtml_ !== 'function') return;
   var hh = ''; try { hh = aphHeroHtml_(); } catch (e) {}
   if (hero._dkV !== hh) { if (hero._dkV && typeof evpFade_ === 'function') evpFade_(hero, hh); else hero.innerHTML = hh; hero._dkV = hh; }
+  if (typeof crsFit_ === 'function') { crsFit_(hero); // Dec 8, 2026: keep every cruise ship in view on the tall photo box (p_cruise_tap)
+    if (!hero._dkRo && window.ResizeObserver) { hero._dkRo = new ResizeObserver(function () { crsFit_(hero); }); hero._dkRo.observe(hero); } }
   if (typeof rnSync_ === 'function') { try { rnSync_(); } catch (e) {} }
   var set = function (id, v) { var e = document.getElementById(id); if (e && e._dkV !== v) { e._dkV = v; e.innerHTML = v; } };
   set('dkTitle', dkWxTitleHtml_(true));
