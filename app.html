@@ -16197,7 +16197,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '828', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '829', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -27987,7 +27987,7 @@ function ogHtml_() {
        L('<b>+ Post an ad:</b> pick the category, add a title, price and details, and as many photos as you like (Add photos or Take a photo). The first photo is the cover; tap ★ to choose another. Condo ads ask for the usual condo facts and whether it\'s in Paraiso II or elsewhere. A Paraiso II condo ad is for one unit: pick the building and unit, then one of the ready-made titles. An Elsewhere condo needs its full address. Price has a currency choice (MXN, USD or CAD). No set price? Turn on <b>Make an offer</b> next to the price (items and garages) – the asking price becomes optional, owners send you offers by chat, and the ad also shows on the <b>Make an offer!</b> card.', '<b>+ Publicar un anuncio:</b> elige la categoría, agrega título, precio, detalles y todas las fotos que quieras (Agregar fotos o Tomar foto). La primera foto es la portada; toca ★ para elegir otra. Los anuncios de condominio piden los datos usuales y si está en Paraiso II o en otro lugar. Un anuncio de condominio en Paraiso II es de una unidad: elige la torre y la unidad, y uno de los títulos ya hechos. Un condominio en Otro lugar necesita su dirección completa. El precio tiene opción de moneda (MXN, USD o CAD). ¿Sin precio fijo? Activa <b>Haz una oferta</b> junto al precio (artículos y cocheras) – el precio de referencia se vuelve opcional, los propietarios te mandan ofertas por chat y el anuncio también aparece en la tarjeta <b>¡Haz una oferta!</b>.'),
        L('<b>Owner Services:</b> a card on the board (also on Home Base and the phone) lists businesses run by owners. Tap <b>List my business</b> to add yours (one per owner) with an optional <b>owners-only perk</b> like a discount — only owners see it. Business ads posted in other categories are pointed to Owner Services.', '<b>Servicios de propietarios:</b> una tarjeta en el tablero (también en Home Base y en el teléfono) muestra los negocios de propietarios. Toca <b>Anunciar mi negocio</b> para agregar el tuyo (uno por propietario) con un <b>beneficio solo para propietarios</b> opcional, como un descuento — solo los propietarios lo ven. Los anuncios de negocio publicados en otras categorías se envían a Servicios de propietarios.'),
        L('<b>Paraiso II or Elsewhere:</b> the condo lists open on Paraiso II; tap <b>Elsewhere</b> to see condos outside the complex. Ads are checked when you post: a repeat of an ad already up, or a Paraiso II condo ad that mentions another address, other units or a link to many listings, shows you why. You can fix it, move it to Elsewhere, or ask the admin to approve it (only you see it until then, and you get an alert with the answer).', '<b>Paraiso II u Otro lugar:</b> las listas de condominios abren en Paraiso II; toca <b>Otro lugar</b> para ver condominios fuera del conjunto. Los anuncios se revisan al publicar: si repite un anuncio ya publicado, o si un anuncio de condominio en Paraiso II menciona otra dirección, otras unidades o un enlace a muchos anuncios, te dice por qué. Puedes corregirlo, pasarlo a Otro lugar o pedir al admin que lo apruebe (solo tú lo ves hasta entonces y recibes un aviso con la respuesta).'),
-       L('<b>Phone / WhatsApp</b> is optional; when you add one, pick the country code (+52 Mexico or +1 US/Canada). Numbers show with dashes (669-123-4567). On each ad, buyers get buttons to chat with you in the dashboard chat and, if you added a phone, to send you a WhatsApp message (your ad is named for them), a text message (phones), or call.', '<b>Teléfono / WhatsApp</b> es opcional; si lo agregas, elige la clave del país (+52 México o +1 EE. UU./Canadá). Los números se muestran con guiones (669-123-4567). En cada anuncio, los compradores tienen botones para chatear contigo en el chat del panel y, si agregaste teléfono, para mandarte un mensaje de WhatsApp (con tu anuncio ya mencionado), un mensaje de texto (teléfonos) o llamarte.'),
+       L('<b>Phone / WhatsApp</b> is optional; when you add one, pick the country code (+52 Mexico or +1 US/Canada). Your number is not printed on the ad. On each ad, buyers get buttons to chat with you in the dashboard chat and, if you added a phone, to send you a WhatsApp message (your ad is named for them), a text message (phones), or call. Without a phone, buyers only see Chat, and on your own ad those other buttons show grayed out with a note.', '<b>Teléfono / WhatsApp</b> es opcional; si lo agregas, elige la clave del país (+52 México o +1 EE. UU./Canadá). Tu número no se muestra en el anuncio. En cada anuncio, los compradores tienen botones para chatear contigo en el chat del panel y, si agregaste teléfono, para mandarte un mensaje de WhatsApp (con tu anuncio ya mencionado), un mensaje de texto (teléfonos) o llamarte. Sin teléfono, los compradores solo ven Chat, y en tu propio anuncio esos otros botones aparecen en gris con una nota.'),
        L('Ads show in each reader\'s language, with the date posted. Lower your price and the ad gets a <b>Price reduced!</b> ribbon and shows under <b>Price drops</b>.', 'Los anuncios se ven en el idioma de cada lector, con la fecha de publicación. Si bajas el precio, el anuncio muestra <b>¡Bajó de precio!</b> y aparece en <b>Bajaron de precio</b>.'),
        L('Mark an ad <b>Sold</b> (or Rented, Taken, Found, On loan) when you\'re done; it stays a few days so people see it went, then comes off. Free ads come off after 7 days unless you renew them.', 'Marca tu anuncio <b>Vendido</b> (o Rentado, Ya se lo llevaron, Encontrado, Prestado) cuando termines; se queda unos días para que se vea, y luego sale. Los anuncios gratis salen a los 7 días si no los renuevas.'),
        L('<b>My posts & favorites:</b> edit, mark or remove your ads, and see the ads you hearted. Your hearts are private.', '<b>Mis anuncios y favoritos:</b> edita, marca o quita tus anuncios, y ve los que marcaste con corazón. Tus corazones son privados.'),
@@ -28225,6 +28225,8 @@ function ogHtml_() {
 .bd-who a.wa{background:#15803d}
 .bd-who a.ch{background:#7c3aed}
 .bd-who a.sms{background:#0e7490}
+.bd-who .bd-off{display:inline-flex;align-items:center;gap:4px;background:#cbd5e1;color:#334155;border-radius:10px;padding:8px 12px;font-weight:800;cursor:not-allowed;opacity:.85}
+.bd-who .bd-offnote{flex-basis:100%;color:#475569;font-weight:700;font-size:.9rem}
 @media (max-width:600px){.bd-who a{flex:1 1 100%;justify-content:center}}
 .bd-who>span:first-child{flex:1 1 100%} /* name + number on top, buttons on their own row under it (Dec 8) */
 .bd-who .bd-ph{font-size:1.05em;letter-spacing:.3px;white-space:nowrap}
@@ -28436,18 +28438,24 @@ function bdAdHtml_(m) {
 /* Contact row (Dec 8, 2026): seller name + unit, the number with dashes, then buttons that say what they do and who they reach:
  * ✉️ Chat (our dashboard chat with this seller), 💬 WhatsApp message (opens WhatsApp with the ad already named - WhatsApp's own
  * call button is right there; websites can't start a WhatsApp call directly), 📱 Text message (phones only), 📞 Call / 📋 Copy.
- * On your own ad the buttons still show (so you see what buyers see); Chat just explains it's your ad. */
+ * On your own ad the buttons still show (so you see what buyers see); Chat just explains it's your ad.
+ * Dec 9, 2026: the number itself is no longer printed (buyers get it from WhatsApp / Call). No phone on the ad: buyers see
+ * only Chat (never options that don't work); the POSTER sees WhatsApp / Text / Call grayed out + a note that a phone is needed. */
 function bdContact_(a, f) {
   var nm = bdE_(a.who || L_('the seller', 'el vendedor')), ttl = bdTx_(a, 'title') || '';
   var dig = String(f.phone || '').replace(/\D/g, ''), wa = dig.length === 10 ? '52' + dig : dig;
   var hi = L_('Hi! I saw your Owner\'s Market ad on Mi Paraiso: ', '¡Hola! Vi tu anuncio en el Mercado de Propietarios de Mi Paraiso: ') + ttl;
-  var h = '<div class="bd-who"><span>👤 ' + bdE_(a.who) + ' · ' + L_('Unit ', 'Depto. ') + bdE_(a.unit) +
-    (dig ? '<br><span class="bd-ph">📞 ' + bdE_(ccDash_(f.phone)) + '</span>' : '') + '</span><span class="sp"></span>';
+  var h = '<div class="bd-who"><span>👤 ' + bdE_(a.who) + ' · ' + L_('Unit ', 'Depto. ') + bdE_(a.unit) + '</span><span class="sp"></span>';
   if (typeof chatMsgTo_ === 'function') h += '<a href="#" class="ch" data-a="chat" data-v="' + a.id + '">✉️ ' + (bdIsOffer_(a) ? L_('Send an offer in chat to ', 'Enviar oferta por chat a ') : L_('Chat with ', 'Chatear con ')) + nm + '</a>';
   if (dig) {
     h += '<a class="wa" href="https://wa.me/' + wa + '?text=' + encodeURIComponent(hi) + '" target="_blank" rel="noopener">💬 ' + L_('WhatsApp message to ', 'Mensaje de WhatsApp a ') + nm + '</a>';
     if (!telDesk_()) h += '<a class="sms" href="sms:+' + wa + '?&body=' + encodeURIComponent(hi) + '">📱 ' + L_('Text message to ', 'Mensaje de texto a ') + nm + '</a>';
     h += '<a href="tel:' + bdE_(ccDash_(f.phone)) + '">' + telIco_() + ' ' + (telDesk_() ? L_('Copy ', 'Copiar el número de ') + nm + L_('\'s number', '') : L_('Call ', 'Llamar a ') + nm) + '</a>';
+  } else if (a.mine) { // poster only: show what's missing, grayed out (not tappable), with the reason
+    var off = function (t) { return '<span class="bd-off" aria-disabled="true">' + t + '</span>'; };
+    h += off('💬 ' + L_('WhatsApp message', 'Mensaje de WhatsApp')) + (telDesk_() ? '' : off('📱 ' + L_('Text message', 'Mensaje de texto'))) +
+      off(telIco_() + ' ' + (telDesk_() ? L_('Copy number', 'Copiar número') : L_('Call', 'Llamar'))) +
+      '<div class="bd-offnote">' + L_('Add your phone number to this ad (Edit) to turn on WhatsApp, text and call. Only you see these grayed-out buttons.', 'Agrega tu teléfono a este anuncio (Editar) para activar WhatsApp, mensaje de texto y llamada. Solo tú ves estos botones en gris.') + '</div>';
   }
   return h + '</div>';
 }
@@ -28599,7 +28607,8 @@ function bdEditHtml_(m) {
   }
   h += bdLab_(L_('Details', 'Detalles'), '<textarea data-w="details">' + bdE_(w.details) + '</textarea>') +
     '<div class="bd-lnk" id="bdLnk">' + bdLinksHtml_(w.details) + '</div>' +
-    bdLab_(L_('Phone / WhatsApp (optional)', 'Teléfono / WhatsApp (opcional)'), ccWrap_(bdIn_('f.phone', f.phone, 'tel'), f.phone, true));
+    bdLab_(L_('Phone / WhatsApp (optional)', 'Teléfono / WhatsApp (opcional)'), ccWrap_(bdIn_('f.phone', f.phone, 'tel'), f.phone, true)) +
+    '<div style="font-weight:700;font-size:.9rem;color:#475569;margin-top:-4px">' + L_('Needed for the WhatsApp, text and call buttons on your ad. Without it, owners can only reach you by Chat. Your number isn\'t printed on the ad.', 'Se necesita para los botones de WhatsApp, mensaje de texto y llamada en tu anuncio. Sin él, solo pueden contactarte por Chat. Tu número no se muestra en el anuncio.') + '</div>';
   h += '<fieldset class="bd-fs"><legend>📷 ' + L_('Photos', 'Fotos') + (w.ph.length ? ' (' + w.ph.length + ')' : '') + '</legend>' +
     '<div style="font-weight:700;font-size:.9rem">' + L_('Add as many as you like. Tap ★ to choose the cover photo (otherwise the first one is the cover).', 'Agrega todas las que quieras. Toca ★ para elegir la foto de portada (si no, la primera es la portada).') + '</div>' +
     (w.ph.length ? '<div class="bd-phs">' + w.ph.map(function (p, i) {
