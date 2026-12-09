@@ -1150,16 +1150,20 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
  * Used by: Owner's Market (p_own_market), My drivers (p_drivers), Contractors (p_app_contractors via p_app_add), help /
  * turn-back-on requests (p_nb_signin). New phone field anywhere = ccWrap_ + ccOk_. */
 function ccSplit_(v) { v = String(v || '').trim(); var m = v.match(/^\+\s*(52|1)(?![0-9])[\s.-]*(.*)$/); return m ? { c: '+' + m[1], n: m[2] } : { c: '', n: v }; }
+// Dec 8, 2026: dashes for display - "+52 6691234567" -> "+52 669-123-4567" (10 digits 3-3-4, 7 digits 3-4; anything else left as typed).
+function ccDashN_(n) { var d = String(n || '').replace(/\D/g, ''); return d.length === 10 ? d.replace(/^(\d{3})(\d{3})(\d{4})$/, '$1-$2-$3') : d.length === 7 ? d.replace(/^(\d{3})(\d{4})$/, '$1-$2') : String(n || '').trim(); }
+function ccDash_(v) { var p = ccSplit_(v); return p.n ? (p.c ? p.c + ' ' : '') + ccDashN_(p.n) : ''; }
 function ccOk_(v) { v = String(v || '').trim(); return !v || /^\+(52|1) /.test(v); }
 function ccMsg_() { return L_('Please pick the country code (+52 Mexico or +1 US/Canada) for the phone number.', 'Elige la clave del país (+52 México o +1 EE. UU./Canadá) para el teléfono.'); }
-function ccWrap_(html, value) {
+function ccWrap_(html, value, dash) { // dash = show/keep the number with dashes (Owner's Market, Dec 8, 2026)
   ccCss_();
-  var p = ccSplit_(value), cl = (html.match(/class="([^"]*)"/) || [])[1] || '', ph = (html.match(/placeholder="([^"]*)"/) || [])[1] || '';
+  var p = ccSplit_(value); if (dash) p.n = ccDashN_(p.n);
+  var cl = (html.match(/class="([^"]*)"/) || [])[1] || '', ph = (html.match(/placeholder="([^"]*)"/) || [])[1] || '';
   var real = html.replace(/type="tel"/, 'type="hidden"').replace(/\s*inputmode="tel"/, '').replace(/<input /, '<input data-cc-real="1" ');
   var opt = function (c, t) { return '<option value="' + c + '"' + (p.c === c ? ' selected' : '') + '>' + t + '</option>'; };
   return '<span class="cc-row"><select class="cc-sel ' + cl + '" required aria-label="' + escapeHtml_(L_('Country code', 'Clave del país')) + '" onchange="ccSync_(this)">' +
     '<option value=""' + (p.c ? '' : ' selected') + '>' + escapeHtml_(L_('Code *', 'Clave *')) + '</option>' + opt('+52', '\u{1F1F2}\u{1F1FD} +52') + opt('+1', '\u{1F1FA}\u{1F1F8} +1') + '</select>' +
-    '<input type="tel" inputmode="tel" autocomplete="tel-national" class="cc-num ' + cl + '" value="' + escapeHtml_(p.n) + '"' + (ph ? ' placeholder="' + ph + '"' : '') + ' oninput="ccSync_(this)">' + real + '</span>';
+    '<input type="tel" inputmode="tel" autocomplete="tel-national" class="cc-num ' + cl + '" value="' + escapeHtml_(p.n) + '"' + (ph ? ' placeholder="' + ph + '"' : '') + ' oninput="ccSync_(this)"' + (dash ? ' onchange="this.value=ccDashN_(this.value);ccSync_(this)"' : '') + '>' + real + '</span>';
 }
 function ccSync_(el) {
   var row = el.closest('.cc-row'); if (!row) return;
@@ -15935,7 +15939,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '821', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '822', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -27714,7 +27718,7 @@ function ogHtml_() {
        L('<b>+ Post an ad:</b> pick the category, add a title, price and details, and as many photos as you like (Add photos or Take a photo). The first photo is the cover; tap ★ to choose another. Condo ads ask for the usual condo facts and whether it\'s in Paraiso II or elsewhere. A Paraiso II condo ad is for one unit: pick the building and unit, then one of the ready-made titles. An Elsewhere condo needs its full address. Price has a currency choice (MXN, USD or CAD). No set price? Turn on <b>Make an offer</b> next to the price (items and garages) – the asking price becomes optional, owners send you offers by chat, and the ad also shows on the <b>Make an offer!</b> card.', '<b>+ Publicar un anuncio:</b> elige la categoría, agrega título, precio, detalles y todas las fotos que quieras (Agregar fotos o Tomar foto). La primera foto es la portada; toca ★ para elegir otra. Los anuncios de condominio piden los datos usuales y si está en Paraiso II o en otro lugar. Un anuncio de condominio en Paraiso II es de una unidad: elige la torre y la unidad, y uno de los títulos ya hechos. Un condominio en Otro lugar necesita su dirección completa. El precio tiene opción de moneda (MXN, USD o CAD). ¿Sin precio fijo? Activa <b>Haz una oferta</b> junto al precio (artículos y cocheras) – el precio de referencia se vuelve opcional, los propietarios te mandan ofertas por chat y el anuncio también aparece en la tarjeta <b>¡Haz una oferta!</b>.'),
        L('<b>Owner Services:</b> a card on the board (also on Home Base and the phone) lists businesses run by owners. Tap <b>List my business</b> to add yours (one per owner) with an optional <b>owners-only perk</b> like a discount — only owners see it. Business ads posted in other categories are pointed to Owner Services.', '<b>Servicios de propietarios:</b> una tarjeta en el tablero (también en Home Base y en el teléfono) muestra los negocios de propietarios. Toca <b>Anunciar mi negocio</b> para agregar el tuyo (uno por propietario) con un <b>beneficio solo para propietarios</b> opcional, como un descuento — solo los propietarios lo ven. Los anuncios de negocio publicados en otras categorías se envían a Servicios de propietarios.'),
        L('<b>Paraiso II or Elsewhere:</b> the condo lists open on Paraiso II; tap <b>Elsewhere</b> to see condos outside the complex. Ads are checked when you post: a repeat of an ad already up, or a Paraiso II condo ad that mentions another address, other units or a link to many listings, shows you why. You can fix it, move it to Elsewhere, or ask the admin to approve it (only you see it until then, and you get an alert with the answer).', '<b>Paraiso II u Otro lugar:</b> las listas de condominios abren en Paraiso II; toca <b>Otro lugar</b> para ver condominios fuera del conjunto. Los anuncios se revisan al publicar: si repite un anuncio ya publicado, o si un anuncio de condominio en Paraiso II menciona otra dirección, otras unidades o un enlace a muchos anuncios, te dice por qué. Puedes corregirlo, pasarlo a Otro lugar o pedir al admin que lo apruebe (solo tú lo ves hasta entonces y recibes un aviso con la respuesta).'),
-       L('<b>Phone / WhatsApp</b> is optional; when you add one, pick the country code (+52 Mexico or +1 US/Canada). Each ad also has a button to message you in the dashboard chat.', '<b>Teléfono / WhatsApp</b> es opcional; si lo agregas, elige la clave del país (+52 México o +1 EE. UU./Canadá). Cada anuncio también tiene un botón para escribirte en el chat del panel.'),
+       L('<b>Phone / WhatsApp</b> is optional; when you add one, pick the country code (+52 Mexico or +1 US/Canada). Numbers show with dashes (669-123-4567). On each ad, buyers get buttons to chat with you in the dashboard chat and, if you added a phone, to send you a WhatsApp message (your ad is named for them), a text message (phones), or call.', '<b>Teléfono / WhatsApp</b> es opcional; si lo agregas, elige la clave del país (+52 México o +1 EE. UU./Canadá). Los números se muestran con guiones (669-123-4567). En cada anuncio, los compradores tienen botones para chatear contigo en el chat del panel y, si agregaste teléfono, para mandarte un mensaje de WhatsApp (con tu anuncio ya mencionado), un mensaje de texto (teléfonos) o llamarte.'),
        L('Ads show in each reader\'s language, with the date posted. Lower your price and the ad gets a <b>Price reduced!</b> ribbon and shows under <b>Price drops</b>.', 'Los anuncios se ven en el idioma de cada lector, con la fecha de publicación. Si bajas el precio, el anuncio muestra <b>¡Bajó de precio!</b> y aparece en <b>Bajaron de precio</b>.'),
        L('Mark an ad <b>Sold</b> (or Rented, Taken, Found, On loan) when you\'re done; it stays a few days so people see it went, then comes off. Free ads come off after 7 days unless you renew them.', 'Marca tu anuncio <b>Vendido</b> (o Rentado, Ya se lo llevaron, Encontrado, Prestado) cuando termines; se queda unos días para que se vea, y luego sale. Los anuncios gratis salen a los 7 días si no los renuevas.'),
        L('<b>My posts & favorites:</b> edit, mark or remove your ads, and see the ads you hearted. Your hearts are private.', '<b>Mis anuncios y favoritos:</b> edita, marca o quita tus anuncios, y ve los que marcaste con corazón. Tus corazones son privados.'),
@@ -27948,6 +27952,10 @@ function ogHtml_() {
 .bd-who a{display:inline-flex;align-items:center;gap:4px;background:#1d4ed8;color:#fff!important;text-decoration:none;border-radius:10px;padding:8px 12px;font-weight:800}
 .bd-who a.wa{background:#15803d}
 .bd-who a.ch{background:#7c3aed}
+.bd-who a.sms{background:#0e7490}
+@media (max-width:600px){.bd-who a{flex:1 1 100%;justify-content:center}}
+.bd-who>span:first-child{flex:1 1 100%} /* name + number on top, buttons on their own row under it (Dec 8) */
+.bd-who .bd-ph{font-size:1.05em;letter-spacing:.3px;white-space:nowrap}
 .bd-form{display:grid;gap:10px}
 .bd-form label{display:grid;gap:3px;font-size:.9rem;font-weight:800;color:#15336e}
 .bd-form input,.bd-form select,.bd-form textarea{font:600 1rem 'Nunito Sans',sans-serif;color:#15336e;background:#fff;border:2px solid #93c5fd;border-radius:8px;padding:8px 10px;box-sizing:border-box;width:100%}
@@ -28147,12 +28155,28 @@ function bdAdHtml_(m) {
   }
   if (kv.length) h += '<div class="bd-kv">' + kv.map(function (x) { return '<b>' + bdE_(x[0]) + '</b><span>' + x[1] + '</span>'; }).join('') + '</div>';
   if (bdTx_(a, 'details')) h += '<div class="bd-det">' + (typeof linkHtml_ === 'function' ? linkHtml_(bdTx_(a, 'details')) : bdE_(bdTx_(a, 'details'))) + '</div>';
-  var dig = String(f.phone || '').replace(/\D/g, ''), wa = dig.length === 10 ? '52' + dig : dig;
-  h += '<div class="bd-who">👤 ' + bdE_(a.who) + ' · ' + L_('Unit ', 'Depto. ') + bdE_(a.unit) + '<span class="sp"></span>' +
-    (!a.mine && typeof chatMsgTo_ === 'function' ? '<a href="#" class="ch" data-a="chat" data-v="' + a.id + '">✉️ ' + (bdIsOffer_(a) ? L_('Send an offer in chat', 'Enviar oferta por chat') : L_('Message in chat', 'Mensaje por chat')) + '</a>' : '') +
-    (dig ? '<a class="wa" href="https://wa.me/' + wa + '" target="_blank" rel="noopener">💬 WhatsApp</a><a href="tel:' + bdE_(f.phone) + '">' + telIco_() + ' ' + escapeHtml_(telVerb_()) + '</a>' : '') + '</div>';
+  h += bdContact_(a, f);
   h += '<div class="bd-bar" style="margin-top:12px"><button type="button" class="bd-b blue" data-a="fav" data-v="' + a.id + '">' + (bdIsFav_(a.id) ? '♥ ' + L_('Saved to favorites', 'En favoritos') : '♡ ' + L_('Save to favorites', 'Guardar en favoritos')) + '</button>' +
     (a.edit ? bdMarkBtns_(a) + '<button type="button" class="bd-b" data-a="edit" data-v="' + a.id + '">✏️ ' + L_('Edit', 'Editar') + '</button><button type="button" class="bd-b red" data-a="del" data-v="' + a.id + '">🗑️ ' + L_('Remove', 'Quitar') + '</button>' : '') + '</div>';
+  return h + '</div>';
+}
+
+/* Contact row (Dec 8, 2026): seller name + unit, the number with dashes, then buttons that say what they do and who they reach:
+ * ✉️ Chat (our dashboard chat with this seller), 💬 WhatsApp message (opens WhatsApp with the ad already named - WhatsApp's own
+ * call button is right there; websites can't start a WhatsApp call directly), 📱 Text message (phones only), 📞 Call / 📋 Copy.
+ * On your own ad the buttons still show (so you see what buyers see); Chat just explains it's your ad. */
+function bdContact_(a, f) {
+  var nm = bdE_(a.who || L_('the seller', 'el vendedor')), ttl = bdTx_(a, 'title') || '';
+  var dig = String(f.phone || '').replace(/\D/g, ''), wa = dig.length === 10 ? '52' + dig : dig;
+  var hi = L_('Hi! I saw your Owner\'s Market ad on Mi Paraiso: ', '¡Hola! Vi tu anuncio en el Mercado de Propietarios de Mi Paraiso: ') + ttl;
+  var h = '<div class="bd-who"><span>👤 ' + bdE_(a.who) + ' · ' + L_('Unit ', 'Depto. ') + bdE_(a.unit) +
+    (dig ? '<br><span class="bd-ph">📞 ' + bdE_(ccDash_(f.phone)) + '</span>' : '') + '</span><span class="sp"></span>';
+  if (typeof chatMsgTo_ === 'function') h += '<a href="#" class="ch" data-a="chat" data-v="' + a.id + '">✉️ ' + (bdIsOffer_(a) ? L_('Send an offer in chat to ', 'Enviar oferta por chat a ') : L_('Chat with ', 'Chatear con ')) + nm + '</a>';
+  if (dig) {
+    h += '<a class="wa" href="https://wa.me/' + wa + '?text=' + encodeURIComponent(hi) + '" target="_blank" rel="noopener">💬 ' + L_('WhatsApp message to ', 'Mensaje de WhatsApp a ') + nm + '</a>';
+    if (!telDesk_()) h += '<a class="sms" href="sms:+' + wa + '?&body=' + encodeURIComponent(hi) + '">📱 ' + L_('Text message to ', 'Mensaje de texto a ') + nm + '</a>';
+    h += '<a href="tel:' + bdE_(ccDash_(f.phone)) + '">' + telIco_() + ' ' + (telDesk_() ? L_('Copy ', 'Copiar el número de ') + nm + L_('\'s number', '') : L_('Call ', 'Llamar a ') + nm) + '</a>';
+  }
   return h + '</div>';
 }
 
@@ -28303,7 +28327,7 @@ function bdEditHtml_(m) {
   }
   h += bdLab_(L_('Details', 'Detalles'), '<textarea data-w="details">' + bdE_(w.details) + '</textarea>') +
     '<div class="bd-lnk" id="bdLnk">' + bdLinksHtml_(w.details) + '</div>' +
-    bdLab_(L_('Phone / WhatsApp (optional)', 'Teléfono / WhatsApp (opcional)'), ccWrap_(bdIn_('f.phone', f.phone, 'tel'), f.phone));
+    bdLab_(L_('Phone / WhatsApp (optional)', 'Teléfono / WhatsApp (opcional)'), ccWrap_(bdIn_('f.phone', f.phone, 'tel'), f.phone, true));
   h += '<fieldset class="bd-fs"><legend>📷 ' + L_('Photos', 'Fotos') + (w.ph.length ? ' (' + w.ph.length + ')' : '') + '</legend>' +
     '<div style="font-weight:700;font-size:.9rem">' + L_('Add as many as you like. Tap ★ to choose the cover photo (otherwise the first one is the cover).', 'Agrega todas las que quieras. Toca ★ para elegir la foto de portada (si no, la primera es la portada).') + '</div>' +
     (w.ph.length ? '<div class="bd-phs">' + w.ph.map(function (p, i) {
@@ -28597,7 +28621,7 @@ function bdChkClick_(a, v) {
  *   for the rest), ad (one ad: photos, details, contact, heart), edit (post / change an ad), mine (My posts + My favorites - private).
  * Phone Back steps back one view (bdBack_), Back to Dashboard closes. Background load bdSoon_ (page load + nbAfterAuth_ in p_nb_signin).
  * Language: p_tipping watcher -> bdLang_. Ads show in the viewer's language (translated once on the server when saved).
- * Contact: ✉️ Message in chat (chatMsgTo_ in p_chat, the poster only, if messaging allows), WhatsApp / Call from the optional phone.
+ * Contact: bdContact_ (p_own_market_views, Dec 8): ✉️ Chat with the seller (chatMsgTo_ in p_chat), 💬 WhatsApp message (ad prefilled), 📱 Text (phones), 📞 Call/Copy; number shown with dashes (ccDash_ in p_shared).
  * Photos: as many as wanted; shrunk to 1280 px (flyerShrink_), uploaded one by one (bdPhoto); ★ = cover (first photo otherwise). */
 var BD_LIVE_ = true; // Dec 2, 2026: open to every owner
 var BD_ = { th: {}, thReq: {}, lovedTh: '', watch: [], deep: '', open: false, view: 'home', cat: '', id: '', w: null, ads: null, fav: [], admin: false, key: '', at: 0, loading: false, msg: '', err: false, stack: [], ix: 0, up: 0, keepY: false };
@@ -28893,7 +28917,7 @@ function bdClick_(e) {
   else if (a === 'edit') bdEdit_(v);
   else if (a === 'del') bdDel_(v);
   else if (a === 'pic') { var n = (bdAd_(BD_.id) || {}).ph || []; BD_.ix = (Number(v) + n.length) % Math.max(1, n.length); BD_.keepY = true; bdRender_(); }
-  else if (a === 'chat') { e.preventDefault(); var ad = bdAd_(v); if (ad) chatMsgTo_(ad.unit, ad.who, L_('Your ad: ', 'Tu anuncio: ') + bdTx_(ad, 'title')); }
+  else if (a === 'chat') { e.preventDefault(); var ad = bdAd_(v); if (ad && ad.mine) { if (typeof appiToast_ === 'function') appiToast_(L_('This is your own ad - other owners tap this button to chat with you.', 'Este es tu propio anuncio: otros propietarios tocan este botón para chatear contigo.')); } else if (ad) chatMsgTo_(ad.unit, ad.who, L_('Your ad: ', 'Tu anuncio: ') + bdTx_(ad, 'title')); }
   else if (a === 'addph') bdPickFiles_(false);
   else if (a === 'camph') bdPickFiles_(true);
   else if (a === 'cover' && BD_.w) { bdInputSync_(); var p = BD_.w.ph.splice(Number(v), 1)[0]; if (p) BD_.w.ph.unshift(p); BD_.w.dirty = true; BD_.keepY = true; bdRender_(); }
