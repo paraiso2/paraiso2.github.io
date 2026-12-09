@@ -15939,7 +15939,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '822', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '823', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -18787,7 +18787,8 @@ function aphShrink_(which, on) {
 function aphMini_(on) { aphShrink_('pic', on); } // older callers
 function aphHeroHtml_() { // photo only (plus the cruise ship-day label/ring from p_cruise)
   var ev = typeof evpHero_ === 'function' ? evpHero_() : null; // v484 Today's Events pictures (p_app_evpic): win over cruise ships; hurricane = hurricane photo + warning strip
-  if (ev && ev.html) return ev.html;
+  var sky = typeof fltSkyHtml_ === 'function' ? fltSkyHtml_() : ''; // tracked flights' planes, only for the person tracking them (p_flt_sky)
+  if (ev && ev.html) return sky ? ev.html.replace(/<\/div>\s*$/, sky + '</div>') : ev.html;
   var t = typeof rnTest_ === 'function' ? rnTest_() : null; // admin weather/photo test (p_app_rain)
   var cr = ((ev && ev.hurr) || (t && t.ph && !t.cr)) ? null : (typeof crHero_ === 'function') ? crHero_() : null; // admin test: a Photo pick hides real ships; a cruise pick (t.cr, read inside crPhState_) wins; // cruise ship day / day before (p_cruise) - keeps its own photo
   var ph = cr ? null : aphPhoto_(), cls = ph ? ph.cls : (cr && cr.cls) || '', fx = ph ? ph.fx : (cr && cr.fx) || ''; // v486: night-before ships use the night photo's own classes/rain
@@ -18797,7 +18798,7 @@ function aphHeroHtml_() { // photo only (plus the cruise ship-day label/ring fro
     else { cls = (W.lv ? ' hcs' : '') + (rnCls_(W.lv) || (W.wx === 'cloud' ? ' hc2' : '')); fx = rnFx_(W.lv, W.lv !== 'light'); } // v473: heavy/storm use the lighter ...P rain (no haze/mist/outline sheet); hcs = stronger darkening on ship pictures (no storm photo for them; v471)
   }
   return '<div class="ap-hero' + cls + '"><img src="' + (cr ? cr.photo : ph.src) + '"' + (cr ? cr.img : '') + ' alt="' + escapeHtml_(cr ? cr.alt : ph.alt) + '">' + ((cr && cr.over) || '') +
-    fx + (cr ? cr.html : '') + ((ev && ev.hurr) || '') + (typeof rnBtnHtml_ === 'function' ? rnBtnHtml_() : '') + '</div>';
+    fx + (cr ? cr.html : '') + ((ev && ev.hurr) || '') + (typeof rnBtnHtml_ === 'function' ? rnBtnHtml_() : '') + sky + '</div>';
 }
 /* Home photo by time of day (Nov 24, 2026; pictures from the Photo Library, hosted in paraiso2.github.io/home/):
  * sunrise (30 min before to 1 h after) and dusk (1 h before sunset to 30 min after) = the sunset palm photo (APP_PHOTO_);
@@ -27732,6 +27733,7 @@ function ogHtml_() {
        L('<b>Options:</b> notes for yourself, how big a delay should alert you, which alerts you want, and up to 2 email addresses.', '<b>Opciones:</b> notas para ti, de cuánto retraso quieres aviso, qué avisos quieres y hasta 2 correos.'),
        L('<b>Alerts:</b> a big pop-up for a cancellation, diversion, time change, new flight number or a delay past your limit; small notes for took off, landing soon (or, for a flight leaving Mazatlán, leaving in about 3 hours) and landed.', '<b>Avisos:</b> una ventana grande si se cancela, se desvía, cambia de hora o de número, o se retrasa más de tu límite; notas pequeñas al despegar, al estar por aterrizar (o, si sale de Mazatlán, unas 3 horas antes de salir) y al aterrizar.'),
        L('Checks start the day before the flight and get more frequent as landing (or take-off, for a flight leaving Mazatlán) gets closer. Every time shown is <b>Mazatlán time</b>. Times on the card are the <b>airline\'s</b>; if a flight-data service predicts something different, an <b>ⓘ Other estimate</b> button under the landing time shows it (alerts always use the airline\'s times).', 'Las revisiones empiezan el día antes del vuelo y son más seguidas al acercarse el aterrizaje (o el despegue, si sale de Mazatlán). Todas las horas son <b>hora de Mazatlán</b>. Las horas de la tarjeta son las de la <b>aerolínea</b>; si un servicio de datos de vuelos predice algo distinto, un botón <b>ⓘ Otra estimación</b> bajo la hora de llegada lo muestra (los avisos siempre usan las horas de la aerolínea).'),
+       L('<b>Your planes on the Home picture:</b> each flight you track shows as a little plane in the sky of the Home picture (only you see it). It moves a little at each check: arriving planes get bigger as landing gets closer, leaving planes get smaller after take-off. Tap it for the status and times.', '<b>Tus aviones en la foto de Inicio:</b> cada vuelo que sigues aparece como un avioncito en el cielo de la foto de Inicio (solo tú lo ves). Se mueve un poco en cada revisión: los que llegan se hacen más grandes al acercarse el aterrizaje y los que salen se hacen más pequeños después del despegue. Tócalo para ver el estado y las horas.'),
        L('Each flight card links to the airline\'s status page, Google, the FlightAware live map and the Mazatlán airport arrivals (or departures) board.', 'Cada tarjeta enlaza a la página de estado de la aerolínea, Google, el mapa en vivo de FlightAware y el tablero de llegadas (o salidas) del aeropuerto de Mazatlán.'),
        L('<b>A limited number of flights can be tracked per unit, per month.</b> Each flight counts once we start checking it, even if you later remove it or change the number or date, because the checks have already been used. A trip counts once, start to finish: only the flight that lands in or leaves Mazatlán is followed, so connections never count. At the limit, a box lets you <b>ask for more</b>; the admin decides and you get a note on the page.', '<b>Se puede seguir un número limitado de vuelos por unidad, por mes.</b> Cada vuelo cuenta en cuanto empezamos a revisarlo, aunque después lo quites o cambies el número o la fecha, porque las revisiones ya se usaron. Un viaje cuenta una vez, de principio a fin: solo seguimos el vuelo que llega a Mazatlán o que sale de Mazatlán, así que las conexiones nunca cuentan. Al llegar al límite, un cuadro te deja <b>pedir más</b>; el administrador decide y recibes un aviso en la página.'),
        L('<b>See an example</b> walks through a sample flight from start to landing.', '<b>Ver un ejemplo</b> muestra un vuelo de muestra desde el inicio hasta el aterrizaje.')],
@@ -29930,6 +29932,7 @@ function fltMarkSeen_(ids) { try { nbRun_('fltSeen', [fltTok_(), NB.dev, ids], f
 function fltTake_(r) {
   ['flights', 'alerts', 'airlines', 'cap', 'left', 'more', 'unitUse', 'full', 'reopen', 'oma', 'admin', 'live', 'use', 'keys', 'cfg', 'airTested', 'mailLeft', 'email'].forEach(function (k) { if (r[k] !== undefined) FLT_[k] = r[k]; });
   FLT_.at = Date.now(); FLT_.key = fltTok_(); FLT_.err = false;
+  if (typeof fltSkyKick_ === 'function') setTimeout(fltSkyKick_, 0); // planes on the Home picture follow each check (p_flt_sky)
 }
 function fltFetch_(bg, force) {
   if (!fltOk_()) { FLT_.flights = null; FLT_.key = ''; return; }
@@ -29957,6 +29960,100 @@ function fltBoot_() {
   document.addEventListener('visibilitychange', function () { if (!document.hidden && fltOk_() && Date.now() - FLT_.at > 5 * 60000) fltFetch_(true, true); });
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fltBoot_); else fltBoot_();
+</script>
+
+<style>
+/* Tracked flights on the Home picture (Dec 8, 2026; mockup v4). Planes stay in the open sky (top right), never on the palms/beach. */
+.fsky{position:absolute;inset:0;z-index:2;pointer-events:none}
+.fsky .fp{position:absolute;pointer-events:auto;cursor:pointer;background:none;border:0;padding:0;transition:left .8s,top .8s,width .8s}
+.fsky .fp .pi{filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+.fsky .fp svg{display:block;width:100%;height:auto}
+.fsky .ft{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:1px;white-space:nowrap;background:rgba(255,255,255,.96);color:#15336e;font:900 .74em 'Nunito Sans',sans-serif;padding:2px 9px;border-radius:999px;border:2px solid #f97316;line-height:1.35}
+.fsky .fp.rt .ft{left:auto;right:0;transform:none}
+.fsky .ft.out{border-color:#0ea5e9}
+.fsky .ft.late{background:#fef3c7;border-color:#eab308}
+.fsky .ft.bad{background:#fee2e2;border-color:#dc2626;color:#7f1d1d}
+.flt-pop.sky>.bx{text-align:left}
+.flt-pop.sky .rw{display:flex;justify-content:space-between;gap:10px;font-weight:800;margin:4px 0}
+.flt-pop.sky .rw b{font-size:1.1rem}
+.flt-pop.sky .st{display:inline-block;margin:4px 0 6px;background:#e0f2fe;border-radius:999px;padding:2px 10px;font-weight:900}
+.flt-pop.sky .sm{font-size:.86rem;font-weight:800;color:#1d4e89;margin-top:6px}
+</style>
+<script>
+/* ============ Flight Tracker: planes on the Home picture (Dec 8, 2026, user-approved mockup v4) ============
+ * Only the person tracking a flight sees its plane (FLT_.flights = their own, from fltGet). Shown on whichever Home
+ * picture is up (phone app Home #apHero + computer weather postcard #dkHero, both built by aphHeroHtml_ in p_app_home).
+ * A plane appears after the first check and its place/size change ONLY at checks (worked out from d.at, the last check,
+ * not the clock), so it moves a little each check. Arriving: faces left, nose down, small/far at the first check and
+ * bigger as landing gets closer; gone after landing. Leaving: faces right, nose up, mid-size until take-off, then smaller
+ * as it flies away; gone after landing. Tag = flight + airline time (🛫 departure / 🛬 landing), yellow late, red cancelled.
+ * Tap plane or tag -> pop-up (status, times, last/next check, Open my flight card). No server calls, no extra checks.
+ * Hooks: aphHeroHtml_ (p_app_home) adds fltSkyHtml_(); fltTake_ (p_flt) calls fltSkyKick_() to redraw both pictures. */
+var FSKY_PLANE_ = '<svg viewBox="0 0 200 110" aria-hidden="true"><path d="M96 44 L124 22 L134 22 L118 46 Z" fill="#c9d6e6" stroke="#15336e" stroke-width="2" stroke-linejoin="round"/>' +
+  '<path d="M168 42 L180 34 L185 35 L178 44 Z" fill="#c9d6e6" stroke="#15336e" stroke-width="1.8" stroke-linejoin="round"/>' +
+  '<path d="M14 58 C14 48 26 42 44 42 L160 40 C172 40 184 36 192 30 L194 32 C190 44 182 54 168 58 L44 62 C26 62 14 64 14 58 Z" fill="#fbfdff" stroke="#15336e" stroke-width="2.4" stroke-linejoin="round"/>' +
+  '<path d="M166 40 L184 8 L194 8 L188 34 Z" fill="#1d6fd1" stroke="#15336e" stroke-width="2.2" stroke-linejoin="round"/><path d="M22 50 C26 46 32 45 38 45 L36 51 L23 52 Z" fill="#15336e"/>' +
+  '<g fill="#1d4e89"><circle cx="54" cy="48" r="2.2"/><circle cx="64" cy="48" r="2.2"/><circle cx="74" cy="47.8" r="2.2"/><circle cx="84" cy="47.6" r="2.2"/><circle cx="94" cy="47.4" r="2.2"/><circle cx="104" cy="47.2" r="2.2"/><circle cx="114" cy="47" r="2.2"/><circle cx="124" cy="46.8" r="2.2"/><circle cx="134" cy="46.6" r="2.2"/></g>' +
+  '<path d="M30 56 L170 51" stroke="#f97316" stroke-width="3" stroke-linecap="round"/><path d="M84 56 L124 56 L102 100 L86 100 Z" fill="#d6e0ec" stroke="#15336e" stroke-width="2.4" stroke-linejoin="round"/>' +
+  '<path d="M80 66 C80 62 84 61 98 61 C104 61 106 64 106 67 C106 70 104 72 98 72 C84 72 80 71 80 66 Z" fill="#cfd9e6" stroke="#15336e" stroke-width="2"/><ellipse cx="81.5" cy="66.5" rx="2.5" ry="5" fill="#15336e"/>' +
+  '<path d="M160 54 L184 54 L176 68 L168 68 Z" fill="#d6e0ec" stroke="#15336e" stroke-width="2" stroke-linejoin="round"/></svg>';
+var FSKY_MAX_ = 3; // planes at once (each gets its own spot)
+function fskyList_() {
+  if (typeof FLT_ === 'undefined' || !FLT_.flights || typeof fltOk_ !== 'function' || !fltOk_()) return [];
+  return FLT_.flights.filter(function (f) {
+    var d = f.d || {};
+    return f.state === 'active' && d.at && d.end !== 'landed' && d.end !== 'est' && d.end !== 'stale' && d.end !== 'gone' && d.st !== 'Arrived';
+  }).slice(0, FSKY_MAX_);
+}
+// { x, y, w } in % of the picture (x/y = plane centre), from the last check only.
+function fskySpot_(f, i) {
+  var d = f.d || {}, at = d.at, D = d.dep || {}, eta = d.est || d.sch || 0, de = D.est || D.sch || 0, c = function (v) { return Math.max(0, Math.min(1, v)); };
+  var x, y, w; // x = plane centre (% of width), y = plane top (% of height), w = plane width (% of width)
+  if (fltOut_(f)) {
+    var up = D.act > 1e10 ? D.act : 0;
+    if (!up) { var k = de ? c(1 - (de - at) / (18 * 3600000)) : 0.5; x = 80 + k * 2; y = 10 - k * 3; w = 17 + k * 2; } // waiting to leave: mid-size, small drift
+    else { var p = eta > up ? c((at - up) / (eta - up)) : 0.5; x = 82 + p * 9; y = 7 - p * 4; w = 18 - p * 12; } // flying away: smaller each check
+  } else {
+    var g = eta ? c(1 - (eta - at) / (18 * 3600000)) : 0; // 0 = far (18 h+ out), 1 = landing
+    x = 90 - g * 12; y = 5 + g * 8; w = 8 + g * 19;
+  }
+  return { x: x - i * 5, y: y + i * 40, w: w };
+}
+function fskyHtml1_(f, i) {
+  var s = fskySpot_(f, i), out = fltOut_(f), d = f.d || {}, D = d.dep || {}, st = fltStage_(f);
+  var t = out ? '🛫 ' + fltTm_(D.est || D.sch) : '🛬 ' + fltTm_(d.est || d.sch);
+  var cls = (out ? ' out' : '') + (st.cls === 's-bad' ? ' bad' : st.cls === 's-late' ? ' late' : '');
+  var tf = out ? 'scaleX(-1) rotate(28deg)' : 'rotate(-10deg)'; // nose up leaving / nose down arriving (same angle; the drawing itself sits ~9° tail-up)
+  var lab = fltE_(L_('Flight ', 'Vuelo ') + f.code + ' ' + f.num + ': ' + L_('tap for its status', 'toca para ver su estado'));
+  return '<button type="button" class="fp' + (s.x > 72 ? ' rt' : '') + '" style="left:' + (s.x - s.w / 2).toFixed(1) + '%;top:' + s.y.toFixed(1) + '%;width:' + s.w.toFixed(1) + '%" onclick="event.stopPropagation();fskyShow_(\'' + fltE_(f.id) + '\')" aria-label="' + lab + '">' +
+    '<div class="pi" style="transform:' + tf + '">' + FSKY_PLANE_ + '</div><span class="ft' + cls + '">✈️ ' + fltE_(f.code + ' ' + f.num) + ' · ' + t + (st.cls === 's-late' ? ' ⏳' : st.cls === 's-bad' ? ' ❌' : '') + '</span></button>';
+}
+function fltSkyHtml_() {
+  try { var l = fskyList_(); return l.length ? '<div class="fsky">' + l.map(fskyHtml1_).join('') + '</div>' : ''; } catch (e) { return ''; }
+}
+function fltSkyKick_() {
+  try { if (typeof appHomeRender_ === 'function' && document.getElementById('apHero')) appHomeRender_(); } catch (e) {}
+  try { if (typeof dkPhotoDraw_ === 'function') dkPhotoDraw_(); } catch (e) {}
+}
+function fskyShow_(id) {
+  var f = (FLT_.flights || []).filter(function (x) { return x.id === id; })[0]; if (!f || document.getElementById('fltSky')) return;
+  var d = f.d || {}, D = d.dep || {}, out = fltOut_(f), st = fltStage_(f), from = out ? 'Mazatlán' : (D.city || D.iata || ''), to = out ? (fltTo_(f) || '') : 'Mazatlán';
+  var p = document.createElement('div'); p.id = 'fltSky'; p.className = 'flt-pop sky'; p.setAttribute('role', 'dialog'); p.setAttribute('data-nt', '1');
+  p.innerHTML = '<div class="bx"><h3>✈️ ' + fltE_(fltAirName_(f) + ' ' + f.code + ' ' + f.num) + '</h3><div class="st">' + fltE_(st.t) + '</div>' +
+    '<div class="rw"><span>🛫 ' + fltE_(L_('Leaves ', 'Sale de ') + from) + '</span><b>' + fltTm_(D.est || D.sch) + '</b></div>' +
+    '<div class="rw"><span>🛬 ' + fltE_(L_('Lands in ', 'Llega a ') + to) + '</span><b>' + fltTm_(d.act || d.est || d.sch) + '</b></div>' +
+    '<div class="sm">' + fltE_(fltZ_()) + (d.at ? ' · ' + L_('Last checked ', 'Última revisión ') + fltWhen_(d.at) : '') + (f.next ? ' · ' + L_('Next check ', 'Próxima revisión ') + fltWhen_(f.next) : '') + '</div>' +
+    '<div class="flt-bar"><button type="button" class="flt-b go" data-x="card">📋 ' + L_('Open my flight card', 'Abrir mi tarjeta de vuelo') + '</button>' +
+    '<button type="button" class="flt-b" data-x="ok">👍 ' + L_('Close', 'Cerrar') + '</button></div></div>';
+  var close = function () { p.remove(); tkBackDone_('fltSky'); };
+  p.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-x]');
+    if (e.target === p || b) close();
+    if (b && b.getAttribute('data-x') === 'card') { if (typeof ownOpen_ === 'function' && typeof OWN_ !== 'undefined' && !OWN_.open) ownOpen_(); fltOpen_(); }
+  });
+  document.body.appendChild(p);
+  tkBackOpen_('fltSky', function () { p.remove(); });
+}
 </script>
 
 <!-- OWNER SUGGESTIONS (own_ family, Dec 5, 2026; ADMIN PREVIEW). Pieces, in page order: p_own_sugg_style (look) -> p_own_sugg_views (screens)
