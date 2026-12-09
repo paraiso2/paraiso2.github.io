@@ -15935,7 +15935,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '820', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '821', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -27727,7 +27727,7 @@ function ogHtml_() {
       [L('<b>+ Track a flight:</b> choose <b>Landing in Mazatlán</b> or <b>Leaving Mazatlán</b>, pick the airline, type the flight number and the date it lands in (or leaves) Mazatlán. Pasting a full code like WS2242 fills in the airline. Double-check the number and date: the flight can\'t be confirmed until the day before it flies.', '<b>+ Seguir un vuelo:</b> elige <b>Llega a Mazatlán</b> o <b>Sale de Mazatlán</b>, la aerolínea, escribe el número de vuelo y la fecha en que llega a (o sale de) Mazatlán. Si pegas un código completo como WS2242, se llena la aerolínea. Revisa bien el número y la fecha: el vuelo no se puede confirmar hasta el día antes del vuelo.'),
        L('<b>Options:</b> notes for yourself, how big a delay should alert you, which alerts you want, and up to 2 email addresses.', '<b>Opciones:</b> notas para ti, de cuánto retraso quieres aviso, qué avisos quieres y hasta 2 correos.'),
        L('<b>Alerts:</b> a big pop-up for a cancellation, diversion, time change, new flight number or a delay past your limit; small notes for took off, landing soon (or, for a flight leaving Mazatlán, leaving in about 3 hours) and landed.', '<b>Avisos:</b> una ventana grande si se cancela, se desvía, cambia de hora o de número, o se retrasa más de tu límite; notas pequeñas al despegar, al estar por aterrizar (o, si sale de Mazatlán, unas 3 horas antes de salir) y al aterrizar.'),
-       L('Checks start the day before the flight and get more frequent as landing (or take-off, for a flight leaving Mazatlán) gets closer. Every time shown is <b>Mazatlán time</b>.', 'Las revisiones empiezan el día antes del vuelo y son más seguidas al acercarse el aterrizaje (o el despegue, si sale de Mazatlán). Todas las horas son <b>hora de Mazatlán</b>.'),
+       L('Checks start the day before the flight and get more frequent as landing (or take-off, for a flight leaving Mazatlán) gets closer. Every time shown is <b>Mazatlán time</b>. Times on the card are the <b>airline\'s</b>; if a flight-data service predicts something different, an <b>ⓘ Other estimate</b> button under the landing time shows it (alerts always use the airline\'s times).', 'Las revisiones empiezan el día antes del vuelo y son más seguidas al acercarse el aterrizaje (o el despegue, si sale de Mazatlán). Todas las horas son <b>hora de Mazatlán</b>. Las horas de la tarjeta son las de la <b>aerolínea</b>; si un servicio de datos de vuelos predice algo distinto, un botón <b>ⓘ Otra estimación</b> bajo la hora de llegada lo muestra (los avisos siempre usan las horas de la aerolínea).'),
        L('Each flight card links to the airline\'s status page, Google, the FlightAware live map and the Mazatlán airport arrivals (or departures) board.', 'Cada tarjeta enlaza a la página de estado de la aerolínea, Google, el mapa en vivo de FlightAware y el tablero de llegadas (o salidas) del aeropuerto de Mazatlán.'),
        L('<b>A limited number of flights can be tracked per unit, per month.</b> Each flight counts once we start checking it, even if you later remove it or change the number or date, because the checks have already been used. A trip counts once, start to finish: only the flight that lands in or leaves Mazatlán is followed, so connections never count. At the limit, a box lets you <b>ask for more</b>; the admin decides and you get a note on the page.', '<b>Se puede seguir un número limitado de vuelos por unidad, por mes.</b> Cada vuelo cuenta en cuanto empezamos a revisarlo, aunque después lo quites o cambies el número o la fecha, porque las revisiones ya se usaron. Un viaje cuenta una vez, de principio a fin: solo seguimos el vuelo que llega a Mazatlán o que sale de Mazatlán, así que las conexiones nunca cuentan. Al llegar al límite, un cuadro te deja <b>pedir más</b>; el administrador decide y recibes un aviso en la página.'),
        L('<b>See an example</b> walks through a sample flight from start to landing.', '<b>Ver un ejemplo</b> muestra un vuelo de muestra desde el inicio hasta el aterrizaje.')],
@@ -29456,7 +29456,8 @@ function fltCardHtml_(f, ex) {
     (depT ? '<div class="t">' + depT + '<small>' + fltZ_() + '</small></div>' : '') + (depWas ? '<div class="was">' + depWas + '</div>' : '') + '</div>' +
     '<div class="flt-track" aria-hidden="true"><span class="e" style="left:0"></span><span class="e r"></span><span class="p" style="left:' + Math.round(s.p * 100) + '%">✈️</span></div>' +
     '<div class="flt-ap r"><div class="k">' + L('Lands in', 'Llega a') + '</div><div class="c">' + fltE_(toC) + '</div>' + (toN ? '<div class="n">' + toN + '</div>' : '') +
-    (eta ? '<div class="t">' + fltTm_(eta) + '<small>' + fltZ_() + '</small></div>' : '') + (arrWas && !out ? '<div class="was">' + arrWas + '</div>' : '') + '</div></div>';
+    (eta ? '<div class="t">' + fltTm_(eta) + '<small>' + fltZ_() + '</small></div>' : '') + (arrWas && !out ? '<div class="was">' + arrWas + '</div>' : '') +
+    (typeof fltOtherBtn_ === 'function' ? fltOtherBtn_(f, ex) : '') + '</div></div>';
   var fx = [];
   if (s.late >= 5 && !d.end) fx.push('<span><b>⏳</b>' + L('About ' + s.late + ' min late', 'Unos ' + s.late + ' min tarde') + '</span>');
   if (d.term) fx.push('<span><b>' + L('Terminal', 'Terminal') + '</b>' + fltE_(d.term) + '</span>');
@@ -29604,6 +29605,45 @@ function fltMoreAdmHtml_() {
 }
 </script>
 
+<style>
+.flt-oth{display:inline-block;margin-top:5px;padding:3px 10px;border-radius:999px;border:2px solid #7dd3fc;background:#e0f2fe;color:#15336e;font:800 .82rem 'Nunito Sans',sans-serif;cursor:pointer;line-height:1.3}
+.flt-oth:hover,.flt-oth:focus{border-color:#f97316;outline:none}
+.flt-pop.oth>.bx{border-color:#0ea5e9}
+.flt-pop.oth h3{color:#15336e}
+</style>
+<script>
+/* ============ Flight Tracker: "Other estimate" (Dec 8, 2026) ============
+ * The card's landing time is the AIRLINE's (scheduled, or the airline's revised time). The flight-data service's own
+ * prediction (AeroDataBox predictedTime, saved as f.d.pr by flt_check.gs) never moves it. When that prediction differs
+ * from the card time by FLT_OTH_MIN minutes or more, a labeled button under the landing time ("ⓘ Other estimate: 5:08 PM")
+ * opens a short pop-up explaining it. Alerts never use the prediction. Hooks: fltCardHtml_ (p_flt_views), fltClick_ 'other' (p_flt). */
+var FLT_OTH_MIN = 10;
+function fltOtherBtn_(f, ex) {
+  var d = (f && f.d) || {}; if (ex || d.act || !d.pr || d.pr < 1e10) return '';
+  var eta = d.est || d.sch; if (!eta || Math.abs(d.pr - eta) < FLT_OTH_MIN * 60000) return '';
+  return '<button type="button" class="flt-oth" data-a="other" data-v="' + fltE_(f.id) + '" aria-label="' +
+    fltE_(L_('What another flight-data source predicts for this landing', 'Lo que otra fuente de datos de vuelos predice para esta llegada')) + '">ⓘ ' +
+    L_('Other estimate: ', 'Otra estimación: ') + fltTm_(d.pr) + '</button>';
+}
+function fltOtherShow_(id) {
+  var f = (FLT_.flights || []).filter(function (x) { return x.id === id; })[0]; if (!f || document.getElementById('fltOth')) return;
+  var d = f.d || {}, air = fltAirName_(f), to = fltOut_(f) ? (fltTo_(f) || L_('its destination', 'su destino')) : 'Mazatlán';
+  var eta = d.est || d.sch, mins = eta ? Math.round((d.pr - eta) / 60000) : 0;
+  var diff = mins ? L_(Math.abs(mins) + ' min ' + (mins > 0 ? 'later' : 'earlier') + ' than the airline\'s time', Math.abs(mins) + ' min ' + (mins > 0 ? 'más tarde' : 'más temprano') + ' que la hora de la aerolínea') : '';
+  var p = document.createElement('div'); p.id = 'fltOth'; p.className = 'flt-pop oth'; p.setAttribute('role', 'dialog'); p.setAttribute('data-nt', '1');
+  p.innerHTML = '<div class="bx"><div class="ic">🔮</div><h3>' + L_('Other estimate', 'Otra estimación') + '</h3><p>' +
+    fltE_(L_('A flight-data service predicts this flight lands in ' + to + ' about ' + fltTm_(d.pr) + ' Mazatlán time' + (diff ? ' (' + diff + ')' : '') + '.',
+      'Un servicio de datos de vuelos predice que este vuelo llega a ' + to + ' cerca de las ' + fltTm_(d.pr) + ' hora de Mazatlán' + (diff ? ' (' + diff + ')' : '') + '.')) + '</p><p>' +
+    fltE_(L_('That\'s a computer prediction, not from ' + air + '. Go by the airline\'s time on the card' + (eta ? ' (' + fltTm_(eta) + ')' : '') + '. Alerts only use the airline\'s times.',
+      'Es una predicción por computadora, no de ' + air + '. Guíate por la hora de la aerolínea en la tarjeta' + (eta ? ' (' + fltTm_(eta) + ')' : '') + '. Los avisos solo usan las horas de la aerolínea.')) + '</p>' +
+    '<div class="flt-bar"><button type="button" class="flt-b go" data-x="ok">👍 ' + L_('Got it', 'Entendido') + '</button></div></div>';
+  var close = function () { p.remove(); tkBackDone_('fltOth'); };
+  p.addEventListener('click', function (e) { if (e.target === p || (e.target.closest && e.target.closest('[data-x]'))) close(); });
+  document.body.appendChild(p);
+  tkBackOpen_('fltOth', function () { p.remove(); });
+}
+</script>
+
 <script>
 /* ============ Flight Tracker / Rastreador de vuelos - core (Dec 4, 2026; ADMIN PREVIEW) ============
  * Spec: memory "Flight Tracker build spec". Arrivals into Mazatlán, and since Dec 6, 2026 flights leaving Mazatlán too (FLT_.w.dir / f.dir 'dep').
@@ -29694,6 +29734,7 @@ function fltClick_(e) {
   else if (a === 'ucap') fltCfgSave_({ unit: (document.getElementById('fltUnit') || {}).value, unitCap: (document.getElementById('fltUnitCap') || {}).value });
   else if (a === 'ucapx') fltCfgSave_({ unit: v, unitCap: 0 });
   else if (a === 'more') fltMoreBox_();
+  else if (a === 'other') fltOtherShow_(v);
   else if (a === 'mok' || a === 'mno') fltMoreDecide_(v, a === 'mok');
 }
 function fltInput_(e) {
