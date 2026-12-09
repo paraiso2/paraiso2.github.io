@@ -12348,7 +12348,7 @@ function cfgCss_() {
   '\nbody.cfg-tip-calc #tipOv .tp-two>*:not(.tp-calc){display:none !important}' +
   '\nbody.cfg-tip-calc #tipOv .tp-two{display:block !important}' +
   '\n.container,.tip-ov>*,#appLf>*,.nf-card,.nb-overlay>*,.rate-hist-card,#bdCpL>.sh{zoom:var(--mz-tz,1)}' +
-  '\n.ft-ov>*,.cfg-ov>*,.ch-ov>*,.fly-ov>*,.np-ov>*,.cr-ov>*,.appi-ov>*,.pal-pop>*,#qaOv>*,#evhAbOv>*,#palBioOv>*,#palPickOv>*,.flt-pop>*,.nbr-ov>*,.nb-paused,#vaBar,#osnCard{zoom:var(--mz-tz,1)}' + // Dec 1, 2026: every pop-up follows text size too (Features, Configure, Chat, flyers, Cruise, install, Q&A, Palapa)
+  '\n.ft-ov>*,.cfg-ov>*,.ch-ov>*,.fly-ov>*,.np-ov>*,.cr-ov>*,.appi-ov>*,.pal-pop>*,#qaOv>*,#evhAbOv>*,#palBioOv>*,#palPickOv>*,.flt-pop>*,.vfm-tr-ov>*,.nbr-ov>*,.nb-paused,#vaBar,#osnCard{zoom:var(--mz-tz,1)}' + // Dec 1, 2026: every pop-up follows text size too (Features, Configure, Chat, flyers, Cruise, install, Q&A, Palapa)
   '\nbody .ch-box{height:min(calc(88vh / var(--mz-tz,1)),820px)}body .appi-box{max-height:calc(92vh / var(--mz-tz,1));box-sizing:border-box}body .np-box{max-height:calc(85vh / var(--mz-tz,1))}body .cr-ov .cr-sh{max-height:calc(86vh / var(--mz-tz,1))}body.app-on #nbOverlay .nb-card{max-height:calc(94vh / var(--mz-tz,1))}' + // zoomed boxes: screen-height limits divided by the text size so they still fit the screen
   '\n#hlpPop{font-size:calc(14px * var(--mz-tz,1));width:min(calc(280px * var(--mz-tz,1)),92vw)}' + // help balloons: bigger text, same placement // Nov 22, 2026: every full-screen panel (app screens, Bus, Getting Around, Cruise, Fun) + app Places, not just Tipping
   '\n.cfg-empty{display:none !important}' +
@@ -15939,7 +15939,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '823', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '824', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -27752,6 +27752,8 @@ function ogHtml_() {
       L('Ideas for the whole community. These need group support, so your votes and notes help make the case. Open it from the <b>Vote for Me! ideas</b> tile on the Owner\'s Page.', 'Ideas para toda la comunidad. Necesitan el apoyo del grupo, así que tus votos y notas ayudan a respaldarlas. Ábrela desde el mosaico <b>¡Vota por mí! Ideas</b> en la Página de propietarios.'),
       [],
       [L('Vote on each idea: <b>Yes, I\'d use it</b>, <b>Maybe</b> or <b>Not for me</b>. Tap your choice again to take it back, or tap another to change it. Your current vote is always highlighted.', 'Vota por cada idea: <b>Sí, lo usaría</b>, <b>Tal vez</b> o <b>No para mí</b>. Toca otra vez tu elección para quitarla, o toca otra para cambiarla. Tu voto actual siempre aparece resaltado.'),
+       L('<b>🏁 See how the ideas are trending</b> (top of the page) opens <b>The Idea Race</b>: every open idea in one picture, ranked by score, with a 14-day line and a this-week chip (🔥 Hot, 📈 Rising, ➖ Steady, 📉 Cooling). Close it with ✕, Got it or a tap outside.', '<b>🏁 Mira cómo van las ideas</b> (arriba de la página) abre <b>La carrera de ideas</b>: todas las ideas abiertas en una sola imagen, por puntaje, con una línea de 14 días y una etiqueta de esta semana (🔥 En llamas, 📈 Subiendo, ➖ Estable, 📉 Bajando). Ciérrala con ✕, Entendido o tocando afuera.'),
+       L('Once you\'ve voted, <b>new ideas go to the top</b> (🆕 New since you started voting) until you vote on them, and the rest fold into their topic headers. Tap a header to open or close it, or use <b>Expand all</b> / <b>Collapse all</b>.', 'Cuando ya votaste, <b>las ideas nuevas van arriba</b> (🆕 Nuevas desde que empezaste a votar) hasta que votes por ellas, y las demás se pliegan en sus encabezados de tema. Toca un encabezado para abrirlo o cerrarlo, o usa <b>Abrir todo</b> / <b>Cerrar todo</b>.'),
        L('Each idea has a <b>score meter</b>: Yes +2, Maybe +1, Not for me -1. <b>Most wanted</b> sorts by score; <b>By topic</b> groups the ideas.', 'Cada idea tiene un <b>medidor de puntaje</b>: Sí +2, Tal vez +1, No para mí -1. <b>Más pedidas</b> ordena por puntaje; <b>Por tema</b> agrupa las ideas.'),
        L('<b>💬 Notes:</b> add your thoughts to any idea. <b>Nobody sees how you voted or who wrote a note</b> except the admin; others see "An owner".', '<b>💬 Notas:</b> agrega tus comentarios a cualquier idea. <b>Nadie ve cómo votaste ni quién escribió una nota</b>, excepto el administrador; los demás ven "Un propietario".'),
        L('When the admin takes an idea forward, it moves to <b>Website</b> or <b>Property Suggestions</b> (tab <b>Moved to Suggestions</b>, with a <b>See its progress</b> button). If you voted Yes, you get its progress updates. Ideas that won\'t be used go to <b>Archived</b>.', 'Cuando el administrador avanza una idea, pasa a <b>Sugerencias del sitio</b> o <b>de la propiedad</b> (pestaña <b>En Sugerencias</b>, con un botón <b>Ver su avance</b>). Si votaste Sí, recibes sus novedades. Las ideas que no se usarán pasan a <b>Archivadas</b>.')],
@@ -30562,6 +30564,15 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .vfm-adm label{display:block;font-weight:800;margin:8px 0 4px}
 .vfm-priv{font-weight:800;font-size:.88rem;margin:4px 0 12px;color:#1d4ed8}
 [data-theme="dark"] .vfm-priv{color:#bae6fd}
+.vfm-gh{width:100%;border:0;background:none;cursor:pointer;text-align:left;padding:4px 0;font-family:'Baloo 2','Nunito Sans',sans-serif}
+.vfm-gh .ar{display:inline-block;width:1.1em;font-size:1.1em;color:#1d4ed8}
+.vfm-gh .ct{font-size:.9em;color:#1d4ed8}
+[data-theme="dark"] .vfm-gh .ar,[data-theme="dark"] .vfm-gh .ct{color:#bae6fd}
+.vfm-xa{justify-content:flex-end;margin:8px 0 0}
+.vfm-new{background:linear-gradient(180deg,#fef3c7,rgba(254,243,199,0));border-radius:18px;padding:2px 8px 4px;margin:0 -8px 4px}
+[data-theme="dark"] .vfm-new{background:linear-gradient(180deg,#3b2a0a,rgba(59,42,10,0))}
+.vfm-card.nw{border-color:#f59e0b;box-shadow:0 4px 0 #f59e0b}
+.vfm-nwb{display:inline-block;background:#f97316;color:#fff;border-radius:999px;padding:1px 10px;font-weight:900;font-size:.82rem;margin-right:6px;vertical-align:middle}
 /* Owner's Page tile = the picture: English hides the label (it's in the picture) but keeps the small line; Spanish shows a bar */
 #ownOv .ap-t[data-k^="own-vote"]{justify-content:flex-end;padding:0;overflow:hidden;text-shadow:none;aspect-ratio:1.79;min-height:0;min-width:0;width:100%}
 #ownOv .ap-t[data-k^="own-vote"]>span:first-child{display:none}
@@ -30623,7 +30634,8 @@ function vfmNotesHtml_(x) {
 function vfmCardHtml_(x) {
   var t = vfmTx_(x.t), L = L_, open = !!VFM_.openN[x.id], shut = x.st !== 'open';
   var tag = { closed: L('Voting closed', 'Votación cerrada'), arch: L('Archived', 'Archivada'), moved: L('Moved to Suggestions', 'Pasó a Sugerencias') }[x.st] || '';
-  var h = '<article class="vfm-card' + (shut ? ' shut' : '') + '" id="vfmC_' + x.id + '"><h3>' + vfmE_(t.title) + (tag ? '<span class="vfm-shut">' + vfmE_(tag) + '</span>' : '') + '</h3>' +
+  var isN = VFM_.tab === 'open' && (VFM_.nw || []).indexOf(x.id) >= 0;
+  var h = '<article class="vfm-card' + (shut ? ' shut' : '') + (isN ? ' nw' : '') + '" id="vfmC_' + x.id + '"><h3>' + (isN ? '<span class="vfm-nwb">' + (x.mv ? '✓ ' + vfmE_(L('Voted - thanks!', 'Votaste, ¡gracias!')) : '🆕 ' + vfmE_(L('New - vote on me!', 'Nueva, ¡vota por mí!'))) + '</span>' : '') + vfmE_(t.title) + (tag ? '<span class="vfm-shut">' + vfmE_(tag) + '</span>' : '') + '</h3>' +
     (t.details ? '<p class="dt">' + vfmE_(t.details) + '</p>' : '') + (x.st === 'moved' ? vfmMovedHtml_(x) : '') + vfmVotesHtml_(x) +
     '<div class="vfm-ft"><button type="button" class="vfm-b sm' + (open ? ' on' : '') + '" data-a="notes" data-v="' + x.id + '">💬 ' + vfmE_(L('Notes', 'Notas')) + ' (' + x.notes.length + ')</button>';
   h += '</div>';
@@ -30631,26 +30643,43 @@ function vfmCardHtml_(x) {
   h += '' + (open ? vfmNotesHtml_(x) : '') + '</article>';
   return h;
 }
+// ids of open ideas added after the earliest-added idea you voted on, that you haven't voted on (none until you've voted once)
+function vfmNewIds_() {
+  var all = VFM_.ideas || [], voted = all.filter(function (x) { return x.mv; }); if (!voted.length) return [];
+  var first = Math.min.apply(null, voted.map(function (x) { return x.added || 0; }));
+  return all.filter(function (x) { return x.st === 'open' && !x.mv && (x.added || 0) > first; }).map(function (x) { return x.id; });
+}
 var VFM_TABS_ = [['open', 'Open for votes', 'Abiertas'], ['closed', 'Closed', 'Cerradas'], ['moved', 'Moved to Suggestions', 'En Sugerencias'], ['arch', 'Archived', 'Archivadas']];
 function vfmListHtml_(m) {
   var L = L_, all = VFM_.ideas || [], cnt = {}; all.forEach(function (x) { cnt[x.st] = (cnt[x.st] || 0) + 1; });
   if (VFM_.tab !== 'open' && !cnt[VFM_.tab]) VFM_.tab = 'open';
   var list = all.filter(function (x) { return x.st === VFM_.tab; });
-  var h = vfmHero_() + m + '<p class="vfm-intro">🗳️ ' + vfmE_(L('Ideas for the whole community. These need group support, so your votes and notes help make the case.', 'Ideas para toda la comunidad. Necesitan el apoyo del grupo, así que tus votos y notas ayudan a respaldarlas.')) + '</p>' +
+  var h = vfmHero_() + m + (typeof vfmTrBtn_ === 'function' ? vfmTrBtn_() : '') + '<p class="vfm-intro">🗳️ ' + vfmE_(L('Ideas for the whole community. These need group support, so your votes and notes help make the case.', 'Ideas para toda la comunidad. Necesitan el apoyo del grupo, así que tus votos y notas ayudan a respaldarlas.')) + '</p>' +
     '<p class="vfm-priv">🔒 ' + vfmE_(L('Nobody sees how you voted or who wrote a note. Only the totals are shown.', 'Nadie ve cómo votaste ni quién escribió una nota. Solo se muestran los totales.')) + '<br>📊 ' +
       vfmE_(L('Score: Yes +2, Maybe +1, Not for me -1. You can change your vote any time.', 'Puntaje: Sí +2, Tal vez +1, No para mí -1. Puedes cambiar tu voto cuando quieras.')) + '</p>' +
     '<div class="vfm-bar">' + VFM_TABS_.filter(function (k) { return k[0] === 'open' || cnt[k[0]]; }).map(function (k) {
       return '<button type="button" class="vfm-b sm' + (VFM_.tab === k[0] ? ' on' : '') + '" data-a="tab" data-v="' + k[0] + '">' + vfmE_(L(k[1], k[2])) + ' (' + (cnt[k[0]] || 0) + ')</button>'; }).join('') +
     '</div><div class="vfm-bar"><span class="sp"></span><button type="button" class="vfm-b sm' + (VFM_.sort === 'grp' ? ' on' : '') + '" data-a="sort" data-v="grp">🗂️ ' + vfmE_(L('By topic', 'Por tema')) + '</button>' +
     '<button type="button" class="vfm-b sm' + (VFM_.sort === 'top' ? ' on' : '') + '" data-a="sort" data-v="top">🏆 ' + vfmE_(L('Most wanted', 'Más pedidas')) + '</button></div>';
+  // New ideas first (user, Dec 8, 2026): once you've voted, ideas added after your first-voted idea that you haven't voted on yet go to the top
+  // (they stay there for this visit after you vote) and the rest fold into their topic headers, which open/close on tap.
+  if (VFM_.nw == null) VFM_.nw = vfmNewIds_();
+  var nw = VFM_.tab === 'open' ? list.filter(function (x) { return VFM_.nw.indexOf(x.id) >= 0; }) : [], rest = list.filter(function (x) { return nw.indexOf(x) < 0; });
+  var shut = function (g) { return g in VFM_.gc ? VFM_.gc[g] : !!nw.length; };
+  var head = function (g, ico, txt, n) { var c = shut(g); return '<button type="button" class="vfm-grp vfm-gh" data-a="grp" data-v="' + g + '" aria-expanded="' + !c + '"><span class="ar">' + (c ? '▸' : '▾') + '</span>' + ico + ' ' + vfmE_(txt) + ' <span class="ct">(' + n + ')</span></button>'; };
   if (!list.length) h += '<div class="vfm-empty">' + vfmE_(L('No ideas here yet.', 'Aún no hay ideas aquí.')) + '</div>';
-  else if (VFM_.sort === 'top') {
-    list.slice().sort(function (a, b) { return vfmScore_(b.c) - vfmScore_(a.c) || vfmTot_(b.c) - vfmTot_(a.c) || a.ord - b.ord; }).forEach(function (x) { h += vfmCardHtml_(x); });
-  } else {
-    Object.keys(VFM_GRP_).forEach(function (g) {
-      var l = list.filter(function (x) { return (VFM_GRP_[x.grp] ? x.grp : 'new') === g; }); if (!l.length) return;
-      h += '<div class="vfm-grp">' + VFM_GRP_[g][0] + ' ' + vfmE_(L(VFM_GRP_[g][1], VFM_GRP_[g][2])) + '</div>' + l.map(vfmCardHtml_).join('');
-    });
+  else {
+    if (nw.length) h += '<div class="vfm-new"><div class="vfm-grp">🆕 ' + vfmE_(L('New since you started voting', 'Nuevas desde que empezaste a votar')) + '</div>' + nw.map(vfmCardHtml_).join('') + '</div>';
+    if (rest.length) h += '<div class="vfm-bar vfm-xa"><button type="button" class="vfm-b sm" data-a="all" data-v="0">▾ ' + vfmE_(L('Expand all', 'Abrir todo')) + '</button><button type="button" class="vfm-b sm" data-a="all" data-v="1">▸ ' + vfmE_(L('Collapse all', 'Cerrar todo')) + '</button></div>';
+    if (VFM_.sort === 'top') {
+      if (rest.length) h += head('top', '🏆', nw.length ? L('All other ideas', 'Todas las demás ideas') : L('Most wanted', 'Más pedidas'), rest.length) + (shut('top') ? '' :
+        rest.slice().sort(function (a, b) { return vfmScore_(b.c) - vfmScore_(a.c) || vfmTot_(b.c) - vfmTot_(a.c) || a.ord - b.ord; }).map(vfmCardHtml_).join(''));
+    } else {
+      Object.keys(VFM_GRP_).forEach(function (g) {
+        var l = rest.filter(function (x) { return (VFM_GRP_[x.grp] ? x.grp : 'new') === g; }); if (!l.length) return;
+        h += head(g, VFM_GRP_[g][0], L(VFM_GRP_[g][1], VFM_GRP_[g][2]), l.length) + (shut(g) ? '' : l.map(vfmCardHtml_).join(''));
+      });
+    }
   }
   if (VFM_.admin) h += vfmAdmHtml_();
   return h;
@@ -30685,6 +30714,94 @@ function vfmAdmHtml_() {
 }
 </script>
 
+<!-- VOTE FOR ME: "The Idea Race" trend pop-up (Dec 8, 2026, user request). Button at the top of the ideas page -> one fun graphic of every
+     open idea: rank, score bar with a runner, 14-day sparkline and a this-week trend chip. Closes with ✕, Got it, a tap outside, or phone Back.
+     Data: each idea's tr = [[ms, score], ...] saved by vfmVote (vfm.gs vfmTrend_), sent in the normal KEEP read (no extra reads). -->
+<style>
+.vfm-trb{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;border:0;border-radius:16px;padding:11px 14px;margin:0 0 12px;cursor:pointer;
+  font:900 1.08rem 'Nunito Sans',sans-serif;color:#fff;background:linear-gradient(110deg,#7c3aed,#db2777 50%,#f97316);box-shadow:0 4px 0 #4c1d95;text-shadow:0 1px 0 rgba(30,27,75,.4)}
+.vfm-trb .e{font-size:1.35rem;line-height:1}
+.vfm-tr-ov{position:fixed;inset:0;z-index:100050;background:rgba(30,16,70,.6);display:flex;align-items:center;justify-content:center;padding:14px}
+.vfm-tr-ov>.bx{position:relative;max-width:600px;width:100%;max-height:calc(92vh / var(--mz-tz,1));overflow:auto;background:linear-gradient(180deg,#fff7ed,#fffdf7 30%);
+  border:4px solid #7c3aed;border-radius:24px;box-shadow:0 18px 44px rgba(0,0,0,.4);padding:16px 16px 14px;color:#15336e;font-family:'Nunito Sans',sans-serif}
+.vfm-tr-ov .x{position:absolute;top:8px;right:8px;border:0;border-radius:999px;background:#ede9fe;color:#4c1d95;font:900 1rem 'Nunito Sans',sans-serif;padding:6px 12px;cursor:pointer}
+.vfm-tr-ov h3{margin:0 44px 2px 0;font-family:'Baloo 2','Nunito Sans',sans-serif;font-size:1.6rem;color:#6d28d9;line-height:1.15}
+.vfm-tr-ov .sub{font-weight:800;font-size:.92rem;color:#1d4ed8;margin:0 0 10px}
+.vfm-tr-ov .ln{display:grid;grid-template-columns:2.2em 1fr;gap:4px 8px;align-items:start;background:#fff;border:2px solid #ddd6fe;border-radius:16px;padding:8px 10px;margin:0 0 8px}
+.vfm-tr-ov .rk{font-size:1.5rem;line-height:1.2;text-align:center;font-weight:900;color:#6d28d9}
+.vfm-tr-ov .tt{font-weight:900;font-size:1rem;line-height:1.25;color:#15336e}
+.vfm-tr-ov .tt .nw{display:inline-block;background:#fde68a;color:#713f12;border-radius:999px;padding:0 8px;font-size:.78rem;margin-left:4px;vertical-align:middle}
+.vfm-tr-ov .tk{grid-column:2;position:relative;height:22px;border-radius:999px;background:repeating-linear-gradient(90deg,#ede9fe 0 14px,#f5f3ff 14px 28px);border:2px solid #c4b5fd}
+.vfm-tr-ov .tk i{position:absolute;left:0;top:0;bottom:0;border-radius:999px;min-width:6px}
+.vfm-tr-ov .tk .rn{position:absolute;top:50%;transform:translate(-50%,-55%);font-size:1.35rem;line-height:1;filter:drop-shadow(0 2px 1px rgba(0,0,0,.25))}
+.vfm-tr-ov .rw{grid-column:2;display:flex;align-items:center;gap:8px}
+.vfm-tr-ov .sc{font-weight:900;font-size:1rem;min-width:2.4em}
+.vfm-tr-ov .sc.pos{color:#15803d}.vfm-tr-ov .sc.neg{color:#b91c1c}
+.vfm-tr-ov .sp{flex:1;min-width:50px;height:26px;overflow:visible}
+.vfm-tr-ov .ch{border-radius:999px;padding:1px 10px;font-weight:900;font-size:.85rem;white-space:nowrap}
+.vfm-tr-ov .ch.hot{background:#fee2e2;color:#9f1239}.vfm-tr-ov .ch.up{background:#dcfce7;color:#14532d}
+.vfm-tr-ov .ch.flat{background:#e0f2fe;color:#15336e}.vfm-tr-ov .ch.down{background:#dbeafe;color:#1e3a8a}
+.vfm-tr-ov .ft{font-weight:800;font-size:.84rem;color:#1d4ed8;margin:8px 0 10px}
+.vfm-tr-ov .ok{display:block;margin:0 auto;border:0;border-radius:14px;padding:9px 22px;font:900 1rem 'Nunito Sans',sans-serif;background:#16a34a;color:#fff;box-shadow:0 4px 0 #14532d;cursor:pointer}
+@media(max-width:600px){.vfm-tr-ov{padding:8px}.vfm-tr-ov>.bx{padding:12px 10px 12px;border-radius:18px}.vfm-tr-ov h3{font-size:1.35rem}.vfm-tr-ov .ln{padding:7px 8px;gap:3px 6px}.vfm-tr-ov .rk{font-size:1.25rem}}
+</style>
+<script>
+var VFM_DAY_ = 86400000;
+function vfmTrBtn_() { return '<button type="button" class="vfm-trb" data-a="trend"><span class="e">🏁</span>' + vfmE_(L_('See how the ideas are trending', 'Mira cómo van las ideas')) + '<span class="e">📈</span></button>'; }
+// score at time t from the saved history (before the first point: that point's starting score, or 0 if the idea didn't exist yet)
+function vfmAt_(x, t) {
+  var tr = x.tr || [], cur = vfmScore_(x.c);
+  if (x.added && t < x.added) return null;
+  if (!tr.length) return cur;
+  var v = null; for (var i = 0; i < tr.length; i++) { if (tr[i][0] <= t) v = tr[i][1]; else break; }
+  return v == null ? tr[0][1] : v;
+}
+function vfmWeek_(x) { var now = Date.now(), was = vfmAt_(x, now - 7 * VFM_DAY_); return vfmScore_(x.c) - (was == null ? 0 : was); }
+function vfmSpark_(x) {
+  var now = Date.now(), pts = [];
+  for (var d = 13; d >= 0; d--) { var v = d ? vfmAt_(x, now - d * VFM_DAY_) : vfmScore_(x.c); if (v != null) pts.push([13 - d, v]); }
+  if (pts.length < 2) pts = [[12, pts.length ? pts[0][1] : 0], [13, pts.length ? pts[0][1] : 0]];
+  var lo = Math.min.apply(null, pts.map(function (p) { return p[1]; }).concat([0])), hi = Math.max.apply(null, pts.map(function (p) { return p[1]; }).concat([1]));
+  var X = function (i) { return 3 + i * 92 / 13; }, Y = function (v) { return 21 - (v - lo) * 16 / (hi - lo || 1); };
+  var line = pts.map(function (p, i) { return (i ? 'L' : 'M') + X(p[0]).toFixed(1) + ' ' + Y(p[1]).toFixed(1); }).join(' '), lp = pts[pts.length - 1];
+  return '<svg class="sp" viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><line x1="0" x2="100" y1="' + Y(0).toFixed(1) + '" y2="' + Y(0).toFixed(1) + '" stroke="#c4b5fd" stroke-dasharray="3 3" vector-effect="non-scaling-stroke"/>' +
+    '<path d="' + line + '" fill="none" stroke="#7c3aed" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" vector-effect="non-scaling-stroke"/>' +
+    '<path d="M' + X(lp[0]).toFixed(1) + ' ' + Y(lp[1]).toFixed(1) + 'h0" stroke="#f97316" stroke-width="8" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>';
+}
+function vfmTrendHtml_() {
+  var L = L_, list = (VFM_.ideas || []).filter(function (x) { return x.st === 'open'; });
+  list.sort(function (a, b) { return vfmScore_(b.c) - vfmScore_(a.c) || vfmTot_(b.c) - vfmTot_(a.c) || a.ord - b.ord; });
+  var top = Math.max.apply(null, list.map(function (x) { return Math.abs(vfmScore_(x.c)); }).concat([1])), med = ['🥇', '🥈', '🥉'];
+  var runs = ['🏃', '🚀', '🎈', '🐢', '🦀', '🐬', '🦜', '🌴'], h = '<div class="bx" role="dialog" aria-label="' + vfmE_(L('The Idea Race', 'La carrera de ideas')) + '">' +
+    '<button type="button" class="x" data-x="1" aria-label="' + vfmE_(L('Close', 'Cerrar')) + '">✕</button><h3>🏁 ' + vfmE_(L('The Idea Race', 'La carrera de ideas')) + '</h3>' +
+    '<p class="sub">' + vfmE_(L('Every open idea by score. Chips show the change over the last 7 days.', 'Cada idea abierta por puntaje. Las etiquetas muestran el cambio de los últimos 7 días.')) + '</p>';
+  if (!list.length) h += '<p class="sub">' + vfmE_(L('No open ideas right now.', 'No hay ideas abiertas ahora.')) + '</p>';
+  list.forEach(function (x, i) {
+    var sc = vfmScore_(x.c), wk = vfmWeek_(x), pct = Math.round(100 * Math.max(0, sc) / top), neg = sc < 0, fresh = x.added && Date.now() - x.added < 7 * VFM_DAY_;
+    var ch = wk >= 3 ? ['hot', '🔥 ' + L('Hot', 'En llamas')] : wk > 0 ? ['up', '📈 ' + L('Rising', 'Subiendo')] : wk < 0 ? ['down', '📉 ' + L('Cooling', 'Bajando')] : ['flat', '➖ ' + L('Steady', 'Estable')];
+    var wkT = wk ? ' ' + (wk > 0 ? '+' : '') + wk : '';
+    var bg = neg ? 'linear-gradient(90deg,#fca5a5,#dc2626)' : 'linear-gradient(90deg,#a78bfa,#ec4899 60%,#f97316)', w = neg ? Math.round(100 * -sc / top) : pct;
+    h += '<div class="ln"><div class="rk">' + (i < 3 && sc > 0 ? med[i] : '#' + (i + 1)) + '</div><div class="tt">' + vfmE_(vfmTx_(x.t).title) +
+      (fresh ? '<span class="nw">🆕 ' + vfmE_(L('New', 'Nueva')) + '</span>' : '') + '</div>' +
+      '<div class="tk"><i style="width:' + w + '%;background:' + bg + '"></i><span class="rn" style="left:' + Math.max(5, Math.min(95, w)) + '%">' + (neg ? '🧊' : runs[i % runs.length]) + '</span></div>' +
+      '<div class="rw"><span class="sc ' + (sc > 0 ? 'pos' : sc < 0 ? 'neg' : '') + '">' + (sc > 0 ? '+' : '') + sc + '</span>' + vfmSpark_(x) +
+      '<span class="ch ' + ch[0] + '">' + vfmE_(ch[1] + wkT) + '</span></div></div>';
+  });
+  return h + '<div class="ft">📊 ' + vfmE_(L('Score: Yes +2, Maybe +1, Not for me -1. The little line shows the last 14 days; trends fill in as votes come in.', 'Puntaje: Sí +2, Tal vez +1, No para mí -1. La línea muestra los últimos 14 días; las tendencias se llenan conforme llegan votos.')) + '</div>' +
+    '<button type="button" class="ok" data-x="1">👍 ' + vfmE_(L('Got it', 'Entendido')) + '</button></div>';
+}
+function vfmTrendOpen_() {
+  if (document.getElementById('vfmTr') || !VFM_.ideas) return;
+  var p = document.createElement('div'); p.id = 'vfmTr'; p.className = 'vfm-tr-ov'; p.setAttribute('data-nt', '1');
+  p.innerHTML = vfmTrendHtml_();
+  p.addEventListener('click', function (e) { if (e.target === p || (e.target.closest && e.target.closest('[data-x]'))) vfmTrendClose_(); });
+  document.body.appendChild(p);
+  tkBackOpen_('vfmTr', function () { p.remove(); });
+}
+function vfmTrendClose_() { var p = document.getElementById('vfmTr'); if (p) p.remove(); tkBackDone_('vfmTr'); }
+function vfmTrendRedo_() { var p = document.getElementById('vfmTr'); if (p) p.innerHTML = vfmTrendHtml_(); } // language change / fresh data while open
+</script>
+
 <script>
 /* ============ Vote for Me / Vota por mí - core (Dec 6, 2026; ADMIN PREVIEW) ============
  * Tile 'vote' on the Owner's Page (OWN_TILES_), full-screen #vfmOv. ADMIN PREVIEW: VFM_LIVE_ false (mirror of VFM_OPEN in vfm.gs) = only
@@ -30693,7 +30810,7 @@ function vfmAdmHtml_() {
  *   vfmVote, vfmNote, vfmNoteDel, vfmAdmin. Background load: vfmBoot_ (page load) + vfmSoon_ from nbAfterAuth_ (p_nb_signin).
  * Language: p_tipping watcher -> vfmLang_. */
 var VFM_LIVE_ = true; // Dec 6, 2026 (user): live for every owner (with VFM_OPEN in vfm.gs)
-var VFM_ = { open: false, tab: 'open', sort: 'grp', ideas: null, admin: false, live: false, openN: {}, w: null, busy: '', msg: '', err: false, at: 0, key: '', loading: false };
+var VFM_ = { nw: null, gc: {}, open: false, tab: 'open', sort: 'grp', ideas: null, admin: false, live: false, openN: {}, w: null, busy: '', msg: '', err: false, at: 0, key: '', loading: false };
 function vfmTok_() { return (typeof NB !== 'undefined' && NB.token) || ''; }
 function vfmAdm_() { return typeof NB !== 'undefined' && (NB.role === 'admin' || !!NB.std); }
 function vfmOk_() { return typeof ownOk_ === 'function' && ownOk_() && (VFM_LIVE_ || vfmAdm_()); }
@@ -30706,7 +30823,7 @@ if (typeof OWN_TILES_ !== 'undefined') OWN_TILES_.push({ k: 'vote', art: 'vote',
 /* ---------- open / close ---------- */
 function vfmOpen_() {
   if (VFM_.open || !vfmOk_()) return;
-  VFM_.open = true; VFM_.msg = ''; VFM_.openN = {};
+  VFM_.open = true; VFM_.msg = ''; VFM_.openN = {}; VFM_.nw = null; VFM_.gc = {};
   if (typeof appFonts_ === 'function') appFonts_();
   if (typeof dkFonts_ === 'function') dkFonts_();
   if (typeof tkBgCss_ === 'function') tkBgCss_();
@@ -30721,11 +30838,11 @@ function vfmOpen_() {
 }
 function vfmClose_() {
   if (!VFM_.open) return;
-  VFM_.open = false; tkBackDone_('vfm');
+  VFM_.open = false; tkBackDone_('vfm'); if (typeof vfmTrendClose_ === 'function') vfmTrendClose_();
   var ov = document.getElementById('vfmOv'); if (ov) ov.remove();
   if (typeof ownUnlock_ === 'function' && typeof OWN_ !== 'undefined' && OWN_.open) { ownUnlock_(); if (OWN_.view === 'hub') ownRender_(); } else document.body.classList.remove('tip-lock');
 }
-function vfmLang_() { if (VFM_.open) { vfmSync_(); vfmRender_(); } }
+function vfmLang_() { if (VFM_.open) { vfmSync_(); vfmRender_(); if (typeof vfmTrendRedo_ === 'function') vfmTrendRedo_(); } }
 function vfmSync_() { // keep typed text across redraws (admin box + open note boxes)
   var t = document.getElementById('vfmAT'), d = document.getElementById('vfmAD'), g = document.getElementById('vfmAG');
   if (t) VFM_.w = { title: t.value, details: d ? d.value : '', grp: g ? g.value : 'new' };
@@ -30746,7 +30863,10 @@ function vfmClick_(e) {
   var b = e.target.closest && e.target.closest('[data-a]'); if (!b || b.disabled) return;
   var a = b.getAttribute('data-a'), v = b.getAttribute('data-v'), k = b.getAttribute('data-k');
   vfmSync_();
-  if (a === 'tab') { VFM_.tab = v; vfmRender_(true); }
+  if (a === 'tab') { VFM_.tab = v; VFM_.gc = {}; vfmRender_(true); }
+  else if (a === 'trend') { if (typeof vfmTrendOpen_ === 'function') vfmTrendOpen_(); }
+  else if (a === 'grp') { var c = v in VFM_.gc ? VFM_.gc[v] : b.getAttribute('aria-expanded') === 'false'; VFM_.gc[v] = !c; vfmRender_(); }
+  else if (a === 'all') { var sh = v === '1'; VFM_.gc = { top: sh }; Object.keys(VFM_GRP_).forEach(function (g) { VFM_.gc[g] = sh; }); vfmRender_(); }
   else if (a === 'sort') { VFM_.sort = v; vfmRender_(); }
   else if (a === 'notes') { VFM_.openN[v] = !VFM_.openN[v]; vfmRender_(); }
   else if (a === 'vote') vfmVote_(v, k);
@@ -30778,7 +30898,11 @@ function vfmErr_(r) {
     e === 'MOVED' ? L('That idea was already moved.', 'Esa idea ya se pasó.') : e === 'LIMIT' ? L('That\'s a lot of notes today - please try again tomorrow.', 'Son muchas notas hoy; inténtalo mañana.') : e === 'SIGNIN' ? L('Please sign in again.', 'Vuelve a iniciar sesión.') :
     L('Could not save. Please try again.', 'No se pudo guardar. Intenta de nuevo.');
 }
-function vfmTake_(r) { VFM_.ideas = r.ideas || []; VFM_.admin = !!r.admin; VFM_.live = !!r.live; VFM_.at = Date.now(); VFM_.key = vfmTok_(); VFM_.err = false; }
+function vfmTake_(r) {
+  VFM_.ideas = r.ideas || []; VFM_.admin = !!r.admin; VFM_.live = !!r.live; VFM_.at = Date.now(); VFM_.key = vfmTok_(); VFM_.err = false;
+  if (VFM_.open && VFM_.nw && typeof vfmNewIds_ === 'function') vfmNewIds_().forEach(function (id) { if (VFM_.nw.indexOf(id) < 0) VFM_.nw.push(id); }); // newly added while open
+  if (typeof vfmTrendRedo_ === 'function') vfmTrendRedo_();
+}
 // any action: the answer is the whole view
 function vfmCall_(fn, args, ok, done) {
   nbRun_(fn, [vfmTok_(), NB.dev].concat(args), function (r) {
