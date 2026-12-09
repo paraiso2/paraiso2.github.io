@@ -7331,7 +7331,7 @@ function renderLocalEvents_() {
   try { if (typeof evTopRender_ === 'function') evTopRender_(); } catch (e) {}
   const favOnly = (typeof evOnly_ === 'function') && evOnly_('events'); // "♥ Favorites only" switch
   const sw = (typeof evOnlySwHtml_ === 'function') ? '<div class="ev-only-row">' + evOnlySwHtml_('events') + '</div>' : '';
-  const items = ((lastEvents && lastEvents.items) || []).filter(function (e) { return !favOnly || (e.id && evFav_(e.id)); });
+  const items = ppPinTop_(((lastEvents && lastEvents.items) || []).filter(function (e) { return !favOnly || (e.id && evFav_(e.id)); })); // Paraiso II first
     if (!lastEvents) { box.innerHTML = '<p style="color: var(--text-muted);">Events are unavailable right now.</p>'; return; }
     if (!items.length) {
       const groups = ppGroupHtml_() + myEvGroupHtml_() + ((typeof musGroupHtml_ === 'function') ? musGroupHtml_() : '') + mktGroupHtml_();
@@ -7353,6 +7353,7 @@ function renderLocalEvents_() {
       ((eventsExpanded && items.length > EVENTS_SHOWN) ? '<div class="evless-top evchoices">' + evChoiceBtn_('list', !EV_DAYS_) + evChoiceBtn_('days', EV_DAYS_) +
         '<button class="evmore" onclick="toggleEvents()">Show fewer</button></div>' : '') + html + '</div></details>';
     box.innerHTML = sw + ppGroupHtml_() + ((typeof evTodayGrpHtml_ === 'function') ? evTodayGrpHtml_(items) : '') + myEvGroupHtml_() + // Paraiso II first (Nov 28, 2026)
+      ((typeof hapGroupHtml_ === 'function') ? hapGroupHtml_() : '') + // Around Town (p_hap)
       ((typeof musGroupHtml_ === 'function') ? musGroupHtml_() : '') + mktGroupHtml_() + allGrp +
       ((typeof evArchGroupHtml_ === 'function') ? evArchGroupHtml_() : ''); // ended hand-added events (p_chat_events)
 }
@@ -7363,7 +7364,7 @@ document.addEventListener('click', function (e) {
   var sm = e.target && e.target.closest && e.target.closest('#eventsContainer details.mktgrp[data-grp]>summary');
   if (sm) EV_GRP_TAP_ = Date.now();
 }, true);
-var EV_GRP_VARS_ = { today: 'EVTODAY_OPEN', my: 'MYEV_OPEN', pp: 'PP_OPEN', mus: 'MUS_OPEN', mkt: 'MKT_OPEN', all: 'EV_ALL_OPEN', arch: 'EVARCH_OPEN' };
+var EV_GRP_VARS_ = { today: 'EVTODAY_OPEN', my: 'MYEV_OPEN', pp: 'PP_OPEN', hap: 'HAP_OPEN', mus: 'MUS_OPEN', mkt: 'MKT_OPEN', all: 'EV_ALL_OPEN', arch: 'EVARCH_OPEN' };
 function evGrpTog_(el, key) {
   window[EV_GRP_VARS_[key]] = el.open;
   if (!el.open) return;
@@ -7382,7 +7383,7 @@ function evTodayGrpHtml_(items) {
   var today = (typeof gnToday_ === 'function') ? gnToday_() : '';
   if (!today || typeof gnEvents_ !== 'function') return '';
   var ids = {}; items.forEach(function (e) { ids[e.id || e.title] = 1; }); // respects the Favorites only switch
-  var m = gnEvents_(today, today).filter(function (e) { return ids[e.id || e.title]; });
+  var m = ppPinTop_(gnEvents_(today, today).filter(function (e) { return ids[e.id || e.title]; })); // Paraiso II first
   if (!m.length) return '';
   var T = function (en, es) { return (typeof L_ === 'function') ? L_(en, es) : en; };
   return '<details class="mktgrp evtodaygrp" data-grp="today" style="margin:0 0 10px;scroll-margin-top:70px;"' + (EVTODAY_OPEN ? ' open' : '') + ' ontoggle="evGrpTog_(this,\'today\')">' +
@@ -7542,6 +7543,17 @@ function ppSpot_(e) {
 }
 // In the Paraiso II group/chip (Nov 28, 2026): the exact Paraiso II wording on any event, OR any form of "Paraiso" on a hand-added one.
 function ppIn_(e) { return ppMatch_(e) || ppSpot_(e); }
+// Dec 8, 2026 (user rule): Paraiso II events always come first in an event list; a repeated one (same name) only its next date.
+function ppNextIds_(list) {
+  var seen = {}, ids = {};
+  list.slice().sort(function (a, b) { return String(a.sort || a.start) < String(b.sort || b.start) ? -1 : 1; }).forEach(function (e) {
+    if (!ppIn_(e)) return;
+    var k = String(e.title || '').toLowerCase().replace(/[^a-záéíóúñ]+/g, ' ').trim();
+    if (!seen[k]) { seen[k] = 1; ids[e.id || e.title] = 1; }
+  });
+  return ids;
+}
+function ppPinTop_(list) { var ids = ppNextIds_(list), top = [], rest = []; list.forEach(function (e) { (ids[e.id || e.title] ? top : rest).push(e); }); return top.concat(rest); }
 function ppSpotBadge_() { return '<span class="pp-spot-b" data-nt="1">⭐ Paraiso II</span>'; }
 function ppGroupHtml_() {
   var all = (typeof lastEvents !== 'undefined' && lastEvents && lastEvents.items) || [];
@@ -8251,7 +8263,9 @@ function twAdd_() {
   var old = document.getElementById('twBox'); if (old) old.remove();
   var today = gnToday_(), end = gnAdd_(today, 6);
   var twOnly = typeof evOnly_ === 'function' && evOnly_('week');
-  var ev = gnEvents_(today, end).filter(function (e) { return !twOnly || (e.id && evFav_(e.id)); }).slice(0, 12);
+  var ev = gnEvents_(today, end).filter(function (e) { return !twOnly || (e.id && evFav_(e.id)); });
+  if (typeof ppPinTop_ === 'function') ev = ppPinTop_(ev); // Paraiso II first (Dec 8, 2026)
+  ev = ev.slice(0, 12);
   var seen = {}, seas = [];
   if (!twOnly) for (var d = 0; d < 7; d++) gnSeasonal_(gnAdd_(today, d)).forEach(function (s) { if (!seen[s[1]]) { seen[s[1]] = 1; seas.push(s); } });
   var html = '<div class="tw-box" id="twBox" data-nt="1"><h3>📅 ' + L_('This week in Mazatlán', 'Esta semana en Mazatlán') + '</h3>' +
@@ -9205,6 +9219,7 @@ function gpEvHtml_(e) {
 function gpData_() {
   var today = gnToday_(), adm = (typeof evIsAdmin_ === 'function') && evIsAdmin_();
   var tEv = (typeof gpTodayEvents_ === 'function') ? gpTodayEvents_() : gnEvents_(today, today);
+  if (typeof ppPinTop_ === 'function') tEv = ppPinTop_(tEv); // Paraiso II first (Dec 8, 2026)
   var fEv = (typeof gnTickerEvents_ === 'function' && typeof gnIsFuture_ === 'function') ? gnTickerEvents_().filter(gnIsFuture_) : [];
   var sHid = function (s) { return !!(s[2] && typeof TC_ !== 'undefined' && TC_[s[2]] === 'hide'); };
   var tS = gnSeasonal_(today).filter(function (s) { return adm || !sHid(s); });
@@ -10967,13 +10982,15 @@ function evFlyGo_(input) {
 
 /* Duplicates merged by the server (events.gs, item.also): "Also listed by <site>" links; admin can Separate a wrong merge. */
 function evAlsoH_(e) {
-  if (!e || !e.also || !e.also.length) return '';
+  var hn = (e && e.hapNote) ? '<div class="ev-also" data-nt="1">' + (e.hapNote.text ? escapeHtml_((e.hapNote.diff ? L_('Different time listed by ', 'Otra hora según ') : L_('More from ', 'Más de ')) + e.hapNote.src + ': ' + e.hapNote.text) + ' ' : '') +
+    '<a href="' + escapeHtml_(e.hapNote.link) + '" target="_blank" rel="noopener">' + escapeHtml_(L_('Source: ', 'Fuente: ') + e.hapNote.src) + '</a></div>' : ''; // Around Town (hap.gs)
+  if (!e || !e.also || !e.also.length) return hn;
   var adm = typeof evIsAdmin_ === 'function' && evIsAdmin_();
   return '<div class="ev-also" data-nt="1">' + escapeHtml_(L_('Also listed by ', 'También en ')) + e.also.map(function (a) {
     var nm = escapeHtml_(a.src || L_('another site', 'otro sitio'));
     return (/^https?:\/\//i.test(a.link || '') ? '<a href="' + escapeHtml_(a.link) + '" target="_blank" rel="noopener">' + nm + '</a>' : nm) +
       (adm ? '<button type="button" data-id="' + escapeHtml_(a.id) + '" title="' + escapeHtml_(a.title || '') + '" onclick="evAlsoSep_(this)">' + escapeHtml_(L_('Separate', 'Separar')) + '</button>' : '');
-  }).join(', ') + '</div>';
+  }).join(', ') + '</div>' + hn;
 }
 function evAlsoSep_(b) {
   if (!nbArm_(b, L_('Tap again: show as its own event', 'Toca otra vez: mostrar por separado'))) return;
@@ -10983,6 +11000,134 @@ function evAlsoSep_(b) {
     b.disabled = false;
     if (r && r.error === 'SIGNIN') nbSignInExpired_();
   }, function () { b.disabled = false; });
+}
+</script>
+
+<style>
+.hap-box{margin:4px 0 0 6px}
+.hap-cr{font-size:.85em;margin:2px 0 8px;line-height:1.4}
+.hap-cr a,.hap-row a{color:#29a3d6;font-weight:600}
+.hap-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
+.hap-bar .evchoice{padding:4px 11px;font-size:.85em}
+.hap-q{width:100%;box-sizing:border-box;margin:4px 0 8px;padding:8px 12px;border-radius:18px;border:1.5px solid #29a3d6;font:inherit;font-size:.95em}
+.hap-h{font-weight:700;margin:12px 0 4px;color:#29a3d6;font-size:1.02em}
+.hap-row{margin:0 0 8px;padding:7px 10px;border:1px solid rgba(41,163,214,.45);border-radius:10px;line-height:1.4}
+.hap-row .t{font-weight:700}
+.hap-row .s{font-size:.88em}
+.hap-tag{display:inline-block;margin-left:6px;padding:0 7px;border-radius:9px;font-size:.75em;font-weight:700;background:#29a3d6;color:#fff}
+.hap-tag.warn{background:#d97706}
+.hap-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
+.hap-btns a{display:inline-block;padding:3px 10px;border-radius:14px;border:1.5px solid #29a3d6;font-size:.82em;text-decoration:none}
+.hap-off{opacity:.6;text-decoration:line-through}
+.hap-good{margin:4px 0 10px}
+.hap-good summary{cursor:pointer;font-weight:700;color:#29a3d6}
+.hap-good p{margin:6px 0 0 8px;font-size:.9em}
+</style>
+<script>
+/* AROUND TOWN (Dec 8, 2026): Robin Walker Tomlinson's "Happenings in Mazatlán" lists + weekly regulars from flyers
+ * (data: lastEvents.hap from getLocalEvents, built in hap.gs). One view used in two places: the "Around Town" group in
+ * Local Events (hapGroupHtml_, computer + phone accordion) and the Around Town chip on the app Events screen (p_app_events).
+ * Browse By area (nearest to Paraiso II first; areas with fewer than 3 that day fold into Other places) or By type,
+ * tap a chip to narrow it, or type in the search box. Every entry credits and links its source. Never in the Paradise ticker.
+ * Entries also listed in Upcoming events are merged there (hap.gs) and tagged "In Upcoming events" here. */
+var HAP_ = { by: 'area', f: '', day: '' }, HAP_OPEN = false;
+var HAP_TYPE_L = { music: ['🎵', 'Live music', 'Música en vivo'], fitness: ['🧘', 'Fitness & wellness', 'Ejercicio y bienestar'],
+  sports: ['🏓', 'Sports', 'Deportes'], games: ['🃏', 'Games & trivia', 'Juegos y trivia'], food: ['🍽️', 'Food & markets', 'Comida y mercados'],
+  classes: ['🎨', 'Classes & arts', 'Clases y arte'], community: ['💛', 'Community & giving', 'Comunidad y donaciones'] };
+var HAP_AREA_L = { cerritos: ['Cerritos & Marina', 'Cerritos y Marina'], gz: ['Golden Zone & Sábalo', 'Zona Dorada y Sábalo'],
+  norte: ['Malecón & Playa Norte', 'Malecón y Playa Norte'], centro: ['Centro & Olas Altas', 'Centro y Olas Altas'],
+  stone: ['Stone Island', 'Isla de la Piedra'], other: ['Other places', 'Otros lugares'] };
+var HAP_AREA_ORDER = ['cerritos', 'gz', 'norte', 'centro', 'stone', 'other'];
+function hapData_() { var le = (typeof lastEvents !== 'undefined' && lastEvents) || {}; return (le.hap && le.hap.days) || []; }
+function hapDay_() {
+  var days = hapData_(); if (!days.length) return null;
+  return days.filter(function (d) { return d.day === HAP_.day; })[0] || days[0];
+}
+function hapCount_() { var D = hapDay_(); return D ? D.events.length : 0; }
+function hapAreaOf_(e, D) { // fewer than 3 in an area that day -> Other places
+  if (!D._ac) { D._ac = {}; D.events.forEach(function (x) { D._ac[x.area] = (D._ac[x.area] || 0) + 1; }); }
+  return (D._ac[e.area] || 0) >= 3 ? e.area : 'other';
+}
+function hapKeyL_(k) {
+  if (HAP_.by === 'type') { var t = HAP_TYPE_L[k] || HAP_TYPE_L.music; return t[0] + ' ' + L_(t[1], t[2]); }
+  var a = HAP_AREA_L[k] || HAP_AREA_L.other; return '📍 ' + L_(a[0], a[1]);
+}
+function hapTel_(e) {
+  if (!e.tel) return '';
+  var who = hapShort_(e.venue) || e.title, h = '';
+  h += '<a href="tel:' + escapeHtml_(e.tel) + '">📞 ' + escapeHtml_(L_('Call ', 'Llamar a ') + who) + '</a>';
+  if (e.wa) h += '<a href="https://wa.me/' + escapeHtml_(e.tel.replace(/\D/g, '')) + '" target="_blank" rel="noopener">💬 ' + escapeHtml_(L_('WhatsApp ', 'WhatsApp a ') + who) + '</a>';
+  return h;
+}
+function hapRowHtml_(e, D) {
+  var T = HAP_TYPE_L[e.type] || HAP_TYPE_L.music, ar = HAP_AREA_L[e.area] || HAP_AREA_L.other;
+  var flag = e.flag ? '<span class="hap-tag warn">' + escapeHtml_(e.flag === 'not this week' ? L_('Not this week', 'No esta semana') :
+    e.flag === 'likely sold out' ? L_('Likely sold out', 'Probablemente agotado') : e.flag === 'private posada tonight' ? L_('Private posada tonight', 'Posada privada hoy') : e.flag) + '</span>' : '';
+  var up = e.inUp ? '<span class="hap-tag">' + escapeHtml_(L_('In Upcoming events', 'En Próximos eventos')) + '</span>' : '';
+  var vs = hapShort_(e.venue), map = vs ? '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(vs + ', Mazatlán') + '" target="_blank" rel="noopener">🗺️ ' + escapeHtml_(L_('Map: ', 'Mapa: ') + vs) + '</a>' : '';
+  var more = (e.link ? '<a href="' + safeUrl_(e.link) + '" target="_blank" rel="noopener">🔗 ' + escapeHtml_(L_('Website', 'Sitio web')) + '</a>' : '') +
+    (e.pic ? '<a href="' + safeUrl_(e.pic) + '" target="_blank" rel="noopener">🖼️ ' + escapeHtml_(L_('See the flyer', 'Ver el volante')) + '</a>' : '');
+  var srcs = [e.src, e.src2].filter(Boolean).map(function (s) { return '<a href="' + safeUrl_(s.url) + '" target="_blank" rel="noopener">' + escapeHtml_(s.name === 'Flyer' ? L_('Flyer', 'Volante') : s.name) + '</a>'; }).join(' · ');
+  var meta = HAP_.by === 'type' ? '📍 ' + L_(ar[0], ar[1]) : T[0] + ' ' + L_(T[1], T[2]);
+  var s = [e.title, e.venue, e.info, T[1], T[2], ar[0], ar[1]].join(' ');
+  return '<div class="hap-row' + (e.flag === 'not this week' ? ' hap-off' : '') + '" data-s="' + escapeHtml_(hapNorm_(s)) + '">' +
+    '<div><span class="t">' + escapeHtml_(e.timeTxt || '') + ' · ' + escapeHtml_(e.title) + '</span>' + flag + up + '</div>' +
+    '<div class="s">' + escapeHtml_(meta) + (e.venue ? ' · ' + escapeHtml_(e.venue) : '') + '</div>' +
+    (e.info ? '<div class="s">' + escapeHtml_(e.info) + '</div>' : '') +
+    '<div class="hap-btns">' + map + hapTel_(e) + more + '</div>' +
+    '<div class="s" style="font-size:.78em;margin-top:3px;">' + escapeHtml_(L_('Source', 'Fuente')) + ': ' + srcs + '</div></div>';
+}
+function hapShort_(v) { return String(v || '').replace(/\s*\([^)]*\)\s*/g, ' ').trim(); } // place name without its (notes)
+function hapNorm_(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
+function hapViewHtml_(where) {
+  var days = hapData_(), D = hapDay_();
+  if (!D) return '<p class="ev-p">' + escapeHtml_(L_('Nothing listed right now.', 'Nada por ahora.')) + '</p>';
+  var cr = D.posts.length ? D.posts.map(function (p) {
+    return L_('From ', 'De ') + '<a href="' + safeUrl_(p.url) + '" target="_blank" rel="noopener">Happenings in Mazatlán</a> ' + escapeHtml_(L_('by ', 'por ') + p.by) +
+      ' (<a href="https://www.facebook.com/groups/MazatlanExpats" target="_blank" rel="noopener">' + escapeHtml_(p.group) + '</a>)';
+  }).join('<br>') + '<br>' + escapeHtml_(L_('Thank you, Robin! Check her post for her latest corrections.', '¡Gracias, Robin! Revisa su publicación para sus últimas correcciones.')) :
+    escapeHtml_(L_('Weekly regulars from their flyers.', 'Habituales semanales de sus volantes.'));
+  var h = '<div class="hap-box ' + (where === 'app' ? 'ev-hap-app' : 'ev-hap-list') + '"><div class="hap-cr">' + cr + '</div>';
+  if (days.length > 1) h += '<div class="hap-bar">' + days.map(function (d) {
+    var lab = (typeof evDayLabel_ === 'function') ? evDayLabel_(d.day) : d.day;
+    return '<button type="button" class="evchoice' + (d === D ? ' on' : '') + '" onclick="hapSet_(\'day\',\'' + d.day + '\')">' + escapeHtml_(lab) + ' (' + d.events.length + ')</button>';
+  }).join('') + '</div>';
+  h += '<div class="hap-bar"><button type="button" class="evchoice' + (HAP_.by === 'area' ? ' on' : '') + '" onclick="hapSet_(\'by\',\'area\')">📍 ' + escapeHtml_(L_('By area', 'Por zona')) + '</button>' +
+    '<button type="button" class="evchoice' + (HAP_.by === 'type' ? ' on' : '') + '" onclick="hapSet_(\'by\',\'type\')">🎭 ' + escapeHtml_(L_('By type', 'Por tipo')) + '</button></div>';
+  var groups = {}, order = HAP_.by === 'type' ? Object.keys(HAP_TYPE_L) : HAP_AREA_ORDER;
+  D.events.forEach(function (e) { var k = HAP_.by === 'type' ? (HAP_TYPE_L[e.type] ? e.type : 'music') : hapAreaOf_(e, D); (groups[k] = groups[k] || []).push(e); });
+  var keys = order.filter(function (k) { return groups[k]; });
+  if (HAP_.f && !groups[HAP_.f]) HAP_.f = '';
+  h += '<div class="hap-bar"><button type="button" class="evchoice' + (!HAP_.f ? ' on' : '') + '" onclick="hapSet_(\'f\',\'\')">' + escapeHtml_(L_('All', 'Todos')) + ' (' + D.events.length + ')</button>' +
+    keys.map(function (k) { return '<button type="button" class="evchoice' + (HAP_.f === k ? ' on' : '') + '" onclick="hapSet_(\'f\',\'' + k + '\')">' + escapeHtml_(hapKeyL_(k)) + ' (' + groups[k].length + ')</button>'; }).join('') + '</div>';
+  h += '<input type="search" class="hap-q" placeholder="' + escapeHtml_(L_('Search Around Town (band, place, yoga…)', 'Buscar (grupo, lugar, yoga…)')) + '" aria-label="' + escapeHtml_(L_('Search Around Town', 'Buscar por la ciudad')) + '" oninput="hapFind_(this)">';
+  if (D.notices.length) h += '<details class="hap-good"><summary>💡 ' + escapeHtml_(L_('Good to know', 'Bueno saber')) + ' (' + D.notices.length + ')</summary>' +
+    D.notices.map(function (n) { return '<p>• ' + escapeHtml_(n.text) + '</p>'; }).join('') + '</details>';
+  keys.filter(function (k) { return !HAP_.f || HAP_.f === k; }).forEach(function (k) {
+    h += '<div class="hap-grp"><div class="hap-h">' + escapeHtml_(hapKeyL_(k)) + ' (' + groups[k].length + ')</div>' + groups[k].map(function (e) { return hapRowHtml_(e, D); }).join('') + '</div>';
+  });
+  return h + '<p class="hap-none ev-p" style="display:none">' + escapeHtml_(L_('Nothing matches.', 'Nada coincide.')) + '</p></div>';
+}
+function hapFind_(inp) { // filters the rows already on screen (no redraw, so the keyboard stays up)
+  var q = hapNorm_(inp.value).trim(), box = inp.closest('.hap-box'), any = false;
+  box.querySelectorAll('.hap-grp').forEach(function (g) {
+    var n = 0;
+    g.querySelectorAll('.hap-row').forEach(function (r) { var on = !q || r.getAttribute('data-s').indexOf(q) >= 0; r.style.display = on ? '' : 'none'; if (on) n++; });
+    g.style.display = n ? '' : 'none'; if (n) any = true;
+  });
+  var no = box.querySelector('.hap-none'); if (no) no.style.display = any ? 'none' : '';
+}
+function hapSet_(k, v) {
+  HAP_[k] = v; if (k === 'by') HAP_.f = '';
+  if (document.querySelector('.ev-hap-app') && typeof apEvRedraw_ === 'function') apEvRedraw_();
+  if (document.querySelector('#eventsContainer .ev-hap-list') && typeof renderLocalEvents_ === 'function') { HAP_OPEN = true; renderLocalEvents_(); }
+}
+function hapGroupHtml_() { // the Around Town group in Local Events
+  var n = hapCount_(); if (!n) return '';
+  if (typeof evOnly_ === 'function' && evOnly_('events')) return ''; // Favorites only: nothing to heart here yet
+  return '<details class="mktgrp hapgrp" data-grp="hap" style="margin:0 0 10px;"' + (HAP_OPEN ? ' open' : '') + ' ontoggle="evGrpTog_(this,\'hap\')">' +
+    '<summary style="cursor:pointer;font-weight:600;" data-nt="1">🗺️ ' + escapeHtml_(L_('Around Town', 'Por la ciudad')) + ' (' + n + ')</summary>' +
+    hapViewHtml_('list') + '</details>';
 }
 </script>
 
@@ -15841,8 +15986,8 @@ var HELP_TIPS = [
     en: ['View', 'Hide whole categories or subcategories of Nearby Locations. Hidden ones leave the lists, counts and Neighbor Favorites.'],
     es: ['Ver', 'Oculta categorías o subcategorías enteras de Lugares cercanos. Lo oculto sale de las listas, conteos y Favoritos de vecinos.'] },
   { k: 'events', c: '#8e6bd8', ico: '🗓️', sel: { c: ['#eventsCard h2'], p: ['#mTab_events .m-head'] }, at: 'in',
-    en: ['Local Events', 'What\'s on around town. Tap an event\'s name for all its details. Tap ♥ to save an event - "My events" keeps yours at the top, and Paraiso II gathers events that mention our building. Daily Markets and Music Venues have their own groups. In the full list, Shrink to days folds it into days you can open.'],
-    es: ['Eventos locales', 'Lo que hay en la ciudad. Toca el nombre de un evento para ver todos sus detalles. Toca ♥ para guardar un evento; "Mis eventos" los pone arriba y Paraiso II reúne los que mencionan nuestro edificio. Mercados diarios y Música en vivo tienen sus grupos. En la lista completa, Reducir a días la agrupa en días que puedes abrir.'] },
+    en: ['Local Events', 'What\'s on around town. Tap an event\'s name for all its details. Tap ♥ to save an event - "My events" keeps yours at the top, and Paraiso II gathers events that mention our building. Paraiso II events always come first. Around Town has the everyday happenings, by area or type. Daily Markets and Music Venues have their own groups. In the full list, Shrink to days folds it into days you can open.'],
+    es: ['Eventos locales', 'Lo que hay en la ciudad. Toca el nombre de un evento para ver todos sus detalles. Toca ♥ para guardar un evento; "Mis eventos" los pone arriba y Paraiso II reúne los que mencionan nuestro edificio. Los de Paraiso II siempre van primero. Por la ciudad tiene lo de cada día por zona o tipo. Mercados diarios y Música en vivo tienen sus grupos. En la lista completa, Reducir a días la agrupa en días que puedes abrir.'] },
   { k: 'flyer', c: '#2bb673', ico: '📷', sel: ['#flyBtn'], at: 'after',
     en: ['Scan flyer', 'Snap a flyer and the event form fills itself in - check it, then Save. A flyer with several events lists them first: untick any you don\'t want, then each one fills in, sharing the photo, as one scan.'],
     es: ['Escanear volante', 'Fotografía un volante y el formulario se llena solo; revísalo y Guarda. Si el volante tiene varios eventos, primero se listan: desmarca los que no quieras y cada uno se llena con la misma foto, como un solo escaneo.'] },
@@ -16052,7 +16197,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '826', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '827', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16648,12 +16793,16 @@ Filtra por tipo; cada título lleva a más detalle. La barra Paraiso los mencion
   { i: '🗓️', c: '#e0528f', en: 'Events', es: 'Eventos', items: [
     { i: '🗓️', t: ['Local Events', 'Eventos locales'], go: 'events',
       s: ['Events pulled in automatically from local event sites, plus the ones neighbors post.', 'Eventos que llegan solos de los sitios locales, más los que publican los vecinos.'],
-      d: [`Groups: Today, My events, Paraiso II, Music Venues, Daily Markets, Upcoming and Archived. Opening one folds the others.
+      d: [`Groups: Today, My events, Paraiso II, Around Town, Music Venues, Daily Markets, Upcoming and Archived. Opening one folds the others. Paraiso II events always come first in every list (a repeating one, just its next date).
+
+🗺️ Around Town lists the day's everyday happenings - live music, fitness, pickleball, games, classes, food tours and more - from Robin Walker Tomlinson's Happenings in Mazatlán (Mazatlan Expats) and from flyers. Browse By area (closest to us first) or By type, tap a chip to narrow it, or search. Each one links to its source, a map, and a Call button when there's a number. Anything also in Upcoming events gets her extra details there.
 
 Every event sits in its own box (Paraiso II events in gold). Tap a name to open all its details right there, with Add to calendar and the event page link. Street addresses show whenever we know them.
 
 Events you added have a ✏️ Edit button on them in every list. Dates in another year show the year.`,
-          `Grupos: Hoy, Mis eventos, Paraiso II, Lugares con música, Mercados diarios, Próximos y Archivados. Al abrir uno se cierran los demás.
+          `Grupos: Hoy, Mis eventos, Paraiso II, Por la ciudad, Lugares con música, Mercados diarios, Próximos y Archivados. Al abrir uno se cierran los demás. Los eventos de Paraiso II siempre van primero en cada lista (si se repite, solo su próxima fecha).
+
+🗺️ Por la ciudad reúne lo de cada día - música en vivo, ejercicio, pickleball, juegos, clases, recorridos de comida y más - de Happenings in Mazatlán de Robin Walker Tomlinson (Mazatlan Expats) y de volantes. Míralo Por zona (lo más cercano primero) o Por tipo, toca un botón para filtrar, o busca. Cada uno enlaza a su fuente, un mapa y un botón Llamar cuando hay número. Lo que también está en Próximos eventos recibe ahí sus detalles extra.
 
 Cada evento va en su propio cuadro (los de Paraiso II en dorado). Toca un nombre para ver todos sus detalles ahí mismo, con Agregar al calendario y el enlace del evento. La dirección sale siempre que la conocemos.
 
@@ -21954,7 +22103,7 @@ function apEvStripHtml_() {
       '<span class="dot" style="background:' + (fav ? 'var(--pl-pink)' : has ? 'var(--pl-yel)' : 'transparent') + '"></span></button>';
   }).join('') + '</div>';
 }
-var APEV_CHIPS_ = [['all', 'All', 'Todos'], ['mine', 'My events', 'Mis eventos'], ['pp', 'Paraiso II', 'Paraiso II'], ['mus', 'Music', 'Música'], ['mkt', 'Markets', 'Mercados'], ['full', '☰ Full list', '☰ Lista completa']];
+var APEV_CHIPS_ = [['all', 'All', 'Todos'], ['mine', 'My events', 'Mis eventos'], ['pp', 'Paraiso II', 'Paraiso II'], ['hap', 'Around Town', 'Por la ciudad'], ['mus', 'Music', 'Música'], ['mkt', 'Markets', 'Mercados'], ['full', '☰ Full list', '☰ Lista completa']];
 function apEvChipsHtml_() {
   return '<div class="ev-chips">' + APEV_CHIPS_.map(function (c) {
     var on = APEV_.chip === c[0] && !APEV_.q && !(c[0] === 'all' && APEV_.day);
@@ -22015,7 +22164,7 @@ function apEvBodyHtml_() {
     var hits = items.filter(function (e) { var hay = plNorm_([e.title, e.titleEs, e.details, e.venue, e.kind, e.desc, e.descEs].filter(Boolean).join(' ')); return w.every(function (x) { return hay.indexOf(x) !== -1; }); });
     return APEV_.hm === 'nb' ? apEvNbHtml_(hits) : apEvGroupedHtml_(hits, T('No events match.', 'Ningún evento coincide.'));
   }
-  if (APEV_.hm === 'nb' && APEV_.chip !== 'mus' && APEV_.chip !== 'mkt') { // ranked across every upcoming day (the day strip doesn't apply)
+  if (APEV_.hm === 'nb' && APEV_.chip !== 'mus' && APEV_.chip !== 'mkt' && APEV_.chip !== 'hap') { // ranked across every upcoming day (the day strip doesn't apply)
     var base = APEV_.chip === 'mine' ? items.filter(function (e) { return apEvMine_(e) || apEvFav_(e); }) : APEV_.chip === 'pp' ? items.filter(function (e) { return typeof ppIn_ === 'function' && ppIn_(e); }) : items;
     var le0 = lastEvents || {};
     var out = apEvNbHtml_(base);
@@ -22028,14 +22177,17 @@ function apEvBodyHtml_() {
   }
   if (APEV_.chip === 'mine') return apEvGroupedHtml_(items.filter(function (e) { return apEvMine_(e) || apEvFav_(e); }), T('Nothing yet. Events you add or heart show here.', 'Nada aún. Aquí aparecen los eventos que agregas o marcas con corazón.'));
   if (APEV_.chip === 'pp') return apEvGroupedHtml_(items.filter(function (e) { return typeof ppIn_ === 'function' && ppIn_(e); }), T('🌴 Coming Soon!!!', '🌴 ¡¡¡Próximamente!!!'));
+  if (APEV_.chip === 'hap' && typeof hapViewHtml_ === 'function') return hapViewHtml_('app'); // Around Town (p_hap)
   if (APEV_.chip === 'mus' || APEV_.chip === 'mkt') return apEvVenuesHtml_(APEV_.chip);
   var nowMin = (typeof plNowMz_ === 'function') ? plNowMz_().min : 0, le = lastEvents || {}, h;
   var two = '<div class="ev-two"><button type="button" onclick="apEvChip_(\'mkt\')">' + escapeHtml_(T('Daily Markets', 'Mercados diarios')) + ' <span>' + ((le.markets || []).length) + ' ›</span></button>' +
     '<button type="button" onclick="apEvChip_(\'mus\')">' + escapeHtml_(T('Music Venues', 'Música en vivo')) + ' <span>' + ((le.music || []).length) + ' ›</span></button></div>';
   if (!APEV_.day) { // All (Nov 25, 2026): every upcoming event, happening-now cards first, then grouped by day
     var all = apEvFilterFav_(items), nw = [], later = [];
-    all.forEach(function (e) { var t = apEvNow_(e, today, nowMin); if (t) nw.push([e, t]); else later.push(e); });
-    h = nw.map(function (x) { return apEvNowHtml_(x[0], x[1]); }).join('');
+    var pin = (typeof ppNextIds_ === 'function') ? ppNextIds_(all) : {}, pp = []; // Paraiso II first (next date of a repeated one)
+    all.forEach(function (e) { var t = apEvNow_(e, today, nowMin); if (pin[e.id || e.title] && !t) pp.push(e); else if (t) nw.push([e, t]); else later.push(e); });
+    nw.sort(function (a, b) { return (pin[b[0].id || b[0].title] ? 1 : 0) - (pin[a[0].id || a[0].title] ? 1 : 0); });
+    h = nw.map(function (x) { return apEvNowHtml_(x[0], x[1]); }).join('') + (pp.length ? '<div class="ev-dh">🌴 Paraiso II</div>' + pp.map(function (e) { return apEvRowHtml_(e); }).join('') : '');
     if (later.length || !h) h += apEvGroupedHtml_(later, APEV_.hm === 'mine' ? T('None of your favorites coming up.', 'Ninguno de tus favoritos próximamente.') : T('No upcoming events listed yet.', 'Aún no hay eventos próximos.'));
     return two + h;
   }
@@ -22045,6 +22197,7 @@ function apEvBodyHtml_() {
   var now = [], rest = [];
   on.forEach(function (e) { var t = day === today ? apEvNow_(e, today, nowMin) : ''; if (t) now.push([e, t]); else rest.push(e); });
   rest.sort(function (a, b) { var x = apEvT_(a) || '00:00', y = apEvT_(b) || '00:00'; return x < y ? -1 : x > y ? 1 : 0; });
+  if (typeof ppPinTop_ === 'function') rest = ppPinTop_(rest); // Paraiso II first
   h = now.map(function (x) { return apEvNowHtml_(x[0], x[1]); }).join('') + rest.map(function (e) { return apEvRowHtml_(e); }).join('');
   if (!h) h = '<div class="ev-empty">' + escapeHtml_(APEV_.hm === 'mine' ? T('None of your favorites on this day.', 'Ninguno de tus favoritos este día.') : T('Nothing listed for this day yet.', 'Aún no hay nada para este día.')) + '</div>';
   return h + two;
