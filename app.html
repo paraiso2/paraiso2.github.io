@@ -12078,21 +12078,26 @@ function crHero_() { // {photo, alt, html, hideSun} or null (app Home = phones: 
     var td = ps.test ? crTestShips_(ps.n) : crShips_(crDay_()), n = td.length, px = crPax_(td), oc = ps.test && td[0] ? 'crOpen_(\'' + td[0].d + '\')' : 'crOpen_()'; // test: open the test ships' day
     return { photo: crPhPic_(ps), alt: L_('Cruise ships docked at the port', 'Cruceros atracados en el puerto'), hideSun: true, over: crPortLights_(ps), img: ' class="crimg" onclick="' + oc + '"',
       html: '<button type="button" class="crp" onclick="' + oc + '">' + L_('', '¡') + '<span class="cra">Ahoy</span>' + escapeHtml_(L_('! ' + n + ' cruise ship' + (n === 1 ? '' : 's') + ' in port today', '! ' + n + (n === 1 ? ' crucero' : ' cruceros') + ' en el puerto hoy')) +
-        (px ? '<small>' + escapeHtml_(L_('(' + crNum_(px) + ' passengers expected!)', '(¡se esperan ' + crNum_(px) + ' pasajeros!)')) + '</small>' : '') + '</button>' };
+        (px ? '<small>' + escapeHtml_(L_('(' + crNum_(px) + ' passengers expected!)', '(¡se esperan ' + crNum_(px) + ' pasajeros!)')) + '</small>' : '') + '</button>' +
+        (typeof crsHtml_ === 'function' ? crsHtml_('port', td, ps.test && td[0] ? td[0].d : crDay_()) : '') }; // tap a ship (p_cruise_tap)
   }
   // v486 night before (30 min after sunset to midnight): our normal night photo (real moon phase, clouds, rain) with tomorrow's ships far out -
   // dark hulls, lit windows, glow and reflection (cruise-night-N-a.png fits night-0/1, -b.png night-2..7; palms stay in front). Storm photos: no ships.
   if (st === 'tomn' && typeof aphPhoto_ === 'function') {
     var ph = aphPhoto_(), mk = /\/night-(\d)\.jpg/.exec(ph.src || ''); if (!mk) return null;
-    return { photo: ph.src, cls: ph.cls, fx: ph.fx, night: true, html: '',
+    return { photo: ph.src, cls: ph.cls, fx: ph.fx, night: true, html: crsTom_(ps, Number(mk[1]) <= 1 ? 'na' : 'nb'), // tap a ship (p_cruise_tap)
       over: '<img class="crn" src="' + CR_IMG_ + 'cruise-night-' + Math.min(Math.max(ps.n || 1, 1), 3) + '-' + (Number(mk[1]) <= 1 ? 'a' : 'b') + '.png?v=1" alt="" aria-hidden="true">',
       alt: ph.alt + L_(', with tomorrow\'s cruise ship lights far out on the horizon — tap to see which ship arrives tomorrow', ', con las luces del crucero de mañana a lo lejos en el horizonte — toca para ver qué crucero llega mañana'),
       img: ' class="crimg" onclick="APH_.cr=!APH_.cr;APH_.tide=false;APH_.moon=false;appHomeRender_()"' };
   }
   // Day before: no ring on the photo (Nov 22, 2026: photo kept clean); tapping the photo shows tomorrow's ships.
   if (st === 'tom') return { photo: crPhPic_(ps), over: '<img class="crl" src="' + CR_IMG_ + 'cruise-sunset-' + Math.min(Math.max(ps.n || 1, 1), 3) + '-lights.png?v=1" alt="" aria-hidden="true">', alt: L_('Sunset over the beach from Paraiso II, with a cruise ship far out on the horizon — tap to see which ship arrives tomorrow', 'Atardecer en la playa desde Paraiso II, con un crucero a lo lejos en el horizonte — toca para ver qué crucero llega mañana'),
-    img: ' class="crimg" onclick="APH_.cr=!APH_.cr;APH_.tide=false;APH_.moon=false;appHomeRender_()"', html: '' };
+    img: ' class="crimg" onclick="APH_.cr=!APH_.cr;APH_.tide=false;APH_.moon=false;appHomeRender_()"', html: crsTom_(ps, 'tom') };
   return null;
+}
+function crsTom_(ps, pic) { // tomorrow's ships as tap spots on the evening-before pictures (p_cruise_tap)
+  if (typeof crsHtml_ !== 'function') return '';
+  return crsHtml_(pic, ps.test ? crTestShips_(ps.n) : crShips_(crAddDay_(crDay_(), 1)), ps.test ? ((crTestShips_(1)[0] || {}).d || crDay_()) : crAddDay_(crDay_(), 1));
 }
 
 /* ---------- Buttons ---------- */
@@ -12155,6 +12160,97 @@ function crBoot_() {
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', crBoot_); else crBoot_();
 window.addEventListener('load', crBoot_);
+</script>
+
+<style>
+/* Tap a cruise ship on the Home picture (Dec 8, 2026; like the flight tracker planes, ships never move).
+   .crs = layer over the photo; .in = the picture's own box (same cover fit as the photo, via container units) so each ship's spot stays on it. */
+.crs{position:absolute;inset:0;z-index:2;pointer-events:none;container-type:size;overflow:hidden}
+.crs .in{position:absolute;left:0;top:0;width:100%;height:100%;
+  width:max(100cqw,calc(100cqh * var(--ar)));height:max(100cqh,calc(100cqw / var(--ar)));
+  left:calc((100cqw - max(100cqw,calc(100cqh * var(--ar)))) / 2);top:calc((100cqh - max(100cqh,calc(100cqw / var(--ar)))) * var(--py))}
+.crs .hs{position:absolute;pointer-events:auto;cursor:pointer;background:none;border:0;padding:0;border-radius:10px}
+.crs .hs:focus-visible{outline:3px solid #fff}
+.crs .st{position:absolute;width:2px;margin-left:-1px;background:rgba(255,255,255,.85);box-shadow:0 0 3px rgba(0,0,0,.45);pointer-events:none}
+.crs .tg{position:absolute;pointer-events:auto;cursor:pointer;transform:translate(-50%,-100%);white-space:nowrap;max-width:32cqw;overflow:hidden;text-overflow:ellipsis;
+  background:rgba(255,255,255,.96);color:#15336e;font:900 .74em 'Nunito Sans',sans-serif;padding:2px 7px;border-radius:999px;border:2px solid #0ea5e9;line-height:1.35}
+.crs .tg.l{transform:translate(0,-100%)}.crs .tg.r{transform:translate(-100%,-100%)}
+.crs .tg.gone{background:#e2e8f0;border-color:#64748b}
+.flt-pop.crs-pop>.bx{border-color:#0ea5e9}
+.flt-pop.crs-pop h3{color:#0b4f7e}
+.flt-pop.crs-pop .ln{font-weight:900;margin:-2px 0 4px}.flt-pop.crs-pop .ln a{color:#1d4ed8}
+.flt-pop.crs-pop .lk{display:flex;flex-wrap:wrap;gap:6px 14px;margin:10px 0 12px;font-weight:900}.flt-pop.crs-pop .lk a{color:#1d4ed8}
+</style>
+<script>
+/* ============ Cruise ships you can tap on the Home picture (Dec 8, 2026) ============
+ * Same idea as the flight tracker planes (p_flt_sky), but ships never move: every ship on a ship picture gets a name tag
+ * (+ a short line down to it when the tag sits higher to stay clear of the others) and an invisible tap spot on the ship itself.
+ * Tap -> pop-up: ship, cruise line (linked), status, arrival/leaving time (Mazatlán), passengers, ship details / live position /
+ * terminal map links, All ships & times (the Today's/Tomorrow's ships panel). Everyone sees it (it's the public schedule).
+ * Pictures: port = cruise-port-N.jpg (ship day), tom = cruise-sunset-N-phone.jpg (evening before), night a/b = cruise-night-N-a/b.png.
+ * Spots are in each picture's own pixels; ship 1 on the schedule = the most prominent ship. Hook: crHero_ (p_cruise) adds crsHtml_().
+ * No server calls, no timers. */
+var CRS_ = { l: [], ymd: '' };
+// picture: w/h = size in pixels, py = vertical crop point (photo's object-position), s[n] = per ship [left, top, right, bottom, tag x, tag bottom, align -1/0/1]
+var CRS_PICS_ = {
+  port: { w: 780, h: 425, py: 0.52, s: {
+    1: [[188, 105, 578, 392, 383, 128, 0]],
+    2: [[305, 140, 580, 350, 450, 150, 0], [160, 130, 330, 300, 235, 250, 0]],
+    3: [[305, 140, 580, 350, 450, 150, 0], [165, 140, 330, 300, 240, 250, 0], [35, 125, 170, 240, 110, 140, 0]] } },
+  tom: { w: 780, h: 472, py: 0.52, s: {
+    1: [[530, 385, 660, 428, 595, 380, 0]],
+    2: [[438, 382, 560, 425, 499, 378, 0], [640, 390, 748, 425, 745, 336, 1]],
+    3: [[438, 382, 560, 425, 499, 378, 0], [640, 390, 748, 425, 745, 336, 1], [160, 382, 285, 425, 160, 378, -1]] } },
+  na: { w: 900, h: 925, py: 0.5, s: {
+    1: [[615, 682, 770, 750, 692, 676, 0]],
+    2: [[522, 692, 660, 738, 591, 686, 0], [750, 690, 858, 740, 858, 630, 1]],
+    3: [[618, 694, 745, 738, 681, 688, 0], [796, 694, 888, 736, 888, 632, 1], [472, 688, 592, 744, 532, 576, 0]] } }
+};
+CRS_PICS_.nb = { w: 900, h: 900, py: 0.5, s: {} }; // night-2..7 overlay: same ships 9 px higher
+Object.keys(CRS_PICS_.na.s).forEach(function (k) { CRS_PICS_.nb.s[k] = CRS_PICS_.na.s[k].map(function (a) { return [a[0], a[1] - 9, a[2], a[3] - 9, a[4], a[5] - 9, a[6]]; }); });
+
+// pic = 'port' | 'tom' | 'na' | 'nb'; l = that picture's ships (schedule order); ymd = their day
+function crsHtml_(pic, l, ymd) {
+  try {
+    var P = CRS_PICS_[pic]; if (!P || !l || !l.length) return '';
+    var sp = P.s[Math.min(l.length, 3)]; CRS_.l = l.slice(0, sp.length); CRS_.ymd = ymd;
+    var X = function (v) { return (v / P.w * 100).toFixed(2) + '%'; }, Y = function (v) { return (v / P.h * 100).toFixed(2) + '%'; };
+    var isT = ymd === crDay_(), now = crNow_();
+    var h = CRS_.l.map(function (s, i) {
+      var a = sp[i], cx = (a[0] + a[2]) / 2, lab = escapeHtml_(s.ship + ': ' + L_('tap for its times and details', 'toca para ver horarios y detalles'));
+      var oc = 'event.stopPropagation();crsShow_(' + i + ')';
+      return '<button type="button" class="hs" style="left:' + X(a[0]) + ';top:' + Y(a[1]) + ';width:' + X(a[2] - a[0]) + ';height:' + Y(a[3] - a[1]) + '" onclick="' + oc + '" aria-label="' + lab + '"></button>' +
+        (a[1] - a[5] > 12 ? '<div class="st" style="left:' + X(cx) + ';top:' + Y(a[5]) + ';height:' + Y(a[1] - a[5]) + '"></div>' : '') +
+        '<button type="button" class="tg' + (a[6] < 0 ? ' l' : a[6] > 0 ? ' r' : '') + (isT && now >= s.dep ? ' gone' : '') + '" style="left:' + X(a[4]) + ';top:' + Y(a[5]) + '" onclick="' + oc + '" aria-label="' + lab + '">🚢 ' + escapeHtml_(s.ship) + '</button>';
+    }).join('');
+    return '<div class="crs" data-nt="1"><div class="in" style="--ar:' + (P.w / P.h).toFixed(4) + ';--py:' + P.py + '">' + h + '</div></div>';
+  } catch (e) { return ''; }
+}
+function crsShow_(i) {
+  var s = CRS_.l[i]; if (!s || document.getElementById('crsPop')) return;
+  var ymd = CRS_.ymd, today = crDay_(), isT = ymd === today, now = crNow_(), lu = crLineUrl_(s.line);
+  var st = isT ? (now < s.arr ? L_('Arrives today at ', 'Llega hoy a las ') + crClock_(s.arr) : now < s.dep ? L_('In port now', 'En el puerto ahora') : L_('Already left', 'Ya salió'))
+    : ymd === crAddDay_(today, 1) ? L_('Arrives tomorrow', 'Llega mañana') : crDate_(ymd);
+  var A = function (u, t) { return '<a href="' + escapeHtml_(u) + '" target="_blank" rel="noopener">' + escapeHtml_(t) + '</a>'; };
+  var p = document.createElement('div'); p.id = 'crsPop'; p.className = 'flt-pop sky crs-pop'; p.setAttribute('role', 'dialog'); p.setAttribute('data-nt', '1');
+  p.innerHTML = '<div class="bx"><h3>🚢 ' + escapeHtml_(s.ship) + '</h3>' +
+    (s.line ? '<div class="ln">' + (lu ? A(lu, s.line) : escapeHtml_(s.line)) + '</div>' : '') + '<div class="st">' + escapeHtml_(st) + '</div>' +
+    '<div class="rw"><span>⚓ ' + escapeHtml_(L_('Arrives', 'Llega')) + '</span><b>' + escapeHtml_(s.hasA ? crClock_(s.arr) : L_('time not listed', 'sin hora')) + '</b></div>' +
+    '<div class="rw"><span>👋 ' + escapeHtml_(L_('Leaves', 'Sale')) + '</span><b>' + escapeHtml_(s.hasD ? crClock_(s.dep) : L_('time not listed', 'sin hora')) + '</b></div>' +
+    (s.pax ? '<div class="rw"><span>👥 ' + escapeHtml_(L_('Passengers', 'Pasajeros')) + '</span><b>~' + crNum_(s.pax) + '</b></div>' : '') +
+    '<div class="sm">' + escapeHtml_(L_('Mazatlán time · ', 'Hora de Mazatlán · ') + crDate_(ymd)) + '</div>' +
+    '<div class="lk">' + (s.url ? A(s.url, L_('Ship details ›', 'Detalles del barco ›')) : '') + A(CR_LIVE_, L_('Live position ›', 'Posición en vivo ›')) + A(CR_TERM_, L_('Cruise terminal map ›', 'Mapa de la terminal ›')) + '</div>' +
+    '<div class="flt-bar"><button type="button" class="flt-b go" data-x="all">📋 ' + escapeHtml_(L_('All ships & times', 'Todos los barcos y horarios')) + '</button>' +
+    '<button type="button" class="flt-b" data-x="ok">👍 ' + escapeHtml_(L_('Close', 'Cerrar')) + '</button></div></div>';
+  var close = function () { p.remove(); tkBackDone_('crsPop'); };
+  p.addEventListener('click', function (e) {
+    var b = e.target.closest && e.target.closest('[data-x]');
+    if (e.target === p || b) close();
+    if (b && b.getAttribute('data-x') === 'all') crOpen_(ymd);
+  });
+  document.body.appendChild(p);
+  tkBackOpen_('crsPop', function () { p.remove(); });
+}
 </script>
 
 <script>
@@ -15939,7 +16035,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '824', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '825', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16784,6 +16880,7 @@ Other days it opens Upcoming ships: a month calendar with a little ship on every
 The pictures change too:
 • Ship days: the Home photo shows 1, 2 or 3 ships docked in port, with a "cruise ships in port" banner you can tap.
 • The evening before ship days: ships far out on the horizon at sunset, then their lit windows at night (tap to see tomorrow's ships).
+• Every ship on these pictures has its name on it: tap the ship or its name for that ship's line, arrival and leaving times, passengers and links.
 
 The number on the Cruise Ships button counts only ships that haven't left yet, so it drops to none once the last ship sails. The schedule updates itself weekly.`,
           `En días de cruceros la barra Paraiso dice cuántos barcos y cuántos visitantes aprox. Tócala, o el botón Cruceros, para ver los de hoy: una línea de tiempo con marca AHORA, cada barco y naviera con enlace, horas de llegada y salida, pasajeros, posición en vivo y el mapa de la terminal.
@@ -16793,6 +16890,7 @@ Otros días abre Próximos cruceros: un calendario del mes con un barquito en ca
 Las imágenes también cambian:
 • Días de cruceros: la foto de Inicio muestra 1, 2 o 3 barcos en el puerto, con un aviso que puedes tocar.
 • La tarde anterior: barcos lejos en el horizonte al atardecer y luego sus ventanas encendidas de noche (toca para ver los de mañana).
+• Cada barco en estas fotos lleva su nombre: toca el barco o su nombre para ver su naviera, horas de llegada y salida, pasajeros y enlaces.
 
 El número del botón Cruceros cuenta solo los barcos que no han salido, así que llega a cero cuando zarpa el último. El horario se actualiza solo cada semana.`] },
     { i: '📶', t: ['Phone, TV & Internet', 'Teléfono, TV e internet'], go: 'tv',
