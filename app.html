@@ -16198,7 +16198,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '834', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '835', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -27989,9 +27989,10 @@ function ogHtml_() {
        L('<b>Owner Services:</b> a card on the board (also on Home Base and the phone) lists businesses run by owners. Tap <b>List my business</b> to add yours (one per owner) with an optional <b>owners-only perk</b> like a discount — only owners see it. Business ads posted in other categories are pointed to Owner Services.', '<b>Servicios de propietarios:</b> una tarjeta en el tablero (también en Home Base y en el teléfono) muestra los negocios de propietarios. Toca <b>Anunciar mi negocio</b> para agregar el tuyo (uno por propietario) con un <b>beneficio solo para propietarios</b> opcional, como un descuento — solo los propietarios lo ven. Los anuncios de negocio publicados en otras categorías se envían a Servicios de propietarios.'),
        L('<b>Paraiso II or Elsewhere:</b> the condo lists open on Paraiso II; tap <b>Elsewhere</b> to see condos outside the complex. Ads are checked when you post: a repeat of an ad already up, or a Paraiso II condo ad that mentions another address, other units or a link to many listings, shows you why. You can fix it, move it to Elsewhere, or ask the admin to approve it (only you see it until then, and you get an alert with the answer).', '<b>Paraiso II u Otro lugar:</b> las listas de condominios abren en Paraiso II; toca <b>Otro lugar</b> para ver condominios fuera del conjunto. Los anuncios se revisan al publicar: si repite un anuncio ya publicado, o si un anuncio de condominio en Paraiso II menciona otra dirección, otras unidades o un enlace a muchos anuncios, te dice por qué. Puedes corregirlo, pasarlo a Otro lugar o pedir al admin que lo apruebe (solo tú lo ves hasta entonces y recibes un aviso con la respuesta).'),
        L('<b>Phone / WhatsApp</b> is optional; when you add one, pick the country code (+52 Mexico or +1 US/Canada). Your number is not printed on the ad. On each ad, buyers get buttons to chat with you in the dashboard chat and, if you added a phone, to send you a WhatsApp message (your ad is named for them), a text message (phones), or call. Without a phone, buyers only see Chat, and on your own ad those other buttons show grayed out with a note.', '<b>Teléfono / WhatsApp</b> es opcional; si lo agregas, elige la clave del país (+52 México o +1 EE. UU./Canadá). Tu número no se muestra en el anuncio. En cada anuncio, los compradores tienen botones para chatear contigo en el chat del panel y, si agregaste teléfono, para mandarte un mensaje de WhatsApp (con tu anuncio ya mencionado), un mensaje de texto (teléfonos) o llamarte. Sin teléfono, los compradores solo ven Chat, y en tu propio anuncio esos otros botones aparecen en gris con una nota.'),
-       L('Ads show in each reader\'s language, with the date posted. Lower your price and the ad gets a <b>Price reduced!</b> ribbon and shows under <b>Price drops</b>.', 'Los anuncios se ven en el idioma de cada lector, con la fecha de publicación. Si bajas el precio, el anuncio muestra <b>¡Bajó de precio!</b> y aparece en <b>Bajaron de precio</b>.'),
+       L('Ads show in each reader\'s language, with the date posted. Lower your price and the ad gets a <b>Price reduced!</b> ribbon, a <b>Price dropped!</b> banner with the original price, the new price and how much less, and shows under <b>Price drops</b>. Everyone who saved it to favorites gets an alert.', 'Los anuncios se ven en el idioma de cada lector, con la fecha de publicación. Si bajas el precio, el anuncio muestra <b>¡Bajó de precio!</b>, un aviso con el precio original, el nuevo y cuánto menos, y aparece en <b>Bajaron de precio</b>. Quienes lo guardaron en favoritos reciben un aviso.'),
        L('Mark an ad <b>Sold</b> (or Rented, Taken, Found, On loan) when you\'re done; it stays a few days so people see it went, then comes off. Free ads come off after 7 days unless you renew them.', 'Marca tu anuncio <b>Vendido</b> (o Rentado, Ya se lo llevaron, Encontrado, Prestado) cuando termines; se queda unos días para que se vea, y luego sale. Los anuncios gratis salen a los 7 días si no los renuevas.'),
-       L('<b>My posts & favorites:</b> edit, mark or remove your ads, and see the ads you hearted. Your hearts are private.', '<b>Mis anuncios y favoritos:</b> edita, marca o quita tus anuncios, y ve los que marcaste con corazón. Tus corazones son privados.'),
+       L('<b>My posts & favorites:</b> edit, mark or remove your ads, and see the ads you hearted. Nobody ever sees who hearted an ad.', '<b>Mis anuncios y favoritos:</b> edita, marca o quita tus anuncios, y ve los que marcaste con corazón. Nadie ve nunca quién marcó un anuncio.'),
+       L('<b>Your ad\'s activity</b> (only you see it): how many people viewed your ad, total visits, how many saved it to favorites, and the same visits since your last price drop. Visits from your own unit never count. You get an alert when someone saves your ad (never who). Other owners see a ❤ count once an ad has 3 favorites, and a 🔥 <b>Popular</b> badge at 5.', '<b>Actividad de tu anuncio</b> (solo tú la ves): cuántas personas vieron tu anuncio, las visitas en total, cuántos lo guardaron en favoritos, y las mismas visitas desde tu última baja de precio. Las visitas de tu propia unidad nunca cuentan. Recibes un aviso cuando alguien guarda tu anuncio (nunca quién). Los demás propietarios ven el número de ❤ cuando un anuncio tiene 3 favoritos, y una etiqueta 🔥 <b>Popular</b> con 5.'),
        L('<b>Watch list:</b> pick a category and optional words, and you get an alert when a matching ad is posted. Separate words with commas for <b>any</b> of them; put words in "quotes" when the ad must have <b>all</b> of them. Turn on alerts on each device where you want them.', '<b>Lista de búsqueda:</b> elige una categoría y palabras opcionales, y recibes un aviso cuando publiquen un anuncio que coincida. Separa las palabras con comas para <b>cualquiera</b> de ellas; ponlas entre "comillas" cuando el anuncio deba tener <b>todas</b>. Activa los avisos en cada dispositivo donde los quieras.'),
        L('Pictures load only when you open a category or an ad, so the board stays quick no matter how many ads there are.', 'Las fotos se cargan solo al abrir una categoría o un anuncio, así el tablero sigue rápido sin importar cuántos anuncios haya.')],
       [['owners', 'Open the Owner\'s Page', 'Abrir la Página de propietarios']]],
@@ -28361,7 +28362,7 @@ function bdHomeHtml_(m) {
 function bdCardHtml_(a, i) {
   var c = bdCat_(a.cat), pic = bdThumb_(a), n = (a.ph || []).length, fav = bdIsFav_(a.id), was = bdWas_(a);
   var marks = (a.test ? '<span class="bd-test">' + L_('TESTING', 'PRUEBA') + '</span>' : '') + (bdIsNew_(a) ? '<span class="bd-new">🆕 ' + L_('New', 'Nuevo') + '</span>' : '') + (was ? '<span class="bd-rib">🔻 ' + L_('Price reduced!', '¡Bajó de precio!') + '</span>' : '') +
-    (a.sold ? '<span class="bd-sold' + (a.cat === 'borrow' && (a.f || {}).bl !== 'borrow' ? ' loan' : '') + '"><span>' + bdE_(bdSoldWord_(a)) + '</span></span>' : '');
+    bdFcBadge_(a) + (a.sold ? '<span class="bd-sold' + (a.cat === 'borrow' && (a.f || {}).bl !== 'borrow' ? ' loan' : '') + '"><span>' + bdE_(bdSoldWord_(a)) + '</span></span>' : '');
   var heart = '<button type="button" class="bd-hrt" data-a="fav" data-v="' + a.id + '" aria-label="' + bdE_(L_('Favorite', 'Favorito')) + '">' + (fav ? '♥' : '♡') + '</button>';
   var ph = '<div class="bd-ph' + (!(a.ph || []).length && c.nop ? ' bd-nop' : '') + '"' + bdThAttr_(a, pic) + (pic ? // nop: no photo = slim strip (most Wanted ads have none)
     ' style="background-image:url(\'' + pic + '\')"' : '') + '>' + (pic ? '' : c.ico) + (n ? '<span class="bd-cnt">📷 ' + n + '</span>' : '') + marks + '</div>';
@@ -28396,6 +28397,7 @@ function bdAdHtml_(m) {
   var drop = BD_.drop; BD_.drop = false;
   var h = bdUp_() + m + '<div class="bd-sheet' + (drop ? ' bd-dropin' : '') + '">';
   if (a.test) h += '<div class="bd-ad-test">🧪 ' + L_('TESTING — sample ad, not a real listing', 'PRUEBA — anuncio de ejemplo, no es real') + '</div>';
+  h += bdDropHtml_(a); // Dec 9, 2026: price-drop banner (p_own_market_stats)
   if (a.sold) h += '<div class="bd-sold-big">' + (a.cat === 'borrow' && f.bl !== 'borrow' ? '🔵 ' : '🔴 ') + bdE_(bdSoldWord_(a)) + (a.cat === 'borrow' ? '' : ' · ' + L_('this ad comes off the board 5 days after it was marked.', 'este anuncio sale del tablero 5 días después de marcarlo.')) + '</div>';
   if (ph.length) {
     h += '<div class="bd-big"><img src="' + bdDrive_(ph[ix]) + '" alt="' + bdE_(bdTx_(a, 'title')) + '">' +
@@ -28430,6 +28432,7 @@ function bdAdHtml_(m) {
   }
   if (kv.length) h += '<div class="bd-kv">' + kv.map(function (x) { return '<b>' + bdE_(x[0]) + '</b><span>' + x[1] + '</span>'; }).join('') + '</div>';
   if (bdTx_(a, 'details')) h += '<div class="bd-det">' + (typeof linkHtml_ === 'function' ? linkHtml_(bdTx_(a, 'details')) : bdE_(bdTx_(a, 'details'))) + '</div>';
+  h += bdFcHtml_(a) + bdStatsHtml_(a); // Dec 9, 2026: ❤ count / Popular for buyers, activity box for the poster
   h += bdContact_(a, f);
   h += '<div class="bd-bar" style="margin-top:12px"><button type="button" class="bd-b blue" data-a="fav" data-v="' + a.id + '">' + (bdIsFav_(a.id) ? '♥ ' + L_('Saved to favorites', 'En favoritos') : '♡ ' + L_('Save to favorites', 'Guardar en favoritos')) + '</button>' +
     (a.edit ? bdMarkBtns_(a) + '<button type="button" class="bd-b" data-a="edit" data-v="' + a.id + '">✏️ ' + L_('Edit', 'Editar') + '</button><button type="button" class="bd-b red" data-a="del" data-v="' + a.id + '">🗑️ ' + L_('Remove', 'Quitar') + '</button>' : '') + '</div>';
@@ -28483,7 +28486,7 @@ function bdMineHtml_(m) {
   h += mine.length ? mine.map(function (a) {
     var c = bdCat_(a.cat), pic = bdThumb_(a);
     return '<div class="bd-mine"><div class="th"' + bdThAttr_(a, pic) + (pic ? ' style="background-image:url(\'' + pic + '\')"' : '') + '>' + (pic ? '' : c.ico) + '</div><div class="tx">' + bdE_(bdTx_(a, 'title')) +
-      '<small>' + bdE_(L_(c.en, c.es)) + ' · ' + L_('Posted ', 'Publicado ') + bdDate_(a.posted) + (a.sold ? ' · ' + bdE_(bdSoldWord_(a)) : '') + '</small>' + bdSeaHtml_(a) + '</div>' + bdMarkBtns_(a).replace('class="bd-b', 'class="bd-b sm') +
+      '<small>' + bdE_(L_(c.en, c.es)) + ' · ' + L_('Posted ', 'Publicado ') + bdDate_(a.posted) + (a.sold ? ' · ' + bdE_(bdSoldWord_(a)) : '') + '</small>' + bdStatsSm_(a) + bdSeaHtml_(a) + '</div>' + bdMarkBtns_(a).replace('class="bd-b', 'class="bd-b sm') +
       '<button type="button" class="bd-b sm" data-a="ad" data-v="' + a.id + '">' + L_('View', 'Ver') + '</button><button type="button" class="bd-b sm" data-a="edit" data-v="' + a.id + '">✏️ ' + L_('Edit', 'Editar') + '</button>' +
       '<button type="button" class="bd-b sm red" data-a="del" data-v="' + a.id + '">🗑️ ' + L_('Remove', 'Quitar') + '</button></div>';
   }).join('') : '<div class="bd-empty">' + L_('You haven\'t posted anything yet.', 'Aún no has publicado nada.') + '</div>';
@@ -28894,6 +28897,68 @@ function bdChkClick_(a, v) {
 }
 </script>
 
+<!-- Owner's Market (Dec 9, 2026): poster-only visit counts, favorite counts / Popular badge, price-drop banner. Server: own_mkt_stats.gs -->
+<style>
+.bd-st{background:#e8f1ff;color:#15336e;border:2px solid #1d4ed8;border-radius:10px;padding:10px 12px;margin:12px 0 0;font-weight:800;line-height:1.45}
+.bd-st .h{font-size:.95rem;font-weight:900;margin-bottom:4px}
+.bd-st .h small{font-weight:800;font-size:.8rem;margin-left:6px;color:#1d4ed8}
+.bd-st .n{font-size:1rem}
+.bd-st .s{font-size:.9rem;margin-top:4px;border-top:1px dashed #1d4ed8;padding-top:4px}
+.bd-st-sm{display:block;font-weight:800;font-size:.85rem;color:#1d4ed8;margin-top:2px}
+.bd-dropban{background:#b91c1c;color:#fff;border-radius:10px;padding:10px 12px;margin:0 0 12px;font-weight:800;font-size:1rem;line-height:1.45;box-shadow:0 3px 8px rgba(0,0,0,.3)}
+.bd-dropban .t{font-size:1.15rem;font-weight:900;display:block}
+.bd-dropban s{opacity:.9}
+.bd-fcl{display:inline-block;background:#fde8ef;color:#9f1239;border-radius:999px;padding:3px 10px;font-weight:900;font-size:.9rem;margin:8px 6px 0 0}
+.bd-fcl.pop{background:#c2410c;color:#fff}
+.bd-fcb{position:absolute;left:6px;bottom:6px;background:#fff;color:#9f1239;font-weight:900;font-size:.78rem;padding:2px 8px;border-radius:999px;box-shadow:0 2px 4px rgba(0,0,0,.35);z-index:1}
+.bd-fcb.pop{background:#c2410c;color:#fff}
+.bd-cnt~.bd-fcb{bottom:32px}
+</style>
+<script>
+/* One quiet call each time an ad is opened (every open counts). The server skips the poster's own unit, admin, Standard view and View as. */
+function bdSeen_(id) {
+  var a = bdAd_(id); if (!a || a.mine || BD_.admin) return;
+  try { google.script.run.withFailureHandler(function () {}).bdSeen(NB.token, NB.dev, id); } catch (e) {}
+}
+function bdNum_(n) { return Number(n || 0).toLocaleString(NB.lang === 'es' ? 'es-MX' : 'en-US'); }
+function bdDifTx_(a) { // the difference with the ad's money sign / currency
+  var d = a.drop; if (!d) return '';
+  return (/\$/.test(String(d.en || d.es)) ? '$' : '') + bdNum_(d.dif) + (d.cur ? ' ' + d.cur : '');
+}
+/* Banner on the ad while the price is below what it was first posted at. */
+function bdDropHtml_(a) {
+  var d = a.drop; if (!d || a.sold || bdIsOffer_(a)) return '';
+  var org = NB.lang === 'es' ? (d.es || d.en) : (d.en || d.es), cur = (a.f || {}).cur;
+  if (org && cur && !/\b(mxn|usd|cad|pesos?|dlls?|dollars?|d[oó]lares)\b/i.test(org)) org += ' ' + cur;
+  return '<div class="bd-dropban"><span class="t">🔻 ' + L_('Price dropped!', '¡Bajó de precio!') + '</span>' +
+    L_('Originally ', 'Antes ') + '<s>' + bdE_(org) + '</s> → ' + L_('now ', 'ahora ') + '<b>' + bdE_(bdPriceTx_(a)) + '</b> · <b>' + bdE_(bdDifTx_(a)) + ' ' + L_('less', 'menos') + '</b></div>';
+}
+/* Buyers: ❤ count from 3 favorites (server sends a.fc only then), 🔥 Popular from 5. The poster sees theirs in the activity box. */
+function bdFcHtml_(a) {
+  if (a.mine || !a.fc) return '';
+  return '<span class="bd-fcl">❤ ' + a.fc + ' ' + L_('favorites', 'favoritos') + '</span>' + (a.pop ? '<span class="bd-fcl pop">🔥 ' + L_('Popular', 'Popular') + '</span>' : '');
+}
+function bdFcBadge_(a) { // small badge on a card
+  if (a.mine || !a.fc) return '';
+  return '<span class="bd-fcb' + (a.pop ? ' pop' : '') + '">' + (a.pop ? '🔥 ' + L_('Popular', 'Popular') + ' · ' : '') + '❤ ' + a.fc + '</span>';
+}
+/* Poster only: who's looking. */
+function bdStatsHtml_(a) {
+  var s = a.st; if (!a.mine || !s) return '';
+  var ppl = function (n) { return bdNum_(n) + ' ' + (n === 1 ? L_('person', 'persona') : L_('people', 'personas')); };
+  var vis = function (n) { return bdNum_(n) + ' ' + (n === 1 ? L_('visit', 'visita') : L_('total visits', 'visitas en total')); };
+  var h = '<div class="bd-st"><div class="h">📊 ' + L_('Your ad\'s activity', 'Actividad de tu anuncio') + '<small>🔒 ' + L_('only you see this', 'solo tú lo ves') + '</small></div>' +
+    '<div class="n">👀 ' + ppl(s.u) + ' ' + L_('viewed', 'lo vieron') + ' · ' + vis(s.n) + ' · ❤ ' + bdNum_(s.fc) + ' ' + (s.fc === 1 ? L_('favorite', 'favorito') : L_('favorites', 'favoritos')) + '</div>';
+  if (s.pdl) h += '<div class="s">🔻 ' + L_('Since your price drop on ', 'Desde que bajaste el precio el ') + bdDate_(s.pdl) + ': ' + ppl(s.su) + ' · ' + vis(s.sn) + '</div>';
+  return h + '<div class="bd-tip" style="margin-top:4px;font-size:.82rem">' + L_('Visits from your own unit never count.', 'Las visitas de tu propia unidad nunca cuentan.') + '</div></div>';
+}
+function bdStatsSm_(a) { // one line in My posts
+  var s = a.st; if (!a.mine || !s) return '';
+  return '<span class="bd-st-sm">👀 ' + bdNum_(s.u) + ' ' + L_('people', 'personas') + ' · ' + bdNum_(s.n) + ' ' + L_('visits', 'visitas') + ' · ❤ ' + bdNum_(s.fc) +
+    (s.pdl ? ' · 🔻 ' + L_('since drop: ', 'desde la baja: ') + bdNum_(s.su) + ' ' + L_('people', 'personas') + ' / ' + bdNum_(s.sn) + ' ' + L_('visits', 'visitas') : '') + '</span>';
+}
+</script>
+
 <!-- Owner's Market core: settings, state, shared helpers, the Owner's Page tile, open/close/navigation, clicks, background load. Loads LAST of the market pieces (boot runs at the end). -->
 <script>
 /* ============ Owner's Market / Mercado de propietarios (Dec 2, 2026) ============
@@ -28963,7 +29028,7 @@ function bdSeaHtml_(a) { // Seasonal / Leaving / Borrow & Lend / expired tags
   return x.length ? '<div class="bd-tags">' + x.join('') + '</div>' : '';
 }
 function bdDay_(ymd) { var m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})$/); if (!m) return bdE_(ymd); try { return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString(NB.lang === 'es' ? 'es-MX' : 'en-US', { month: 'short', day: 'numeric' }); } catch (e) { return bdE_(ymd); } }
-function bdWas_(a) { var p = a.pd; if (!p) return ''; var l = NB.lang === 'es' ? 'es' : 'en'; return p[l] || p[a.lang] || p.en || ''; }
+function bdWas_(a) { var p = a.pd || a.drop; if (!p) return ''; var l = NB.lang === 'es' ? 'es' : 'en'; return p[l] || p[a.lang] || p.en || ''; }
 function bdIsNew_(a) { return !a.mine && BD_.seen > 0 && Math.max(a.posted || 0, a.live || 0) > BD_.seen; }
 function bdInCat_(a, k) { return k === 'drops' ? !!a.pd : k === 'offer' ? bdIsOffer_(a) : a.cat === k; }
 function bdSeenKey_() { return 'mzBdSeen_' + (typeof NB !== 'undefined' ? (NB.unit || '') + '_' + (NB.name || '') : ''); }
@@ -29109,7 +29174,7 @@ function bdClose_() {
 function bdGo_(view, v) {
   BD_.stack.push({ view: BD_.view, cat: BD_.cat, id: BD_.id, w: BD_.w });
   BD_.view = view; BD_.msg = ''; BD_.err = false; BD_.ix = 0; BD_.flag = null;
-  if (view === 'cat') { BD_.cat = v; BD_.side = 'p2'; } else if (view === 'ad') BD_.id = v; // condo lists always open on Paraiso II (Dec 8, 2026)
+  if (view === 'cat') { BD_.cat = v; BD_.side = 'p2'; } else if (view === 'ad') { BD_.id = v; bdSeen_(v); } // Dec 9, 2026: count the visit (p_own_market_stats). condo lists always open on Paraiso II (Dec 8, 2026)
   tkStep_(); // phone Back returns to this view (p_shared)
   bdRender_(true);
 }
