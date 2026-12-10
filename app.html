@@ -11033,7 +11033,8 @@ function evAlsoSep_(b) {
 var HAP_ = { by: 'area', f: '', day: '' }, HAP_OPEN = false;
 var HAP_TYPE_L = { music: ['🎵', 'Live music', 'Música en vivo'], fitness: ['🧘', 'Fitness & wellness', 'Ejercicio y bienestar'],
   sports: ['🏓', 'Sports', 'Deportes'], games: ['🃏', 'Games & trivia', 'Juegos y trivia'], food: ['🍽️', 'Food & markets', 'Comida y mercados'],
-  classes: ['🎨', 'Classes & arts', 'Clases y arte'], community: ['💛', 'Community & giving', 'Comunidad y donaciones'] };
+  classes: ['🎨', 'Classes & arts', 'Clases y arte'], community: ['💛', 'Community & giving', 'Comunidad y donaciones'],
+  shows: ['🎭', 'Shows & outings', 'Espectáculos y paseos'] };
 var HAP_AREA_L = { cerritos: ['Cerritos & Marina', 'Cerritos y Marina'], gz: ['Golden Zone & Sábalo', 'Zona Dorada y Sábalo'],
   norte: ['Malecón & Playa Norte', 'Malecón y Playa Norte'], centro: ['Centro & Olas Altas', 'Centro y Olas Altas'],
   stone: ['Stone Island', 'Isla de la Piedra'], other: ['Other places', 'Otros lugares'] };
@@ -11062,7 +11063,7 @@ function hapTel_(e) {
 function hapRowHtml_(e, D) {
   var T = HAP_TYPE_L[e.type] || HAP_TYPE_L.music, ar = HAP_AREA_L[e.area] || HAP_AREA_L.other;
   var flag = e.flag ? '<span class="hap-tag warn">' + escapeHtml_(e.flag === 'not this week' ? L_('Not this week', 'No esta semana') :
-    e.flag === 'likely sold out' ? L_('Likely sold out', 'Probablemente agotado') : e.flag === 'private posada tonight' ? L_('Private posada tonight', 'Posada privada hoy') : e.flag) + '</span>' : '';
+    e.flag === 'likely sold out' ? L_('Likely sold out', 'Probablemente agotado') : e.flag === 'private posada tonight' ? L_('Private posada tonight', 'Posada privada hoy') : e.flag === 'not confirmed' ? L_('Not confirmed', 'Sin confirmar') : e.flag) + '</span>' : '';
   var up = e.inUp ? '<span class="hap-tag">' + escapeHtml_(L_('In Upcoming events', 'En Próximos eventos')) + '</span>' : '';
   var vs = hapShort_(e.venue), map = vs ? '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(vs + ', Mazatlán') + '" target="_blank" rel="noopener">🗺️ ' + escapeHtml_(L_('Map: ', 'Mapa: ') + vs) + '</a>' : '';
   var more = (e.link ? '<a href="' + safeUrl_(e.link) + '" target="_blank" rel="noopener">🔗 ' + escapeHtml_(L_('Website', 'Sitio web')) + '</a>' : '') +
@@ -16197,7 +16198,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '833', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '834', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
