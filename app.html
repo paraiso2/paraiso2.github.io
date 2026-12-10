@@ -3496,27 +3496,27 @@ if (dcN) addBadge('⚠️ ' + dcN + (es ? (dcN === 1 ? ' acceso señuelo' : ' ac
   d.help.forEach(function (x) {
     if (x.topic === 'system') {   // dashboard's own alert (quota.gs qtAlert_): no unit/phone/account buttons
       sysH += '<div class="nb-help"><span class="nb-tag nb-tag-h">\u26A0\uFE0F ' + (es ? 'Alerta del sistema' : 'System alert') + '</span>' +
-        '<br><span class="evsub" data-nt="1">' + escapeHtml_(x.date) + '</span>' +
+        '<br><span class="evsub" data-nt="1">' + escapeHtml_(x.ms && typeof nbWhen_ === 'function' ? nbWhen_(x.ms) : x.date) + '</span>' +
         '<div class="nb-sug-text" data-nt="1">' + escapeHtml_(x.note) + '</div>' +
         '<button class="btn" type="button" data-help="' + escapeHtml_(x.id) + '" onclick="nbAdminClose_(this)">Done</button></div>';
       return;
     }
     if (x.topic === 'notice') { // Nov 28, 2026: an owner approved/rejected/turned off someone (office_auth.gs nbOwnerNotice_)
       h += '<div class="nb-help"><span class="nb-tag nb-tag-h">👀 Owner action</span> <strong><span>Unit</span> <span data-nt="1">' + escapeHtml_(x.unit) + '</span></strong>' +
-        '<br><span class="evsub" data-nt="1">' + escapeHtml_(x.date) + '</span><div class="nb-sug-text" data-nt="1">' + escapeHtml_(x.note) + '</div>' +
+        '<br><span class="evsub" data-nt="1">' + escapeHtml_(x.ms && typeof nbWhen_ === 'function' ? nbWhen_(x.ms) : x.date) + '</span><div class="nb-sug-text" data-nt="1">' + escapeHtml_(x.note) + '</div>' +
         '<button class="btn" type="button" data-help="' + escapeHtml_(x.id) + '" onclick="nbAdminClose_(this)">Got it</button></div>';
       return;
     }
     if (x.topic === 'chatreport') { // Dec 5, 2026: "Report to Admin" on a chat message (chat_admin.gs nbChatReport; phone column = chat id)
       h += '<div class="nb-help"><span class="nb-tag nb-tag-h">🚩 Chat report</span> <strong><span>Unit</span> <span data-nt="1">' + escapeHtml_(x.unit) + '</span></strong> · <span data-nt="1">' + escapeHtml_(x.name) + '</span>' +
-        '<br><span class="evsub" data-nt="1">' + escapeHtml_(x.date) + '</span><div class="nb-sug-text" data-nt="1">' + escapeHtml_(x.note) + '</div>' +
+        '<br><span class="evsub" data-nt="1">' + escapeHtml_(x.ms && typeof nbWhen_ === 'function' ? nbWhen_(x.ms) : x.date) + '</span><div class="nb-sug-text" data-nt="1">' + escapeHtml_(x.note) + '</div>' +
         (typeof chatOpen_ === 'function' ? '<button class="btn" type="button" onclick="chatOpen_(\'' + escapeHtml_(x.phone).replace(/'/g, '') + '\')">Open the chat</button>' : '') +
         '<button class="btn" type="button" data-help="' + escapeHtml_(x.id) + '" onclick="nbAdminClose_(this)">Done</button></div>';
       return;
     }
     if (x.topic === 'reenable') { // v535 turn-back-on request (p_nb_units nbReenDecide_)
       h += '<div class="nb-help"><span class="nb-tag nb-tag-h">🔓 Turn account back on?</span> <strong><span>Unit</span> <span data-nt="1">' + escapeHtml_(x.unit) + '</span></strong> · <span data-nt="1">' + escapeHtml_(x.name) + '</span>' +
-        '<br><span class="evsub" data-nt="1">' + escapeHtml_(x.date) + ' · ' + escapeHtml_(x.note) + '</span>' +
+        '<br><span class="evsub" data-nt="1">' + escapeHtml_(x.ms && typeof nbWhen_ === 'function' ? nbWhen_(x.ms) : x.date) + ' · ' + escapeHtml_(x.note) + '</span>' +
         (x.phone ? ' · <a class="evlink" data-nt="1" href="tel:' + escapeHtml_(x.phone.replace(/[^\d+]/g, '')) + '">' + telIco_() + ' ' + escapeHtml_(telVerb_() + ' ' + x.phone) + '</a>' : '') +
         '<br><span>Is this the same person?</span><br>' +
         '<button class="btn" type="button" data-help="' + escapeHtml_(x.id) + '" data-same="1" onclick="nbReenDecide_(this, nbLoadAdmin_)">Same person - turn back on</button>' +
@@ -3528,7 +3528,7 @@ if (dcN) addBadge('⚠️ ' + dcN + (es ? (dcN === 1 ? ' acceso señuelo' : ' ac
     h += '<div class="nb-help"><span class="nb-tag nb-tag-h">' + topic + '</span> <strong><span>Unit</span> <span data-nt="1">' + escapeHtml_(x.unit) + '</span></strong>' +
       (x.name ? ' · ' + (typeof rnmHtml_ === 'function' ? rnmHtml_(x.unit, x.name, x.name) : '<span data-nt="1">' + escapeHtml_(x.name) + '</span>') : '') +
       (x.name && !x.found ? ' <span class="evsub">(no account with this ID)</span>' : '') +
-      '<br><span class="evsub" data-nt="1">' + escapeHtml_(x.date) + '</span> · <a class="evlink" data-nt="1" href="tel:' + escapeHtml_(x.phone.replace(/[^\d+]/g, '')) + '">' + telIco_() + ' ' + escapeHtml_(telVerb_() + ' ' + x.phone) + '</a>' +
+      '<br><span class="evsub" data-nt="1">' + escapeHtml_(x.ms && typeof nbWhen_ === 'function' ? nbWhen_(x.ms) : x.date) + '</span> · <a class="evlink" data-nt="1" href="tel:' + escapeHtml_(x.phone.replace(/[^\d+]/g, '')) + '">' + telIco_() + ' ' + escapeHtml_(telVerb_() + ' ' + x.phone) + '</a>' +
       (x.note ? '<div class="nb-sug-text" data-nt="1">' + escapeHtml_(x.note) + '</div>' : '<br>') +
       (x.topic === 'password' && x.found && x.hasPw ? '<button class="btn" type="button" data-help="' + escapeHtml_(x.id) + '" onclick="nbAdminClear_(this)">Clear password</button>' : '') +
       (x.topic === 'password' && x.found && !x.hasPw ? '<span class="evsub">Password already cleared.</span><br>' : '') +
@@ -3561,6 +3561,7 @@ if (dcN) addBadge('⚠️ ' + dcN + (es ? (dcN === 1 ? ' acceso señuelo' : ' ac
     d.pending.forEach(function (p) {
       h += '<div class="nb-help"><strong><span>Unit</span> <span data-nt="1">' + escapeHtml_(p.unit) + '</span></strong>' +
         (p.name ? ' · ' + (typeof rnmHtml_ === 'function' ? rnmHtml_(p.unit, p.name, p.name) : '<span data-nt="1">' + escapeHtml_(p.name) + '</span>') : '') +
+        (p.ms && typeof nbWhen_ === 'function' ? '<br><span class="evsub" data-nt="1">🕒 ' + escapeHtml_(nbWhen_(p.ms)) + '</span>' : '') +
         '<br><span class="evsub">' + (p.rank === 'office' ? 'New Office account' + (p.job ? ' · job: ' + escapeHtml_(p.job) : '') : p.kind === 'guest' ? 'New guest account' : (p.rank === 'co' ? 'New co-owner account (second owner)' : 'New owner account')) + '</span><br>' +
         '<button class="btn" type="button" data-user="' + escapeHtml_(p.id) + '" data-ok="1" onclick="nbAdminDecide_(this)">Approve</button> ' +
         '<button class="btn" type="button" data-user="' + escapeHtml_(p.id) + '" data-ok="0" onclick="nbAdminDecide_(this)">Reject</button></div>';
@@ -3575,6 +3576,12 @@ if (dcN) addBadge('⚠️ ' + dcN + (es ? (dcN === 1 ? ' acceso señuelo' : ' ac
   var bkt = { sys: { n: sysL.length, h: sysH, top: sysL[0] && sysL[0].note },
     help: { n: helpN + (d.pending || []).length, h: helpH, top: (d.help || []).filter(function (x) { return x.topic !== 'system'; }).map(function (x) { return (x.unit ? (es ? 'Unidad ' : 'Unit ') + x.unit + ': ' : '') + (x.note || x.topic || ''); })[0] || ((d.pending || [])[0] ? (es ? 'Registro esperando: unidad ' : 'Sign-up waiting: unit ') + d.pending[0].unit : '') },
     sug: { n: sg.open.length, hold: sg.hold.length, h: sugH, top: sg.open[0] && (es ? sg.open[0].es : sg.open[0].en) } };
+  // Dec 10, 2026: when the newest item in each bucket came in (shown on the bars + red banner)
+  var newest_ = function (l) { return (l || []).reduce(function (m, x) { return Math.max(m, +x.ms || 0); }, 0); };
+  bkt.sys.at = newest_(sysL);
+  bkt.help.at = Math.max(newest_((d.help || []).filter(function (x) { return x.topic !== 'system'; })), newest_(d.pending));
+  bkt.sug.at = newest_(sg.open);
+  if (typeof nbAlertAt_ === 'function') nbAlertAt_(Math.max(bkt.sys.at, bkt.help.at, bkt.sug.at));
   if (typeof dkAdminData_ === 'function') dkAdminData_(bkt, d); // computer Admin HQ: Requests & Help / Suggestions / Who's Who pages + counts (p_desk)
   h = (typeof evAccountsHtml_ === 'function') ? evAccountsHtml_(d) : '';
   if (typeof usgBtnHtml_ === 'function') h += usgBtnHtml_(); // 📊 Usage panel (p_usage)
@@ -4415,6 +4422,7 @@ function nbReqBarsCss_() {
     '.nbrq-bar{display:flex;align-items:center;gap:10px;padding:7px 10px;cursor:pointer;color:#fff;font-weight:700;min-height:22px}' +
     '.nbrq-bar .ic{font-size:1.05rem}.nbrq-bar .lb{white-space:nowrap}.nbrq-bar .ct{background:var(--rc);color:#fff;border-radius:999px;padding:1px 9px;font-size:.85rem;font-weight:800}' +
     '.nbrq-bar .nw{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#e0f2fe;font-weight:600}' +
+    '.nbrq-bar .tm{white-space:nowrap;color:#fde68a;font-weight:700;font-size:.9rem}body:not([data-theme="dark"]) .nbrq-bar .tm{color:#1e40af}' +
     '.nbrq-bar .ar{font-size:.9rem;transition:transform .2s}.nbrq.open .nbrq-bar .ar{transform:rotate(180deg)}' +
     '.nbrq-hide{background:none;border:1px solid rgba(255,255,255,.45);color:#fff;border-radius:999px;padding:2px 10px;font:inherit;font-size:.8rem;font-weight:700;cursor:pointer}' +
     '.nbrq-body{display:none;padding:4px 12px 10px}.nbrq.open .nbrq-body{display:block}' +
@@ -4436,6 +4444,7 @@ function nbReqBarsHtml_(bkt) {
     h += '<div class="nbrq' + (NBRQ_.open[k] ? ' open' : '') + '" data-rq="' + k + '" style="--rc:' + f[3] + '">' +
       '<div class="nbrq-bar" role="button" tabindex="0" data-nt="1" onclick="nbReqBarTog_(\'' + k + '\', event)">' +
       '<span class="ic">' + f[0] + '</span><span class="lb">' + escapeHtml_(L_(f[1], f[2])) + '</span><span class="ct">' + b.n + '</span>' +
+      (b.at ? '<span class="tm">🕒 ' + escapeHtml_(nbWhen_(b.at)) + '</span>' : '') +
       '<span class="nw">' + escapeHtml_(String(b.top || '').replace(/\s+/g, ' ')) + '</span>' +
       '<button type="button" class="nbrq-hide" onclick="nbReqHide_(\'' + k + '\', event)">' + escapeHtml_(L_('Hide', 'Ocultar')) + '</button><span class="ar">▾</span></div>' +
       '<div class="nbrq-body">' + b.h + '</div></div>';
@@ -4468,7 +4477,30 @@ function nbReqShowAll_() { try { localStorage.removeItem('nbReqHide'); } catch (
  * banner at the top of Home in every view - computers/classic phone: first thing in the Requests/Help box right under
  * the tickers; app-style phone: top of Home (p_app_home appHomeRender_) plus a number on the Me tab. Tapping it opens
  * Requests/Help. Admin view only (never Standard view or Test). NBA_ = { n: open items, sys: System alerts among them }. */
-var NBA_ = { n: 0, sys: 0 };
+var NBA_ = { n: 0, sys: 0, at: 0 };
+/* Dec 10, 2026: alert times - "Today 2:23 PM" / "Yesterday 9:10 AM" / "Dec 8, 2:23 PM", Mazatlán time, dashboard language. */
+function nbWhen_(ms) { // shown in the device's own time zone (stored as Mazatlán time); if the device can't, Mazatlán time labeled
+  if (!ms) return '';
+  var lg = L_('en-US', 'es-MX'), now = Date.now();
+  var fmt = function (tz) {
+    var z = tz ? { timeZone: tz } : {};
+    var day = function (t) { return new Date(t).toLocaleDateString('en-CA', z); };
+    var tm = new Date(ms).toLocaleTimeString(lg, Object.assign({ hour: 'numeric', minute: '2-digit' }, z)) + (tz ? ' (' + L_('Mazatlán time', 'hora de Mazatlán') + ')' : '');
+    if (day(ms) === day(now)) return L_('Today', 'Hoy') + ' ' + tm;
+    if (day(ms) === day(now - 864e5)) return L_('Yesterday', 'Ayer') + ' ' + tm;
+    var o = Object.assign({ month: 'short', day: 'numeric' }, z);
+    if (new Date(ms).getFullYear() !== new Date(now).getFullYear()) o.year = 'numeric';
+    return new Date(ms).toLocaleDateString(lg, o) + ', ' + tm;
+  };
+  try { if (Intl.DateTimeFormat().resolvedOptions().timeZone) return fmt(''); } catch (e) {}
+  try { return fmt('America/Mazatlan'); } catch (e) { return ''; }
+}
+function nbAlertAt_(ms) {
+  if (NBA_.at === ms) return;
+  NBA_.at = ms;
+  var t = document.getElementById('nbReqTop'); if (t) nbAlertPut_(t);
+  if (typeof appHomeSoon_ === 'function') appHomeSoon_();
+}
 function nbAlertOn_() { return NBA_.n > 0 && typeof NB !== 'undefined' && NB.role === 'admin' && !NB.std && !NB.test; }
 function nbAlertSet_(n, sys) {
   var ch = NBA_.n !== n || NBA_.sys !== sys;
@@ -4485,6 +4517,7 @@ function nbAlertHtml_(id) {   // id: element id (computer box 'nbAlert'; app Hom
       'background:#c62828;color:#fff;border:0;border-radius:14px;font:inherit;font-weight:800;font-size:1rem;text-align:left;cursor:pointer;' +
       'box-shadow:0 2px 10px rgba(198,40,40,.35);animation:nbAlPulse 2s ease-in-out infinite}' +
       '.nb-alert b{background:#fff;color:#c62828;border-radius:999px;min-width:26px;padding:2px 8px;text-align:center;font-size:.95rem}' +
+      '.nb-alert small.nb-al-tm{display:block;font-size:.85rem;font-weight:700;color:#fff;margin-top:2px}' +
       '.nb-alert span{flex:1}.nb-alert i{font-style:normal;opacity:.9}' +
       '@keyframes nbAlPulse{0%,100%{box-shadow:0 2px 10px rgba(198,40,40,.35)}50%{box-shadow:0 2px 18px rgba(198,40,40,.7)}}' +
       '@media(prefers-reduced-motion:reduce){.nb-alert{animation:none}}' +
@@ -4497,7 +4530,8 @@ function nbAlertHtml_(id) {   // id: element id (computer box 'nbAlert'; app Hom
     ? L_('System alert' + (NBA_.sys > 1 ? 's' : '') + ' - tap to see', (NBA_.sys > 1 ? 'Alertas' : 'Alerta') + ' del sistema - toca para ver')
     : L_('Open request' + (NBA_.n > 1 ? 's' : '') + ' - tap to see', (NBA_.n > 1 ? 'Solicitudes abiertas' : 'Solicitud abierta') + ' - toca para ver');
   return '<button type="button" class="nb-alert" id="' + (id || 'nbAlert') + '" data-nt="1" onclick="nbAlertGo_()" aria-label="' + escapeHtml_(NBA_.n + ' ' + txt) + '">' +
-    '<i>' + (NBA_.sys ? '\u{1F6A8}' : '\u{1F6DF}') + '</i><span>' + escapeHtml_(txt) + '</span><b>' + NBA_.n + '</b></button>';
+    '<i>' + (NBA_.sys ? '\u{1F6A8}' : '\u{1F6DF}') + '</i><span>' + escapeHtml_(txt) +
+    (NBA_.at ? '<small class="nb-al-tm">🕒 ' + escapeHtml_(L_('Newest: ', 'Más reciente: ') + nbWhen_(NBA_.at)) + '</small>' : '') + '</span><b>' + NBA_.n + '</b></button>';
 }
 // Computers / classic phone: banner as the first thing in the Requests/Help box under the tickers.
 function nbAlertPut_(top) {
@@ -16198,7 +16232,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '835', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '836', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -31694,7 +31728,7 @@ function ossMgrBody_() {
   l.forEach(function (x) {
     var t = ossTx_(x.t), note = ossNoteTx_(x.note), why = ossWhyTx_(x);
     h += '<div class="ossm-card"><div class="ossm-r"><span class="oss-st ' + x.st + '">' + ossStNm_(x.st) + ossE_(ossmSince_(x)) + '</span>' +
-      '<span class="ossm-who">👤 ' + ossE_((x.unit || '?') + ' · ' + (x.who || x.user || '')) + '</span><span>' + L('Asked', 'Pedida') + ' ' + ossDy_(x.posted) + '</span>' +
+      '<span class="ossm-who">👤 ' + ossE_((x.unit || '?') + ' · ' + (x.who || x.user || '')) + '</span><span>' + L('Asked', 'Pedida') + ' ' + (typeof nbWhen_ === 'function' ? nbWhen_(x.posted) : ossDy_(x.posted)) + '</span>' +
       '<span class="ossm-hc">♥ ' + x.hearts + ' · 💬 ' + (x.cm || []).length + '</span></div>' +
       '<div class="ossm-tt">' + ossE_(t.title) + '</div>' + (t.details ? '<div class="ossm-dt">' + ossE_(t.details) + '</div>' : '') +
       (x.st === 'no' && why ? '<div class="oss-why">' + L('Reason: ', 'Motivo: ') + ossE_(why) + '</div>' : '') +
