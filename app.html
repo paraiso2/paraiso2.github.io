@@ -16197,7 +16197,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '831', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '832', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -30276,6 +30276,7 @@ var FSKY_PLANE_ = '<svg viewBox="0 0 200 110" aria-hidden="true"><path d="M96 44
   '<path d="M30 56 L170 51" stroke="#f97316" stroke-width="3" stroke-linecap="round"/><path d="M84 56 L124 56 L102 100 L86 100 Z" fill="#d6e0ec" stroke="#15336e" stroke-width="2.4" stroke-linejoin="round"/>' +
   '<path d="M80 66 C80 62 84 61 98 61 C104 61 106 64 106 67 C106 70 104 72 98 72 C84 72 80 71 80 66 Z" fill="#cfd9e6" stroke="#15336e" stroke-width="2"/><ellipse cx="81.5" cy="66.5" rx="2.5" ry="5" fill="#15336e"/>' +
   '<path d="M160 54 L184 54 L176 68 L168 68 Z" fill="#d6e0ec" stroke="#15336e" stroke-width="2" stroke-linejoin="round"/></svg>';
+var FSKY_RIGHT_ = 82; // plane's right edge stays left of this % (the 👁 shrink button sits in the top-right corner)
 var FSKY_MAX_ = 3; // planes at once (each gets its own spot)
 function fskyList_() {
   if (typeof FLT_ === 'undefined' || !FLT_.flights || typeof fltOk_ !== 'function' || !fltOk_()) return [];
@@ -30296,6 +30297,7 @@ function fskySpot_(f, i) {
     var g = eta ? c(1 - (eta - at) / (18 * 3600000)) : 0; // 0 = far (18 h+ out), 1 = landing
     x = 90 - g * 12; y = 5 + g * 8; w = 8 + g * 19;
   }
+  x = Math.min(x, FSKY_RIGHT_ - w / 2); // Dec 9, 2026: keep clear of the 👁 button in the top-right corner (it hid the plane)
   return { x: x - i * 5, y: y + i * 40, w: w };
 }
 function fskyHtml1_(f, i) {
