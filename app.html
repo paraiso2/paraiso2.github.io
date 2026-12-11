@@ -16262,7 +16262,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '838', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '839', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -20334,6 +20334,9 @@ function appPlacesRow_() {
 .af-chips{display:flex;flex-wrap:wrap;gap:8px}
 .af-chip{min-height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--ap-bd);background:var(--ap-card);color:var(--ap-tx);font-weight:700;font-size:14px;cursor:pointer;font-family:inherit}
 .af-chip.on{background:var(--ap-ac);border-color:var(--ap-ac);color:#0E2233}
+.af-chips.fold .af-chip:not(.on){display:none}.af-chips.fold+.af-other{display:none}
+.af-more{min-height:40px;padding:0 14px;border-radius:20px;border:1px dashed var(--ap-ac);background:none;color:var(--ap-ac);font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
+.af-chips:not(.fold) .af-more{display:none}
 .af-other{margin-top:8px;display:none}.af-other.on{display:block}
 .af-stars{display:flex;gap:4px}
 .af-stars button{width:44px;height:44px;border:0;background:none;font-size:30px;color:var(--ap-bd);cursor:pointer;padding:0}
@@ -20357,7 +20360,8 @@ body.app-on #evForm label{font-weight:800;color:var(--ap-mu);font-size:13px}
 /* ============ App layout: ONE shared add form (Nov 20, 2026) ============
  * afHtml_(id, fields, opts) draws a form; afGet_(id) reads it. Field kinds:
  *   { k, t: 'text'|'tel', label, req, ph, check: 'fnName' (called as you type, writes the green "already listed?" line) }
- *   { k, t: 'chips', label, hint, opts: [[value, label]], on: [values], other: true (adds "+ Other…" with a text box) }
+ *   { k, t: 'chips', label, hint, opts: [[value, label]], on: [values], other: true (adds "+ Other…" with a text box),
+ *     fold: 'button text' (Dec 10, 2026: if something is already picked, show only that + this button; tapping it opens the full list) }
  *   { k, t: 'stars', label } · { k, t: 'area', label, ph } · { k, t: 'toggle', label, on } · { t: 'html', html }
  * opts: { intro, btn, note, go: 'fnName' }. One look for every add screen (contractors, places; events reuse the CSS). */
 function afHtml_(id, fields, o) {
@@ -20371,10 +20375,12 @@ function afHtml_(id, fields, o) {
       h += '<div class="af-f">' + lab + '<input type="' + (f.t === 'tel' ? 'tel' : 'text') + '" data-k="' + f.k + '" maxlength="80" autocomplete="off"' + (f.ph ? ' placeholder="' + escapeHtml_(f.ph) + '"' : '') +
         (f.check ? ' oninput="' + f.check + '(this)"' : '') + (f.val ? ' value="' + escapeHtml_(f.val) + '"' : '') + '>' + (f.check ? '<button type="button" class="af-dup" data-dup="' + f.k + '"></button>' : '') + (f.after || '') + '</div>';
     } else if (f.t === 'chips') {
-      var on = f.on || [];
-      h += '<div class="af-f">' + lab + '<div class="af-chips" data-k="' + f.k + '">' + f.opts.map(function (c) {
+      var on = f.on || [], fold = !!(f.fold && on.length);
+      if (fold) lab = f.foldLabel ? '<span class="af-lb">' + escapeHtml_(f.foldLabel) + '</span>' : lab;
+      h += '<div class="af-f">' + lab + '<div class="af-chips' + (fold ? ' fold' : '') + '" data-k="' + f.k + '">' + f.opts.map(function (c) {
         return '<button type="button" class="af-chip' + (on.indexOf(c[0]) !== -1 ? ' on' : '') + '" data-v="' + escapeHtml_(c[0]) + '" aria-pressed="' + (on.indexOf(c[0]) !== -1) + '" onclick="afChip_(this)">' + escapeHtml_(c[1]) + '</button>';
-      }).join('') + (f.other ? '<button type="button" class="af-chip" data-v="other" aria-pressed="false" onclick="afChip_(this)">+ ' + escapeHtml_(L_('Other…', 'Otro…')) + '</button>' : '') + '</div>' +
+      }).join('') + (f.other ? '<button type="button" class="af-chip" data-v="other" aria-pressed="false" onclick="afChip_(this)">+ ' + escapeHtml_(L_('Other…', 'Otro…')) + '</button>' : '') +
+        (fold ? '<button type="button" class="af-more" onclick="afUnfold_(this)">+ ' + escapeHtml_(f.fold) + '</button>' : '') + '</div>' +
         (f.other ? '<input type="text" class="af-other" data-other="' + f.k + '" maxlength="40" placeholder="' + escapeHtml_(L_('What is it?', '¿Qué es?')) + '">' : '') + '</div>';
     } else if (f.t === 'stars') {
       h += '<div class="af-f">' + lab + '<div class="af-stars" data-k="' + f.k + '" data-v="0">' + [1, 2, 3, 4, 5].map(function (n) {
@@ -20393,6 +20399,7 @@ function afChip_(b) {
   var on = !b.classList.contains('on'); b.classList.toggle('on', on); b.setAttribute('aria-pressed', on);
   if (b.getAttribute('data-v') === 'other') { var o = b.closest('.af-f').querySelector('.af-other'); if (o) { o.classList.toggle('on', on); if (on) o.focus(); } }
 }
+function afUnfold_(b) { var c = b.parentNode; c.classList.remove('fold'); b.remove(); }
 function afStar_(b, n) {
   var box = b.parentNode, v = Number(box.getAttribute('data-v')) === n ? 0 : n; // tap the same star again to clear
   box.setAttribute('data-v', v);
@@ -20678,7 +20685,10 @@ APP_SCR.ctAdd = {
   build: function (body) {
     if (!afSignedIn_()) { afNeedSignIn_(body, L_('Sign in to recommend a contractor.', 'Entra para recomendar a un contratista.')); return; }
     ctLoad_(false);
-    body.innerHTML = afHtml_('ctaF', ctInfoFields_(null).concat([
+    var fl = ctInfoFields_(null);
+    // Dec 10, 2026: came in from a trade (e.g. Pet care) -> show just that trade + "Add another trade", not the whole list
+    fl[1].fold = L_('Add another trade', 'Agregar otro oficio'); fl[1].foldLabel = L_('What they do', 'Qué hacen');
+    body.innerHTML = afHtml_('ctaF', fl.concat([
       { k: 'rating', t: 'stars', label: L_('Your rating', 'Tu calificación'), req: true },
       ctHiredField_(),
       { k: 'comment', t: 'area', label: L_('Your comment', 'Tu comentario'), ph: L_('Price, how fast they came, would you hire them again?', '¿Precio, qué tan rápido llegaron, los volverías a contratar?') },
