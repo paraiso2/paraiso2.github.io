@@ -7501,7 +7501,7 @@ function evXtraH_(e) {
   return h ? '<div class="ev-xtra" data-nt="1">' + h + '</div>' : '';
 }
 function evRowHtml_(e) {
-        const mi = (e.miles === null || e.miles === undefined) ? '' :
+        const mi = (e.miles === null || e.miles === undefined || (typeof evAtHome_ === 'function' && evAtHome_(e))) ? '' : // no distance for events held here (Dec 10, 2026)
             ' <span class="evmi">&#128205; ' + fmtDist_(e.miles) + '</span>';
         const tt = (typeof evTitleH_ === 'function') ? evTitleH_(e) : escapeHtml_(e.title);
         const title = '<a class="evlink ev-tap" href="#" role="button" onclick="return evTitleTap_(this)">' + tt + '</a>';
@@ -9960,16 +9960,42 @@ function evDescH_(e) {
     (long ? '<a class="evmore" data-nt="1" data-evm="1" onclick="evMore_(this)"><span class="lg-en">more</span><span class="lg-es">más</span></a>' : '') + cx + fly;
 }
 // Place name + address on an event, with directions from Paraiso II to the address (or the place name) (Nov 28, 2026).
+// Dec 10, 2026: (1) events held HERE at Paraiso II get no directions link - they show "Here at Paraiso II" (+ the spot, e.g. La Palapa)
+// instead (evAtHome_); (2) unit/interior numbers (Int 303, Depto 5...) are dropped before asking Google Maps - "INT 303" was sending
+// people to a random spot 2.5 km away; if nothing real is left (no street or place name), no link at all.
 var EV_HOME_ = '23.2811694,-106.4698177'; // Paraiso II (same as FUN_HOME_ in p_fun)
+var EV_HOME_RX_ = /para[i\u00ed]so|costa\s+bonita|s[a\u00e1]balo[\s-]+cerritos\s*(no\.?\s*|#\s*)?2800/i; // our complex by name or street address
+var EV_ONSITE_RX_ = /palapa|alberca|piscina|\bpool|lobby|gym|gimnasio|clubhouse|terraza|terrace|jard[i\u00ed]n|garden|torre\s*[ab]\b|tower\s*[ab]\b|\b(int|interior|depto|dept|departamento|unit|unidad|apt|apto)\b|^\s*#?\s*\d{2,4}\s*[ab]?\s*$/i;
+function evAtHome_(e) {
+  if (!e) return false;
+  var loc = [e.venue, e.address].filter(Boolean).join(' \n ');
+  if (loc && EV_HOME_RX_.test(loc)) return true; // place or address names Paraiso / Costa Bonita / Sabalo Cerritos 2800
+  var pp = (typeof ppSpot_ === 'function' && ppSpot_(e)) || (typeof ppMatch_ === 'function' && ppMatch_(e)); // a Paraiso II event...
+  return !!(pp && loc && EV_ONSITE_RX_.test(loc)); // ...at a spot inside the complex (La Palapa, pool, a unit number...)
+}
+function evHomeSpot_(e) { // the spot inside the complex to show after "Here at Paraiso II" ('' when it's just the complex itself)
+  var v = String((e && e.venue) || '').trim();
+  return v && !EV_HOME_RX_.test(v) ? v : '';
+}
+function evDirClean_(t) { // drop unit/interior numbers that make Google Maps guess a random place
+  return String(t || '').replace(/[,\s]*\b(int|interior|depto|dept|departamento|unit|unidad|apt|apto|local)\b\.?\s*(no\.?\s*)?#?\s*[\w-]*\d[\w-]*/gi, '').replace(/^[\s,.-]+|[\s,.-]+$/g, '').trim();
+}
 function evDirUrl_(e) {
-  var to = (e && (e.address || e.venue)) || '';
-  return to ? 'https://www.google.com/maps/dir/?api=1&origin=' + EV_HOME_ + '&destination=' + encodeURIComponent(to + (/mazatl/i.test(to) ? '' : ', Mazatlán, Sinaloa')) : '';
+  if (!e || evAtHome_(e)) return '';
+  var a = evDirClean_(e.address), v = evDirClean_(e.venue);
+  var ok = function (t) { return (t.match(/[a-z\u00e0-\u00ff]/gi) || []).length >= 4; }; // a real name/street, not just numbers
+  var to = ok(a) ? a : (ok(v) ? v : '');
+  return to ? 'https://www.google.com/maps/dir/?api=1&origin=' + EV_HOME_ + '&destination=' + encodeURIComponent(to + (/mazatl/i.test(to) ? '' : ', Mazatl\u00e1n, Sinaloa')) : '';
 }
 function evPlaceH_(e) {
   if (!e || !(e.venue || e.address)) return '';
+  if (evAtHome_(e)) {
+    var sp = evHomeSpot_(e);
+    return '<span class="evsub">📍 <b>' + escapeHtml_(L_('Here at Paraiso II', 'Aquí en Paraiso II')) + '</b>' + (sp ? ' · ' + escapeHtml_(sp) : '') + '</span>';
+  }
   var u = evDirUrl_(e);
   return '<span class="evsub">📍 ' + (e.venue ? '<b>' + escapeHtml_(e.venue) + '</b>' : '') + (e.venue && e.address ? ' · ' : '') + (e.address ? escapeHtml_(e.address) : '') +
-    ' <a class="tx-link" href="' + escapeHtml_(u) + '" target="_blank" rel="noopener" data-nt="1">' + escapeHtml_(L_('Directions from Paraiso II ›', 'Cómo llegar desde Paraiso II ›')) + '</a></span>';
+    (u ? ' <a class="tx-link" href="' + escapeHtml_(u) + '" target="_blank" rel="noopener" data-nt="1">' + escapeHtml_(L_('Directions from Paraiso II ›', 'Cómo llegar desde Paraiso II ›')) + '</a>' : '') + '</span>';
 }
 function evMore_(a) {
   var row = a.closest('[data-evk]'); // events list row: "more" opens the whole event, and it stays open through refreshes (evToggle_ in p_calendar_events)
@@ -11099,7 +11125,7 @@ function hapRowHtml_(e, D) {
   var flag = e.flag ? '<span class="hap-tag warn">' + escapeHtml_(e.flag === 'not this week' ? L_('Not this week', 'No esta semana') :
     e.flag === 'likely sold out' ? L_('Likely sold out', 'Probablemente agotado') : e.flag === 'private posada tonight' ? L_('Private posada tonight', 'Posada privada hoy') : e.flag === 'not confirmed' ? L_('Not confirmed', 'Sin confirmar') : e.flag) + '</span>' : '';
   var up = e.inUp ? '<span class="hap-tag">' + escapeHtml_(L_('In Upcoming events', 'En Próximos eventos')) + '</span>' : '';
-  var vs = hapShort_(e.venue), map = vs ? '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(vs + ', Mazatlán') + '" target="_blank" rel="noopener">🗺️ ' + escapeHtml_(L_('Map: ', 'Mapa: ') + vs) + '</a>' : '';
+  var vs = hapShort_(e.venue), map = vs && !(typeof evAtHome_ === 'function' && evAtHome_(e)) ? '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(vs + ', Mazatlán') + '" target="_blank" rel="noopener">🗺️ ' + escapeHtml_(L_('Map: ', 'Mapa: ') + vs) + '</a>' : '';
   var more = (e.link ? '<a href="' + safeUrl_(e.link) + '" target="_blank" rel="noopener">🔗 ' + escapeHtml_(L_('Website', 'Sitio web')) + '</a>' : '') +
     (e.pic ? '<a href="' + safeUrl_(e.pic) + '" target="_blank" rel="noopener">🖼️ ' + escapeHtml_(L_('See the flyer', 'Ver el volante')) + '</a>' : '');
   var srcs = [e.src, e.src2].filter(Boolean).map(function (s) { return '<a href="' + safeUrl_(s.url) + '" target="_blank" rel="noopener">' + escapeHtml_(s.name === 'Flyer' ? L_('Flyer', 'Volante') : s.name) + '</a>'; }).join(' · ');
@@ -16232,7 +16258,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '836', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '837', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -19342,7 +19368,7 @@ function aphWeekHtml_() {
   var today = gnToday_(), ev = gnEvents_(today, gnAdd_(today, 6)).slice().sort(function (a, b) { return String(a.sort || a.start || '') < String(b.sort || b.start || '') ? -1 : 1; }).slice(0, 4);
   if (!ev.length) return '<div class="ap-card ap-mu">' + escapeHtml_(L_('No events listed for this week yet.', 'Aún no hay eventos para esta semana.')) + '</div>';
   return '<div class="ap-card ap-week">' + ev.map(function (e, k) {
-    var mi = (e.miles === null || e.miles === undefined) ? '' : ' · ' + fmtDist_(e.miles);
+    var mi = (e.miles === null || e.miles === undefined || (typeof evAtHome_ === 'function' && evAtHome_(e))) ? '' : ' · ' + fmtDist_(e.miles);
     var title = (typeof evTitleH_ === 'function') ? evTitleH_(e, 1) : escapeHtml_(e.title);
     return '<div class="ap-ev">' + aphDayBadge_(e, k) + '<button type="button" class="tx" onclick="' + ((typeof apEvOpenJs_ === 'function') ? apEvOpenJs_(e) : 'appOpen_(\'events\')') + '"><b>' + title + '</b><span data-nt="1">' +
       escapeHtml_(e.when || '') + escapeHtml_(mi) + '</span></button>' + ((typeof evHeartHtml_ === 'function' && e.id) ? evHeartHtml_(e) : '') + '</div>';
@@ -19859,7 +19885,7 @@ function evpDecoHtml_(th, seed) {
 }
 function evpSlideHtml_(x, k, wet) {
   var e = x.e, th = (typeof evhTheme_ === 'function' && evhTheme_(e)) || evpTheme_(e), pu = typeof evhPicUrl_ === 'function' ? evhPicUrl_(e) : (e.flyer && e.flyer.u), f = pu ? { u: pu } : null, title = (typeof evTitleH_ === 'function') ? evTitleH_(e, 1) : escapeHtml_(e.title || '');
-  var plain = String(title).replace(/<[^>]+>/g, ''), dist = (e.miles === null || e.miles === undefined || typeof fmtDist_ !== 'function') ? '' : fmtDist_(e.miles);
+  var plain = String(title).replace(/<[^>]+>/g, ''), dist = (e.miles === null || e.miles === undefined || (typeof evAtHome_ === 'function' && evAtHome_(e)) || typeof fmtDist_ !== 'function') ? '' : fmtDist_(e.miles);
   var venue = String(e.venue || ''), vShort = venue.length > 26 ? venue.slice(0, 25) + '…' : venue;
   var mid;
   if (f && f.u) {
@@ -22064,7 +22090,7 @@ function apEvSub_(e) {
   var bits = [];
   if (e.venue) bits.push(escapeHtml_(e.venue));
   if (e.address && e.address !== e.venue) bits.push(escapeHtml_(e.address)); // address always shown when known (Nov 28, 2026)
-  if (e.miles !== null && e.miles !== undefined) bits.push(escapeHtml_(fmtDist_(e.miles)));
+  if (e.miles !== null && e.miles !== undefined && !(typeof evAtHome_ === 'function' && evAtHome_(e))) bits.push(escapeHtml_(fmtDist_(e.miles))); // no distance for events held here (Dec 10)
   var q = apEvQaHtml_(e); if (q) bits.push(q);
   return bits.join(' · ');
 }
@@ -22341,10 +22367,18 @@ function edBuild_(body, e) {
     '<div><b>' + escapeHtml_((e.start === today ? L_('Today', 'Hoy') + ' · ' : '') + (e.when || '')) + '</b>' + (cd ? '<div class="ev-s">' + escapeHtml_(cd) + '</div>' : '') + '</div></div>';
   if (typeof evhProgHtml_ === 'function') h += evhProgHtml_(e, today); // days-left bar (p_app_evhero)
   if (e.venue || e.address) { // Nov 28, 2026: place name + address, directions from Paraiso II (evDirUrl_ in p_events_add)
-    var dest = (typeof evDirUrl_ === 'function') ? evDirUrl_(e) : 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(e.venue + ', Mazatlán, Sinaloa');
-    h += '<a class="ed-loc" href="' + escapeHtml_(dest) + '" target="_blank" rel="noopener"><span class="ic">' + appIco_('pin', 24) + '</span><span class="tx"><b>' + escapeHtml_(e.venue || e.address) + '</b>' +
-      (e.venue && e.address ? '<div class="ev-s">' + escapeHtml_(e.address) + '</div>' : '') +
-      (e.miles !== null && e.miles !== undefined ? '<div class="ev-s">' + escapeHtml_(fmtDist_(e.miles) + L_(' from Paraiso II', ' desde Paraiso II')) + '</div>' : '') + '</span><em>' + escapeHtml_(L_('Directions from Paraiso II ›', 'Cómo llegar desde Paraiso II ›')) + '</em></a>';
+    if (typeof evAtHome_ === 'function' && evAtHome_(e)) { // Dec 10, 2026: held here - no directions, no distance
+      var sp = evHomeSpot_(e);
+      h += '<div class="ed-loc"><span class="ic">' + appIco_('pin', 24) + '</span><span class="tx"><b>' + escapeHtml_(L_('Here at Paraiso II', 'Aquí en Paraiso II')) + '</b>' +
+        (sp ? '<div class="ev-s">' + escapeHtml_(sp) + '</div>' : '') + '</span></div>';
+    } else {
+      var dest = (typeof evDirUrl_ === 'function') ? evDirUrl_(e) : '';
+      var inner = '<span class="ic">' + appIco_('pin', 24) + '</span><span class="tx"><b>' + escapeHtml_(e.venue || e.address) + '</b>' +
+        (e.venue && e.address ? '<div class="ev-s">' + escapeHtml_(e.address) + '</div>' : '') +
+        (e.miles !== null && e.miles !== undefined ? '<div class="ev-s">' + escapeHtml_(fmtDist_(e.miles) + L_(' from Paraiso II', ' desde Paraiso II')) + '</div>' : '') + '</span>';
+      h += dest ? '<a class="ed-loc" href="' + escapeHtml_(dest) + '" target="_blank" rel="noopener">' + inner + '<em>' + escapeHtml_(L_('Directions from Paraiso II ›', 'Cómo llegar desde Paraiso II ›')) + '</em></a>'
+        : '<div class="ed-loc">' + inner + '</div>'; // no real place to send people to: show it, no link
+    }
   }
   h += '</div>';
   var acts = (typeof evhActsHtml_ === 'function') ? evhActsHtml_(e) : ''; // Add to calendar / Event page / Cost tiles (p_app_evhero)
