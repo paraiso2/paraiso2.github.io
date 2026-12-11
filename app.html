@@ -16284,7 +16284,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '841', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '842', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -27881,7 +27881,7 @@ APH_ART_.guide = ['#0EA5A4', '#1E3A8A', "<g fill='#fff' fill-opacity='.18'><path
 OWN_TILES_.push({ k: 'guide', art: 'guide', img: GD_IMG_ + 'og_tile.jpg?v=3', ico: '📖', en: 'Owner\'s Guide', es: 'Guía para propietarios', js: 'ogTry_()' });
 
 function gdE_(t) { return escapeHtml_(t); }
-var GD_V_ = { 'a_owner_pw.jpg': 2, 'o_board.jpg': 2, 'o_board_ad.jpg': 2, 'o_board_watch.jpg': 2, 'o_ownhub.jpg': 2 }; // bump a picture's number when its file is replaced
+var GD_V_ = { 'a_approved.jpg': 2, 'a_owner_pw.jpg': 2, 'o_board.jpg': 2, 'o_board_ad.jpg': 2, 'o_board_watch.jpg': 2, 'o_ownhub.jpg': 2 }; // bump a picture's number when its file is replaced
 function gdPic_(f, alt) { return '<figure class="gd-pic"><img loading="lazy" src="' + GD_IMG_ + (typeof NB !== 'undefined' && NB.lang === 'es' ? 'es/' : '') + f + '?v=' + (GD_V_[f] || 1) + '" alt="' + gdE_(alt || '') + '"></figure>'; }
 function gdGoOk_(k) { if (k === 'unit') return !!(typeof NB !== 'undefined' && NB.token && NB.kind === 'owner'); return typeof ftGoOk_ === 'function' && ftGoOk_(k); }
 function gdGoBtn_(k, en, es, big) {
