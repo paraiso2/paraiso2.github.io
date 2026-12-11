@@ -13066,11 +13066,10 @@ function cfgRender_(msg, ok) {
     else if (g.key === 'messaging') body = call('chatCfgHtml_') + call('flyerCfgHtml_');
     else if (g.key === 'admin') body = adminH;
     else if (g.key === 'sections') body = '<p class="cfg-sub" style="margin:6px 0 2px">' + L_('Which sections show on your ', 'Qué secciones se ven en tu ') + devName(dev).toLowerCase() + L_(', and whether they start open or closed.', ', y si empiezan abiertas o cerradas.') + '</p>' + rowsIn('sections');
-    else if (g.key === 'buttons') body = rowsIn('buttons');
+    else if (g.key === 'buttons') body = dev === 'phone' && typeof aptCfgHtml_ === 'function' ? aptCfgHtml_(rowOf) : rowsIn('buttons'); // phone: Explore buttons Show/Hide + ▲▼ (p_app_tiles, Dec 10, 2026)
     else if (g.key === 'dkbtns') body = dev === 'computer' ? call('dkCfgHtml_') : ''; // computer postcards (p_desk)
     else if (g.key === 'order') body = dev === 'phone' ? noTitle(cfgPOrderHtml_(lay)) : '';
     else if (g.key === 'tabs') body = dev === 'phone' ? cfgTabsHtml_(lay) : '';
-    else if (g.key === 'explore') body = dev === 'phone' ? call('aptCfgHtml_') : '';
     if (!body) return '';
     var open = !!CFG.open[g.key];
     return '<div class="cfg-grp' + (open ? ' open' : '') + '" data-g="' + g.key + '"><button type="button" class="cfg-gh" onclick="cfgGrp_(\'' + g.key + '\')" aria-expanded="' + open + '">' +
@@ -13092,7 +13091,7 @@ function cfgRender_(msg, ok) {
     var which = rs.length === 2 ? L_('BOTH your phone and computer layouts', 'los diseños de tu teléfono Y tu computadora') : (L_('your ', 'tu diseño de ') + devName(rs[0]).toLowerCase() + L_(' layout', ''));
     resetH = '<div class="cfg-conf" role="alertdialog"><p><strong>⚠️ ' + L_('Reset ', 'Restablecer ') + which + L_(' to the default?', ' al estándar?') + '</strong></p>' +
       '<p>' + L_('This puts back which sections and buttons show, whether they start open or closed, the Tipping Guide choice', 'Esto regresa qué secciones y botones se ven, si empiezan abiertas o cerradas, la opción de la Guía de propinas') +
-        (rs.indexOf('phone') >= 0 ? L_(', the phone section order, the Explore buttons (order and hidden) and the phone bottom bar buttons', ', el orden de secciones, los botones de Explorar (orden y ocultos) y los botones de la barra inferior del teléfono') : '') +
+        (rs.indexOf('phone') >= 0 ? L_(', the phone section order and the phone bottom bar buttons', ', el orden de secciones y los botones de la barra inferior del teléfono') : '') +
         (rs.indexOf('computer') >= 0 ? L_(', plus the computer button order and hidden buttons', ', además del orden y los botones ocultos de la computadora') : '') + '.</p>' +
       '<p>' + L_('NOT changed: text size, language, colors, weather background, distances, safety ticker, future events, news sources, events, favorites, messaging or any of your saved data.',
                  'NO cambia: tamaño de letra, idioma, colores, fondo del clima, distancias, barra de seguridad, eventos futuros, fuentes de noticias, eventos, favoritos, mensajes ni ninguno de tus datos guardados.') + '</p>' +
@@ -13133,7 +13132,6 @@ var CFG_GROUPS = [
   { key: 'sections',  icon: '🧩', en: 'Sections shown',       es: 'Secciones visibles', dev: true },
   { key: 'buttons',   icon: '🔘', en: 'Buttons & guides',     es: 'Botones y guías', dev: true },
   { key: 'order',     icon: '↕️', en: 'Section order',        es: 'Orden de secciones', dev: true },
-  { key: 'explore',   icon: '🧭', en: 'Explore buttons',      es: 'Botones de Explorar', dev: true }, // Dec 10, 2026: phone only, everyone (p_app_tiles)
   { key: 'tabs',      icon: '📱', en: 'Bottom bar buttons',   es: 'Botones de la barra inferior', dev: true } // Dec 1, 2026: phone only, everyone; last in the list
 ];
 function cfgGrp_(k) {
@@ -16262,7 +16260,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '839', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '840', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16528,7 +16526,7 @@ function ftCfg_(grp, tab) { if (!ftFn_('cfgOpen_')) return false; if (typeof CFG
 var FT_GO_ = {
   safety: function () { var p = document.getElementById('tickerPanel'); window.scrollTo(0, 0); if (p && !p.classList.contains('open')) ftFn_('toggleTickerPanel'); },
   paradise: function () { window.scrollTo(0, 0); ftFn_('gpToggle_'); },
-  cfg: function () { ftCfg_(); }, cfgTickers: function () { ftCfg_('tickers'); }, cfgNews: function () { ftCfg_('news'); }, cfgTabs: function () { ftCfg_('tabs', 'phone'); }, cfgExplore: function () { ftCfg_('explore', 'phone'); },
+  cfg: function () { ftCfg_(); }, cfgTickers: function () { ftCfg_('tickers'); }, cfgNews: function () { ftCfg_('news'); }, cfgTabs: function () { ftCfg_('tabs', 'phone'); },
   news: function () { ftScr_('news') || ftDk_('news'); },
   expat: function () { if (ftApp_()) nwOpenChip_('expat'); else ftDk_('expat'); },
   weather: function () { if (ftApp_()) appOpen_('weather'); else ftTop_(); },
@@ -16557,7 +16555,7 @@ function ftGoOk_(k) {
   if (k === 'evAdd' || k === 'placeAdd' || k === 'stone' || k === 'news' || k === 'expat') return ftApp_() || ftDkOn_(); // app-style screens: phone app + computer postcards
   if (k === 'tv' || k === 'contacts' || k === 'homesvc' || k === 'contractors' || k === 'events') return ftApp_() || ftDkOn_();
   if (k === 'devcode' || k === 'devices') return !!(typeof NB !== 'undefined' && NB.token);
-  if (k === 'cfgTabs' || k === 'cfgExplore') return ftApp_();
+  if (k === 'cfgTabs') return ftApp_();
   return true;
 }
 function ftTake_(k) {
@@ -17200,21 +17198,17 @@ FT_USER.push(
       d: [`• Header: Mi Paraiso and MAZATLÁN, 📝 Lists, the 🔔 chat bell and a ? button that opens this Features list. "Welcome, [your name]" covers it for 3 seconds each time you open the app.
 • Home photo: our palms, following the time of day (sunrise and sunset colors, blue sky by day, the real moon at night). Rain and storms show falling rain, and hurricanes switch to stormy pictures.
 • Today panel: sunrise, sunset, tide, moon, weather and the currency converter.
-• Explore: colorful buttons in the order you choose (Customize), then This week in Mazatlán.
+• Explore: colorful buttons in 4 themed rows, then This week in Mazatlán.
 • Bottom bar: Home, your 3 picks (News, Events, Places to start) and Me.
 
 Me > Classic layout switches back to the older phone page on that phone.`,
           `• Encabezado: Mi Paraiso y MAZATLÁN, 📝 Listas, la 🔔 campana del chat y un botón ? que abre esta lista de Funciones. "Hola, [tu nombre]" lo cubre 3 segundos cada vez que abres la app.
 • Foto de Inicio: nuestras palmeras, según la hora (colores del amanecer y atardecer, cielo azul de día, la luna real de noche). Con lluvia y tormentas se ve llover, y con huracán cambia a fotos de tormenta.
 • Panel de Hoy: amanecer, puesta de sol, marea, luna, clima y el convertidor de moneda.
-• Explorar: botones de colores en el orden que elijas (Personalizar), luego Esta semana en Mazatlán.
+• Explorar: botones de colores en 4 filas por tema, luego Esta semana en Mazatlán.
 • Barra de abajo: Inicio, tus 3 elegidos (Noticias, Eventos, Lugares al principio) y Yo.
 
 Yo > Diseño clásico regresa a la página anterior en ese teléfono.`] },
-    { i: '🧭', t: ['Arrange Explore buttons', 'Ordenar los botones de Explorar'], go: 'cfgExplore',
-      s: ['Hide the Explore buttons you don\'t use and put the rest in your own order.', 'Oculta los botones de Explorar que no usas y pon los demás en tu propio orden.'],
-      d: ['Tap Customize next to Explore (or ⚙️ Configure > Phone > Explore buttons). Show / Hide each button and move it with ▲▼; the top one comes first. Back to the standard order puts them all back. Owner\'s Page and Office always show for the people who have them.',
-          'Toca Personalizar junto a Explorar (o ⚙️ Configurar > Teléfono > Botones de Explorar). Muestra / Oculta cada botón y muévelo con ▲▼; el de arriba va primero. Volver al orden estándar los regresa todos. Propietarios y Oficina siempre se ven para quienes los tienen.'] },
     { i: '📱', t: ['Bottom bar buttons', 'Botones de la barra de abajo'], go: 'cfgTabs',
       s: ['Pick up to 3 Explore buttons to sit between Home and Me on the bottom bar.', 'Elige hasta 3 botones de Explorar para la barra de abajo, entre Inicio y Yo.'],
       d: ['In ⚙️ Configure > Phone > Bottom bar buttons. Tap to add or remove; Back to default puts News, Events and Places back.', 'En ⚙️ Configurar > Teléfono > Botones de la barra inferior. Toca para agregar o quitar; Volver al estándar regresa Noticias, Eventos y Lugares.'] },
@@ -17381,18 +17375,18 @@ Un código sirve 10 minutos y en un solo dispositivo.`] },
       s: ['Configure my screen (in the Me tab) sets how the dashboard looks, separately for phone and computer.', 'Configurar mi pantalla (en Yo) ajusta cómo se ve el tablero, por separado en teléfono y computadora.'],
       d: [`At the top: Language, Text size, Distances (miles or km) and Light / Dark. The Phone tab adds the Currency converter and Home picture; the Computer tab adds the Weather background.
 
-Below are groups that start closed: Alert tickers, News sources and (when you can ask for flyer scanning) Messaging & flyers, plus Explore buttons and Bottom bar buttons on the Phone tab, and Buttons and Sections shown on the Computer tab.
+Below are groups that start closed: Alert tickers, News sources and (when you can ask for flyer scanning) Messaging & flyers, plus Bottom bar buttons on the Phone tab, and Buttons and Sections shown on the Computer tab.
 
 Everything saves the moment you tap it. Cancel changes puts back how it was when you opened Configure. It opens on the tab for the device you're on.`,
           `Arriba: Idioma, Tamaño de letra, Distancias (millas o km) y Claro / Oscuro. La pestaña Teléfono agrega el Convertidor de moneda y la Foto de Inicio; la de Computadora agrega el Fondo del clima.
 
-Abajo hay grupos que empiezan cerrados: Barras de alertas, Fuentes de noticias y (cuando puedes pedir el escaneo de volantes) Mensajes y volantes, más Botones de Explorar y Botones de la barra inferior en Teléfono, y Botones y Secciones visibles en Computadora.
+Abajo hay grupos que empiezan cerrados: Barras de alertas, Fuentes de noticias y (cuando puedes pedir el escaneo de volantes) Mensajes y volantes, más Botones de la barra inferior en Teléfono, y Botones y Secciones visibles en Computadora.
 
 Todo se guarda al tocarlo. Cancelar cambios regresa a como estaba al abrir Configurar. Abre en la pestaña del dispositivo que usas.`] },
     { i: '🔄', t: ['Reset layout to default', 'Restablecer diseño'], go: 'cfg',
       s: ['In ⚙️ Configure, pick Phone, Computer or Both, then confirm.', 'En ⚙️ Configurar, elige Teléfono, Computadora o Ambos, y confirma.'],
-      d: ['It puts back the phone Explore buttons (order and hidden) and bottom bar buttons, the computer\'s sections shown, and its postcard button order and hidden buttons. Your text size, language, colors, distances, tickers, news sources, events, favorites and messages stay as they are.',
-          'Regresa los botones de Explorar (orden y ocultos) y de la barra inferior del teléfono, las secciones visibles de la computadora, y el orden y botones ocultos de sus postales. Tu tamaño de letra, idioma, colores, distancias, barras, fuentes de noticias, eventos, favoritos y mensajes se quedan igual.'] },
+      d: ['It puts back the phone bottom bar buttons, the computer\'s sections shown, and its postcard button order and hidden buttons. Your text size, language, colors, distances, tickers, news sources, events, favorites and messages stay as they are.',
+          'Regresa los botones de la barra inferior del teléfono, las secciones visibles de la computadora, y el orden y botones ocultos de sus postales. Tu tamaño de letra, idioma, colores, distancias, barras, fuentes de noticias, eventos, favoritos y mensajes se quedan igual.'] },
     { i: '🔠', t: ['Larger text', 'Letra más grande'], go: 'cfg',
       s: ['Make all the dashboard\'s text bigger (up to 130%) without touching your device settings.', 'Agranda todo el texto del tablero (hasta 130%) sin tocar los ajustes de tu dispositivo.'],
       d: ['It applies everywhere: every page, pop-up, the bottom bar and this Features list. Set in Configure, it applies to all your phones (or computers); picked at first sign-in, only to that device.',
@@ -19448,7 +19442,8 @@ function aphCalTileIn_() {
 </script>
 
 <style>
-/* ============ Explore buttons: show/hide + order (phone, Dec 10, 2026, user) ============ */
+/* ============ Explore buttons in Buttons & guides: show/hide + order (phone, admin, Dec 10, 2026, user) ============ */
+.apt-h{margin:12px 0 2px;font-weight:800}
 .apt-row{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dotted var(--border-color)}
 .apt-arws{display:flex;flex-direction:column;gap:3px}
 .apt-arws button{border:1px solid var(--border-color);background:transparent;color:inherit;border-radius:6px;padding:1px 9px;cursor:pointer;font:inherit;font-size:.8rem;line-height:1.2}
@@ -19458,14 +19453,21 @@ function aphCalTileIn_() {
 .apt-lock{font-size:.78rem;font-weight:700;color:#FFD34D;white-space:nowrap}
 </style>
 <script>
-/* Explore buttons (phone only, Dec 10, 2026): Configure > Phone > "Explore buttons" (everyone) shows every Explore tile with
- * Show / Hide and ▲▼ to change the order. Customize next to Explore opens Configure right on this group (aptGo_).
- * Saved with the phone layout (cfgLayout + server nbCleanLayout_): apOrder = 'k,k,...' (tiles this person can't see keep
- * their spots), apHide = 'h,k,...' ('h' so an all-shown list is still saved). Reset layout clears both.
+/* Explore buttons (phone, admin only, Dec 10, 2026): Configure > Phone > Buttons & guides lists every Explore tile with
+ * Show / Hide and ▲▼ to change the order (user: the options belong in Buttons & guides). Customize next to Explore opens it (aptGo_).
+ * Tiles that already had a Buttons & guides switch keep using it (APT_OLD_: cruiseShips, funPlaces..., Tipping Guide's Hide),
+ * so there is one switch per button. The rest save with the phone layout (cfgLayout + nbCleanLayout_): apHide = 'h,k,...',
+ * apOrder = 'k,k,...' (tiles this person can't see keep their spots). Reset layout clears them. Like the rest of Buttons & guides,
+ * it only counts for admin (not Standard view); everyone else sees the standard grid.
  * Owner's Page and Office can't be hidden - they already show only to their own group + admin. Grid = aphGridHtml_ (p_app_home). */
 var APT_LOCK_ = ['owners', 'office'];
+var APT_OLD_ = { cruise: 'cruiseShips', fun: 'funPlaces', ga: 'gettingAround', sky: 'skyCalendar', bus: 'busRoutes', tip: 'tipping' };
 function aptLay_() { return (typeof CFG !== 'undefined' && CFG.draft && CFG.draft.phone) || (typeof cfgLayout === 'function' ? cfgLayout('phone') : {}); }
-function aptHid_(lay) { return String(lay.apHide || '').split(',').slice(1).filter(function (k) { return APT_LOCK_.indexOf(k) < 0; }); }
+function aptOff_(lay, k) {
+  if (APT_LOCK_.indexOf(k) >= 0) return false;
+  if (APT_OLD_[k]) return lay[APT_OLD_[k]] === 'hide' || lay[APT_OLD_[k]] === 'hidden';
+  return String(lay.apHide || '').split(',').slice(1).indexOf(k) >= 0;
+}
 // Full order: saved keys first, any tile not in it slotted in at its default spot (new tiles appear where they were added).
 function aptOrder_(lay, keys) {
   var saved = String(lay.apOrder || '').split(',').filter(function (k, n, a) { return k && a.indexOf(k) === n; });
@@ -19476,17 +19478,20 @@ function aptOrder_(lay, keys) {
   });
   return saved;
 }
-// Tiles for the Home grid: this person's order, hidden ones left out.
+// Tiles for the Home grid: admin's order, hidden ones left out.
 function aptArrange_(tiles) {
-  var lay = aptLay_(), hid = aptHid_(lay), keys = tiles.map(function (t) { return t.k; });
-  return aptOrder_(lay, keys).filter(function (k) { return keys.indexOf(k) >= 0 && hid.indexOf(k) < 0; }).map(function (k) { return tiles[keys.indexOf(k)]; });
+  if (typeof cfgIsAdmin_ !== 'function' || !cfgIsAdmin_()) return tiles;
+  var lay = aptLay_(), keys = tiles.map(function (t) { return t.k; });
+  return aptOrder_(lay, keys).filter(function (k) { return keys.indexOf(k) >= 0 && !aptOff_(lay, k); }).map(function (k) { return tiles[keys.indexOf(k)]; });
 }
 function aptTiles_() { return (typeof aphTileList_ === 'function' ? aphTileList_() : []).filter(function (t) { return t.k !== 'fun' || document.body.classList.contains('fun-ok'); }); }
-function aptCfgHtml_() {
-  var lay = aptLay_(), tiles = aptTiles_(), keys = tiles.map(function (t) { return t.k; }), hid = aptHid_(lay);
+// Body of Buttons & guides on the Phone tab: Tipping Guide's view choice, the Explore buttons, then the other switches.
+function aptCfgHtml_(rowOf) {
+  var lay = aptLay_(), tiles = aptTiles_(), keys = tiles.map(function (t) { return t.k; }), olds = [];
+  Object.keys(APT_OLD_).forEach(function (k) { if (APT_OLD_[k] !== 'tipping') olds.push(APT_OLD_[k]); });
   var ord = aptOrder_(lay, keys).filter(function (k) { return keys.indexOf(k) >= 0; });
   var rows = ord.map(function (k, n) {
-    var t = tiles[keys.indexOf(k)], off = hid.indexOf(k) >= 0, lock = APT_LOCK_.indexOf(k) >= 0;
+    var t = tiles[keys.indexOf(k)], off = aptOff_(lay, k), lock = APT_LOCK_.indexOf(k) >= 0;
     var seg = lock ? '<span class="apt-lock">🔒 ' + L_('Always shown', 'Siempre visible') + '</span>'
       : '<span class="cfg-seg"><button type="button" class="' + (off ? '' : 'on') + '" onclick="aptShow_(\'' + k + '\',1)">' + L_('Show', 'Mostrar') + '</button>' +
         '<button type="button" class="' + (off ? 'on' : '') + '" onclick="aptShow_(\'' + k + '\',0)">' + L_('Hide', 'Ocultar') + '</button></span>';
@@ -19495,22 +19500,29 @@ function aptCfgHtml_() {
       '<button type="button" onclick="aptMove_(\'' + k + '\',1)"' + (n < ord.length - 1 ? '' : ' disabled') + ' aria-label="' + escapeHtml_(L_('Move down', 'Bajar')) + '">▼</button></span>' +
       '<span class="apt-name">' + escapeHtml_(t.label) + '</span>' + seg + '</div>';
   }).join('');
-  var isDef = !lay.apOrder && !hid.length;
-  return '<p class="cfg-sub" style="margin:6px 0 4px">' + L_('Show or hide each Explore button and move it with ▲▼. The top one is the first button on the Explore grid.',
-      'Muestra u oculta cada botón de Explorar y muévelo con ▲▼. El de arriba es el primer botón de Explorar.') + '</p>' + rows +
+  var items = typeof cfgItems_ === 'function' ? cfgItems_().filter(function (i) { return i.grp === 'buttons'; }) : [];
+  var tip = items.filter(function (i) { return i.key === 'tipping'; }).map(rowOf).join('');
+  var rest = items.filter(function (i) { return i.key !== 'tipping' && olds.indexOf(i.key) < 0; }).map(rowOf).join('');
+  var isDef = !lay.apOrder && !lay.apHide && !ord.some(function (k) { return aptOff_(lay, k); });
+  return tip + '<p class="apt-h">🧭 ' + L_('Explore buttons — Show / Hide, and ▲▼ to change the order (top = first)', 'Botones de Explorar — Mostrar / Ocultar, y ▲▼ para cambiar el orden (arriba = primero)') + '</p>' + rows +
     (isDef ? '' : '<div class="cfg-acts" style="justify-content:flex-start;margin-top:8px"><button type="button" onclick="aptDef_()">↺ ' +
-      L_('Back to the standard order, all shown', 'Volver al orden estándar, todos visibles') + '</button></div>');
+      L_('Back to the standard order, all shown', 'Volver al orden estándar, todos visibles') + '</button></div>') + rest;
 }
 function aptSave_() {
   if (!CFG.draft) return;
-  CFG.dirty.phone = true; CFG.open.explore = true;
+  CFG.dirty.phone = true; CFG.open.buttons = true;
   cfgPreview_(); aptRefresh_(); cfgRender_(); cfgAutoSave_();
 }
 function aptShow_(k, on) {
   if (!CFG.draft || APT_LOCK_.indexOf(k) >= 0) return;
-  var lay = CFG.draft.phone, hid = aptHid_(lay).filter(function (x) { return x !== k; });
-  if (!on) hid.push(k);
-  if (hid.length) lay.apHide = ['h'].concat(hid).join(','); else delete lay.apHide;
+  var lay = CFG.draft.phone, o = APT_OLD_[k];
+  if (o === 'tipping') { if (!on) lay.tipping = 'hidden'; else if (lay.tipping === 'hidden') lay.tipping = 'full'; }
+  else if (o) lay[o] = on ? 'show' : 'hide';
+  else {
+    var hid = String(lay.apHide || '').split(',').slice(1).filter(function (x) { return x && x !== k; });
+    if (!on) hid.push(k);
+    if (hid.length) lay.apHide = ['h'].concat(hid).join(','); else delete lay.apHide;
+  }
   aptSave_();
 }
 function aptMove_(k, d) {
@@ -19524,13 +19536,18 @@ function aptMove_(k, d) {
   lay.apOrder = full.join(',');
   aptSave_();
 }
-function aptDef_() { if (!CFG.draft) return; delete CFG.draft.phone.apOrder; delete CFG.draft.phone.apHide; aptSave_(); }
+function aptDef_() {
+  if (!CFG.draft) return;
+  var lay = CFG.draft.phone; delete lay.apOrder; delete lay.apHide;
+  Object.keys(APT_OLD_).forEach(function (k) { var o = APT_OLD_[k]; if (aptOff_(lay, k)) lay[o] = o === 'tipping' ? 'full' : 'show'; });
+  aptSave_();
+}
 function aptRefresh_() { // redraw the Explore grid now (preview while Configure is open, and after Cancel / Reset)
   var g = document.getElementById('apGrid'); if (!g || typeof aphGridHtml_ !== 'function') return;
   var v = aphGridHtml_(); if (g._apV !== v) { g._apV = v; g.innerHTML = v; }
 }
-// "Customize" next to Explore: Configure opens on the Phone tab with Explore buttons open.
-function aptGo_() { cfgOpen_(); if (typeof CFG !== 'undefined' && CFG.draft) { CFG.open.explore = true; CFG.tab = 'phone'; cfgRender_(); } }
+// "Customize" next to Explore: Configure opens on the Phone tab; admin gets Buttons & guides open.
+function aptGo_() { cfgOpen_(); if (typeof CFG !== 'undefined' && CFG.draft) { CFG.open.buttons = true; CFG.tab = 'phone'; cfgRender_(); } }
 </script>
 
 <style>
