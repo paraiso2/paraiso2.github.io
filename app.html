@@ -16286,7 +16286,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '858', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '859', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -27070,9 +27070,9 @@ function schWeek_(pid) { // totals for the shown week
 }
 function schPat_(pid) { var m = 0, n = 0; for (var i = 0; i < 7; i++) { var b = schBase_(pid, i); if (b) { m += schMin_(b); n++; } } return { m: m, n: n }; }
 function schTagHtml_(c) {
-  var E = escapeHtml_, L = L_, h = '', cls = c.chg ? ' chg' : '';
+  var E = escapeHtml_, L = L_, h = '', cls = ''; // Dec 13 (user): normal and one-time entries look the same - no "changed" outline
   if (c.k === 'w') h = '<span class="tg w' + cls + '">' + E(schTm_(c.s)) + '<br>' + E(schTm_(c.e)) + '</span>';
-  else if (c.k === 'r') h = '<span class="tg r">' + L('Off', 'Descanso') + '</span>';
+  else if (c.k === 'r') h = '<span class="tg o">' + L('Day off', 'Día libre') + '</span>'; // same look as a one-time Day off (Dec 13)
   else if (c.k === 'n') h = '<span class="tg r">' + L('Not scheduled', 'Sin horario') + '</span>';
   else if (c.k === 'v') h = '<span class="tg v">🌴 ' + L('Vacation', 'Vacaciones') + '</span>';
   else if (c.k === 'h') h = '<span class="tg o' + cls + '">🇲🇽 ' + L('Holiday', 'Festivo') + '</span>';
@@ -27129,7 +27129,7 @@ function schGridHtml_(days, lim) {
 }
 function schLegHtml_() {
   var L = L_;
-  return '<div class="sch-leg no-print"><span class="tg w">' + L('Working', 'Trabaja') + '</span><span class="tg r">' + L('Normal day off', 'Descanso normal') + '</span><span class="tg r">' + L('Not scheduled', 'Sin horario') + '</span><span class="tg o chg">' + L('Day off (changed)', 'Día libre (cambio)') +
+  return '<div class="sch-leg no-print"><span class="tg w">' + L('Working', 'Trabaja') + '</span><span class="tg o">' + L('Day off', 'Día libre') + '</span><span class="tg r">' + L('Not scheduled', 'Sin horario') +
     '</span><span class="tg v">' + L('Vacation', 'Vacaciones') + '</span><span class="tg s">' + L('Sick', 'Enfermo') + '</span><span class="tg cv">' + L('Covering', 'Cubriendo') + '</span></div>';
 }
 function schSecBtn_(x) { // section header: tap to fold / open (stays for the visit)
