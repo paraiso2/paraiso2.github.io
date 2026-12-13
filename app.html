@@ -16286,7 +16286,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '852', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '853', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -26998,7 +26998,7 @@ window.addEventListener('load', ofcBoot_);
 </style>
 <script>
 /* ============ Staff Schedule / Horario del personal (Dec 12, 2026) ============
- * Two tabs: "This week" (the real dated schedule: normal pattern + changes + vacations + coverage) and "Normal week" (the pattern).
+ * Two tabs: "This week" (the real dated schedule: normal pattern + changes + vacations + coverage) and "Normal schedule" (the pattern; renamed from Normal week Dec 13).
  * Computer: weekly grid (people x days, grouped by Stellar Staff section, hours column). Phone: day chips + list for that day.
  * Mexico rules: weekly hours vs the legal limit for that year (48 h in 2026, then -2 h each Jan 1 to 40 h in 2030),
  *   and a warning when someone has no rest day in the week (at least 1 per 6 worked). Tap a cell / day = editor (p_ofc_sched_ed).
@@ -27167,7 +27167,7 @@ function schHtml_() {
   if (!SCH_.d || typeof OWN_ === 'undefined' || !OWN_.d) return h + '<div class="pal-note big">' + (SCH_.err ? E(SCH_.err) : L('Loading…', 'Cargando…')) + '</div></div>';
   var wk = SCH_.mode === 'week', days = wk ? schDays_() : [0, 1, 2, 3, 4, 5, 6], yr = wk ? schDt_(SCH_.wk).getFullYear() : schDt_(schToday_()).getFullYear(), lim = schLimit_(yr);
   h += '<div class="sch-tabs no-print"><button type="button" class="' + (wk ? 'on' : '') + '" data-a="schMode" data-v="week">📅 ' + L('Weekly schedule', 'Horario semanal') + '</button>' +
-    '<button type="button" class="' + (SCH_.mode === 'normal' ? 'on' : '') + '" data-a="schMode" data-v="normal">🔁 ' + L('Normal week', 'Semana normal') + '</button>' +
+    '<button type="button" class="' + (SCH_.mode === 'normal' ? 'on' : '') + '" data-a="schMode" data-v="normal">🔁 ' + L('Normal schedule', 'Horario normal') + '</button>' +
     (SCH_.can.mgr ? '<button type="button" class="' + (SCH_.mode === 'cfg' ? 'on' : '') + '" data-a="schMode" data-v="cfg">⚙️ ' + L('Settings', 'Ajustes') + '</button>' : '') + '</div>';
   if (SCH_.mode === 'cfg' && typeof schCfgHtml_ === 'function') return h + schCfgHtml_() + '</div>';
   if (wk) {
@@ -27178,7 +27178,7 @@ function schHtml_() {
       (thisWk ? '' : '<button type="button" class="sch-b no-print" data-a="schWk" data-v="0">' + L('This week', 'Esta semana') + '</button>') +
       '<button type="button" class="sch-b no-print" data-a="schPrint">🖨️ ' + L('Print', 'Imprimir') + '</button></div>' + schLayHtml_() +
       (SCH_.can.edit ? '' : '<p class="sch-tip">👀 ' + L('You can view the schedule. The schedule manager approves who can make changes.', 'Puedes ver el horario. La encargada del horario aprueba quién puede hacer cambios.') + '</p>') + '<p class="sch-tip no-print"' + (SCH_.can.edit ? '' : ' hidden') + '>' + L('Tap anyone\'s day to change it (day off, sick, different hours, who covers). Tap a date to add a note.', 'Toca el día de alguien para cambiarlo (día libre, enfermo, otro horario, quién cubre). Toca una fecha para agregar una nota.') + '</p>';
-  } else h += schLayHtml_() + '<p class="sch-tip">' + L('Set each person\'s usual week once. The weekly schedule starts from this, then any changes are added on top.', 'Define una vez la semana habitual de cada persona. El horario semanal parte de aquí y luego se agregan los cambios.') + '</p>';
+  } else h += schLayHtml_() + '<p class="sch-tip">' + L('Set each person\'s normal schedule once. Any day not set to work is their day off. The weekly schedule starts from this, then any changes are added on top.', 'Define una vez el horario normal de cada persona. Cualquier día sin turno es su día de descanso. El horario semanal parte de aquí y luego se agregan los cambios.') + '</p>';
   h += (typeof schEdHtml_ === 'function' ? schEdHtml_() : '') + schWarnHtml_(lim, yr) +
     '<p class="sch-tip">⚖️ ' + L('Legal weekly limit in ' + yr + ': ' + lim + ' h (Mexico lowers it 2 h each January 1 until 40 h in 2030).', 'Límite legal semanal en ' + yr + ': ' + lim + ' h (México lo reduce 2 h cada 1 de enero hasta 40 h en 2030).') + '</p>';
   if (!schPeople_().length) return h + '<div class="pal-note big">' + L('No staff yet - add people on Stellar Staff!', 'Aún no hay personal - agrégalo en ¡Personal estelar!') + '</div></div>';
@@ -27224,7 +27224,6 @@ function schPeopleOpts_(sel, skip, none) {
   });
   return h;
 }
-function schShiftTx_(b) { return b ? schTm_(b.s) + ' – ' + schTm_(b.e) : L_('day off', 'descanso'); }
 function schEdHtml_() {
   var E = escapeHtml_, L = L_, ed = SCH_.ed; if (!ed) return '';
   var bt = '<div class="bt"><button type="button" class="sch-b solid" data-a="schSave"' + (SCH_.busy ? ' disabled' : '') + '>' + (SCH_.busy ? L('Saving…', 'Guardando…') : '✓ ' + L('Save', 'Guardar')) + '</button>' +
@@ -27234,7 +27233,7 @@ function schEdHtml_() {
     var i = schDays_().indexOf(ed.d), b = schBase_(ed.p, i), x = (SCH_.d.ex[ed.d] || {})[ed.p] || {}, v = schVac_(ed.p, ed.d), t = x.t || 'norm', r = function (k, tx) { return '<label class="op"><input type="radio" name="schT" value="' + k + '"' + (t === k ? ' checked' : '') + '>' + tx + '</label>'; };
     h += '<h3>' + E(schName_(ed.p)) + ' · ' + E(schFmtD_(ed.d, { weekday: 'long', month: 'short', day: 'numeric' })) + '</h3>';
     if (v) h += '<p class="sch-tip">🌴 ' + E(L('On vacation ', 'De vacaciones: ') + schFmtD_(v.from, { month: 'short', day: 'numeric' }) + ' – ' + schFmtD_(v.to, { month: 'short', day: 'numeric' }) + L(' - change it under Vacations below.', ' - cámbialo abajo en Vacaciones.')) + '</p>';
-    h += r('norm', L('Normal schedule', 'Horario normal') + ' (' + E(schShiftTx_(b)) + ')') +
+    h += r('norm', L('Normal schedule', 'Horario normal')) +
       r('hrs', L('Different hours', 'Otro horario')) + '<div class="f">&nbsp;&nbsp;<input type="time" id="schS" data-a="schTm" data-v="hrs" value="' + E(x.s || (b && b.s) || '09:00') + '"> ' + L('to', 'a') + ' <input type="time" id="schE" data-a="schTm" data-v="hrs" value="' + E(x.e || (b && b.e) || '17:00') + '"></div>' +
       r('off', L('Day off', 'Día libre')) + r('sick', '🤒 ' + L('Sick', 'Enfermo')) +
       '<div class="f">' + L('Covered by', 'Lo cubre') + ' <select id="schCv">' + schPeopleOpts_(x.cv, ed.p, L('No one', 'Nadie')) + '</select></div>' +
