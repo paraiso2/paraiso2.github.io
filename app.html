@@ -15,7 +15,7 @@
      A different sign-in on this device (mzToken) clears every kept copy. Safety check (smoke.py) enforces the list. */
   var KEEP = { getDiningData: 1, getDiningRefreshInfo: 1, getPlacesRefreshStatus: 1, nbHelpInfo: 1, nbGetLayoutDefault: 1,
     palGet: 1, stfGet: 1, ctList: 1, cwInfo: 1, gaInfo: 1, getNeighborReviews: 1, nbFavoriteCounts: 1, nbEventAccess: 1,
-    nbUnitData: 1, nsMine: 1, qaSummary: 1, nbDeployInfo: 1, getOurCalendar: 1, palFlyImgs: 1, ownGet: 1, drvGet: 1, bdGet: 1, bdThumbs: 1, svcGet: 1, fltGet: 1, ossGet: 1, vfmGet: 1, vaPhones: 1 };
+    nbUnitData: 1, nsMine: 1, qaSummary: 1, nbDeployInfo: 1, getOurCalendar: 1, palFlyImgs: 1, ownGet: 1, drvGet: 1, bdGet: 1, bdThumbs: 1, svcGet: 1, fltGet: 1, ossGet: 1, vfmGet: 1, rsGet: 1, vaPhones: 1 };
   // LIVE = reads that stay fresh on purpose (admin alerts, live conversations, one-off history pop-ups). Every read the page
   // makes must be in SAVED, KEEP or LIVE - the safety check stops a deploy with a new read that isn't sorted.
   var LIVE = { ossNotices: 1, getTickerSummary: 1, nbAdminData: 1, nbFlyerHistory: 1, nbReenableStatus: 1, palLog: 1, qaGet: 1, qaModData: 1, usgLog: 1 };
@@ -916,6 +916,7 @@ var TKBG_ = [
   ['ftd', '#ftdOv', 760, '#fde68a,#fdba74,#a5f3fc', '#713f12,#7c2d12,#164e63', '✨💡🌴📱🧭⭐'], // one feature's own page (p_features, Dec 1, 2026)
   ['flt', '#fltOv', 1000, '#7dd3fc,#fdba74,#f9a8d4', '#0c4a6e,#7c2d12,#831843', '✈️🌴🛬☀️🧳🌺'], // Flight Tracker (p_flt, Dec 4, 2026)
   ['oss', '#ossOv,#ossmOv', 760, '#fde68a,#fdba74,#a5f3fc', '#713f12,#7c2d12,#164e63', '💡🌴❤️🏝️✨💬'], // Suggestions + Property Suggestions (p_own_sugg, Dec 5, 2026)
+  ['rs', '#rsOv', 760, '#86efac,#fdba74,#7dd3fc', '#14532d,#7c2d12,#0c4a6e', '🚗🌴✈️🛒🏖️🙋'], // Ride Share (p_own_ride, Dec 12, 2026)
   ['vfm', '#vfmOv', 760, '#c4b5fd,#fdba74,#a5f3fc', '#3b0764,#7c2d12,#164e63', '🗳️👍🌴💬✨🏝️'], // Vote for Me (p_vfm, Dec 6, 2026)
   ['usage', '#usgOv', 1160, '#93c5fd,#a5f3fc,#bbf7d0', '#1e3a8a,#164e63,#14532d', '📊📈👥🌴📅☀️'],
   ['nf', '#nfOv.nf-full', 760, '#fda4af,#f9a8d4,#fde68a', '#881337,#831843,#713f12', '❤️💖⭐🏠🌺🥰'],
@@ -2644,6 +2645,7 @@ function nbAfterAuth_() {
   if (typeof svcSoon_ === 'function') svcSoon_(7500); // Owner Services: owners also get the perks (p_own_svc)
   if (typeof bdSoon_ === 'function') bdSoon_(7000); // Owner's Market (admin preview): same (p_own_market)
   if (typeof vfmSoon_ === 'function') vfmSoon_(9000); // Vote for Me (p_vfm)
+  if (typeof rsSoon_ === 'function') rsSoon_(9500); // Ride Share (p_own_ride)
   if (typeof ossSoon_ === 'function') ossSoon_(8500); // Suggestions + Property Suggestions (admin preview): same (p_own_sugg)
   if (typeof ffxSoon_ === 'function') ffxSoon_(20000); // admin: one-time clean-up of old event pictures, in the background (p_flyer_fix)
   if (typeof flSoon_ === 'function') flSoon_(3000); // Lists: load in the background after sign-in / sign-out (p_lists)
@@ -11354,7 +11356,7 @@ function tipBoot_() {
   setTimeout(function () { tipInit_(0); }, 0);
   // Re-label and re-render when the dashboard language changes.
   try {
-    new MutationObserver(function () { tipSyncBtns_(); if (TIP_.open) tipRender_(); if (typeof busLang_ === 'function') busLang_(); if (typeof petLang_ === 'function') petLang_(); if (typeof crLang_ === 'function') crLang_(); if (typeof funLang_ === 'function') funLang_(); if (typeof gaLang_ === 'function') gaLang_(); if (typeof emFill_ === 'function') emFill_(); if (typeof skyLang_ === 'function') skyLang_(); if (typeof palLang_ === 'function') palLang_(); if (typeof stfLang_ === 'function') stfLang_(); if (typeof ownLang_ === 'function') ownLang_(); if (typeof bdLang_ === 'function') bdLang_(); if (typeof svcLang_ === 'function') svcLang_(); if (typeof fltLang_ === 'function') fltLang_(); if (typeof ossLang_ === 'function') ossLang_(); if (typeof vfmLang_ === 'function') vfmLang_(); })
+    new MutationObserver(function () { tipSyncBtns_(); if (TIP_.open) tipRender_(); if (typeof busLang_ === 'function') busLang_(); if (typeof petLang_ === 'function') petLang_(); if (typeof crLang_ === 'function') crLang_(); if (typeof funLang_ === 'function') funLang_(); if (typeof gaLang_ === 'function') gaLang_(); if (typeof emFill_ === 'function') emFill_(); if (typeof skyLang_ === 'function') skyLang_(); if (typeof palLang_ === 'function') palLang_(); if (typeof stfLang_ === 'function') stfLang_(); if (typeof ownLang_ === 'function') ownLang_(); if (typeof bdLang_ === 'function') bdLang_(); if (typeof svcLang_ === 'function') svcLang_(); if (typeof fltLang_ === 'function') fltLang_(); if (typeof ossLang_ === 'function') ossLang_(); if (typeof vfmLang_ === 'function') vfmLang_(); if (typeof rsLang_ === 'function') rsLang_(); })
       .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   } catch (e) {}
   // Staying just below the tickers is handled by tkCoverPlace_ (p_shared).
@@ -16284,7 +16286,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '848', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '849', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16561,7 +16563,7 @@ var FT_GO_ = {
   places: function () { if (ftApp_()) appOpen_('places'); else ftDk_('near') || ftFn_('lfOpen_'); },
   placeAdd: function () { ftScr_('placeAdd'); },
   fav: function () { if (ftApp_()) appOpen_('fav'); else ftDk_('nfav') || ftFn_('nfOpen_'); },
-  fun: function () { ftFn_('funOpen_'); }, staff: function () { ftFn_('stfOpen_'); }, svc: function () { ftFn_('svcOpen_'); }, owners: function () { ftFn_('ownOpen_'); }, flights: function () { ftFn_('ownOpen_'); ftFn_('fltOpen_'); }, ownSugg: function () { ftFn_('ownOpen_'); ftFn_('ossOpen_', 'own'); }, vote: function () { ftFn_('ownOpen_'); ftFn_('vfmOpen_'); }, propSugg: function () { ftFn_('ownOpen_'); ftFn_('ossOpen_', 'prop'); }, ownerGuide: function () { ftFn_('ogOpen_'); }, palapa: function () { ftFn_('palOpen_'); },
+  fun: function () { ftFn_('funOpen_'); }, staff: function () { ftFn_('stfOpen_'); }, svc: function () { ftFn_('svcOpen_'); }, owners: function () { ftFn_('ownOpen_'); }, flights: function () { ftFn_('ownOpen_'); ftFn_('fltOpen_'); }, ownSugg: function () { ftFn_('ownOpen_'); ftFn_('ossOpen_', 'own'); }, vote: function () { ftFn_('ownOpen_'); ftFn_('vfmOpen_'); }, ride: function () { ftFn_('ownOpen_'); ftFn_('rsOpen_'); }, propSugg: function () { ftFn_('ownOpen_'); ftFn_('ossOpen_', 'prop'); }, ownerGuide: function () { ftFn_('ogOpen_'); }, palapa: function () { ftFn_('palOpen_'); },
   tip: function () { ftFn_('tipOpen_'); }, bus: function () { ftFn_('busOpen_'); }, ga: function () { ftFn_('gaOpen_'); }, drivers: function () { ftFn_('gaOpen_', 'ways'); },
   cruise: function () { ftFn_('crBtn_') || ftFn_('crOpen_'); }, stone: function () { ftScr_('stone'); }, lists: function () { ftFn_('flOpen_'); },
   tv: function () { if (ftApp_()) appOpen_('tv'); else ftDk_('tv'); },
@@ -17614,7 +17616,7 @@ var USG_IDLE_CAP = 5 * 60000; // v537 time per section: at most 5 min counted be
 var USG_GAP = 30 * 60000;
 // Extra places on top of the Configure sections (checked first: more specific).
 var USG_SECS = [
-  ['tipping', '#tipOv,#tipBtnD,#tipBtnM,.tip-wrap-m'], ['bus', '#busOv,#busBtnD,#busBtnM,.bus-wrap-m'], ['cruise', '#crOv,#crUp,#crBtnD,#crBtnM,#crHz,#crTomPop,.ap-t[data-k="cruise"]'], ['fun', '#funOv,#funBtnD,#funBtnM,.ap-t[data-k="fun"]'], ['sky', '#skyOv,#skyBtnD,#skyBtnM,.ap-t[data-k="sky"]'], ['ga', '#gaOv,#gaBtnD,#gaBtnM,.ap-t[data-k="ga"]'], ['drivers', '#drvOv'], ['board', '#bdOv'], ['flights', '#fltOv'], ['sugg', '#ossOv'], ['vote', '#vfmOv'],
+  ['tipping', '#tipOv,#tipBtnD,#tipBtnM,.tip-wrap-m'], ['bus', '#busOv,#busBtnD,#busBtnM,.bus-wrap-m'], ['cruise', '#crOv,#crUp,#crBtnD,#crBtnM,#crHz,#crTomPop,.ap-t[data-k="cruise"]'], ['fun', '#funOv,#funBtnD,#funBtnM,.ap-t[data-k="fun"]'], ['sky', '#skyOv,#skyBtnD,#skyBtnM,.ap-t[data-k="sky"]'], ['ga', '#gaOv,#gaBtnD,#gaBtnM,.ap-t[data-k="ga"]'], ['drivers', '#drvOv'], ['board', '#bdOv'], ['flights', '#fltOv'], ['sugg', '#ossOv'], ['vote', '#vfmOv'], ['ride', '#rsOv'],
   ['acctGuide', '#agOv'], ['ownerServices', '#svcOv,.ap-t[data-k="svc"]'], ['ownerGuide', '#ogOv'], ['office', '#ofcOv,.ap-t[data-k="office"]'], ['favorites', '#nfOv,#nfBtn'], ['configure', '#cfgOv,#cfgBtn'], ['chat', '#chatOv,#chatBtn'],
   ['contractors', '#appScr[data-scr="contractors"],#appScr[data-scr="ct"],#appScr[data-scr="ctAdd"],#appScr[data-scr="ctEdit"]'], ['addPlace', '#appScr[data-scr="placeAdd"]'],
   ['guides', '#appScr[data-scr="stone"],#appScr[data-scr="tv"]'], ['appPlaces', '#appScr[data-scr="places"],#appScr[data-scr="place"]'],
@@ -17627,7 +17629,7 @@ var USG_ACT = { ctAdd: 'contractorAdd', apAdd: 'placeAdd', nbSetFavorite: 'favor
   nbSignIn: 'signIn', nbCreateAccount: 'newAccount', nbChatInit: 'chatOpen' };
 var USG_NAMES = {
   contractors: ['Contractors', 'Contratistas'], addPlace: ['Add a place', 'Agregar un lugar'], guides: ['Stone Island / Phone, TV & Internet', 'Isla / Teléfono, TV e internet'], appHome: ['App Home & tabs', 'Inicio y barra (app)'], appPlaces: ['Places (app)', 'Lugares (app)'], appEvents: ['Events (app)', 'Eventos (app)'], appNews: ['News (app)', 'Noticias (app)'], appWeather: ['Weather (app)', 'Clima (app)'], appContacts: ['Contacts (app)', 'Contactos (app)'], appFav: ['Favorites (app)', 'Favoritos (app)'],
-  acctGuide: ['Account guide', 'Guía de cuenta'], office: ['Office page', 'Página de Oficina'], ownerGuide: ["Owner's Guide", 'Guía para propietarios'], board: ["Owner's Market", 'Mercado de propietarios'], flights: ['Paradise Flight Tracker', 'Rastreador de vuelos del Paraíso'], sugg: ['Owner Suggestions', 'Sugerencias de propietarios'], vote: ['Vote for Me', 'Vota por mí'],
+  acctGuide: ['Account guide', 'Guía de cuenta'], office: ['Office page', 'Página de Oficina'], ownerGuide: ["Owner's Guide", 'Guía para propietarios'], board: ["Owner's Market", 'Mercado de propietarios'], flights: ['Paradise Flight Tracker', 'Rastreador de vuelos del Paraíso'], sugg: ['Owner Suggestions', 'Sugerencias de propietarios'], vote: ['Vote for Me', 'Vota por mí'], ride: ['Ride Share', 'Viajes compartidos'],
   tipping: ['Tipping Guide', 'Guía de propinas'], bus: ['Bus Routes', 'Rutas de camión'], cruise: ['Cruise Ships', 'Cruceros'], fun: ['Fun Places', 'Lugares divertidos'], ga: ['Getting Around', 'Cómo moverse'], drivers: ['My drivers', 'Mis choferes'], sky: ['Sky Calendar', 'Calendario del cielo'], favorites: ['Neighbor Favorites', 'Favoritos de vecinos'],
   configure: ['Configure', 'Configurar'], chat: ['Chat', 'Chat'], features: ['Features', 'Funciones'], eventQa: ['Event Q&A', 'Preguntas de eventos'],
   safety: ['Safety ticker', 'Barra de seguridad'], signIn: ['Sign in / account', 'Cuenta'], paradise: ['Paradise ticker', 'Barra Paraiso'],
@@ -26467,7 +26469,7 @@ function ownHubHtml_() {
   var L = L_;
   // Tile order (user, Dec 5, 2026): Owner's Guide, Owner's Market, Paradise Flight Tracker (was Paradise Arrivals), Suggestions, Property Suggestions, Vote for Me (Dec 6), Your Pets in Paradise (Dec 7), Stellar Staff! last;
   // any tile not listed follows in the order added.
-  var ord = ['guide', 'board', 'flights', 'sugg', 'prop', 'vote', 'pets', 'staff'], pos = function (t) { var i = ord.indexOf(t.k); return i < 0 ? ord.length + OWN_TILES_.indexOf(t) : i; };
+  var ord = ['guide', 'board', 'flights', 'ride', 'sugg', 'prop', 'vote', 'pets', 'staff'], pos = function (t) { var i = ord.indexOf(t.k); return i < 0 ? ord.length + OWN_TILES_.indexOf(t) : i; };
   var tiles = OWN_TILES_.filter(function (t) { return !t.show || t.show(); }).sort(function (a, b) { return pos(a) - pos(b); });
   return '<div class="own-hub">' + appGridHtml_(tiles.map(function (t) {
     return { k: 'own-' + t.k + (t.img && typeof NB !== 'undefined' && NB.lang === 'es' ? '-es' : ''), lk: 'own', ico: t.ico, label: L(t.en, t.es), n: typeof t.n === 'function' ? t.n() : (t.n || ''), color: t.img ? "url('" + t.img + "') center top/cover no-repeat #1e3a8a" : (typeof aphArt_ === 'function' ? aphArt_(t.art) : '#7c3aed'), js: t.js };
@@ -28250,6 +28252,17 @@ function ogHtml_() {
        L('<b>💬 Notes:</b> add your thoughts to any idea. <b>Nobody sees how you voted or who wrote a note</b> except the admin; others see "An owner".', '<b>💬 Notas:</b> agrega tus comentarios a cualquier idea. <b>Nadie ve cómo votaste ni quién escribió una nota</b>, excepto el administrador; los demás ven "Un propietario".'),
        L('When the admin takes an idea forward, it moves to <b>Website</b> or <b>Property Suggestions</b> (tab <b>Moved to Suggestions</b>, with a <b>See its progress</b> button). If you voted Yes, you get its progress updates. Ideas that won\'t be used go to <b>Archived</b>.', 'Cuando el administrador avanza una idea, pasa a <b>Sugerencias del sitio</b> o <b>de la propiedad</b> (pestaña <b>En Sugerencias</b>, con un botón <b>Ver su avance</b>). Si votaste Sí, recibes sus novedades. Las ideas que no se usarán pasan a <b>Archivadas</b>.')],
       [['vote', 'Open Vote for Me! ideas', 'Abrir ¡Vota por mí! Ideas']]],
+    ['ride', '🚗', L('Ride Share', 'Viajes compartidos'),
+      L('Heading somewhere with room in your car, or need a ride? Post it for other owners. Open it from the <b>Ride Share</b> tile on the Owner\'s Page.', '¿Vas a algún lado con lugar en tu carro, o necesitas un viaje? Publícalo para otros propietarios. Ábrela desde el mosaico <b>Viajes compartidos</b> en la Página de propietarios.'),
+      [],
+      [L('<b>🚗 Offer a ride</b> when you\'re driving and have room, or <b>🙋 Need a ride</b> when you\'re looking for one. Any trip works: the airport, shopping, dinner in the Centro, a day trip.', '<b>🚗 Ofrecer un viaje</b> cuando vas manejando y tienes lugar, o <b>🙋 Necesito un viaje</b> cuando buscas uno. Cualquier viaje sirve: el aeropuerto, compras, cenar en el Centro, un paseo.'),
+       L('Pick a quick destination (Airport, Shopping, Golden Zone, Centro Histórico, Marina, Doctor) or type your own, then the date, time (Mazatlán time) and seats or people.', 'Elige un destino rápido (Aeropuerto, Compras, Zona Dorada, Centro Histórico, Marina, Médico) o escribe el tuyo, luego la fecha, la hora (de Mazatlán) y los lugares o personas.'),
+       L('You can ask for a ride <b>for your guest</b> by adding their name. A request is just a request: nobody has to answer it.', 'Puedes pedir un viaje <b>para tu invitado</b> agregando su nombre. Una solicitud es solo eso: nadie está obligado a responder.'),
+       L('Reply with <b>✉️ Chat with…</b>, which opens the dashboard\'s private chat with that owner.', 'Responde con <b>✉️ Chatear con…</b>, que abre el chat privado del panel con ese propietario.'),
+       L('On your own posts: <b>Edit</b>, <b>Mark full</b> (or <b>I found a ride</b>), <b>Cancel trip</b>, <b>Open again</b> or <b>Remove</b>. Rides drop off a few hours after the trip time.', 'En tus publicaciones: <b>Editar</b>, <b>Marcar lleno</b> (o <b>Ya encontré viaje</b>), <b>Cancelar viaje</b>, <b>Abrir de nuevo</b> o <b>Quitar</b>. Los viajes desaparecen unas horas después de la hora del viaje.'),
+       L('<b>🔔 Ride alerts</b> are off until you turn them on inside Ride Share. Then you get a notice for each new ride.', 'Los <b>🔔 avisos de viajes</b> están apagados hasta que los actives dentro de Viajes compartidos. Después recibes un aviso por cada viaje nuevo.'),
+       L('Everything shows in each reader\'s language.', 'Todo se ve en el idioma de cada lector.')],
+      [['ride', 'Open Ride Share', 'Abrir Viajes compartidos']]],
     ['pets', '🐾', L('Your Pets in Paradise', 'Tus mascotas en el paraíso'),
       L('Everything for pet owners in one place. Open it from the <b>Your Pets in Paradise</b> tile on the Owner\'s Page.', 'Todo para quienes tienen mascotas en un solo lugar. Ábrela desde el mosaico <b>Tus mascotas en el paraíso</b> en la Página de propietarios.'),
       [],
@@ -31519,6 +31532,291 @@ function vfmSoon_(ms) {
 }
 function vfmBoot_() { if (window.__vfmBooted) return; window.__vfmBooted = true; vfmSoon_(10000); } // page load when already signed in
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', vfmBoot_); else vfmBoot_();
+</script>
+
+<!-- RIDE SHARE (own_ family, Dec 12, 2026). Pieces, in page order: p_own_ride_style (look) -> p_own_ride_views (screens)
+     -> p_own_ride (state, tile, open/close, clicks, saving, background load). Server: own_ride.gs. -->
+<style>
+/* ============ Paraiso II Ride Share ============
+   Full-screen #rsOv (tip-ov tk-cover = follows Text size; side doodles = TKBG_ 'rs' in p_shared).
+   Text: dark blue on light, white/pale yellow on dark - never gray on gray, never black. */
+#rsOv{padding:0}
+.rs-col{max-width:760px;margin:0 auto;padding:0 14px 48px;color:#15336e;font-family:'Nunito Sans',sans-serif}
+[data-theme="dark"] .rs-col{color:#e0f2fe}
+.rs-hero{position:relative;border-radius:20px;overflow:hidden;margin:8px 0 12px;box-shadow:0 8px 22px rgba(12,74,110,.25);line-height:0;background:#1e293b}
+.rs-hero img{display:block;width:100%;height:auto}
+.rs-hero .es{line-height:1.3;background:rgba(22,48,107,.92);color:#fff3d6;font-weight:900;text-align:center;padding:7px 6px;font-size:1.02rem}
+.rs-intro{font-weight:800;margin:0 0 10px;font-size:1.02rem;line-height:1.4}
+.rs-bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.rs-big{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.rs-b{border:0;border-radius:14px;padding:9px 16px;font:800 .98rem 'Nunito Sans',sans-serif;cursor:pointer;background:#e0f2fe;color:#15336e;box-shadow:0 3px 0 #7dd3fc;display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;text-decoration:none}
+.rs-b.on{background:#1d4ed8;color:#fff;box-shadow:0 3px 0 #1e3a8a}
+.rs-b.go{background:#16a34a;color:#fff;box-shadow:0 4px 0 #14532d}
+.rs-b.org{background:#ea580c;color:#fff;box-shadow:0 4px 0 #7c2d12}
+.rs-b.red{background:#dc2626;color:#fff;box-shadow:0 3px 0 #7f1d1d}
+.rs-b.lg{font-size:1.08rem;min-height:58px;border-radius:16px;flex-direction:column;gap:0;line-height:1.2}
+.rs-b.lg small{font-weight:700;font-size:.82rem;opacity:.95}
+.rs-b.sm{padding:5px 11px;font-size:.88rem;min-height:34px;border-radius:11px}
+.rs-b[disabled]{opacity:.55;cursor:not-allowed}
+[data-theme="dark"] .rs-b:not(.on):not(.go):not(.red):not(.org){background:#0c4a6e;color:#e0f2fe;box-shadow:0 3px 0 #082f49}
+.rs-msg{background:#dcfce7;color:#14532d;border-radius:12px;padding:8px 12px;font-weight:800;margin:0 0 10px}
+.rs-msg.err{background:#fee2e2;color:#7f1d1d}
+.rs-push{background:#fef3c7;color:#713f12;border-radius:14px;padding:10px 12px;font-weight:800;margin:0 0 12px;line-height:1.4}
+.rs-push.on{background:#dcfce7;color:#14532d}
+.rs-day{font-family:'Baloo 2','Nunito Sans',sans-serif;font-size:1.25rem;font-weight:800;color:#c2410c;margin:14px 0 6px}
+[data-theme="dark"] .rs-day{color:#fdba74}
+.rs-card{background:#fff;border:2px solid #bfdbfe;border-left-width:8px;border-radius:18px;padding:10px 14px;margin:0 0 12px;box-shadow:0 4px 0 #bfdbfe}
+.rs-card.offer{border-left-color:#16a34a}
+.rs-card.want{border-left-color:#ea580c}
+.rs-card.shut{opacity:.8;border-style:dashed}
+[data-theme="dark"] .rs-card{background:#0f2747;border-color:#1e4b8a;box-shadow:0 4px 0 #0b1f3a}
+[data-theme="dark"] .rs-card.offer{border-left-color:#22c55e}
+[data-theme="dark"] .rs-card.want{border-left-color:#fb923c}
+.rs-tag{display:inline-block;border-radius:999px;padding:1px 10px;font-weight:900;font-size:.85rem;margin:0 6px 4px 0}
+.rs-tag.offer{background:#dcfce7;color:#14532d}
+.rs-tag.want{background:#ffedd5;color:#7c2d12}
+.rs-tag.st{background:#fde68a;color:#713f12}
+.rs-tag.mine{background:#dbeafe;color:#1e3a8a}
+.rs-card h3{margin:2px 0 4px;font-size:1.15rem;font-weight:900;color:#15336e;line-height:1.25}
+[data-theme="dark"] .rs-card h3{color:#fff}
+.rs-ln{font-weight:800;font-size:.98rem;line-height:1.45}
+.rs-note{font-weight:700;font-size:.96rem;line-height:1.4;margin:6px 0 0;white-space:pre-wrap}
+.rs-by{font-weight:800;font-size:.9rem;margin:6px 0 0;color:#1d4ed8}
+[data-theme="dark"] .rs-by{color:#93c5fd}
+.rs-ft{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.rs-empty{text-align:center;font-weight:800;padding:24px 10px;font-size:1.05rem}
+/* form */
+.rs-form{background:#fff;border:2px solid #bfdbfe;border-radius:18px;padding:12px 14px;margin:0 0 14px}
+[data-theme="dark"] .rs-form{background:#0f2747;border-color:#1e4b8a}
+.rs-form h3{margin:0 0 8px;font-size:1.2rem;font-weight:900}
+.rs-lb{display:block;font-weight:900;margin:10px 0 4px}
+.rs-in{width:100%;box-sizing:border-box;border:2px solid #93c5fd;border-radius:12px;padding:9px 11px;font:700 1rem 'Nunito Sans',sans-serif;color:#15336e;background:#f8fbff}
+[data-theme="dark"] .rs-in{background:#082f49;color:#fff;border-color:#1e4b8a}
+.rs-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rs-picks{display:flex;gap:6px;flex-wrap:wrap}
+.rs-hint{font-weight:700;font-size:.88rem;margin:4px 0 0}
+@media (max-width:420px){.rs-row{grid-template-columns:1fr}.rs-big{gap:8px}}
+</style>
+
+<script>
+/* ============ Ride Share - screens (Dec 12, 2026) ============
+ * rsListHtml_ = hero, intro, Offer a ride / Need a ride buttons, alerts box (opt-in), filter tabs, rides grouped by day.
+ * rsFormHtml_ = post / edit form (kind, quick picks, destination, date + time in Mazatlán time, seats or people, for my guest, note).
+ * Replies only in private chat (data-a chat -> chatMsgTo_). Clicks: data-a attributes -> rsClick_ (p_own_ride). */
+var RS_IMG_ = 'https://paraiso2.github.io/own/ride.jpg?v=1'; // user's picture (Dec 12, 2026): site/own/ride.jpg + ride-tile.jpg (title is in the picture)
+function rsE_(t) { return escapeHtml_(String(t == null ? '' : t)); }
+function rsLg_() { return typeof NB !== 'undefined' && NB.lang === 'es' ? 'es' : 'en'; }
+function rsTx_(t) { var l = rsLg_(), o = (t && t[l]) || {}, x = (t && t[l === 'es' ? 'en' : 'es']) || {}; return { dest: o.dest || x.dest || '', note: o.note || x.note || '' }; }
+var RS_PICK_ = { air: ['✈️', 'Airport', 'Aeropuerto'], shop: ['🛒', 'Shopping (Costco, Walmart…)', 'Compras (Costco, Walmart…)'], gz: ['🏖️', 'Golden Zone', 'Zona Dorada'],
+  ctr: ['🏛️', 'Centro Histórico', 'Centro Histórico'], marina: ['⛵', 'Marina', 'Marina'], doc: ['🩺', 'Doctor or hospital', 'Médico u hospital'], other: ['📍', 'Somewhere else', 'Otro lugar'] };
+function rsName_() { return L_('Paraiso II Ride Share', 'Viajes compartidos Paraiso II'); }
+function rsHero_() { return '<div class="rs-hero"><img src="' + RS_IMG_ + '" alt="' + rsE_(rsName_()) + '">' + (rsLg_() === 'es' ? '<div class="es">🚗 ' + rsE_(rsName_()) + '</div>' : '') + '</div>'; }
+// Mazatlán is UTC-7 all year (no daylight time since 2022)
+function rsMs_(day, hm) { var d = String(day || '').split('-'), t = String(hm || '').split(':'); if (d.length < 3 || t.length < 2) return 0; return Date.UTC(+d[0], +d[1] - 1, +d[2], +t[0] + 7, +t[1]); }
+function rsParts_(ms) { var z = new Date(ms - 7 * 3600000), p = function (n) { return (n < 10 ? '0' : '') + n; }; return { day: z.getUTCFullYear() + '-' + p(z.getUTCMonth() + 1) + '-' + p(z.getUTCDate()), hm: p(z.getUTCHours()) + ':' + p(z.getUTCMinutes()) }; }
+function rsFmt_(ms, o) { try { return new Date(ms).toLocaleString(rsLg_() === 'es' ? 'es-MX' : 'en-US', Object.assign({ timeZone: 'America/Mazatlan' }, o)); } catch (e) { return ''; } }
+function rsDayName_(ms) {
+  var k = rsParts_(ms).day, now = Date.now();
+  if (k === rsParts_(now).day) return L_('Today', 'Hoy');
+  if (k === rsParts_(now + 86400000).day) return L_('Tomorrow', 'Mañana');
+  return rsFmt_(ms, { weekday: 'long', month: 'long', day: 'numeric' });
+}
+function rsPushHtml_() {
+  var L = L_, on = typeof CH !== 'undefined' && !!CH.pushOn;
+  if (!RS_.alerts) return '<div class="rs-push">🔔 ' + rsE_(L('Want to hear when a neighbor posts a ride? Ride alerts are off until you turn them on.', '¿Quieres enterarte cuando un vecino publique un viaje? Los avisos de viajes están apagados hasta que los actives.')) +
+    '<br><button type="button" class="rs-b go sm" data-a="alert" data-v="1" style="margin-top:6px">🔔 ' + rsE_(L('Turn on ride alerts', 'Activar avisos de viajes')) + '</button></div>';
+  return '<div class="rs-push on">🔔 ' + rsE_(L('Ride alerts are on - you get a notice for each new ride.', 'Los avisos de viajes están activados: recibes un aviso por cada viaje nuevo.')) +
+    (on ? '' : '<br>' + rsE_(L('Notifications are off on this device, so turn them on to get the notices here.', 'Las notificaciones están apagadas en este equipo; actívalas para recibir los avisos aquí.')) + ' <button type="button" class="rs-b go sm" data-a="push">🔔 ' + rsE_(L('Turn on notifications', 'Activar notificaciones')) + '</button><span id="chatPushMsg"></span>') +
+    '<br><button type="button" class="rs-b sm" data-a="alert" data-v="0" style="margin-top:6px">🔕 ' + rsE_(L('Turn off ride alerts', 'Desactivar avisos de viajes')) + '</button></div>';
+}
+function rsCardHtml_(x) {
+  var L = L_, t = rsTx_(x.t), pk = RS_PICK_[x.pk] || RS_PICK_.other, shut = x.st !== 'open';
+  var st = { full: x.kind === 'want' ? L('Found a ride', 'Ya encontró viaje') : L('Full', 'Lleno'), cancel: L('Cancelled', 'Cancelado') }[x.st] || '';
+  var h = '<article class="rs-card ' + x.kind + (shut ? ' shut' : '') + '"><div><span class="rs-tag ' + x.kind + '">' + (x.kind === 'want' ? '🙋 ' + rsE_(L('Looking for a ride', 'Busca viaje')) : '🚗 ' + rsE_(L('Offering a ride', 'Ofrece viaje'))) + '</span>' +
+    (st ? '<span class="rs-tag st">' + rsE_(st) + '</span>' : '') + (x.mine ? '<span class="rs-tag mine">' + rsE_(L('Your post', 'Tu publicación')) + '</span>' : '') + '</div>' +
+    '<h3>' + pk[0] + ' ' + rsE_(t.dest) + '</h3>' +
+    '<div class="rs-ln">🕒 ' + rsE_(rsFmt_(x.at, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) + ' <small>(' + rsE_(L('Mazatlán time', 'hora de Mazatlán')) + ')</small></div>' +
+    '<div class="rs-ln">' + (x.kind === 'want' ? '👥 ' + rsE_(x.n === 1 ? L('1 person', '1 persona') : L(x.n + ' people', x.n + ' personas')) : '💺 ' + rsE_(x.n === 1 ? L('1 seat open', '1 lugar libre') : L(x.n + ' seats open', x.n + ' lugares libres'))) + '</div>' +
+    (x.g ? '<div class="rs-ln">🧳 ' + rsE_(L('For their guest: ', 'Para su invitado: ') + x.g) + '</div>' : '') +
+    (t.note ? '<div class="rs-note">' + rsE_(t.note) + '</div>' : '') +
+    '<div class="rs-by">👤 ' + rsE_((x.mine ? L('You', 'Tú') : x.who) + ' · ' + L('Unit ', 'Unidad ') + x.unit + (RS_.admin && x.user ? ' · ' + x.user : '')) + '</div><div class="rs-ft">';
+  if (!x.mine && x.st !== 'cancel') h += '<button type="button" class="rs-b go sm" data-a="chat" data-v="' + x.id + '">✉️ ' + rsE_(L('Chat with ', 'Chatear con ') + x.who) + '</button>';
+  if (x.mine || RS_.admin) {
+    h += '<button type="button" class="rs-b sm" data-a="edit" data-v="' + x.id + '">✏️ ' + rsE_(L('Edit', 'Editar')) + '</button>';
+    if (x.st === 'open') h += '<button type="button" class="rs-b sm" data-a="st" data-v="' + x.id + '" data-k="full">✅ ' + rsE_(x.kind === 'want' ? L('I found a ride', 'Ya encontré viaje') : L('Mark full', 'Marcar lleno')) + '</button>' +
+      '<button type="button" class="rs-b sm" data-a="st" data-v="' + x.id + '" data-k="cancel">🚫 ' + rsE_(L('Cancel trip', 'Cancelar viaje')) + '</button>';
+    else h += '<button type="button" class="rs-b sm" data-a="st" data-v="' + x.id + '" data-k="open">↩️ ' + rsE_(L('Open again', 'Abrir de nuevo')) + '</button>';
+    h += '<button type="button" class="rs-b red sm" data-a="st" data-v="' + x.id + '" data-k="gone">🗑️ ' + rsE_(L('Remove', 'Quitar')) + '</button>';
+  }
+  return h + '</div></article>';
+}
+var RS_TABS_ = [['all', 'All rides', 'Todos'], ['offer', '🚗 Offered', '🚗 Ofrecidos'], ['want', '🙋 Wanted', '🙋 Buscados'], ['mine', 'My posts', 'Mis publicaciones']];
+function rsListHtml_(m) {
+  var L = L_, all = RS_.rides || [];
+  var list = all.filter(function (x) { return RS_.tab === 'all' ? true : RS_.tab === 'mine' ? x.mine : x.kind === RS_.tab; });
+  var h = rsHero_() + m + '<p class="rs-intro">🚗 ' + rsE_(L('Heading somewhere with room in your car, or need a ride? Post it here for other owners. Anything goes: the airport, shopping, dinner in the Centro, a day trip.', '¿Vas a algún lado con lugar en tu carro, o necesitas un viaje? Publícalo aquí para otros propietarios. Lo que sea: el aeropuerto, compras, cenar en el Centro, un paseo.')) + '</p>' +
+    '<div class="rs-big"><button type="button" class="rs-b go lg" data-a="new" data-v="offer">🚗 ' + rsE_(L('Offer a ride', 'Ofrecer un viaje')) + '<small>' + rsE_(L('I\'m driving and have room', 'Voy manejando y tengo lugar')) + '</small></button>' +
+    '<button type="button" class="rs-b org lg" data-a="new" data-v="want">🙋 ' + rsE_(L('Need a ride', 'Necesito un viaje')) + '<small>' + rsE_(L('For me or my guest', 'Para mí o mi invitado')) + '</small></button></div>' +
+    (RS_.w ? rsFormHtml_() : '') + rsPushHtml_() +
+    '<div class="rs-bar">' + RS_TABS_.map(function (k) {
+      var n = all.filter(function (x) { return k[0] === 'all' ? true : k[0] === 'mine' ? x.mine : x.kind === k[0]; }).length;
+      return '<button type="button" class="rs-b sm' + (RS_.tab === k[0] ? ' on' : '') + '" data-a="tab" data-v="' + k[0] + '">' + rsE_(L(k[1], k[2])) + ' (' + n + ')</button>'; }).join('') + '</div>';
+  if (!list.length) return h + '<div class="rs-empty">🌴 ' + rsE_(RS_.tab === 'mine' ? L('You haven\'t posted any rides yet.', 'Aún no has publicado viajes.') : L('No rides posted right now. Be the first!', 'No hay viajes publicados ahora. ¡Sé el primero!')) + '</div>';
+  var last = '';
+  list.forEach(function (x) { var d = rsDayName_(x.at); if (d !== last) { h += '<div class="rs-day">' + rsE_(d) + '</div>'; last = d; } h += rsCardHtml_(x); });
+  return h + '<p class="rs-intro" style="margin-top:14px">🔒 ' + rsE_(L('Only owners see Ride Share. Replies go through the dashboard\'s private chat. Rides drop off a few hours after the trip time.', 'Solo los propietarios ven Viajes compartidos. Las respuestas van por el chat privado del panel. Los viajes desaparecen unas horas después de la hora del viaje.')) + '</p>';
+}
+function rsFormHtml_() {
+  var L = L_, w = RS_.w, want = w.kind === 'want';
+  return '<div class="rs-form" id="rsForm"><h3>' + (w.id ? '✏️ ' + rsE_(L('Edit your ride', 'Edita tu viaje')) : want ? '🙋 ' + rsE_(L('Ask for a ride', 'Pide un viaje')) : '🚗 ' + rsE_(L('Offer a ride', 'Ofrece un viaje'))) + '</h3>' +
+    '<div class="rs-bar">' + [['offer', '🚗 ' + L('Offering', 'Ofrezco')], ['want', '🙋 ' + L('Looking', 'Busco')]].map(function (k) { return '<button type="button" class="rs-b sm' + (w.kind === k[0] ? ' on' : '') + '" data-a="kind" data-v="' + k[0] + '">' + rsE_(k[1]) + '</button>'; }).join('') + '</div>' +
+    '<label class="rs-lb">' + rsE_(L('Where to?', '¿A dónde?')) + '</label><div class="rs-picks">' + Object.keys(RS_PICK_).map(function (k) {
+      var p = RS_PICK_[k]; return '<button type="button" class="rs-b sm' + (w.pk === k ? ' on' : '') + '" data-a="pick" data-v="' + k + '">' + p[0] + ' ' + rsE_(L(p[1], p[2])) + '</button>'; }).join('') + '</div>' +
+    '<input class="rs-in" id="rsDest" maxlength="100" style="margin-top:6px" value="' + rsE_(w.dest) + '" placeholder="' + rsE_(L('Destination, e.g. Costco, or Pedro y Lola for dinner', 'Destino, p. ej. Costco, o Pedro y Lola para cenar')) + '">' +
+    '<div class="rs-row"><div><label class="rs-lb">📅 ' + rsE_(L('Date', 'Fecha')) + '</label><input class="rs-in" type="date" id="rsDay" value="' + rsE_(w.day) + '"></div>' +
+    '<div><label class="rs-lb">🕒 ' + rsE_(want ? L('Time (about)', 'Hora (aprox.)') : L('Leaving at', 'Salgo a las')) + '</label><input class="rs-in" type="time" id="rsTime" value="' + rsE_(w.hm) + '"></div></div>' +
+    '<div class="rs-hint">' + rsE_(L('Mazatlán time.', 'Hora de Mazatlán.')) + '</div>' +
+    '<label class="rs-lb">' + rsE_(want ? L('How many people need a ride?', '¿Cuántas personas necesitan viaje?') : L('Seats open', 'Lugares libres')) + '</label>' +
+    '<select class="rs-in" id="rsN">' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return '<option value="' + n + '"' + (+w.n === n ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select>' +
+    (want ? '<label class="rs-lb">🧳 ' + rsE_(L('For my guest (optional)', 'Para mi invitado (opcional)')) + '</label><input class="rs-in" id="rsG" maxlength="60" value="' + rsE_(w.g) + '" placeholder="' + rsE_(L('Guest\'s name, if the ride is for them', 'Nombre del invitado, si el viaje es para él o ella')) + '">' : '') +
+    '<label class="rs-lb">📝 ' + rsE_(L('Details (optional)', 'Detalles (opcional)')) + '</label><textarea class="rs-in" id="rsNote" rows="3" maxlength="600" placeholder="' + rsE_(want ? L('e.g. flight lands 2:15 PM, 2 suitcases', 'p. ej. el vuelo aterriza a las 2:15 PM, 2 maletas') : L('e.g. coming back around 5, room for groceries', 'p. ej. regreso como a las 5, hay lugar para las compras')) + '">' + rsE_(w.note) + '</textarea>' +
+    '<div class="rs-ft" style="margin-top:12px"><button type="button" class="rs-b go" data-a="save"' + (RS_.busy ? ' disabled' : '') + '>' + (RS_.busy ? '⏳' : '✅ ' + rsE_(w.id ? L('Save changes', 'Guardar cambios') : L('Post it', 'Publicar'))) + '</button>' +
+    '<button type="button" class="rs-b" data-a="cancelForm">' + rsE_(L('Never mind', 'Mejor no')) + '</button></div></div>';
+}
+</script>
+
+<script>
+/* ============ Paraiso II Ride Share - core (Dec 12, 2026) ============
+ * Tile 'ride' on the Owner's Page (OWN_TILES_), full-screen #rsOv. Owners + co-owners + admin (ownOk_), never guests or Office.
+ * One screen (rsListHtml_ in p_own_ride_views); the post/edit form opens at the top of it. Phone Back closes. Server: own_ride.gs -
+ *   rsGet (KEEP read), rsSave, rsSet, rsAlert. Background load: rsBoot_ (page load) + rsSoon_ from nbAfterAuth_ (p_nb_signin).
+ * Language: p_tipping watcher -> rsLang_. Chat: chatMsgTo_ (p_chat). */
+var RS_ = { open: false, tab: 'all', rides: null, alerts: 0, admin: false, w: null, busy: false, msg: '', err: false, at: 0, key: '', loading: false };
+function rsTok_() { return (typeof NB !== 'undefined' && NB.token) || ''; }
+function rsOk_() { return typeof ownOk_ === 'function' && ownOk_(); }
+
+/* ---------- tile on the Owner's Page ---------- */
+if (typeof APH_ART_ !== 'undefined') APH_ART_.ride = ['#0ea5e9', '#f97316', "<g fill='#fff'><rect x='22' y='54' width='76' height='24' rx='8'/><path d='M34 54 l10 -18 h32 l10 18z'/><circle cx='40' cy='80' r='8' fill='#1e3a8a'/><circle cx='80' cy='80' r='8' fill='#1e3a8a'/></g>"];
+if (typeof OWN_TILES_ !== 'undefined') OWN_TILES_.push({ k: 'ride', art: 'ride', img: 'https://paraiso2.github.io/own/ride-tile.jpg?v=1', ico: '🚗', en: 'Ride Share', es: 'Viajes compartidos', js: 'rsOpen_()', show: function () { return rsOk_(); },
+  n: function () { var n = (RS_.rides || []).filter(function (x) { return !x.mine && x.st === 'open' && x.at > Date.now(); }).length; return n ? L_(n + (n === 1 ? ' ride' : ' rides'), n + (n === 1 ? ' viaje' : ' viajes')) : ''; } });
+
+/* ---------- open / close ---------- */
+function rsOpen_() {
+  if (RS_.open || !rsOk_()) return;
+  RS_.open = true; RS_.msg = ''; RS_.w = null;
+  if (typeof appFonts_ === 'function') appFonts_();
+  if (typeof dkFonts_ === 'function') dkFonts_();
+  if (typeof tkBgCss_ === 'function') tkBgCss_();
+  var ov = document.createElement('div'); ov.id = 'rsOv'; ov.className = 'tip-ov tk-cover'; ov.setAttribute('data-nt', '1');
+  document.body.appendChild(ov); document.body.classList.add('tip-lock');
+  ov.addEventListener('click', rsClick_);
+  if (typeof tkCoverPlace_ === 'function') tkCoverPlace_();
+  tkBackOpen_('rs', rsClose_);
+  if (RS_.rides && RS_.key !== rsTok_()) RS_.rides = null;
+  rsRender_(true);
+  if (!RS_.rides || Date.now() - RS_.at > 60000) rsFetch_(false);
+}
+function rsClose_() {
+  if (!RS_.open) return;
+  RS_.open = false; tkBackDone_('rs'); clearInterval(RS_.pt);
+  var ov = document.getElementById('rsOv'); if (ov) ov.remove();
+  if (typeof ownUnlock_ === 'function' && typeof OWN_ !== 'undefined' && OWN_.open) { ownUnlock_(); if (OWN_.view === 'hub') ownRender_(); } else document.body.classList.remove('tip-lock');
+}
+function rsLang_() { if (RS_.open) { rsSync_(); rsRender_(); } }
+function rsSync_() { // keep typed form text across redraws
+  if (!RS_.w) return;
+  var g = function (id) { var el = document.getElementById(id); return el ? el.value : null; }, w = RS_.w;
+  [['rsDest', 'dest'], ['rsDay', 'day'], ['rsTime', 'hm'], ['rsN', 'n'], ['rsG', 'g'], ['rsNote', 'note']].forEach(function (p) { var v = g(p[0]); if (v !== null) w[p[1]] = v; });
+}
+function rsRender_(top) {
+  var ov = document.getElementById('rsOv'); if (!ov) return;
+  var y = ov.scrollTop, m = RS_.msg ? '<div class="rs-msg' + (RS_.err ? ' err' : '') + '">' + rsE_(RS_.msg) + '</div>' : '';
+  var body = RS_.rides ? rsListHtml_(m) : rsHero_() + m + '<div class="rs-empty">' + (RS_.err && RS_.msg ? '' : '🚗 ' + L_('Loading…', 'Cargando…')) + '</div>';
+  ov.innerHTML = tkBackHtml_('rsClose_()', 'rsBackBar', typeof ownUpOpt_ === 'function' ? ownUpOpt_('rsClose_()') : null) + '<div class="rs-col">' + body + '</div>';
+  ov.scrollTop = top ? 0 : y;
+}
+function rsFlash_(t, err) { RS_.msg = t; RS_.err = !!err; rsSync_(); rsRender_(); clearTimeout(RS_.mt); RS_.mt = setTimeout(function () { RS_.msg = ''; if (RS_.open) { rsSync_(); rsRender_(); } }, 6000); }
+function rsRide_(id) { return (RS_.rides || []).filter(function (x) { return x.id === id; })[0]; }
+function rsToForm_(top) { rsRender_(); var f = document.getElementById('rsForm'), ov = document.getElementById('rsOv'); if (f && ov) ov.scrollTop = Math.max(0, f.offsetTop - 70); }
+
+/* ---------- clicks ---------- */
+function rsClick_(e) {
+  var b = e.target.closest && e.target.closest('[data-a]'); if (!b || b.disabled) return;
+  var a = b.getAttribute('data-a'), v = b.getAttribute('data-v'), k = b.getAttribute('data-k');
+  rsSync_();
+  if (a === 'tab') { RS_.tab = v; rsRender_(); }
+  else if (a === 'new') { var p = rsParts_(Date.now() + 3600000); RS_.w = { id: '', kind: v === 'want' ? 'want' : 'offer', pk: '', dest: '', day: p.day, hm: p.hm.slice(0, 3) + '00', n: 1, g: '', note: '' }; rsToForm_(); }
+  else if (a === 'edit') { var x = rsRide_(v); if (!x) return; var q = rsParts_(x.at), t = rsTx_(x.t); RS_.w = { id: x.id, kind: x.kind, pk: x.pk, dest: t.dest, day: q.day, hm: q.hm, n: x.n, g: x.g, note: t.note }; rsToForm_(); }
+  else if (a === 'kind' && RS_.w) { RS_.w.kind = v; rsRender_(); }
+  else if (a === 'pick' && RS_.w) {
+    var old = RS_PICK_[RS_.w.pk], nw = RS_PICK_[v];
+    if (!RS_.w.dest || (old && (RS_.w.dest === old[1] || RS_.w.dest === old[2]))) RS_.w.dest = v === 'other' ? '' : L_(nw[1], nw[2]).replace(/ \(.*\)$/, '');
+    RS_.w.pk = v; rsRender_();
+  }
+  else if (a === 'cancelForm') { RS_.w = null; rsRender_(); }
+  else if (a === 'save') rsSave_();
+  else if (a === 'chat') { var r = rsRide_(v); if (r && typeof chatMsgTo_ === 'function') chatMsgTo_(r.unit, r.who, L_('Ride Share: ', 'Viajes compartidos: ') + rsTx_(r.t).dest + ' · ' + rsFmt_(r.at, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })); }
+  else if (a === 'st') {
+    if (k === 'gone' && !confirm(L_('Remove this ride? It disappears for everyone.', '¿Quitar este viaje? Desaparece para todos.'))) return;
+    if (k === 'cancel' && !confirm(L_('Cancel this trip? Other owners will see it as Cancelled.', '¿Cancelar este viaje? Los demás propietarios lo verán como Cancelado.'))) return;
+    rsCall_('rsSet', [v, k], k === 'gone' ? L_('Removed.', 'Quitado.') : L_('Saved.', 'Guardado.'));
+  }
+  else if (a === 'alert') { var on = v === '1'; rsCall_('rsAlert', [on, rsLg_()], on ? L_('Ride alerts are on.', 'Avisos de viajes activados.') : L_('Ride alerts are off.', 'Avisos de viajes desactivados.'), function () { if (on && !(typeof CH !== 'undefined' && CH.pushOn)) rsPushAsk_(); }); }
+  else if (a === 'push') rsPushAsk_();
+}
+function rsPushAsk_() {
+  if (typeof chatPush_ !== 'function') return;
+  chatPush_(true); // reply arrives in p_chat (push-token -> CH.pushOn); redraw once it's on
+  clearInterval(RS_.pt); var n = 0;
+  RS_.pt = setInterval(function () { var on = typeof CH !== 'undefined' && CH.pushOn; if (on || ++n > 40 || !RS_.open) { clearInterval(RS_.pt); if (RS_.open && on) { rsSync_(); rsRender_(); } } }, 1500);
+}
+function rsErr_(r) {
+  var e = r && r.error, L = L_;
+  return e === 'DEST' ? L('Say where you\'re going.', 'Escribe a dónde vas.') : e === 'WHEN' ? L('Pick a date and time that hasn\'t passed yet.', 'Elige una fecha y hora que aún no hayan pasado.') :
+    e === 'FAR' ? L('That\'s too far ahead - rides can be posted up to 4 months out.', 'Es demasiado adelante: los viajes se pueden publicar hasta con 4 meses.') :
+    e === 'LIMIT' ? L('You already have ' + (r.per || 10) + ' open rides. Mark one full or cancel one first.', 'Ya tienes ' + (r.per || 10) + ' viajes abiertos. Marca uno como lleno o cancela uno primero.') :
+    e === 'SIGNIN' ? L('Please sign in again.', 'Vuelve a iniciar sesión.') : e === 'GONE' ? L('That ride was removed.', 'Ese viaje se quitó.') : L('Could not save. Please try again.', 'No se pudo guardar. Intenta de nuevo.');
+}
+function rsTake_(r) { RS_.rides = r.rides || []; RS_.alerts = r.alerts ? 1 : 0; RS_.admin = !!r.admin; RS_.at = Date.now(); RS_.key = rsTok_(); RS_.err = false; }
+function rsCall_(fn, args, ok, done) {
+  nbRun_(fn, [rsTok_(), NB.dev].concat(args), function (r) {
+    RS_.busy = false;
+    if (!r || !r.ok) { rsFlash_(rsErr_(r), true); return; }
+    rsTake_(r); if (done) done(); if (ok) rsFlash_(ok); else { rsSync_(); rsRender_(); }
+  }, function (r) { RS_.busy = false; rsFlash_(rsErr_(r), true); });
+}
+function rsSave_() {
+  var w = RS_.w; if (!w) return;
+  if (String(w.dest || '').trim().length < 2) { rsFlash_(rsErr_({ error: 'DEST' }), true); return; }
+  var at = rsMs_(w.day, w.hm); if (!at || at < Date.now() - 3600000) { rsFlash_(rsErr_({ error: 'WHEN' }), true); return; }
+  RS_.busy = true; rsRender_();
+  var id = w.id;
+  rsCall_('rsSave', [id, { kind: w.kind, pk: w.pk || 'other', dest: w.dest, note: w.note, at: at, n: w.n, g: w.kind === 'want' ? w.g : '', lang: rsLg_() }],
+    id ? L_('Changes saved.', 'Cambios guardados.') : L_('Posted! Other owners can now see your ride.', '¡Publicado! Los demás propietarios ya pueden ver tu viaje.'), function () { RS_.w = null; RS_.tab = 'all'; });
+}
+
+/* ---------- load (background at sign-in + page load) ---------- */
+function rsFetch_(bg, force) {
+  if (!rsOk_()) { RS_.rides = null; RS_.key = ''; return; }
+  if (bg && !force && RS_.rides && RS_.key === rsTok_() && Date.now() - RS_.at < 60000) return;
+  if (RS_.loading) return;
+  RS_.loading = true;
+  var key = rsTok_(), fail = function () { RS_.loading = false; if (!bg && !RS_.rides) { RS_.msg = L_('Could not load. Please try again.', 'No se pudo cargar. Intenta de nuevo.'); RS_.err = true; rsRender_(); } };
+  google.script.run.withSuccessHandler(function (r) { // quiet KEEP read (device copy first, then a version check)
+    RS_.loading = false;
+    if (!r || !r.ok) { fail(); return; }
+    if (key !== rsTok_()) return;
+    rsTake_(r);
+    if (RS_.open) { rsSync_(); rsRender_(); }
+    if (typeof ownRender_ === 'function' && typeof OWN_ !== 'undefined' && OWN_.open && OWN_.view === 'hub' && !RS_.open) ownRender_(); // tile count
+  }).withFailureHandler(fail).rsGet(key, NB.dev);
+}
+function rsSoon_(ms) {
+  if (RS_.key && RS_.key !== rsTok_()) { RS_.rides = null; RS_.key = ''; }
+  clearTimeout(RS_.st); RS_.st = setTimeout(function () { rsFetch_(true); }, ms || 3000);
+}
+function rsBoot_() { if (window.__rsBooted) return; window.__rsBooted = true; rsSoon_(11000); } // page load when already signed in
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rsBoot_); else rsBoot_();
 </script>
 
 <style>
