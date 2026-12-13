@@ -16286,7 +16286,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '862', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '863', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -27008,7 +27008,7 @@ window.addEventListener('load', ofcBoot_);
  *   and a warning when someone has no rest day in the week (at least 1 per 6 worked). Tap a cell / day = editor (p_ofc_sched_ed).
  * Background load: schSoon_ from ofcAuthSync_ (p_ofc_page) when the Office page becomes available; KEEP device copy (gh_shim). */
 var SCH_OFFICE_ = false; // Dec 12, 2026 (user): admin only for now - must match OFC_SCHED_OFFICE in ofc_sched.gs
-var SCH_ = { lay: 'week', col: {}, can: {}, office: [], d: null, err: '', mode: 'week', wk: '', day: -1, ed: null, busy: false, msg: '', msgErr: false, asked: false, del: '' };
+var SCH_ = { lay: 'week', open: {}, ropen: {}, can: {}, office: [], d: null, err: '', mode: 'week', wk: '', day: -1, ed: null, busy: false, msg: '', msgErr: false, asked: false, del: '' };
 function schOk_() {
   if (typeof NB === 'undefined' || !NB.token || NB.preview) return false;
   return (NB.role === 'admin' && !NB.std) || (SCH_OFFICE_ && NB.unit === 'OFFICE');
@@ -27118,7 +27118,7 @@ function schGridHtml_(days, lim) {
   h += '<th>' + L('Hours', 'Horas') + '</th></tr></thead><tbody>';
   schSecs_().forEach(function (x) {
     h += '<tr class="sec" style="--sc:' + (STF_SC_[x.s.id] || '#7c3aed') + '"><td colspan="9">' + schSecBtn_(x) + '</td></tr>';
-    if (SCH_.col[x.s.id]) return;
+    if (!SCH_.open[x.s.id]) return;
     x.list.forEach(function (p) {
       var t = wk ? schWeek_(p.id) : schPat_(p.id), f = schFull_(p);
       h += '<tr><td class="nm">' + E(p.name) + (f ? '<small>' + E(f) + '</small>' : '') + '</td>';
@@ -27136,8 +27136,8 @@ function schLegHtml_() {
   return '<div class="sch-leg no-print"><span class="tg w">' + L('Working', 'Trabaja') + '</span><span class="tg o">' + L('Day off', 'Día libre') + '</span><span class="tg r">' + L('Not scheduled', 'Sin horario') +
     '</span><span class="tg v">' + L('Vacation', 'Vacaciones') + '</span><span class="tg s">' + L('Sick', 'Enfermo') + '</span><span class="tg cv">' + L('Covering', 'Cubriendo') + '</span></div>';
 }
-function schSecBtn_(x) { // section header: tap to fold / open (stays for the visit)
-  var n = x.list.length, o = !SCH_.col[x.s.id];
+function schSecBtn_(x) { // section header: tap to open / fold - every work group starts folded (user, Dec 13); stays for the visit
+  var n = x.list.length, o = !!SCH_.open[x.s.id];
   return '<button type="button" class="sch-sh" data-a="schCol" data-v="' + escapeHtml_(x.s.id) + '" aria-expanded="' + o + '">' + (o ? '▾ ' : '▸ ') + (STF_IC_[x.s.id] || '⭐') + ' ' + escapeHtml_(stfNm_(x.s)) + ' (' + n + ')</button>';
 }
 function schDayHtml_(days, lim) { // phone always; computer when "Day" is picked
@@ -27154,7 +27154,7 @@ function schDayHtml_(days, lim) { // phone always; computer when "Day" is picked
   }
   schSecs_().forEach(function (x) {
     h += '<div class="sch-dsec" style="--sc:' + (STF_SC_[x.s.id] || '#7c3aed') + '"><div>' + schSecBtn_(x) + '</div>';
-    if (!SCH_.col[x.s.id]) x.list.forEach(function (p) {
+    if (SCH_.open[x.s.id]) x.list.forEach(function (p) {
       var t = wk ? schWeek_(p.id) : schPat_(p.id), b = schBase_(p.id, sel);
       var c = wk ? t.cells[sel] : (b ? { k: 'w', s: b.s, e: b.e, cov: [] } : { k: schRk_(p.id), cov: [] });
       h += '<button type="button" class="sch-row" data-a="' + (wk ? 'schCell' : 'schPat') + '" data-v="' + E(p.id) + '|' + (wk ? day : sel) + '"><span class="n">' + E(p.name) +
@@ -27340,7 +27340,8 @@ function schClick_(a, v) { // called by ofcClick_ (p_ofc_page) for data-a starti
   if (a === 'schTm') { schPickR_(v); return; }
   if (a === 'schTmD') { var w = document.getElementById('schW' + v); if (w) w.checked = true; return; } // tapping a day's time box checks that day
   if (a === 'schCopy') { var f = -1; for (var k = 0; k < 7; k++) { var cb = document.getElementById('schW' + k); if (cb && cb.checked) { if (f < 0) f = k; else { document.getElementById('schS' + k).value = schVal_('schS' + f); document.getElementById('schE' + k).value = schVal_('schE' + f); } } } return; } // tapping a time box picks "Different hours" / "Works" (Dec 13 fix: typed times were ignored)
-  if (a === 'schCol') { SCH_.col[v] = !SCH_.col[v]; ofcRender_(); return; }
+  if (a === 'schCol') { SCH_.open[v] = !SCH_.open[v]; ofcRender_(); return; }
+  if (a === 'schRCol') { SCH_.ropen[v] = !SCH_.ropen[v]; ofcRender_(); return; } // weekly report groups (p_ofc_sched_rep)
   if (a === 'schLay') { SCH_.lay = v; SCH_.day = -1; if (v === 'month') SCH_.mon = SCH_.wk.slice(0, 7); ofcRender_(); return; }
   if (/^schMon/.test(a) && typeof schMonClick_ === 'function' && schMonClick_(a, v)) return; // month view (p_ofc_sched_month)
   if (/^sch(Rule|EdIn|StartIn|MgrIn|St|MonGrp)$/.test(a)) return; // inputs handled on change (schCfgChange_) - a redraw here closed the dropdown (Dec 13 fix) // Settings inputs save on change (schCfgChange_)
@@ -27460,7 +27461,8 @@ function schCfgChange_(el) { // checkbox / select / date changes in Settings sav
 .sch-rep th{background:#dbeafe;color:#1e3a8a;font-weight:800}
 [data-theme="dark"] .sch-rep th{background:#1e3a8a;color:#e0f2fe}
 .sch-rep td.n,.sch-rep th.n{text-align:left}
-.sch-rep tr.s td{background:var(--sc,#1d4ed8);color:#fff;font-weight:800;text-align:left}
+.sch-rep tr.s td{background:var(--sc,#1d4ed8);color:#fff;font-weight:800}
+.sch-rep tr.s td.n{text-align:left}
 .sch-rep tr.t td{font-weight:800;border-top:2px solid #1d4ed8}
 .sch-rep td.over{background:#fee2e2;color:#991b1b}
 @media(max-width:600px){.sch-rep{font-size:.78rem}.sch-rep th,.sch-rep td{padding:5px 2px}}
@@ -27482,14 +27484,14 @@ function schRepHtml_(lim, yr) {
   var h = '<div class="sch-card"><h3>📊 ' + L('Weekly report', 'Reporte semanal') + ' · ' + E(schFmtD_(SCH_.wk, { month: 'short', day: 'numeric' }) + ' – ' + schFmtD_(schAdd_(SCH_.wk, 6), { month: 'short', day: 'numeric', year: 'numeric' })) + '</h3>' +
     '<div style="overflow-x:auto"><table class="sch-rep"><thead><tr><th class="n">' + L('Staff', 'Personal') + '</th><th>' + L('Hours', 'Horas') + '</th><th>' + L('Days worked', 'Días trabajados') + '</th><th>' + L('Days off', 'Días libres') +
     '</th><th>' + L('Sick', 'Enfermo') + '</th><th>' + L('Vacation', 'Vacaciones') + '</th><th>' + L('Covering', 'Cubriendo') + '</th><th>' + L('Overtime', 'Horas extra') + '</th></tr></thead><tbody>';
-  schSecs_().forEach(function (x) {
-    var sub = { m: 0, w: 0, off: 0, sick: 0, vac: 0, cov: 0, covM: 0, ot: 0 };
-    h += '<tr class="s" style="--sc:' + (STF_SC_[x.s.id] || '#7c3aed') + '"><td colspan="8">' + (STF_IC_[x.s.id] || '⭐') + ' ' + E(stfNm_(x.s)) + '</td></tr>';
+  schSecs_().forEach(function (x) { // Dec 13 (user): each work group folds like the schedule above and starts folded; its header row carries the group totals
+    var sub = { m: 0, w: 0, off: 0, sick: 0, vac: 0, cov: 0, covM: 0, ot: 0 }, rows = '', o = !!SCH_.ropen[x.s.id];
     x.list.forEach(function (p) {
       var r = schRepRow_(p, lim); keys.forEach(function (k) { sub[k] += r[k]; all[k] += r[k]; });
-      h += '<tr><td class="n">' + E(p.name) + '</td>' + cells(r, r.m > lim * 60) + '</tr>';
+      rows += '<tr><td class="n">' + E(p.name) + '</td>' + cells(r, r.m > lim * 60) + '</tr>';
     });
-    if (x.list.length > 1) h += '<tr class="t"><td class="n">' + L('Section total', 'Total de la sección') + '</td>' + cells(sub) + '</tr>';
+    h += '<tr class="s" style="--sc:' + (STF_SC_[x.s.id] || '#7c3aed') + '"><td class="n"><button type="button" class="sch-sh" data-a="schRCol" data-v="' + E(x.s.id) + '" aria-expanded="' + o + '">' + (o ? '▾ ' : '▸ ') +
+      (STF_IC_[x.s.id] || '⭐') + ' ' + E(stfNm_(x.s)) + ' (' + x.list.length + ')</button></td>' + cells(sub).replace(/<td( class="over")?>/g, '<td>') + '</tr>' + (o ? rows : '');
   });
   return h + '<tr class="t"><td class="n">' + L('Everyone', 'Todos') + '</td>' + cells(all) + '</tr></tbody></table></div>' +
     '<p class="sch-tip">' + L('Hours are the scheduled hours, including shifts covered for others. Overtime = hours over the ' + lim + ' h legal week in ' + yr + '.', 'Las horas son las programadas, incluidos los turnos cubiertos. Horas extra = horas sobre la semana legal de ' + lim + ' h en ' + yr + '.') + '</p></div>';
