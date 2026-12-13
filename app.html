@@ -16286,7 +16286,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '849', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '850', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -28257,6 +28257,7 @@ function ogHtml_() {
       [],
       [L('<b>🚗 Offer a ride</b> when you\'re driving and have room, or <b>🙋 Need a ride</b> when you\'re looking for one. Any trip works: the airport, shopping, dinner in the Centro, a day trip.', '<b>🚗 Ofrecer un viaje</b> cuando vas manejando y tienes lugar, o <b>🙋 Necesito un viaje</b> cuando buscas uno. Cualquier viaje sirve: el aeropuerto, compras, cenar en el Centro, un paseo.'),
        L('Pick a quick destination (Airport, Shopping, Golden Zone, Centro Histórico, Marina, Doctor) or type your own, then the date, time (Mazatlán time) and seats or people.', 'Elige un destino rápido (Aeropuerto, Compras, Zona Dorada, Centro Histórico, Marina, Médico) o escribe el tuyo, luego la fecha, la hora (de Mazatlán) y los lugares o personas.'),
+       L('<b>🔁 Every week:</b> for a regular trip (like Costco every Thursday), choose <b>Every week, same day and time</b>. The board always shows the next one; <b>Stop this weekly trip</b> ends it.', '<b>🔁 Cada semana:</b> para un viaje fijo (como Costco cada jueves), elige <b>Cada semana, mismo día y hora</b>. El tablero siempre muestra el siguiente; <b>Terminar este viaje semanal</b> lo termina.'),
        L('You can ask for a ride <b>for your guest</b> by adding their name. A request is just a request: nobody has to answer it.', 'Puedes pedir un viaje <b>para tu invitado</b> agregando su nombre. Una solicitud es solo eso: nadie está obligado a responder.'),
        L('Reply with <b>✉️ Chat with…</b>, which opens the dashboard\'s private chat with that owner.', 'Responde con <b>✉️ Chatear con…</b>, que abre el chat privado del panel con ese propietario.'),
        L('On your own posts: <b>Edit</b>, <b>Mark full</b> (or <b>I found a ride</b>), <b>Cancel trip</b>, <b>Open again</b> or <b>Remove</b>. Rides drop off a few hours after the trip time.', 'En tus publicaciones: <b>Editar</b>, <b>Marcar lleno</b> (o <b>Ya encontré viaje</b>), <b>Cancelar viaje</b>, <b>Abrir de nuevo</b> o <b>Quitar</b>. Los viajes desaparecen unas horas después de la hora del viaje.'),
@@ -31633,7 +31634,7 @@ function rsCardHtml_(x) {
   var L = L_, t = rsTx_(x.t), pk = RS_PICK_[x.pk] || RS_PICK_.other, shut = x.st !== 'open';
   var st = { full: x.kind === 'want' ? L('Found a ride', 'Ya encontró viaje') : L('Full', 'Lleno'), cancel: L('Cancelled', 'Cancelado') }[x.st] || '';
   var h = '<article class="rs-card ' + x.kind + (shut ? ' shut' : '') + '"><div><span class="rs-tag ' + x.kind + '">' + (x.kind === 'want' ? '🙋 ' + rsE_(L('Looking for a ride', 'Busca viaje')) : '🚗 ' + rsE_(L('Offering a ride', 'Ofrece viaje'))) + '</span>' +
-    (st ? '<span class="rs-tag st">' + rsE_(st) + '</span>' : '') + (x.mine ? '<span class="rs-tag mine">' + rsE_(L('Your post', 'Tu publicación')) + '</span>' : '') + '</div>' +
+    (st ? '<span class="rs-tag st">' + rsE_(st) + '</span>' : '') + (x.rp ? '<span class="rs-tag mine">🔁 ' + rsE_(L('Every ', 'Cada ') + rsFmt_(x.at, { weekday: 'long' })) + '</span>' : '') + (x.mine ? '<span class="rs-tag mine">' + rsE_(L('Your post', 'Tu publicación')) + '</span>' : '') + '</div>' +
     '<h3>' + pk[0] + ' ' + rsE_(t.dest) + '</h3>' +
     '<div class="rs-ln">🕒 ' + rsE_(rsFmt_(x.at, { weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })) + ' <small>(' + rsE_(L('Mazatlán time', 'hora de Mazatlán')) + ')</small></div>' +
     '<div class="rs-ln">' + (x.kind === 'want' ? '👥 ' + rsE_(x.n === 1 ? L('1 person', '1 persona') : L(x.n + ' people', x.n + ' personas')) : '💺 ' + rsE_(x.n === 1 ? L('1 seat open', '1 lugar libre') : L(x.n + ' seats open', x.n + ' lugares libres'))) + '</div>' +
@@ -31643,10 +31644,11 @@ function rsCardHtml_(x) {
   if (!x.mine && x.st !== 'cancel') h += '<button type="button" class="rs-b go sm" data-a="chat" data-v="' + x.id + '">✉️ ' + rsE_(L('Chat with ', 'Chatear con ') + x.who) + '</button>';
   if (x.mine || RS_.admin) {
     h += '<button type="button" class="rs-b sm" data-a="edit" data-v="' + x.id + '">✏️ ' + rsE_(L('Edit', 'Editar')) + '</button>';
-    if (x.st === 'open') h += '<button type="button" class="rs-b sm" data-a="st" data-v="' + x.id + '" data-k="full">✅ ' + rsE_(x.kind === 'want' ? L('I found a ride', 'Ya encontré viaje') : L('Mark full', 'Marcar lleno')) + '</button>' +
+    if (x.rp) h += '';
+    else if (x.st === 'open') h += '<button type="button" class="rs-b sm" data-a="st" data-v="' + x.id + '" data-k="full">✅ ' + rsE_(x.kind === 'want' ? L('I found a ride', 'Ya encontré viaje') : L('Mark full', 'Marcar lleno')) + '</button>' +
       '<button type="button" class="rs-b sm" data-a="st" data-v="' + x.id + '" data-k="cancel">🚫 ' + rsE_(L('Cancel trip', 'Cancelar viaje')) + '</button>';
     else h += '<button type="button" class="rs-b sm" data-a="st" data-v="' + x.id + '" data-k="open">↩️ ' + rsE_(L('Open again', 'Abrir de nuevo')) + '</button>';
-    h += '<button type="button" class="rs-b red sm" data-a="st" data-v="' + x.id + '" data-k="gone">🗑️ ' + rsE_(L('Remove', 'Quitar')) + '</button>';
+    h += '<button type="button" class="rs-b red sm" data-a="st" data-v="' + x.id + '" data-k="gone">🗑️ ' + rsE_(x.rp ? L('Stop this weekly trip', 'Terminar este viaje semanal') : L('Remove', 'Quitar')) + '</button>';
   }
   return h + '</div></article>';
 }
@@ -31676,6 +31678,7 @@ function rsFormHtml_() {
     '<div class="rs-row"><div><label class="rs-lb">📅 ' + rsE_(L('Date', 'Fecha')) + '</label><input class="rs-in" type="date" id="rsDay" value="' + rsE_(w.day) + '"></div>' +
     '<div><label class="rs-lb">🕒 ' + rsE_(want ? L('Time (about)', 'Hora (aprox.)') : L('Leaving at', 'Salgo a las')) + '</label><input class="rs-in" type="time" id="rsTime" value="' + rsE_(w.hm) + '"></div></div>' +
     '<div class="rs-hint">' + rsE_(L('Mazatlán time.', 'Hora de Mazatlán.')) + '</div>' +
+    '<label class="rs-lb">🔁 ' + rsE_(L('Repeats?', '¿Se repite?')) + '</label><div class="rs-bar" style="margin:0">' + [['', L('Just this once', 'Solo esta vez')], ['w', L('Every week, same day and time', 'Cada semana, mismo día y hora')]].map(function (k) { return '<button type="button" class="rs-b sm' + ((w.rp || '') === k[0] ? ' on' : '') + '" data-a="rp" data-v="' + k[0] + '">' + rsE_(k[1]) + '</button>'; }).join('') + '</div>' +
     '<label class="rs-lb">' + rsE_(want ? L('How many people need a ride?', '¿Cuántas personas necesitan viaje?') : L('Seats open', 'Lugares libres')) + '</label>' +
     '<select class="rs-in" id="rsN">' + [1, 2, 3, 4, 5, 6, 7, 8].map(function (n) { return '<option value="' + n + '"' + (+w.n === n ? ' selected' : '') + '>' + n + '</option>'; }).join('') + '</select>' +
     (want ? '<label class="rs-lb">🧳 ' + rsE_(L('For my guest (optional)', 'Para mi invitado (opcional)')) + '</label><input class="rs-in" id="rsG" maxlength="60" value="' + rsE_(w.g) + '" placeholder="' + rsE_(L('Guest\'s name, if the ride is for them', 'Nombre del invitado, si el viaje es para él o ella')) + '">' : '') +
@@ -31745,9 +31748,10 @@ function rsClick_(e) {
   var a = b.getAttribute('data-a'), v = b.getAttribute('data-v'), k = b.getAttribute('data-k');
   rsSync_();
   if (a === 'tab') { RS_.tab = v; rsRender_(); }
-  else if (a === 'new') { var p = rsParts_(Date.now() + 3600000); RS_.w = { id: '', kind: v === 'want' ? 'want' : 'offer', pk: '', dest: '', day: p.day, hm: p.hm.slice(0, 3) + '00', n: 1, g: '', note: '' }; rsToForm_(); }
-  else if (a === 'edit') { var x = rsRide_(v); if (!x) return; var q = rsParts_(x.at), t = rsTx_(x.t); RS_.w = { id: x.id, kind: x.kind, pk: x.pk, dest: t.dest, day: q.day, hm: q.hm, n: x.n, g: x.g, note: t.note }; rsToForm_(); }
+  else if (a === 'new') { var p = rsParts_(Date.now() + 3600000); RS_.w = { id: '', kind: v === 'want' ? 'want' : 'offer', pk: '', dest: '', day: p.day, hm: p.hm.slice(0, 3) + '00', n: 1, g: '', note: '', rp: '' }; rsToForm_(); }
+  else if (a === 'edit') { var x = rsRide_(v); if (!x) return; var q = rsParts_(x.at), t = rsTx_(x.t); RS_.w = { id: x.id, kind: x.kind, pk: x.pk, dest: t.dest, day: q.day, hm: q.hm, n: x.n, g: x.g, note: t.note, rp: x.rp || '' }; rsToForm_(); }
   else if (a === 'kind' && RS_.w) { RS_.w.kind = v; rsRender_(); }
+  else if (a === 'rp' && RS_.w) { RS_.w.rp = v; rsRender_(); }
   else if (a === 'pick' && RS_.w) {
     var old = RS_PICK_[RS_.w.pk], nw = RS_PICK_[v];
     if (!RS_.w.dest || (old && (RS_.w.dest === old[1] || RS_.w.dest === old[2]))) RS_.w.dest = v === 'other' ? '' : L_(nw[1], nw[2]).replace(/ \(.*\)$/, '');
@@ -31757,7 +31761,7 @@ function rsClick_(e) {
   else if (a === 'save') rsSave_();
   else if (a === 'chat') { var r = rsRide_(v); if (r && typeof chatMsgTo_ === 'function') chatMsgTo_(r.unit, r.who, L_('Ride Share: ', 'Viajes compartidos: ') + rsTx_(r.t).dest + ' · ' + rsFmt_(r.at, { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })); }
   else if (a === 'st') {
-    if (k === 'gone' && !confirm(L_('Remove this ride? It disappears for everyone.', '¿Quitar este viaje? Desaparece para todos.'))) return;
+    if (k === 'gone' && !confirm(((rsRide_(v) || {}).rp ? L_('Stop this weekly trip? It disappears for everyone.', '¿Terminar este viaje semanal? Desaparece para todos.') : L_('Remove this ride? It disappears for everyone.', '¿Quitar este viaje? Desaparece para todos.')))) return;
     if (k === 'cancel' && !confirm(L_('Cancel this trip? Other owners will see it as Cancelled.', '¿Cancelar este viaje? Los demás propietarios lo verán como Cancelado.'))) return;
     rsCall_('rsSet', [v, k], k === 'gone' ? L_('Removed.', 'Quitado.') : L_('Saved.', 'Guardado.'));
   }
@@ -31791,7 +31795,7 @@ function rsSave_() {
   var at = rsMs_(w.day, w.hm); if (!at || at < Date.now() - 3600000) { rsFlash_(rsErr_({ error: 'WHEN' }), true); return; }
   RS_.busy = true; rsRender_();
   var id = w.id;
-  rsCall_('rsSave', [id, { kind: w.kind, pk: w.pk || 'other', dest: w.dest, note: w.note, at: at, n: w.n, g: w.kind === 'want' ? w.g : '', lang: rsLg_() }],
+  rsCall_('rsSave', [id, { kind: w.kind, pk: w.pk || 'other', dest: w.dest, note: w.note, at: at, n: w.n, g: w.kind === 'want' ? w.g : '', rp: w.rp || '', lang: rsLg_() }],
     id ? L_('Changes saved.', 'Cambios guardados.') : L_('Posted! Other owners can now see your ride.', '¡Publicado! Los demás propietarios ya pueden ver tu viaje.'), function () { RS_.w = null; RS_.tab = 'all'; });
 }
 
