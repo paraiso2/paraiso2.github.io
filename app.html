@@ -16284,7 +16284,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '847', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '848', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -26726,6 +26726,11 @@ function ownEdSave_() {
 #ofcOv .ap-grid.g3{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 #ofcOv .ap-t{min-height:150px;font-family:'Baloo 2','Nunito Sans',sans-serif;font-size:1.25rem;font-weight:800;border-radius:18px;color:#fff;cursor:pointer;min-width:0}
 @media(max-width:600px){#ofcOv .ap-grid.g3{grid-template-columns:repeat(2,minmax(0,1fr))}#ofcOv .ap-t{min-height:120px;font-size:1.05rem}}
+#ofcOv .ap-t.ofc-pic{aspect-ratio:960/709;justify-content:flex-end;padding:0 6px 8px;border:2px solid #f5e6c8}
+#ofcOv .ap-t.ofc-pic>:first-child{display:none}
+#ofcOv .ap-t.ofc-pic .ap-tx>span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#ofcOv .ap-t.ofc-pic .ap-n{font-size:.95rem;font-weight:800;color:#fff;text-shadow:0 1px 3px #000}
+@media(max-width:600px){#ofcOv .ap-t.ofc-pic .ap-n{font-size:.8rem}}
 #ofcOv .ap-tx{display:flex;flex-direction:column;align-items:center;gap:2px}
 #ofcOv .ap-n{display:block;font-size:.88rem;font-weight:700;opacity:1;line-height:1.2}
 .ofc-bar{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;margin:4px 0 10px}
@@ -26758,10 +26763,14 @@ function ofcUpOpt_(js) { // tkBackHtml_ opt: 🗂️ Office as a small wave butt
   return OFC_.open ? { left: { js: js, ico: '🗂️', en: 'Office', es: 'Oficina' } } : null;
 }
 var OFC_TILES_ = [
-  { k: 'staff', art: 'staff', ico: '⭐', en: 'Stellar Staff!', es: '¡Personal estelar!', n: ['Photos, names & bios', 'Fotos, nombres y biografías'], js: "ofcView_('staff')" },
-  { k: 'palapa', art: 'palapa', ico: '🌴', en: 'La Palapa', es: 'La Palapa', n: ['Menus, hours, events & staff', 'Menús, horario, eventos y personal'], js: 'ofcGo_(\'palOpen_\')' },
-  { k: 'lists', ico: '📝', color: 'linear-gradient(180deg,rgba(0,0,0,0) 45%,rgba(0,0,0,.3)),linear-gradient(135deg,#8B83E6,#4C3FB8)', en: 'Lists', es: 'Listas', n: ['Office & personal lists', 'Listas de la oficina y personales'], js: 'ofcGo_(\'flOpen_\')' }
+  { k: 'staff', pic: 'staff_btn.jpg', ico: '⭐', en: 'Stellar Staff!', es: '¡Personal estelar!', n: ['Photos, names & bios', 'Fotos, nombres y biografías'], js: "ofcView_('staff')" },
+  { k: 'palapa', pic: 'palapa_btn.jpg', ico: '🌴', en: 'La Palapa', es: 'La Palapa', n: ['Menus, hours, events & staff', 'Menús, horario, eventos y personal'], js: 'ofcGo_(\'palOpen_\')' },
+  { k: 'lists', pic: 'lists_btn.jpg', ico: '📝', en: 'Lists', es: 'Listas', n: ['Office & personal lists', 'Listas de la oficina y personales'], js: 'ofcGo_(\'flOpen_\')' }
 ];
+// Dec 12, 2026 (user): Stellar Staff! + La Palapa tiles are the user's postcard pictures (site/office/ -> paraiso2.github.io/office/).
+// The picture's own lettering is the title (label kept for screen readers), the short "what it does" line sits on a dark band at the bottom.
+var OFC_PIC_ = 'https://paraiso2.github.io/office/';
+function ofcPic_(f) { return "linear-gradient(180deg,rgba(0,0,0,0) 66%,rgba(0,0,0,.78)),url('" + OFC_PIC_ + f + "') center/cover no-repeat,#7c5a2e"; }
 function ofcHeroHtml_(sub) {
   return '<div class="ofc-hero"><div class="cr">🗂️</div>' + (typeof akHtml_ === 'function' ? '<div class="ofc-lk">' + akHtml_('ofc') + '</div>' : '') + '<h2>' + L_('Office', 'Oficina') + '</h2><div class="sb">' + escapeHtml_(sub) + '</div></div>';
 }
@@ -26777,8 +26786,8 @@ function ofcHtml_() {
   if (OFC_.view !== 'staff') {
     return tkBackHtml_('ofcClose_()', 'ofcBack') + ofcHeroHtml_(L('Tools for the Paraiso II Office', 'Herramientas para la Oficina de Paraiso II')) + ofcSoonHtml_() + msg +
       appGridHtml_(OFC_TILES_.map(function (t) {
-        return { k: 'ofc-' + t.k, ico: t.ico, label: L(t.en, t.es), n: t.n ? L(t.n[0], t.n[1]) : '', color: t.color || (typeof aphArt_ === 'function' ? aphArt_(t.art) : '#0f766e'), js: t.js };
-      }), 'art g3');
+        return { k: 'ofc-' + t.k, ico: t.ico, label: L(t.en, t.es), n: t.n ? L(t.n[0], t.n[1]) : '', color: t.pic ? ofcPic_(t.pic) : (t.color || (typeof aphArt_ === 'function' ? aphArt_(t.art) : '#0f766e')), js: t.js };
+      }), 'art g3').replace(/class="ap-t col"/g, 'class="ap-t col ofc-pic"'); // all 3 hub tiles are postcard pictures (Dec 12)
   }
   var h = tkBackHtml_('ofcClose_()', 'ofcBack', { left: { js: "ofcView_('hub')", ico: '🗂️', en: 'Office', es: 'Oficina' } }) + ofcSoonHtml_() +
     '<div class="stf-hero"><span class="st" style="left:6%;top:14%">★</span><span class="st" style="right:8%;top:20%;animation-delay:.8s">✦</span><span class="st" style="left:18%;bottom:12%;animation-delay:1.5s">✦</span><span class="st" style="right:20%;bottom:14%;animation-delay:2s">★</span>' +
