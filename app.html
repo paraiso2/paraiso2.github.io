@@ -16286,7 +16286,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '861', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '862', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -27343,7 +27343,7 @@ function schClick_(a, v) { // called by ofcClick_ (p_ofc_page) for data-a starti
   if (a === 'schCol') { SCH_.col[v] = !SCH_.col[v]; ofcRender_(); return; }
   if (a === 'schLay') { SCH_.lay = v; SCH_.day = -1; if (v === 'month') SCH_.mon = SCH_.wk.slice(0, 7); ofcRender_(); return; }
   if (/^schMon/.test(a) && typeof schMonClick_ === 'function' && schMonClick_(a, v)) return; // month view (p_ofc_sched_month)
-  if (/^sch(Rule|EdIn|StartIn|MgrIn|St)$/.test(a)) return; // inputs handled on change (schCfgChange_) - a redraw here closed the dropdown (Dec 13 fix) // Settings inputs save on change (schCfgChange_)
+  if (/^sch(Rule|EdIn|StartIn|MgrIn|St|MonGrp)$/.test(a)) return; // inputs handled on change (schCfgChange_) - a redraw here closed the dropdown (Dec 13 fix) // Settings inputs save on change (schCfgChange_)
   if (/^sch(Cell|Pat|Note|VacAdd|VacEd|VacDel|Save)$/.test(a) && !SCH_.can.edit) return; // view only
   if (a === 'schMode') { SCH_.mode = v; SCH_.ed = null; SCH_.day = -1; }
   else if (a === 'schWk') { SCH_.wk = v === '0' ? schMon_(schToday_()) : schAdd_(SCH_.wk, +v); SCH_.ed = null; SCH_.day = -1; }
@@ -27441,6 +27441,7 @@ function schCfgHtml_() {
 function schCfgChange_(el) { // checkbox / select / date changes in Settings save right away
   var a = el.getAttribute('data-a'), v = el.getAttribute('data-v'), c = SCH_.d.cfg;
   if (a === 'schTm') { schPickR_(v); return; } // editor time boxes (p_ofc_sched_ed)
+  if (a === 'schMonGrp') { SCH_.mgrp = el.value; ofcRender_(); return; } // month view group (p_ofc_sched_month)
   if (a === 'schSt') { var row = document.getElementById('schR' + v); if (row) row.className = row.className.replace(/is-[wxn]/, el.value === 'w' ? 'is-w' : el.value === 'rest' ? 'is-n' : 'is-x'); return; } // week editor: show hours or Covered by
   if (a === 'schTmD') { var w = document.getElementById('schW' + v); if (w) w.checked = true; return; }
   if (a === 'schRule') { var o = {}; o[v] = el.checked ? 1 : 0; schSave_({ k: 'cfg', v: o }); }
@@ -27495,8 +27496,9 @@ function schRepHtml_(lim, yr) {
 }
 </script>
 
-<!-- OFFICE AREA / Staff Schedule month view (Dec 13, 2026): calendar of one month (weeks start Monday) - per day how many work,
-     who is off / sick / on vacation, paid holidays, day notes. Tap a day = One day view of that date. Layout switch: SCH_.lay 'month'. -->
+<!-- OFFICE AREA / Staff Schedule month view (Dec 13, 2026): calendar of one month (weeks start Monday) for ONE GROUP at a time (user: with
+     ~20 staff names don't fit - pick a section like the guards; SCH_.mgrp, first section by default) - who works / is off / sick / on vacation,
+     paid holidays, day notes. "All staff" shows counts only. Tap a day = One day view of that date. Layout switch: SCH_.lay 'month'. -->
 <style>
 .sch-mo{border:2px solid #93c5fd;border-radius:14px;overflow:hidden;background:var(--card-bg)}
 .sch-mo .hd,.sch-mo .wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
@@ -27514,7 +27516,8 @@ function schRepHtml_(lim, yr) {
 .sch-md .hl{color:#fff;background:#dc2626;border-radius:5px;padding:0 3px}
 .sch-md .of{color:#92400e}.sch-md .sk{color:#9a3412}.sch-md .vc{color:#6d28d9}
 [data-theme="dark"] .sch-md .of{color:#fcd34d}[data-theme="dark"] .sch-md .sk{color:#fdba74}[data-theme="dark"] .sch-md .vc{color:#c4b5fd}
-@media(max-width:600px){.sch-md{min-height:64px;padding:2px}.sch-md .ln{font-size:.66rem}.sch-md .nm{display:none}}
+.sch-md .ph{display:none}
+@media(max-width:600px){.sch-md{min-height:64px;padding:2px}.sch-md .ln{font-size:.66rem}.sch-md .nm{display:none}.sch-md .ln:has(.nm){display:none}.sch-md .ph{display:block}}
 </style>
 <script>
 function schMonKey_() { if (!SCH_.mon) SCH_.mon = SCH_.wk.slice(0, 7); return SCH_.mon; }
@@ -27526,24 +27529,27 @@ function schMonNavHtml_() {
     '<button type="button" class="sch-b no-print" data-a="schPrint">🖨️ ' + L('Print', 'Imprimir') + '</button></div>';
 }
 function schMonHtml_() {
-  var E = escapeHtml_, L = L_, k = schMonKey_(), first = k + '-01', start = schMon_(first), td = schToday_(), ppl = schPeople_();
-  var h = '<p class="sch-tip no-print">' + L('Tap a day to see everyone\'s hours that day.', 'Toca un día para ver el horario de todos ese día.') + '</p><div class="sch-mo"><div class="hd">' +
+  var E = escapeHtml_, L = L_, k = schMonKey_(), first = k + '-01', start = schMon_(first), td = schToday_(), secs = schSecs_();
+  if (SCH_.mgrp == null || (SCH_.mgrp !== 'all' && !secs.some(function (x) { return x.s.id === SCH_.mgrp; }))) SCH_.mgrp = secs.length ? secs[0].s.id : 'all';
+  var grp = secs.filter(function (x) { return x.s.id === SCH_.mgrp; })[0], ppl = grp ? grp.list : schPeople_(), names = !!grp;
+  var h = '<div class="sch-nav"><b>' + L('Show', 'Mostrar') + '</b> <select class="sch-b" data-a="schMonGrp">' + secs.map(function (x) { return '<option value="' + E(x.s.id) + '"' + (x.s.id === SCH_.mgrp ? ' selected' : '') + '>' + (STF_IC_[x.s.id] || '⭐') + ' ' + E(stfNm_(x.s)) + ' (' + x.list.length + ')</option>'; }).join('') +
+    '<option value="all"' + (names ? '' : ' selected') + '>👥 ' + L('All staff (counts only)', 'Todo el personal (solo números)') + '</option></select></div><p class="sch-tip no-print">' + L('Tap a day to see everyone\'s hours that day.', 'Toca un día para ver el horario de todos ese día.') + '</p><div class="sch-mo"><div class="hd">' +
     [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<div>' + E(schFmtD_(schAdd_('2026-12-14', i), { weekday: 'short' })) + '</div>'; }).join('') + '</div><div class="wk">';
   for (var d = start, n = 0; n < 42; n++, d = schAdd_(d, 1)) {
     if (n % 7 === 0 && n && d.slice(0, 7) !== k) break; // stop after the month's last week
-    var i = n % 7, hol = schOn_('hol') ? schHol_(d) : '', wkg = 0, lines = { o: [], s: [], v: [] };
+    var i = n % 7, hol = schOn_('hol') ? schHol_(d) : '', wkg = 0, wn = [], lines = { o: [], s: [], v: [] };
     ppl.forEach(function (p) {
       var c = schCell_(p.id, d, i);
-      if (schMins_(c)) wkg++;
+      if (schMins_(c)) { wkg++; wn.push(p.name); }
       if (c.k === 'o' || c.k === 'h' || (c.k === 'r')) lines.o.push(p.name); else if (c.k === 's') lines.s.push(p.name); else if (c.k === 'v') lines.v.push(p.name);
     });
-    var nt = schNt_(SCH_.d.notes[d]), list = function (a, cls, ico) { return a.length ? '<span class="ln ' + cls + '">' + ico + ' ' + a.length + '<span class="nm">: ' + E(a.join(', ')) + '</span></span>' : ''; };
+    var nt = schNt_(SCH_.d.notes[d]), list = function (a, cls, ico) { return !a.length ? '' : names ? a.map(function (x) { return '<span class="ln ' + cls + '">' + ico + ' <span class="nm">' + E(x) + '</span></span>'; }).join('') : '<span class="ln ' + cls + '">' + ico + ' ' + a.length + '</span>'; };
     h += '<button type="button" class="sch-md' + (d.slice(0, 7) !== k ? ' out' : '') + (d === td ? ' today' : '') + (hol ? ' hol' : '') + '" data-a="schMonDay" data-v="' + d + '"' + (hol ? ' title="' + E(L('Paid holiday: ', 'Día festivo pagado: ') + hol) + '"' : '') + '>' +
       '<span class="dt">' + schDt_(d).getDate() + '</span>' + (hol ? '<span class="ln hl">🇲🇽 <span class="nm">' + E(hol) + '</span></span>' : '') +
-      '<span class="ln wkg">👥 ' + wkg + '<span class="nm"> ' + L('working', 'trabajan') + '</span></span>' +
+      (names ? (wn.length ? wn.map(function (x) { return '<span class="ln wkg">👤 <span class="nm">' + E(x) + '</span></span>'; }).join('') : '') + '<span class="ln wkg ph">👥 ' + wkg + '</span>' : '<span class="ln wkg">👥 ' + wkg + '<span class="nm"> ' + L('working', 'trabajan') + '</span></span>') +
       list(lines.s, 'sk', '🤒') + list(lines.v, 'vc', '🌴') + list(lines.o, 'of', '🏖️') + (nt ? '<span class="ln">📝 <span class="nm">' + E(nt) + '</span></span>' : '') + '</button>';
   }
-  return h + '</div></div><div class="sch-leg"><span>👥 ' + L('Working', 'Trabajan') + '</span><span>🏖️ ' + L('Day off', 'Día libre') + '</span><span>🤒 ' + L('Sick', 'Enfermo') + '</span><span>🌴 ' + L('Vacation', 'Vacaciones') + '</span><span>🇲🇽 ' + L('Paid holiday', 'Día festivo pagado') + '</span></div>';
+  return h + '</div></div><div class="sch-leg"><span>👤 ' + L('Working', 'Trabaja') + '</span><span>👥 ' + L('Number working', 'Cuántos trabajan') + '</span><span>🏖️ ' + L('Day off', 'Día libre') + '</span><span>🤒 ' + L('Sick', 'Enfermo') + '</span><span>🌴 ' + L('Vacation', 'Vacaciones') + '</span><span>🇲🇽 ' + L('Paid holiday', 'Día festivo pagado') + '</span></div>';
 }
 function schMonClick_(a, v) { // true = handled
   if (a === 'schMonGo') {
