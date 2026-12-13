@@ -16286,7 +16286,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '853', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '854', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -27071,10 +27071,10 @@ function schPat_(pid) { var m = 0, n = 0; for (var i = 0; i < 7; i++) { var b = 
 function schTagHtml_(c) {
   var E = escapeHtml_, L = L_, h = '', cls = c.chg ? ' chg' : '';
   if (c.k === 'w') h = '<span class="tg w' + cls + '">' + E(schTm_(c.s)) + '<br>' + E(schTm_(c.e)) + '</span>';
-  if (c.sun && schOn_('sun') && (c.k === 'w' || c.cov.length)) h += '<span class="sm">☀️ ' + L('Sunday +25%', 'Domingo +25%') + '</span>';
   else if (c.k === 'r') h = '<span class="tg r">' + L('Off', 'Descanso') + '</span>';
   else if (c.k === 'v') h = '<span class="tg v">🌴 ' + L('Vacation', 'Vacaciones') + '</span>';
   else h = '<span class="tg ' + (c.k === 's' ? 's' : 'o') + cls + '">' + (c.k === 's' ? '🤒 ' + L('Sick', 'Enfermo') : L('Day off', 'Día libre')) + '</span>';
+  if (c.sun && schOn_('sun') && (c.k === 'w' || c.cov.length)) h += '<span class="sm">☀️ ' + L('Sunday +25%', 'Domingo +25%') + '</span>';
   if (c.cv) h += '<span class="sm">' + L('Covered by ', 'Cubre: ') + E(schName_(c.cv)) + '</span>';
   c.cov.forEach(function (x) { h += '<span class="tg cv">↪ ' + L('For ', 'Por ') + E(schName_(x.p)) + '<br>' + E(schTm_(x.s)) + '–' + E(schTm_(x.e)) + '</span>'; });
   if (c.n) h += '<span class="sm">📝 ' + E(c.n) + '</span>';
@@ -27178,7 +27178,7 @@ function schHtml_() {
       (thisWk ? '' : '<button type="button" class="sch-b no-print" data-a="schWk" data-v="0">' + L('This week', 'Esta semana') + '</button>') +
       '<button type="button" class="sch-b no-print" data-a="schPrint">🖨️ ' + L('Print', 'Imprimir') + '</button></div>' + schLayHtml_() +
       (SCH_.can.edit ? '' : '<p class="sch-tip">👀 ' + L('You can view the schedule. The schedule manager approves who can make changes.', 'Puedes ver el horario. La encargada del horario aprueba quién puede hacer cambios.') + '</p>') + '<p class="sch-tip no-print"' + (SCH_.can.edit ? '' : ' hidden') + '>' + L('Tap anyone\'s day to change it (day off, sick, different hours, who covers). Tap a date to add a note.', 'Toca el día de alguien para cambiarlo (día libre, enfermo, otro horario, quién cubre). Toca una fecha para agregar una nota.') + '</p>';
-  } else h += schLayHtml_() + '<p class="sch-tip">' + L('Set each person\'s normal schedule once. Any day not set to work is their day off. The weekly schedule starts from this, then any changes are added on top.', 'Define una vez el horario normal de cada persona. Cualquier día sin turno es su día de descanso. El horario semanal parte de aquí y luego se agregan los cambios.') + '</p>';
+  } else h += schLayHtml_() + '<p class="sch-tip">' + L('Tap a person to set their whole normal schedule at once. Any day not checked is their day off. The weekly schedule starts from this, then any changes are added on top.', 'Toca a una persona para definir todo su horario normal de una vez. Cualquier día sin marcar es su día de descanso. El horario semanal parte de aquí y luego se agregan los cambios.') + '</p>';
   h += (typeof schEdHtml_ === 'function' ? schEdHtml_() : '') + schWarnHtml_(lim, yr) +
     '<p class="sch-tip">⚖️ ' + L('Legal weekly limit in ' + yr + ': ' + lim + ' h (Mexico lowers it 2 h each January 1 until 40 h in 2030).', 'Límite legal semanal en ' + yr + ': ' + lim + ' h (México lo reduce 2 h cada 1 de enero hasta 40 h en 2030).') + '</p>';
   if (!schPeople_().length) return h + '<div class="pal-note big">' + L('No staff yet - add people on Stellar Staff!', 'Aún no hay personal - agrégalo en ¡Personal estelar!') + '</div></div>';
@@ -27213,6 +27213,9 @@ function schSoon_() { if (schOk_() && !SCH_.d && !SCH_.asked) { SCH_.asked = tru
 .sch-ed .f{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0;font-weight:800}
 .sch-ed input[type=time],.sch-ed input[type=date],.sch-ed select,.sch-ed input[type=text],.sch-ed textarea{padding:7px 8px;border:2px solid #93c5fd;border-radius:9px;background:var(--card-bg);color:inherit;font:inherit;font-size:1rem}
 .sch-ed textarea,.sch-ed input[type=text]{width:100%;box-sizing:border-box}
+.sch-wd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;border-top:1px solid #fcd34d;font-weight:800}
+.sch-wd label{display:flex;align-items:center;gap:8px;min-width:130px;cursor:pointer}
+.sch-wd input[type=checkbox]{width:22px;height:22px;accent-color:#1d4ed8}
 .sch-ed .bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 </style>
 <script>
@@ -27239,14 +27242,16 @@ function schEdHtml_() {
       '<div class="f">' + L('Covered by', 'Lo cubre') + ' <select id="schCv">' + schPeopleOpts_(x.cv, ed.p, L('No one', 'Nadie')) + '</select></div>' +
       '<p class="sch-tip">' + L('The person covering gets this person\'s normal hours added to their day.', 'A quien cubre se le suman las horas normales de esta persona en ese día.') + '</p>' +
       '<div class="f">' + L('Note', 'Nota') + '</div><input type="text" id="schN" maxlength="200" value="' + E(x.n || '') + '">';
-  } else if (ed.kind === 'pat') {
-    var pb = schBase_(ed.p, ed.i), dn = schFmtD_(schAdd_('2026-12-14', ed.i), { weekday: 'long' });
-    h += '<h3>' + E(schName_(ed.p)) + ' · ' + L('normal ', '') + E(dn) + '</h3>' +
-      '<label class="op"><input type="radio" name="schT" value="work"' + (pb || !SCH_.d.week[ed.p] ? ' checked' : '') + '>' + L('Works', 'Trabaja') + '</label>' +
-      '<div class="f">&nbsp;&nbsp;<input type="time" id="schS" data-a="schTm" data-v="work" value="' + E((pb && pb.s) || '09:00') + '"> ' + L('to', 'a') + ' <input type="time" id="schE" data-a="schTm" data-v="work" value="' + E((pb && pb.e) || '17:00') + '"></div>' +
-      '<label class="op"><input type="radio" name="schT" value="off"' + (pb || !SCH_.d.week[ed.p] ? '' : ' checked') + '>' + L('Day off', 'Descanso') + '</label>' +
-      '<div class="f">' + L('Apply to', 'Aplicar a') + ' <select id="schAp"><option value="one">' + E(dn) + L(' only', ' solamente') + '</option><option value="wd"' + (SCH_.d.week[ed.p] ? '' : ' selected') + '>' + L('Monday to Friday', 'Lunes a viernes') +
-      '</option><option value="ws">' + L('Monday to Saturday', 'Lunes a sábado') + '</option><option value="all">' + L('Every day', 'Todos los días') + '</option></select></div>';
+  } else if (ed.kind === 'pat') { // Dec 13: the whole week at once (was one day + "Apply to")
+    var wk0 = SCH_.d.week[ed.p], fresh = !wk0, first = null;
+    for (var q = 0; q < 7; q++) if (wk0 && wk0[q]) { first = wk0[q]; break; }
+    h += '<h3>' + E(schName_(ed.p)) + ' · ' + L('Normal schedule', 'Horario normal') + '</h3><p class="sch-tip">' + L('Check the days they work and set the hours. Unchecked days are their days off.', 'Marca los días que trabaja y pon el horario. Los días sin marcar son sus días de descanso.') + '</p>';
+    for (var di = 0; di < 7; di++) {
+      var db = wk0 ? wk0[di] : (di < 5 ? { s: '09:00', e: '17:00' } : null), dv = db || first || { s: '09:00', e: '17:00' };
+      h += '<div class="sch-wd"><label><input type="checkbox" id="schW' + di + '"' + (db ? ' checked' : '') + '>' + E(schFmtD_(schAdd_('2026-12-14', di), { weekday: 'long' })) + '</label>' +
+        '<input type="time" id="schS' + di + '" data-a="schTmD" data-v="' + di + '" value="' + E(dv.s) + '"> ' + L('to', 'a') + ' <input type="time" id="schE' + di + '" data-a="schTmD" data-v="' + di + '" value="' + E(dv.e) + '"></div>';
+    }
+    h += '<div class="bt"><button type="button" class="sch-b" data-a="schCopy">⇩ ' + L('Use the first checked day\'s hours for every checked day', 'Usar el horario del primer día marcado en todos los marcados') + '</button></div>';
   } else if (ed.kind === 'note') {
     h += '<h3>📝 ' + E(schFmtD_(ed.d, { weekday: 'long', month: 'long', day: 'numeric' })) + '</h3><textarea id="schN" rows="2" maxlength="300" placeholder="' + L('e.g. Holiday hours, pool closed for cleaning', 'p. ej. Horario de día festivo, alberca cerrada por limpieza') + '">' + E((SCH_.d.notes[ed.d] && (SCH_.d.notes[ed.d].n || SCH_.d.notes[ed.d])) || '') + '</textarea>' +
       '<p class="sch-tip">' + L('Leave it empty and save to remove the note.', 'Déjalo vacío y guarda para quitar la nota.') + '</p>';
@@ -27282,12 +27287,7 @@ function schOp_() { // the editor's inputs -> one save op
     if (t === 'norm') return { k: 'ex', d: ed.d, p: ed.p, v: null };
     return { k: 'ex', d: ed.d, p: ed.p, v: { t: t, s: schVal_('schS'), e: schVal_('schE'), cv: schVal_('schCv'), n: schVal_('schN') } };
   }
-  if (ed.kind === 'pat') {
-    var cur = (SCH_.d.week[ed.p] || [null, null, null, null, null, null, null]).slice(), sh = t === 'work' ? { s: schVal_('schS'), e: schVal_('schE') } : null, ap = schVal_('schAp');
-    var idx = ap === 'wd' ? [0, 1, 2, 3, 4] : ap === 'ws' ? [0, 1, 2, 3, 4, 5] : ap === 'all' ? [0, 1, 2, 3, 4, 5, 6] : [ed.i];
-    idx.forEach(function (i) { cur[i] = sh; });
-    return { k: 'week', p: ed.p, days: cur };
-  }
+  if (ed.kind === 'pat') return { k: 'week', p: ed.p, days: [0, 1, 2, 3, 4, 5, 6].map(function (i) { var c = document.getElementById('schW' + i); return c && c.checked ? { s: schVal_('schS' + i), e: schVal_('schE' + i) } : null; }) };
   if (ed.kind === 'note') return { k: 'note', d: ed.d, v: schVal_('schN') };
   return { k: 'vac', v: { id: ed.id || '', p: schVal_('schVp'), from: schVal_('schVf'), to: schVal_('schVt'), cv: schVal_('schCv'), n: schVal_('schN') } };
 }
@@ -27307,7 +27307,9 @@ function schSave_(op) {
   }, fail);
 }
 function schClick_(a, v) { // called by ofcClick_ (p_ofc_page) for data-a starting with "sch"
-  if (a === 'schTm') { schPickR_(v); return; } // tapping a time box picks "Different hours" / "Works" (Dec 13 fix: typed times were ignored)
+  if (a === 'schTm') { schPickR_(v); return; }
+  if (a === 'schTmD') { var w = document.getElementById('schW' + v); if (w) w.checked = true; return; } // tapping a day's time box checks that day
+  if (a === 'schCopy') { var f = -1; for (var k = 0; k < 7; k++) { var cb = document.getElementById('schW' + k); if (cb && cb.checked) { if (f < 0) f = k; else { document.getElementById('schS' + k).value = schVal_('schS' + f); document.getElementById('schE' + k).value = schVal_('schE' + f); } } } return; } // tapping a time box picks "Different hours" / "Works" (Dec 13 fix: typed times were ignored)
   if (a === 'schCol') { SCH_.col[v] = !SCH_.col[v]; ofcRender_(); return; }
   if (a === 'schLay') { SCH_.lay = v; SCH_.day = -1; ofcRender_(); return; }
   if (/^sch(Rule|EdIn|StartIn|MgrIn)$/.test(a)) return; // Settings inputs save on change (schCfgChange_)
@@ -27317,7 +27319,7 @@ function schClick_(a, v) { // called by ofcClick_ (p_ofc_page) for data-a starti
   else if (a === 'schDay') SCH_.day = +v;
   else if (a === 'schPrint') { try { window.print(); } catch (e) {} return; }
   else if (a === 'schCell') { var c = v.split('|'); schOpenEd_({ kind: 'cell', p: c[0], d: c[1] }); return; }
-  else if (a === 'schPat') { var q = v.split('|'); schOpenEd_({ kind: 'pat', p: q[0], i: +q[1] }); return; }
+  else if (a === 'schPat') { schOpenEd_({ kind: 'pat', p: v.split('|')[0] }); return; }
   else if (a === 'schNote') { schOpenEd_({ kind: 'note', d: v }); return; }
   else if (a === 'schVacAdd') { schOpenEd_({ kind: 'vac', id: '' }); return; }
   else if (a === 'schVacEd') { schOpenEd_({ kind: 'vac', id: v }); return; }
@@ -27408,6 +27410,7 @@ function schCfgHtml_() {
 function schCfgChange_(el) { // checkbox / select / date changes in Settings save right away
   var a = el.getAttribute('data-a'), v = el.getAttribute('data-v'), c = SCH_.d.cfg;
   if (a === 'schTm') { schPickR_(v); return; } // editor time boxes (p_ofc_sched_ed)
+  if (a === 'schTmD') { var w = document.getElementById('schW' + v); if (w) w.checked = true; return; }
   if (a === 'schRule') { var o = {}; o[v] = el.checked ? 1 : 0; schSave_({ k: 'cfg', v: o }); }
   else if (a === 'schStartIn') schSave_({ k: 'start', p: v, v: el.value });
   else if (a === 'schMgrIn') schSave_({ k: 'mgr', v: el.value });
