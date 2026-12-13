@@ -16284,7 +16284,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '846', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '847', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -33014,8 +33014,9 @@ function dkPhotoDraw_() {
   var hero = document.getElementById('dkHero'); if (!hero || typeof aphHeroHtml_ !== 'function') return;
   var hh = ''; try { hh = aphHeroHtml_(); } catch (e) {}
   if (hero._dkV !== hh) { if (hero._dkV && typeof evpFade_ === 'function') evpFade_(hero, hh); else hero.innerHTML = hh; hero._dkV = hh; }
-  if (typeof crsFit_ === 'function') { crsFit_(hero); // Dec 8, 2026: keep every cruise ship in view on the tall photo box (p_cruise_tap)
-    if (!hero._dkRo && window.ResizeObserver) { hero._dkRo = new ResizeObserver(function () { crsFit_(hero); }); hero._dkRo.observe(hero); } }
+  var fit = function () { if (typeof crsFit_ === 'function') crsFit_(hero); // Dec 8, 2026: keep every cruise ship in view on the tall photo box (p_cruise_tap)
+    if (typeof dkMoonFit_ === 'function') dkMoonFit_(hero); }; // Dec 12, 2026: keep the moon in view on the night pictures (p_desk_moon)
+  fit(); if (!hero._dkRo && window.ResizeObserver) { hero._dkRo = new ResizeObserver(fit); hero._dkRo.observe(hero); }
   if (typeof rnSync_ === 'function') { try { rnSync_(); } catch (e) {} }
   var set = function (id, v) { var e = document.getElementById(id); if (e && e._dkV !== v) { e._dkV = v; e.innerHTML = v; } };
   set('dkTitle', dkWxTitleHtml_(true));
@@ -33037,6 +33038,29 @@ function dkWxTitleHtml_(two) {
 function dkPhotoSoon_() {
   if (!(typeof dkOn_ === 'function' && dkOn_())) return;
   clearTimeout(DKW_.t); DKW_.t = setTimeout(function () { dkPhotoDraw_(); if (typeof dkDescSoon_ === 'function') dkDescSoon_(); }, 150);
+}
+</script>
+
+<script>
+/* Dec 12, 2026 - keep the moon in view on the computer weather photo (#dkHero, p_desk_wx).
+ * The night pictures (paraiso2.github.io/home/night-1..7.jpg, 900 x 925) have the moon near the right edge.
+ * The computer photo box is tall and narrow, so the centered cover-fit cut the moon off.
+ * dkMoonFit_(box) slides the framing right just enough to keep the moon in view (palms keep as much room as possible).
+ * Called by dkPhotoDraw_ and its ResizeObserver, after crsFit_ (cruise ship pictures keep their own framing).
+ * DKM_X_ = moon center across each picture (0..1), measured from the pictures. */
+var DKM_X_ = [0, 0.90, 0.898, 0.896, 0.881, 0.844, 0.831, 0.829], DKM_AR_ = 900 / 925;
+function dkMoonFit_(box) {
+  try {
+    var hero = box && box.querySelector('.ap-hero'); if (!hero) return;
+    if (hero.querySelector('.crs .in[data-cx]')) return; // ship pictures: crsFit_ frames them
+    var img = hero.querySelector('img'), m = img && /\/home\/night-([1-7])\.jpg/.exec(img.getAttribute('src') || '');
+    var bw = hero.clientWidth, bh = hero.clientHeight, W = Math.max(bw, bh * DKM_AR_), pos = '';
+    if (m && bw && bh && W > bw + 1) {
+      var cx = DKM_X_[Number(m[1])], L = Math.min(0, Math.max(bw - W, bw * 0.86 - cx * W)); // moon sits about 86% across the box
+      pos = (L / (bw - W) * 100).toFixed(2) + '% 50%';
+    }
+    Array.prototype.forEach.call(hero.children, function (n) { if (n.tagName === 'IMG' && n.style.objectPosition !== pos) n.style.objectPosition = pos; });
+  } catch (e) {}
 }
 </script>
 
