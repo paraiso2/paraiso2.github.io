@@ -16286,7 +16286,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '860', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '861', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -26979,7 +26979,7 @@ window.addEventListener('load', ofcBoot_);
 .sch-lay .sch-grid{display:none}.sch-lay .sch-days{display:block}
 .sch-sh{display:block;width:100%;border:0;background:none;color:#fff;font:inherit;font-weight:800;text-align:left;cursor:pointer;padding:0}
 .sch-row .dh{font-weight:800;font-size:.85rem;white-space:nowrap}
-@media(max-width:600px){.sch-layb{display:none}}
+@media(max-width:600px){.sch-layb .wkb{display:none}.sch-layb.nm .dyb{background:#1d4ed8;color:#fff}}
 .sch-chips{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:0 0 10px}
 .sch-chips button{padding:6px 0;border:2px solid #93c5fd;border-radius:10px;background:var(--card-bg);color:#1e3a8a;font:inherit;font-weight:800;font-size:.8rem;line-height:1.2;cursor:pointer}
 .sch-chips button.on{background:#1d4ed8;border-color:#1d4ed8;color:#fff}
@@ -27177,7 +27177,9 @@ function schHtml_() {
     '<button type="button" class="' + (SCH_.mode === 'normal' ? 'on' : '') + '" data-a="schMode" data-v="normal">🔁 ' + L('Normal schedule', 'Horario normal') + '</button>' +
     (SCH_.can.mgr ? '<button type="button" class="' + (SCH_.mode === 'cfg' ? 'on' : '') + '" data-a="schMode" data-v="cfg">⚙️ ' + L('Settings', 'Ajustes') + '</button>' : '') + '</div>';
   if (SCH_.mode === 'cfg' && typeof schCfgHtml_ === 'function') return h + schCfgHtml_() + '</div>';
-  if (wk) {
+  var mo = wk && SCH_.lay === 'month' && typeof schMonHtml_ === 'function'; // month calendar (p_ofc_sched_month)
+  if (mo) h += schMonNavHtml_() + schLayHtml_();
+  else if (wk) {
     var end = schAdd_(SCH_.wk, 6), thisWk = SCH_.wk === schMon_(schToday_());
     h += '<div class="sch-nav"><button type="button" class="sch-b no-print" data-a="schWk" data-v="-7">◀ ' + L('Previous', 'Anterior') + '</button><span class="wk">' +
       E(schFmtD_(SCH_.wk, { month: 'short', day: 'numeric' }) + ' – ' + schFmtD_(end, { month: 'short', day: 'numeric', year: 'numeric' })) + '</span>' +
@@ -27186,17 +27188,20 @@ function schHtml_() {
       '<button type="button" class="sch-b no-print" data-a="schPrint">🖨️ ' + L('Print', 'Imprimir') + '</button></div>' + schLayHtml_() +
       (SCH_.can.edit ? '' : '<p class="sch-tip">👀 ' + L('You can view the schedule. The schedule manager approves who can make changes.', 'Puedes ver el horario. La encargada del horario aprueba quién puede hacer cambios.') + '</p>') + '<p class="sch-tip no-print"' + (SCH_.can.edit ? '' : ' hidden') + '>' + L('Tap anyone\'s day to set their whole week (hours, day off, sick, vacation, holiday, who covers). Tap a date to add a note.', 'Toca el día de alguien para ajustar toda su semana (horario, día libre, enfermo, vacaciones, festivo, quién cubre). Toca una fecha para agregar una nota.') + '</p>';
   } else h += schLayHtml_() + '<p class="sch-tip">' + L('Tap a person to set their whole normal schedule at once. Any day not checked is their day off. The weekly schedule starts from this, then any changes are added on top.', 'Toca a una persona para definir todo su horario normal de una vez. Cualquier día sin marcar es su día de descanso. El horario semanal parte de aquí y luego se agregan los cambios.') + '</p>';
-  h += (typeof schEdHtml_ === 'function' ? schEdHtml_() : '') + schWarnHtml_(lim, yr) +
+  h += (typeof schEdHtml_ === 'function' ? schEdHtml_() : '') + (mo ? '' : schWarnHtml_(lim, yr)) +
     '<p class="sch-tip">⚖️ ' + L('Legal weekly limit in ' + yr + ': ' + lim + ' h (Mexico lowers it 2 h each January 1 until 40 h in 2030).', 'Límite legal semanal en ' + yr + ': ' + lim + ' h (México lo reduce 2 h cada 1 de enero hasta 40 h en 2030).') + '</p>';
   if (!schPeople_().length) return h + '<div class="pal-note big">' + L('No staff yet - add people on Stellar Staff!', 'Aún no hay personal - agrégalo en ¡Personal estelar!') + '</div></div>';
+  if (mo) { h += schMonHtml_(); if (typeof schVacHtml_ === 'function') h += schVacHtml_(); return h + '</div>'; }
   h += '<div class="' + (SCH_.lay === 'day' ? 'sch-lay' : '') + '"><div class="sch-grid">' + schGridHtml_(days, lim) + '</div><div class="sch-days">' + schDayHtml_(days, lim) + '</div></div>';
   if (wk && typeof schRepHtml_ === 'function') h += schRepHtml_(lim, yr);
   if (wk && typeof schVacHtml_ === 'function') h += schVacHtml_();
   return h + '</div>';
 }
-function schLayHtml_() { // computer: whole week grid or one day at a time (phones always show a day)
-  var L = L_, d = SCH_.lay === 'day';
-  return '<div class="sch-tabs sch-layb no-print"><button type="button" class="' + (d ? '' : 'on') + '" data-a="schLay" data-v="week">▦ ' + L('Whole week', 'Semana completa') + '</button><button type="button" class="' + (d ? 'on' : '') + '" data-a="schLay" data-v="day">☰ ' + L('One day', 'Un día') + '</button></div>';
+function schLayHtml_() { // computer: whole week, one day or the month; phones: one day or the month (Dec 13: Month added)
+  var L = L_, l = SCH_.mode === 'week' ? SCH_.lay : (SCH_.lay === 'day' ? 'day' : 'week');
+  return '<div class="sch-tabs sch-layb no-print' + (l !== 'month' ? ' nm' : '') + '"><button type="button" class="wkb' + (l === 'week' ? ' on' : '') + '" data-a="schLay" data-v="week">▦ ' + L('Whole week', 'Semana completa') + '</button>' +
+    '<button type="button" class="dyb' + (l === 'day' ? ' on' : '') + '" data-a="schLay" data-v="day">☰ ' + L('One day', 'Un día') + '</button>' +
+    (SCH_.mode === 'week' ? '<button type="button" class="' + (l === 'month' ? 'on' : '') + '" data-a="schLay" data-v="month">🗓️ ' + L('Month', 'Mes') + '</button>' : '') + '</div>';
 }
 function schFetch_(force) {
   if (!schOk_() || (SCH_.busyGet && !force)) return;
@@ -27336,7 +27341,8 @@ function schClick_(a, v) { // called by ofcClick_ (p_ofc_page) for data-a starti
   if (a === 'schTmD') { var w = document.getElementById('schW' + v); if (w) w.checked = true; return; } // tapping a day's time box checks that day
   if (a === 'schCopy') { var f = -1; for (var k = 0; k < 7; k++) { var cb = document.getElementById('schW' + k); if (cb && cb.checked) { if (f < 0) f = k; else { document.getElementById('schS' + k).value = schVal_('schS' + f); document.getElementById('schE' + k).value = schVal_('schE' + f); } } } return; } // tapping a time box picks "Different hours" / "Works" (Dec 13 fix: typed times were ignored)
   if (a === 'schCol') { SCH_.col[v] = !SCH_.col[v]; ofcRender_(); return; }
-  if (a === 'schLay') { SCH_.lay = v; SCH_.day = -1; ofcRender_(); return; }
+  if (a === 'schLay') { SCH_.lay = v; SCH_.day = -1; if (v === 'month') SCH_.mon = SCH_.wk.slice(0, 7); ofcRender_(); return; }
+  if (/^schMon/.test(a) && typeof schMonClick_ === 'function' && schMonClick_(a, v)) return; // month view (p_ofc_sched_month)
   if (/^sch(Rule|EdIn|StartIn|MgrIn|St)$/.test(a)) return; // inputs handled on change (schCfgChange_) - a redraw here closed the dropdown (Dec 13 fix) // Settings inputs save on change (schCfgChange_)
   if (/^sch(Cell|Pat|Note|VacAdd|VacEd|VacDel|Save)$/.test(a) && !SCH_.can.edit) return; // view only
   if (a === 'schMode') { SCH_.mode = v; SCH_.ed = null; SCH_.day = -1; }
@@ -27486,6 +27492,67 @@ function schRepHtml_(lim, yr) {
   });
   return h + '<tr class="t"><td class="n">' + L('Everyone', 'Todos') + '</td>' + cells(all) + '</tr></tbody></table></div>' +
     '<p class="sch-tip">' + L('Hours are the scheduled hours, including shifts covered for others. Overtime = hours over the ' + lim + ' h legal week in ' + yr + '.', 'Las horas son las programadas, incluidos los turnos cubiertos. Horas extra = horas sobre la semana legal de ' + lim + ' h en ' + yr + '.') + '</p></div>';
+}
+</script>
+
+<!-- OFFICE AREA / Staff Schedule month view (Dec 13, 2026): calendar of one month (weeks start Monday) - per day how many work,
+     who is off / sick / on vacation, paid holidays, day notes. Tap a day = One day view of that date. Layout switch: SCH_.lay 'month'. -->
+<style>
+.sch-mo{border:2px solid #93c5fd;border-radius:14px;overflow:hidden;background:var(--card-bg)}
+.sch-mo .hd,.sch-mo .wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.sch-mo .hd div{padding:6px 2px;text-align:center;font-weight:800;background:#dbeafe;color:#1e3a8a}
+[data-theme="dark"] .sch-mo .hd div{background:#1e3a8a;color:#e0f2fe}
+.sch-md{min-height:96px;padding:4px;border-top:1px solid #bfdbfe;border-left:1px solid #bfdbfe;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer;display:flex;flex-direction:column;gap:2px;overflow:hidden}
+[data-theme="dark"] .sch-md{border-color:#1e40af}
+.sch-md:nth-child(7n+1){border-left:0}
+.sch-md.out{opacity:.45}
+.sch-md.today{box-shadow:inset 0 0 0 3px #f59e0b}
+.sch-md.hol{background:rgba(220,38,38,.13)}
+.sch-md .dt{font-weight:800;font-size:1rem}
+.sch-md .ln{display:block;font-size:.74rem;font-weight:800;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sch-md .wkg{color:#1d4ed8}[data-theme="dark"] .sch-md .wkg{color:#93c5fd}
+.sch-md .hl{color:#fff;background:#dc2626;border-radius:5px;padding:0 3px}
+.sch-md .of{color:#92400e}.sch-md .sk{color:#9a3412}.sch-md .vc{color:#6d28d9}
+[data-theme="dark"] .sch-md .of{color:#fcd34d}[data-theme="dark"] .sch-md .sk{color:#fdba74}[data-theme="dark"] .sch-md .vc{color:#c4b5fd}
+@media(max-width:600px){.sch-md{min-height:64px;padding:2px}.sch-md .ln{font-size:.66rem}.sch-md .nm{display:none}}
+</style>
+<script>
+function schMonKey_() { if (!SCH_.mon) SCH_.mon = SCH_.wk.slice(0, 7); return SCH_.mon; }
+function schMonNavHtml_() {
+  var L = L_, k = schMonKey_(), thisM = k === schToday_().slice(0, 7);
+  return '<div class="sch-nav"><button type="button" class="sch-b no-print" data-a="schMonGo" data-v="-1">◀ ' + L('Previous', 'Anterior') + '</button><span class="wk">' +
+    escapeHtml_(schFmtD_(k + '-15', { month: 'long', year: 'numeric' })) + '</span><button type="button" class="sch-b no-print" data-a="schMonGo" data-v="1">' + L('Next', 'Siguiente') + ' ▶</button>' +
+    (thisM ? '' : '<button type="button" class="sch-b no-print" data-a="schMonGo" data-v="0">' + L('This month', 'Este mes') + '</button>') +
+    '<button type="button" class="sch-b no-print" data-a="schPrint">🖨️ ' + L('Print', 'Imprimir') + '</button></div>';
+}
+function schMonHtml_() {
+  var E = escapeHtml_, L = L_, k = schMonKey_(), first = k + '-01', start = schMon_(first), td = schToday_(), ppl = schPeople_();
+  var h = '<p class="sch-tip no-print">' + L('Tap a day to see everyone\'s hours that day.', 'Toca un día para ver el horario de todos ese día.') + '</p><div class="sch-mo"><div class="hd">' +
+    [0, 1, 2, 3, 4, 5, 6].map(function (i) { return '<div>' + E(schFmtD_(schAdd_('2026-12-14', i), { weekday: 'short' })) + '</div>'; }).join('') + '</div><div class="wk">';
+  for (var d = start, n = 0; n < 42; n++, d = schAdd_(d, 1)) {
+    if (n % 7 === 0 && n && d.slice(0, 7) !== k) break; // stop after the month's last week
+    var i = n % 7, hol = schOn_('hol') ? schHol_(d) : '', wkg = 0, lines = { o: [], s: [], v: [] };
+    ppl.forEach(function (p) {
+      var c = schCell_(p.id, d, i);
+      if (schMins_(c)) wkg++;
+      if (c.k === 'o' || c.k === 'h' || (c.k === 'r')) lines.o.push(p.name); else if (c.k === 's') lines.s.push(p.name); else if (c.k === 'v') lines.v.push(p.name);
+    });
+    var nt = schNt_(SCH_.d.notes[d]), list = function (a, cls, ico) { return a.length ? '<span class="ln ' + cls + '">' + ico + ' ' + a.length + '<span class="nm">: ' + E(a.join(', ')) + '</span></span>' : ''; };
+    h += '<button type="button" class="sch-md' + (d.slice(0, 7) !== k ? ' out' : '') + (d === td ? ' today' : '') + (hol ? ' hol' : '') + '" data-a="schMonDay" data-v="' + d + '"' + (hol ? ' title="' + E(L('Paid holiday: ', 'Día festivo pagado: ') + hol) + '"' : '') + '>' +
+      '<span class="dt">' + schDt_(d).getDate() + '</span>' + (hol ? '<span class="ln hl">🇲🇽 <span class="nm">' + E(hol) + '</span></span>' : '') +
+      '<span class="ln wkg">👥 ' + wkg + '<span class="nm"> ' + L('working', 'trabajan') + '</span></span>' +
+      list(lines.s, 'sk', '🤒') + list(lines.v, 'vc', '🌴') + list(lines.o, 'of', '🏖️') + (nt ? '<span class="ln">📝 <span class="nm">' + E(nt) + '</span></span>' : '') + '</button>';
+  }
+  return h + '</div></div><div class="sch-leg"><span>👥 ' + L('Working', 'Trabajan') + '</span><span>🏖️ ' + L('Day off', 'Día libre') + '</span><span>🤒 ' + L('Sick', 'Enfermo') + '</span><span>🌴 ' + L('Vacation', 'Vacaciones') + '</span><span>🇲🇽 ' + L('Paid holiday', 'Día festivo pagado') + '</span></div>';
+}
+function schMonClick_(a, v) { // true = handled
+  if (a === 'schMonGo') {
+    if (v === '0') SCH_.mon = schToday_().slice(0, 7);
+    else { var t = schDt_(schMonKey_() + '-15'); t.setMonth(t.getMonth() + (+v)); SCH_.mon = schYmd_(t).slice(0, 7); }
+    SCH_.wk = schMon_(SCH_.mon + '-01'); ofcRender_(); return true;
+  }
+  if (a === 'schMonDay') { SCH_.wk = schMon_(v); SCH_.lay = 'day'; SCH_.day = (schDt_(v).getDay() + 6) % 7; ofcRender_(); return true; }
+  return false;
 }
 </script>
 
