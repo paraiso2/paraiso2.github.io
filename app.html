@@ -16286,7 +16286,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '856', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '857', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -26768,7 +26768,7 @@ var OFC_TILES_ = [
   { k: 'staff', pic: 'staff_btn.jpg', ico: '⭐', en: 'Stellar Staff!', es: '¡Personal estelar!', n: ['Photos, names & bios', 'Fotos, nombres y biografías'], js: "ofcView_('staff')" },
   { k: 'palapa', pic: 'palapa_btn.jpg', ico: '🌴', en: 'La Palapa', es: 'La Palapa', n: ['Menus, hours, events & staff', 'Menús, horario, eventos y personal'], js: 'ofcGo_(\'palOpen_\')' },
   { k: 'lists', pic: 'lists_btn.jpg', ico: '📝', en: 'Lists', es: 'Listas', n: ['Office & personal lists', 'Listas de la oficina y personales'], js: 'ofcGo_(\'flOpen_\')' },
-  { k: 'sched', color: 'linear-gradient(135deg,#1e3a8a,#0f766e)', ico: '🗓️', en: 'Staff Schedule', es: 'Horario del personal', n: ['Shifts, days off & vacations', 'Turnos, descansos y vacaciones'], js: "ofcView_('sched')" } // Dec 12, 2026: admin only for now, Office sees Coming soon (p_ofc_sched)
+  { k: 'sched', pic: 'sched_btn.jpg', ico: '🗓️', en: 'Staff Schedule', es: 'Horario del personal', n: ['Shifts, days off & vacations', 'Turnos, descansos y vacaciones'], js: "ofcView_('sched')" } // Dec 12, 2026: admin only for now, Office sees Coming soon (p_ofc_sched)
 ];
 // Dec 12, 2026 (user): Stellar Staff! + La Palapa tiles are the user's postcard pictures (site/office/ -> paraiso2.github.io/office/).
 // The picture's own lettering is the title (label kept for screen readers), the short "what it does" line sits on a dark band at the bottom.
@@ -26791,7 +26791,7 @@ function ofcHtml_() {
     return tkBackHtml_('ofcClose_()', 'ofcBack') + ofcHeroHtml_(L('Tools for the Paraiso II Office', 'Herramientas para la Oficina de Paraiso II')) + ofcSoonHtml_() + msg +
       appGridHtml_(OFC_TILES_.map(function (t) {
         return { k: 'ofc-' + t.k, ico: t.ico, label: L(t.en, t.es), n: t.n ? L(t.n[0], t.n[1]) : '', color: t.pic ? ofcPic_(t.pic) : (t.color || (typeof aphArt_ === 'function' ? aphArt_(t.art) : '#0f766e')), js: t.js };
-      }), 'art g3').replace(/class="ap-t col"( style="[^"]*\/office\/)/g, 'class="ap-t col ofc-pic"$1'); // postcard-picture tiles (Dec 12); Staff Schedule is a colored tile
+      }), 'art g3').replace(/class="ap-t col"( style="[^"]*\/office\/)/g, 'class="ap-t col ofc-pic"$1'); // postcard-picture tiles (Dec 12; Staff Schedule postcard Dec 13)
   }
   var h = tkBackHtml_('ofcClose_()', 'ofcBack', { left: { js: "ofcView_('hub')", ico: '🗂️', en: 'Office', es: 'Oficina' } }) + ofcSoonHtml_() +
     '<div class="stf-hero"><span class="st" style="left:6%;top:14%">★</span><span class="st" style="right:8%;top:20%;animation-delay:.8s">✦</span><span class="st" style="left:18%;bottom:12%;animation-delay:1.5s">✦</span><span class="st" style="right:20%;bottom:14%;animation-delay:2s">★</span>' +
@@ -27329,7 +27329,7 @@ function schClick_(a, v) { // called by ofcClick_ (p_ofc_page) for data-a starti
   if (a === 'schCopy') { var f = -1; for (var k = 0; k < 7; k++) { var cb = document.getElementById('schW' + k); if (cb && cb.checked) { if (f < 0) f = k; else { document.getElementById('schS' + k).value = schVal_('schS' + f); document.getElementById('schE' + k).value = schVal_('schE' + f); } } } return; } // tapping a time box picks "Different hours" / "Works" (Dec 13 fix: typed times were ignored)
   if (a === 'schCol') { SCH_.col[v] = !SCH_.col[v]; ofcRender_(); return; }
   if (a === 'schLay') { SCH_.lay = v; SCH_.day = -1; ofcRender_(); return; }
-  if (/^sch(Rule|EdIn|StartIn|MgrIn)$/.test(a)) return; // Settings inputs save on change (schCfgChange_)
+  if (/^sch(Rule|EdIn|StartIn|MgrIn|St)$/.test(a)) return; // inputs handled on change (schCfgChange_) - a redraw here closed the dropdown (Dec 13 fix) // Settings inputs save on change (schCfgChange_)
   if (/^sch(Cell|Pat|Note|VacAdd|VacEd|VacDel|Save)$/.test(a) && !SCH_.can.edit) return; // view only
   if (a === 'schMode') { SCH_.mode = v; SCH_.ed = null; SCH_.day = -1; }
   else if (a === 'schWk') { SCH_.wk = v === '0' ? schMon_(schToday_()) : schAdd_(SCH_.wk, +v); SCH_.ed = null; SCH_.day = -1; }
