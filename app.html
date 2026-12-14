@@ -12406,9 +12406,9 @@ window.addEventListener('load', crBoot_);
 .crs .hs:focus-visible{outline:3px solid #fff}
 .crs .st{position:absolute;width:2px;margin-left:-1px;background:rgba(255,255,255,.85);box-shadow:0 0 3px rgba(0,0,0,.45);pointer-events:none}
 .crs .tg{position:absolute;pointer-events:auto;cursor:pointer;transform:translate(-50%,-100%);white-space:nowrap;max-width:32cqw;overflow:hidden;text-overflow:ellipsis;
-  background:rgba(255,255,255,.96);color:#15336e;font:900 .74em 'Nunito Sans',sans-serif;padding:2px 7px;border-radius:999px;border:2px solid #0ea5e9;line-height:1.35}
+  background:rgba(10,25,55,.35);color:#e0f2fe;font:900 .74em 'Nunito Sans',sans-serif;padding:2px 7px;border-radius:999px;border:2px dashed rgba(224,242,254,.85);line-height:1.35;text-shadow:0 1px 3px rgba(0,0,0,.75)}
 .crs .tg.l{transform:translate(0,-100%)}.crs .tg.r{transform:translate(-100%,-100%)}
-.crs .tg.gone{background:#e2e8f0;border-color:#64748b}
+.crs .tg.gone{background:#e2e8f0;border:2px solid #64748b;color:#15336e;text-shadow:none}
 .flt-pop.crs-pop>.bx{border-color:#0ea5e9}
 .flt-pop.crs-pop h3{color:#0b4f7e}
 .flt-pop.crs-pop .ln{font-weight:900;margin:-2px 0 4px}.flt-pop.crs-pop .ln a{color:#1d4ed8}
@@ -16289,7 +16289,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '869', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '870', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
