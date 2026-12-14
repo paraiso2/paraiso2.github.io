@@ -16289,7 +16289,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '868', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '869', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -27638,6 +27638,12 @@ function ofgHtml_() {
       [gdPic_('f_sched_cfg.jpg', L('Settings: rules and who can make changes', 'Ajustes: reglas y quién puede hacer cambios'))],
       [L('<b>🇲🇽 Rules:</b> weekly hours are checked against the legal limit for that year (48 h in 2026, then 2 h less each January 1 until 40 h in 2030). Paid holidays show in red. A warning shows if someone has no rest day.', '<b>🇲🇽 Reglas:</b> las horas semanales se revisan contra el límite legal de ese año (48 h en 2026, luego 2 h menos cada 1 de enero hasta 40 h en 2030). Los días festivos pagados se ven en rojo. Hay un aviso si alguien no tiene día de descanso.'),
        L('<b>Who can make changes:</b> the schedule manager and the Office people she approves (in ⚙️ Settings). Everyone else in the Office can look. 🖨️ Print makes a copy for the wall.', '<b>Quién puede hacer cambios:</b> la encargada del horario y las personas de la Oficina que ella apruebe (en ⚙️ Ajustes). Los demás de la Oficina pueden ver. 🖨️ Imprimir hace una copia para la pared.')], 'sched'],
+    ['bio', '🔐', L('Face or fingerprint to open', 'Rostro o huella para abrir'),
+      L('The Office page asks for your face, fingerprint or device PIN once each time you open the app.', 'La página de la Oficina pide tu rostro, huella o PIN del equipo una vez cada vez que abres la app.'),
+      [],
+      [L('The first time on each phone or computer, your device asks you to set it up. After that it asks once per app session.', 'La primera vez en cada teléfono o computadora, tu equipo te pide configurarlo. Después pregunta una vez por sesión de la app.'),
+       L('If it doesn\'t work, tap <b>Try again</b>, use the device PIN, or tap <b>Can\'t use face/fingerprint?</b> and enter your Mi Paraiso password. A computer with nothing set up asks for the password.', 'Si no funciona, toca <b>Intentar de nuevo</b>, usa el PIN del equipo o toca <b>¿No puedes usar rostro/huella?</b> y escribe tu contraseña de Mi Paraiso. Una computadora sin nada configurado pide la contraseña.'),
+       L('Your face and fingerprint never leave your device. New or lost phone? Ask the admin to reset it.', 'Tu rostro y tu huella nunca salen de tu equipo. ¿Teléfono nuevo o perdido? Pide al administrador que lo restablezca.')], ''],
     ['lang', '🌐', L('Language and text size', 'Idioma y tamaño de letra'),
       L('Everything shows in the language you pick, and the text size setting makes every page bigger.', 'Todo se ve en el idioma que elijas, y el tamaño de letra agranda todas las páginas.'),
       [],
@@ -27653,7 +27659,8 @@ function ofgHtml_() {
 
 <!-- FACE / FINGERPRINT LOCK (bio_ family, Dec 13, 2026; spec = memory "biometric-lock-spec"). Optional, per person per device:
      opening the Owner's Page or the Office asks for face, fingerprint or the phone's own PIN (a passkey), once per app session.
-     ADMIN-ONLY TEST while BIO_LIVE_ = false (server: BIO_OPEN in bio_lock.gs). Hooks: bioGate_ at the top of ownOpen_ (p_own_page)
+     REQUIRED for admin, owners, co-owners and Office (LIVE Dec 13, 2026: BIO_LIVE_ here + BIO_OPEN in bio_lock.gs) - no Off switch;
+     first open sets it up on the spot; a device with no face/fingerprint/PIN gets the Mi Paraiso password box instead. Hooks: bioGate_ at the top of ownOpen_ (p_own_page)
      and ofcOpen_ (p_ofc_page); Configure group 'bio' (p_configure CFG_GROUPS + cfgRender_) = bioCfgHtml_; bioSoon_ from nbAfterAuth_. -->
 <style>
 .bio-ov{position:fixed;inset:0;z-index:10050;background:rgba(2,10,30,.62);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
@@ -27679,7 +27686,7 @@ function ofgHtml_() {
 .bio-cfg .bio-who button{border:1px solid var(--border-color);background:transparent;color:inherit;border-radius:8px;padding:5px 10px;cursor:pointer;font:inherit;font-size:.85rem;font-weight:700}
 </style>
 <script>
-var BIO_LIVE_ = false; // false = admin-only test (server BIO_OPEN). true = owners, co-owners and Office can turn it on too.
+var BIO_LIVE_ = true; // Dec 13, 2026: live - required for admin, owners, co-owners and Office (server BIO_OPEN). false = admin only.
 var BIO_ = { ok: false, okKey: '', next: null, what: 'own', pop: false, busy: false, err: '', pw: false, pwShow: false, sup: null, msg: '', adm: null, admBusy: false };
 
 function bioKey_() { return (typeof NB === 'undefined') ? '' : String(NB.unit || '') + '|' + String(NB.name || ''); }
@@ -27705,9 +27712,6 @@ function bioSave_(a) {
   // View as puts this browser's saved settings back on "Back to Admin" (nbStdRestoreStore_): keep the lock list in that copy too
   try { var sn = NB.va ? JSON.parse(sessionStorage.getItem('mzStdSnap') || 'null') : null; if (sn) { sn.mzBio = JSON.stringify(a); sessionStorage.setItem('mzStdSnap', JSON.stringify(sn)); } } catch (e) {}
 }
-// Test phase (BIO_LIVE_ false): on by default - opening the Owner's Page / Office sets it up on the spot. Configure Off = opted out on this device.
-function bioOptOut_() { return !!bioAll_()[bioKey_() + '|off']; }
-function bioSetOptOut_(v) { var a = bioAll_(); if (v) a[bioKey_() + '|off'] = 1; else delete a[bioKey_() + '|off']; bioSave_(a); }
 function bioPassed_() { return BIO_.ok && BIO_.okKey === bioKey_(); }
 
 function bioRand_(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return a; }
@@ -27731,11 +27735,11 @@ function bioDevName_() {
 
 /* ---------- the gate: called first thing by ownOpen_ / ofcOpen_. true = it took over (asks, then opens on success) ---------- */
 function bioGate_(next, what) {
-  if (bioPassed_() || !bioAvail_() || !bioSupBasic_()) return false;
+  if (bioPassed_() || !bioAvail_()) return false;
   var m = bioMine_();
-  if (!m && (BIO_LIVE_ || bioOptOut_() || BIO_.sup === false)) return false;
   BIO_.next = next || null; BIO_.what = what || 'own';
-  BIO_.err = ''; BIO_.pw = false; BIO_.setup = !m;
+  BIO_.err = ''; BIO_.pw = false; BIO_.setup = !m; BIO_.nobio = false;
+  if (!bioSupBasic_() || (BIO_.sup === false && !m)) { BIO_.pw = true; BIO_.nobio = true; bioShow_(); return true; } // nothing to check with here: password instead
   if (m) bioAsk_(); else bioCreate_(true); // straight from the tap, so the device's prompt is allowed to show
   return true;
 }
@@ -27784,11 +27788,12 @@ function bioRender_() {
     h += '<button type="button" class="bio-btn" onclick="' + (BIO_.setup ? 'bioCreate_(true)' : 'bioAsk_()') + '"' + (BIO_.busy ? ' disabled' : '') + '>🔁 ' + L_('Try again', 'Intentar de nuevo') + '</button>' +
       '<button type="button" class="bio-lnk" onclick="BIO_.pw=true;BIO_.err=\'\';bioRender_();var i=document.getElementById(\'bioPwIn\');if(i)i.focus()">' + L_('Can\'t use face/fingerprint?', '¿No puedes usar rostro/huella?') + '</button>';
   } else {
-    h += '<p>' + L_('Enter your Mi Paraiso password instead.', 'Escribe tu contraseña de Mi Paraiso.') + '</p>' +
+    h += '<p>' + (BIO_.nobio ? L_('This device has no face, fingerprint or PIN set up for Mi Paraiso, so enter your Mi Paraiso password.', 'Este equipo no tiene rostro, huella ni PIN configurado para Mi Paraiso; escribe tu contraseña de Mi Paraiso.')
+      : L_('Enter your Mi Paraiso password instead.', 'Escribe tu contraseña de Mi Paraiso.')) + '</p>' +
       '<div class="bio-pw"><input id="bioPwIn" type="' + (BIO_.pwShow ? 'text' : 'password') + '" autocomplete="current-password" aria-label="' + escapeHtml_(L_('Password', 'Contraseña')) + '" onkeydown="if(event.key===\'Enter\')bioPwGo_()">' +
       '<button type="button" onclick="bioPwEye_()" aria-label="' + escapeHtml_(L_('Show or hide password', 'Mostrar u ocultar contraseña')) + '">' + (BIO_.pwShow ? '🙈' : '👁') + '</button></div>' +
       '<button type="button" class="bio-btn" onclick="bioPwGo_()"' + (BIO_.busy ? ' disabled' : '') + '>🔓 ' + L_('Unlock with password', 'Desbloquear con contraseña') + '</button>' +
-      '<button type="button" class="bio-lnk" onclick="BIO_.pw=false;' + (BIO_.setup ? 'bioCreate_(true)' : 'bioAsk_()') + '">' + L_('Use face/fingerprint instead', 'Usar rostro/huella') + '</button>';
+      (BIO_.nobio ? '' : '<button type="button" class="bio-lnk" onclick="BIO_.pw=false;' + (BIO_.setup ? 'bioCreate_(true)' : 'bioAsk_()') + '">' + L_('Use face/fingerprint instead', 'Usar rostro/huella') + '</button>');
   }
   ov.innerHTML = h + '</div>';
 }
@@ -27808,7 +27813,7 @@ function bioPwGo_() {
   }, function () { BIO_.busy = false; BIO_.err = L_('Couldn\'t check right now. Try again.', 'No se pudo revisar ahora. Inténtalo de nuevo.'); bioRender_(); });
 }
 function bioClose_() {
-  BIO_.pop = false; BIO_.pw = false; BIO_.pwShow = false; BIO_.busy = false;
+  BIO_.pop = false; BIO_.pw = false; BIO_.pwShow = false; BIO_.busy = false; BIO_.nobio = false;
   if (typeof tkBackDone_ === 'function') tkBackDone_('bio');
   var ov = document.getElementById('bioOv'); if (ov) ov.remove();
   if (!bioPassed_()) BIO_.next = null;
@@ -27819,31 +27824,16 @@ function bioCfgRedraw_() { if (document.getElementById('cfgOv') && typeof cfgRen
 function bioCfgHtml_() {
   if (!bioAvail_()) return '';
   var m = bioMine_(), sup = bioSupBasic_() && BIO_.sup !== false, adm = NB.role === 'admin' || !!NB.std;
-  var h = '<div class="bio-cfg"><p class="bio-t">' + L_('When on, opening the Owner\'s Page or the Office asks for your face, fingerprint or phone PIN — once each time you open the app. Set it on each device you use.',
-    'Si está activado, al abrir la Página de propietarios o la Oficina se pide tu rostro, huella o PIN del teléfono — una vez cada vez que abres la app. Actívalo en cada equipo que uses.') + '</p>';
-  if (!BIO_LIVE_) h += '<p class="bio-test">🧪 ' + L_('Admin-only test: on by default here (it sets itself up the first time you open the Owner\'s Page or Office). Owners and Office don\'t see it yet.', 'Prueba solo para admin: activado por defecto aquí (se configura la primera vez que abres la Página de propietarios o la Oficina). Propietarios y Oficina aún no lo ven.') + '</p>';
-  if (!sup && !m) h += '<p class="bio-msg">' + L_('This device can\'t use face or fingerprint for Mi Paraiso. Open Mi Paraiso from paraiso2.github.io on a phone or computer that has face, fingerprint or Windows Hello set up.',
-    'Este equipo no puede usar rostro o huella para Mi Paraiso. Abre Mi Paraiso desde paraiso2.github.io en un teléfono o computadora con rostro, huella o Windows Hello configurado.') + '</p>';
-  else h += '<div class="cfg-row"><span class="cfg-name">🔐 ' + L_('Lock on this device', 'Bloqueo en este equipo') + ' (' + escapeHtml_(bioDevName_()) + ')</span><span class="cfg-seg">' +
-    '<button type="button" class="' + (m || (!BIO_LIVE_ && !bioOptOut_()) ? 'on' : '') + '" onclick="bioTurn_(true)">' + L_('On', 'Sí') + '</button>' +
-    '<button type="button" class="' + (m || (!BIO_LIVE_ && !bioOptOut_()) ? '' : 'on') + '" onclick="bioTurn_(false)">' + L_('Off', 'No') + '</button></span></div>';
+  var h = '<div class="bio-cfg"><p class="bio-t">' + L_('The Owner\'s Page and the Office ask for your face, fingerprint or device PIN once each time you open the app. It\'s required, and set up on each device the first time you open one of them.',
+    'La Página de propietarios y la Oficina piden tu rostro, huella o PIN del equipo una vez cada vez que abres la app. Es obligatorio y se configura en cada equipo la primera vez que abres una de ellas.') + '</p>';
+  h += '<p class="bio-msg">📱 ' + escapeHtml_(bioDevName_()) + ': ' + (m ? L_('set up ✅', 'configurado ✅')
+    : sup ? L_('sets up the next time you open the Owner\'s Page or Office.', 'se configura la próxima vez que abras la Página de propietarios o la Oficina.')
+    : L_('no face, fingerprint or PIN available here, so your Mi Paraiso password is asked instead.', 'aquí no hay rostro, huella ni PIN, así que se pide tu contraseña de Mi Paraiso.')) + '</p>';
+  if (!m && sup) h += '<div class="cfg-acts"><button type="button" onclick="bioCreate_()">🔐 ' + L_('Set up now', 'Configurar ahora') + '</button></div>';
+  if (NB.va) h += '<p class="bio-test">👁 ' + L_('View as: this is a separate test lock for this view. Your admin password is the backup.', 'Ver como: este es un bloqueo de prueba aparte para esta vista. Tu contraseña de admin es el respaldo.') + '</p>';
   if (BIO_.msg) h += '<p class="bio-msg">' + escapeHtml_(BIO_.msg) + '</p>';
-  if (NB.va) h += '<p class="bio-test">👁 ' + L_('View as: this is a separate test lock for this view. Your password still works as the backup.', 'Ver como: este es un bloqueo de prueba aparte para esta vista. Tu contraseña sigue sirviendo de respaldo.') + '</p>';
   if (adm) h += bioAdmHtml_();
   return h + '</div>';
-}
-function bioTurn_(on) {
-  var m = bioMine_();
-  if (on) bioSetOptOut_(false);
-  if (on && !m) return bioCreate_();
-  if (!on && !m && !BIO_LIVE_) { bioSetOptOut_(true); BIO_.msg = L_('Lock is off on this device.', 'El bloqueo está apagado en este equipo.'); bioCfgRedraw_(); return; }
-  if (!on && m) {
-    if (!bioPassed_()) { BIO_.what = 'cfg'; BIO_.next = function () { bioTurn_(false); }; BIO_.err = ''; bioAsk_(); return; } // only the person can turn it off
-    bioPut_(null); if (!BIO_LIVE_) bioSetOptOut_(true);
-    nbRun_('bioSetOff', [NB.token, m.id], function () { BIO_.adm = null; bioCfgRedraw_(); }, function () {});
-    BIO_.msg = L_('Lock is off on this device.', 'El bloqueo está apagado en este equipo.');
-    bioCfgRedraw_();
-  }
 }
 function bioCreate_(gate) {
   if (!bioSupBasic_()) return;
@@ -27884,19 +27874,19 @@ function bioCreate_(gate) {
     bioCfgRedraw_();
   });
 }
-// Admin: who has the lock on, with Turn off for anyone who is stuck.
+// Admin: who has it set up, with Reset for a lost phone or anyone stuck.
 function bioAdmHtml_() {
   if (!BIO_.adm && !BIO_.admBusy) {
     BIO_.admBusy = true;
     nbRun_('bioAdminList', [NB.token], function (r) { BIO_.admBusy = false; BIO_.adm = (r && r.ok) ? r.list : []; bioCfgRedraw_(); }, function () { BIO_.admBusy = false; BIO_.adm = []; });
   }
-  var h = '<div class="bio-adm"><b>🛡️ ' + L_('Who has the lock on', 'Quién tiene el bloqueo') + '</b>';
+  var h = '<div class="bio-adm"><b>🛡️ ' + L_('Who has it set up', 'Quién lo tiene configurado') + '</b><p class="bio-t">' + L_('Reset = for a lost phone or someone stuck: that device sets it up again the next time they open the Owner\'s Page or Office.', 'Restablecer = para un teléfono perdido o alguien atorado: ese equipo lo configura de nuevo la próxima vez que abra la Página de propietarios o la Oficina.') + '</p>';
   if (!BIO_.adm) return h + '<p class="bio-t">' + L_('Loading…', 'Cargando…') + '</p></div>';
   if (!BIO_.adm.length) return h + '<p class="bio-t">' + L_('Nobody yet.', 'Nadie todavía.') + '</p></div>';
   return h + BIO_.adm.map(function (k) {
     return '<div class="bio-who"><span>' + escapeHtml_(L_('Unit ', 'Unidad ') + k.unit + ' · ' + k.name) +
       '<small>' + escapeHtml_(k.device + ' · ' + L_('last used ', 'último uso ') + k.used) + '</small></span>' +
-      '<button type="button" onclick="bioAdmOff_(\'' + escapeHtml_(k.id) + '\')">' + L_('Turn off', 'Apagar') + '</button></div>';
+      '<button type="button" onclick="bioAdmOff_(\'' + escapeHtml_(k.id) + '\')">🔄 ' + L_('Reset', 'Restablecer') + '</button></div>';
   }).join('') + '</div>';
 }
 function bioAdmOff_(id) {
@@ -29192,6 +29182,15 @@ function ogHtml_() {
        L('<b>Solid</b> lock = locked for you. <b>Outline</b> lock = open for you. The color never changes, so you always know the item isn\'t open to everyone.', 'Candado <b>sólido</b> = cerrado para ti. Candado <b>de contorno</b> = abierto para ti. El color no cambia, así siempre sabes que no está abierto para todos.'),
        L('Tap or hover over a lock for a short note in your language. Buttons with no lock are open to everyone.', 'Toca o pasa el cursor sobre un candado para ver una nota en tu idioma. Los botones sin candado están abiertos para todos.')],
       [['home', 'Go to Home', 'Ir a Inicio']]],
+    ['bio', '🔐', L('Face or fingerprint to open', 'Rostro o huella para abrir'),
+      L('The Owner\'s Page asks for your face, fingerprint or device PIN once each time you open the app, so only you can get in.', 'La Página de propietarios pide tu rostro, huella o PIN del equipo una vez cada vez que abres la app, para que solo tú entres.'),
+      [],
+      [L('The first time on each phone or computer, your device asks you to set it up. After that it just asks once per app session.', 'La primera vez en cada teléfono o computadora, tu equipo te pide configurarlo. Después solo pregunta una vez por sesión de la app.'),
+       L('Wet fingers or no match? Tap <b>Try again</b>, use your phone\'s PIN, or tap <b>Can\'t use face/fingerprint?</b> and enter your Mi Paraiso password.', '¿Dedos mojados o no coincide? Toca <b>Intentar de nuevo</b>, usa el PIN del teléfono o toca <b>¿No puedes usar rostro/huella?</b> y escribe tu contraseña de Mi Paraiso.'),
+       L('A computer with no face, fingerprint or PIN set up asks for your Mi Paraiso password instead.', 'Una computadora sin rostro, huella ni PIN configurado pide tu contraseña de Mi Paraiso.'),
+       L('Your face and fingerprint never leave your device. Mi Paraiso never sees or stores them.', 'Tu rostro y tu huella nunca salen de tu equipo. Mi Paraiso nunca los ve ni los guarda.'),
+       L('New or lost phone? Message the admin to reset it.', '¿Teléfono nuevo o perdido? Escribe al administrador para restablecerlo.')],
+      [['cfg', 'Open Configure', 'Abrir Configurar']]],
     ['unit', '🏠', L('My unit: approving people', 'Mi departamento: aprobar personas'),
       L('Under <b>Me › Your account</b>, the <b>My unit</b> list shows everyone in your unit. Approve or reject new sign-ups and turn access off or back on.', 'En <b>Yo › Tu cuenta</b>, la lista <b>Mi departamento</b> muestra a todos en tu unidad. Aprueba o rechaza registros nuevos y desactiva o reactiva el acceso.'),
       [gdPic_('o_account.jpg', L('My unit list with Approve and Turn off buttons', 'Lista Mi departamento con botones Aprobar y Desactivar'))],
