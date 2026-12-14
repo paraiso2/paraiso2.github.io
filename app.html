@@ -16291,7 +16291,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '875', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '876', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -33086,6 +33086,8 @@ function fmModHtml_() {
       '<button type="button" class="fm-b go sm" data-a="adm" data-k="report" data-v="' + r.id + '" data-x="kept">👍 ' + fmE_(L('Keep it', 'Dejarlo')) + '</button>' +
       '<button type="button" class="fm-b red sm" data-a="adm" data-k="report" data-v="' + r.id + '" data-x="hidden">🙈 ' + fmE_(L('Hide it', 'Ocultarlo')) + '</button></div></div>';
   });
+  h += '<div class="fm-sw" style="border:0;margin:0 0 8px">🤝 ' + fmE_(L('Good-neighbor tips when someone starts a topic (once per app session)', 'Consejos de buen vecino al iniciar un tema (una vez por sesión de la app)')) +
+    '<button type="button" class="fm-b sm' + (FM_.gnOn ? ' go' : '') + '" data-a="adm" data-k="gnCfg" data-v="" data-x="' + (FM_.gnOn ? '0' : '1') + '">' + (FM_.gnOn ? '✅ ' + fmE_(L('On', 'Sí')) : '🚫 ' + fmE_(L('Off', 'No'))) + '</button></div>';
   h += '<button type="button" class="fm-b sm' + (FM_.log ? ' on' : '') + '" data-a="log">📜 ' + fmE_(FM_.log ? L('Hide the log', 'Ocultar registro') : L('Moderation log', 'Registro de moderación')) + '</button>';
   if (FM_.log) h += '<div class="fm-hint" style="margin:6px 0">' + fmE_(L('Every report and moderation step is recorded here. Nobody can edit or delete these entries.', 'Cada reporte y acción de moderación queda aquí. Nadie puede editar ni borrar estas entradas.')) + '</div><div class="fm-log">' +
     (m.log.length ? m.log.map(function (g) { return '🕒 ' + fmE_(fmAgo_(g.at)) + ' · <b>' + fmE_(g.who + ' (' + g.unit + ')') + '</b> · ' + fmE_(g.act) + (g.note ? ' · “' + fmE_(g.note) + '”' : ''); }).join('<br>') : fmE_(L('Nothing yet.', 'Nada todavía.'))) + '</div>';
@@ -33206,7 +33208,7 @@ function fmTopicHtml_(m) {
 
 <script>
 /* ============ Owner's Forum - new / edit topic, photos, heated-words check (Dec 14, 2026) ============
- * fmFormHtml_ = good-neighbor note (first post only, fmMe 'gn'), category picker (📣 Announcements = admin only), title, details, up to 4 photos,
+ * fmFormHtml_ = good-neighbor note (once per app session, admin On/Off switch in Moderation), category picker (📣 Announcements = admin only), title, details, up to 4 photos,
  *   optional quick poll (2-5 choices, new topics only). Photos: flyerShrink_ (p_flyer, right way up + shrunk) -> bdPhoto (own_market.gs, Drive).
  * fmHeat_ = gentle "this may come across as heated" check before posting (ALL CAPS, !!!, harsh words) - Post anyway or Let me edit. */
 function fmThumbsHtml_(ph, k) {
@@ -33226,8 +33228,8 @@ function fmHeatHtml_(k) {
     'Una revisión rápida: esto podría sonar molesto. Los vecinos también leen estas publicaciones, y un mensaje tranquilo suele recibir mejor respuesta. ¿Publicarlo de todos modos?')) +
     '<div class="fm-act"><button type="button" class="fm-b sm" data-a="heatEdit">✏️ ' + fmE_(L_('Let me edit it', 'Déjame editarlo')) + '</button><button type="button" class="fm-b go sm" data-a="heatGo" data-v="' + k + '">📨 ' + fmE_(L_('Post anyway', 'Publicar de todos modos')) + '</button></div></div>';
 }
-function fmGnHtml_() {
-  if (FM_.me && FM_.me.gn) return '';
+function fmGnHtml_() { // once per app session (FM_.gnSeen), while the admin switch is on (FM_.gnOn)
+  if (!FM_.gnOn || !FM_.gnNow) return '';
   var L = L_;
   return '<div class="fm-gn">🤝 <b>' + fmE_(L('Welcome to the forum! A few good-neighbor tips:', '¡Bienvenido al foro! Unos consejos de buen vecino:')) + '</b><ul>' +
     ['Your name and unit show on everything you post.|Tu nombre y unidad aparecen en todo lo que publicas.', 'Be kind and stick to the topic. Disagree with ideas, not people.|Sé amable y no te salgas del tema. Discrepa de las ideas, no de las personas.',
@@ -33297,7 +33299,7 @@ function fmPick_(k) {
  * Background load: fmBoot_ (page load) + fmSoon_ from nbAfterAuth_ (p_nb_signin). Language: p_tipping watcher -> fmLang_. */
 var FM_LIVE_ = false; // Dec 14, 2026 (user): admin preview
 var FM_ = { open: false, view: 'list', tid: '', cat: 'all', filt: 'all', sort: 'act', q: '', topics: null, admin: false, isAdm: false, live: false, me: null, mod: null,
-  w: null, rw: null, busy: false, up: 0, msg: '', err: false, at: 0, key: '', loading: false, orig: {}, rep: '', set: false, log: false, heat: '', heatOk: '', big: '' };
+  w: null, rw: null, busy: false, up: 0, msg: '', err: false, at: 0, key: '', loading: false, orig: {}, rep: '', set: false, log: false, heat: '', heatOk: '', big: '', gnOn: true, gnSeen: false, gnNow: false };
 function fmTok_() { return (typeof NB !== 'undefined' && NB.token) || ''; }
 function fmAdm_() { return typeof NB !== 'undefined' && (NB.role === 'admin' || !!NB.std); }
 function fmOk_() { return typeof ownOk_ === 'function' && ownOk_() && (FM_LIVE_ || fmAdm_()); }
@@ -33337,6 +33339,7 @@ function fmClose_() {
 function fmGo_(v, tid) {
   FM_.view = v; FM_.rep = ''; FM_.heat = ''; FM_.big = '';
   if (v === 'topic') { FM_.tid = tid; FM_.rw = null; var x = fmTopic_(tid); if (x && x.nw) { x.nw = 0; fmQuiet_('fmAct', ['seen', tid, fmLg_()]); } }
+  if (v === 'form') { FM_.gnNow = FM_.gnOn && !FM_.gnSeen; FM_.gnSeen = true; } else FM_.gnNow = false; // good-neighbor tips: first form of the session
   if (v === 'list') { FM_.w = null; FM_.rw = null; tkBackDone_('fmSub'); } else tkBackOpen_('fmSub', function () { fmGo_('list'); });
   fmRender_(true);
 }
@@ -33367,7 +33370,7 @@ function fmClick_(e) {
   else if (a === 'log') { FM_.log = !FM_.log; fmRender_(); }
   else if (a === 'al') { var al = Object.assign({}, (FM_.me && FM_.me.al) || { rep: 1, nw: 0, ann: 1 }); al[v] = al[v] ? 0 : 1; al.lang = fmLg_(); fmCall_('fmMe', ['al', al], L('Alerts saved.', 'Avisos guardados.'), function () { if (al[v] && !(typeof CH !== 'undefined' && CH.pushOn)) fmPushAsk_(); }); }
   else if (a === 'push') fmPushAsk_();
-  else if (a === 'gn') fmCall_('fmMe', ['gn', { lang: fmLg_() }]);
+  else if (a === 'gn') { FM_.gnNow = false; fmRender_(); }
   else if (a === 'new') { FM_.w = { id: '', cat: FM_.cat !== 'all' && (FM_.cat !== 'ann' || FM_.isAdm) ? FM_.cat : 'ask', title: '', body: '', ph: [], poll: null, lang: '' }; fmGo_('form'); }
   else if (a === 'edit') { var x = fmTopic_(v); if (!x) return; FM_.w = { id: x.id, cat: x.cat, title: (x.t[x.lang] || {}).title || fmTx_(x, 'title'), body: (x.t[x.lang] || {}).body || fmTx_(x, 'body'), ph: (x.ph || []).map(function (id) { return { id: id }; }), poll: null, lang: x.lang }; fmGo_('form'); }
   else if (a === 'fcat' && FM_.w) { FM_.w.cat = v; fmRender_(); }
@@ -33422,7 +33425,7 @@ function fmErr_(r) {
     e === 'GONE' ? L('That post isn\'t there anymore.', 'Esa publicación ya no está.') : e === 'SIGNIN' ? L('Please sign in again.', 'Vuelve a iniciar sesión.') :
     e === 'SOON' || e === 'NOACCESS' ? L('The forum isn\'t open yet.', 'El foro aún no está abierto.') : L('Could not save. Please try again.', 'No se pudo guardar. Intenta de nuevo.');
 }
-function fmTake_(r) { FM_.topics = r.topics || []; FM_.admin = !!r.admin; FM_.live = !!r.live; FM_.me = r.me || null; FM_.mod = r.mod || null; FM_.at = Date.now(); FM_.key = fmTok_(); FM_.err = false; }
+function fmTake_(r) { FM_.gnOn = r.gnOn !== false; FM_.topics = r.topics || []; FM_.admin = !!r.admin; FM_.live = !!r.live; FM_.me = r.me || null; FM_.mod = r.mod || null; FM_.at = Date.now(); FM_.key = fmTok_(); FM_.err = false; }
 function fmCall_(fn, args, ok, done) {
   FM_.busy = true;
   nbRun_(fn, [fmTok_(), NB.dev].concat(args), function (r) {
