@@ -16291,7 +16291,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '881', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '882', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -32971,6 +32971,12 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .fm-closed{margin:-12px -16px 10px;padding:7px 14px;background:repeating-linear-gradient(135deg,#7f1d1d 0 14px,#991b1b 14px 28px);color:#fff;font:900 1.02rem 'Nunito Sans',sans-serif;letter-spacing:.06em;text-align:center;border-radius:12px 12px 0 0}
 .fm-closed span{letter-spacing:0;font-weight:800;color:#fde68a}
 .fm-closed.card{margin:-10px -14px 8px -14px;padding:4px 12px;font-size:.86rem;border-radius:10px 10px 0 0}
+.flagd{outline:4px solid #ef4444;outline-offset:2px;opacity:1!important;animation:fmFlag 2.4s ease-in-out infinite}
+@keyframes fmFlag{0%,100%{box-shadow:0 0 0 0 rgba(239,68,68,.55)}50%{box-shadow:0 0 0 9px rgba(239,68,68,0)}}
+@media(prefers-reduced-motion:reduce){.flagd{animation:none}}
+.flagd.flash{outline-color:#facc15}
+.fm-flag{background:#fee2e2;color:#7f1d1d;border-radius:12px;padding:8px 10px;margin:0 0 8px;font-weight:800;line-height:1.35}
+.fm-flag small{font-weight:700;color:#991b1b}
 .fm-kids{margin:0 0 0 14px;padding-left:10px;border-left:3px solid #93c5fd}
 .fm-kids.flat{margin-left:0;padding-left:0;border-left:0}
 [data-theme="dark"] .fm-kids{border-left-color:#1e4b8a}
@@ -33103,6 +33109,14 @@ function fmAlertsHtml_() {
 // Closed topics (user, Dec 14, 2026): a bold banner says it can't take replies, and why. Hidden-by-admin is admin-only, so it gets its own note.
 function fmClosedWhy_(x) { return x.arch ? L_('Archived - read only', 'Archivado: solo lectura') : x.del ? L_('Removed by the poster', 'Quitado por quien lo publicó') : x.lock ? L_('Closed to new replies', 'Cerrado a nuevas respuestas') : ''; }
 function fmClosedHtml_(x, card) { var w = fmClosedWhy_(x); return w ? '<div class="fm-closed' + (card ? ' card' : '') + '">' + (x.arch ? '🗄️' : '🔒') + ' ' + fmE_(L_('CLOSED', 'CERRADO')) + ' <span>· ' + fmE_(w) + '</span></div>' : ''; }
+// Reported posts (user, Dec 14, 2026): admin sees every post with an open report framed, with the reason(s) and Keep / Hide right on it.
+function fmReps_(id) { return FM_.admin && FM_.mod ? FM_.mod.rep.filter(function (q) { return q.target === id; }) : []; }
+function fmFlagHtml_(id) {
+  var l = fmReps_(id); if (!l.length) return '';
+  return '<div class="fm-flag">🚩 <b>' + fmE_(L_('Reported', 'Reportado')) + '</b>' + l.map(function (q) { return '<div>“' + fmE_(q.why) + '” <small>- ' + fmE_(q.who + ' · ' + q.unit + ' · ' + fmAgo_(q.at)) + '</small></div>'; }).join('') +
+    '<div class="fm-act" style="margin-top:6px"><button type="button" class="fm-b go sm" data-a="adm" data-k="report" data-v="' + l[0].id + '" data-x="kept">👍 ' + fmE_(L_('Keep it', 'Dejarlo')) + '</button>' +
+    '<button type="button" class="fm-b red sm" data-a="adm" data-k="report" data-v="' + l[0].id + '" data-x="hidden">🙈 ' + fmE_(L_('Hide it', 'Ocultarlo')) + '</button></div></div>';
+}
 function fmTestTag_(x) { return x.test ? '<span class="fm-tag test">🧪 ' + fmE_(L_('TEST', 'PRUEBA')) + '</span>' : ''; }
 function fmModHtml_() {
   var L = L_, m = FM_.mod; if (!FM_.admin || !m) return '';
@@ -33110,7 +33124,7 @@ function fmModHtml_() {
   m.rep.forEach(function (r) {
     var t = (FM_.topics || []).filter(function (x) { return x.id === r.tid; })[0], what = t ? fmTx_(t, 'title') : r.target;
     h += '<div class="fm-box" style="margin:0 0 8px"><b>🚩 ' + fmE_(r.kind === 'r' ? L('Reply in: ', 'Respuesta en: ') : L('Topic: ', 'Tema: ')) + fmE_(what) + '</b><div class="fm-hint">' + fmE_(L('Reported by ', 'Reportado por ') + r.who + ' · ' + r.unit + ' · ' + r.user + ' · ' + fmAgo_(r.at)) + '</div>' +
-      '<div class="fm-body" style="margin:4px 0">“' + fmE_(r.why) + '”</div><div class="fm-act"><button type="button" class="fm-b sm" data-a="open" data-v="' + r.tid + '">👀 ' + fmE_(L('Look', 'Ver')) + '</button>' +
+      '<div class="fm-body" style="margin:4px 0">“' + fmE_(r.why) + '”</div><div class="fm-act"><button type="button" class="fm-b sm" data-a="look" data-v="' + r.tid + '" data-k="' + r.target + '">👀 ' + fmE_(L('Look', 'Ver')) + '</button>' +
       '<button type="button" class="fm-b go sm" data-a="adm" data-k="report" data-v="' + r.id + '" data-x="kept">👍 ' + fmE_(L('Keep it', 'Dejarlo')) + '</button>' +
       '<button type="button" class="fm-b red sm" data-a="adm" data-k="report" data-v="' + r.id + '" data-x="hidden">🙈 ' + fmE_(L('Hide it', 'Ocultarlo')) + '</button></div></div>';
   });
@@ -33187,7 +33201,7 @@ function fmReplyHtml_(x, r, flat, ctx) { // ctx (deep threads): "↪ Name" so pe
   var L = L_, own = x.mine || FM_.admin, isAns = x.ans === r.id, isOff = x.off === r.id;
   if (r.del && !FM_.admin) return '<div class="fm-r"><span class="fm-rm">🗑️ ' + fmE_(L('This reply was removed by the person who wrote it.', 'Quien escribió esta respuesta la quitó.')) + '</span></div>';
   if (FM_.rw && FM_.rw.eid === r.id && !flat) return '<div class="fm-r mine">' + fmComposerHtml_('edit') + '</div>';
-  var h = '<div class="fm-r' + (r.mine ? ' mine' : '') + (isAns ? ' ans' : '') + (isOff && !flat ? ' off' : '') + (r.hid || r.del ? ' hid' : '') + '" id="fmr_' + r.id + '">' + (ctx ? '<div class="fm-ctx">↪ ' + fmE_(ctx) + '</div>' : '') + '<div class="fm-by">' + fmTestTag_(r) + '👤 ' + fmWho_(r) + ' · ' + fmE_(fmAgo_(r.at)) + (r.ed ? ' · ' + fmE_(L('edited', 'editado')) : '') +
+  var h = '<div class="fm-r' + (r.mine ? ' mine' : '') + (isAns ? ' ans' : '') + (isOff && !flat ? ' off' : '') + (r.hid || r.del ? ' hid' : '') + (fmReps_(r.id).length && !flat ? ' flagd' : '') + '" id="fmr_' + r.id + '">' + (flat ? '' : fmFlagHtml_(r.id)) + (ctx ? '<div class="fm-ctx">↪ ' + fmE_(ctx) + '</div>' : '') + '<div class="fm-by">' + fmTestTag_(r) + '👤 ' + fmWho_(r) + ' · ' + fmE_(fmAgo_(r.at)) + (r.ed ? ' · ' + fmE_(L('edited', 'editado')) : '') +
     (isAns ? ' <span class="fm-tag ok">✅ ' + fmE_(L('Answer', 'Respuesta')) + '</span>' : '') + (isOff ? ' <span class="fm-tag adm">⭐ ' + fmE_(L('Official answer', 'Respuesta oficial')) + '</span>' : '') +
     (r.hid ? ' <span class="fm-tag warn">🙈 ' + fmE_(L('Hidden', 'Oculto')) + '</span>' : '') + (r.del ? ' <span class="fm-tag warn">🗑️ ' + fmE_(L('Removed by poster', 'Quitado por quien publicó')) + '</span>' : '') + '</div>' +
     '<div class="fm-body">' + fmLinks_(fmTx_(r, 'body')) + '</div>' + fmPhHtml_(r.ph);
@@ -33215,7 +33229,7 @@ function fmTopicHtml_(m) {
   var back = '<div class="fm-bar"><button type="button" class="fm-b" data-a="list">‹ ' + fmE_(L('All topics', 'Todos los temas')) + '</button></div>';
   if (!x) return back + m + '<div class="fm-empty">🌴 ' + fmE_(L('This topic isn\'t here anymore.', 'Este tema ya no está.')) + '</div>';
   var c = fmCat_(x.cat), off = x.off ? (x.r || []).filter(function (r) { return r.id === x.off; })[0] : null;
-  var h = back + m + '<article class="fm-t" style="--cc:' + c[3] + '">' + fmClosedHtml_(x) + '<div>' + fmTestTag_(x) + (x.pin ? '<span class="fm-tag warn">📌 ' + fmE_(L('Pinned', 'Fijado')) + '</span>' : '') + fmCatTag_(x.cat) +
+  var h = back + m + '<article class="fm-t' + (fmReps_(x.id).length ? ' flagd' : '') + '" id="fmr_' + x.id + '" style="--cc:' + c[3] + '">' + fmClosedHtml_(x) + fmFlagHtml_(x.id) + '<div>' + fmTestTag_(x) + (x.pin ? '<span class="fm-tag warn">📌 ' + fmE_(L('Pinned', 'Fijado')) + '</span>' : '') + fmCatTag_(x.cat) +
     (x.ans || x.off ? '<span class="fm-tag ok">✅ ' + fmE_(L('Answered', 'Respondido')) + '</span>' : '') + (x.lock ? '<span class="fm-tag">🔒 ' + fmE_(L('Closed to new replies', 'Cerrado a nuevas respuestas')) + '</span>' : '') +
     (x.arch ? '<span class="fm-tag">🗄️ ' + fmE_(L('Archived', 'Archivado')) + '</span>' : '') +
     (x.hid ? '<span class="fm-tag warn">🙈 ' + fmE_(L('Hidden by admin', 'Oculto por admin')) + '</span>' : '') + (x.del ? '<span class="fm-tag warn">🗑️ ' + fmE_(L('Removed by the poster', 'Quitado por quien lo publicó')) + '</span>' : '') + '</div>' +
@@ -33435,7 +33449,7 @@ function fmRender_(top) {
   ov.scrollTop = top ? 0 : y;
 }
 function fmFlash_(t, err) { FM_.msg = t; FM_.err = !!err; fmSync_(); fmRender_(); clearTimeout(FM_.mt); FM_.mt = setTimeout(function () { FM_.msg = ''; if (FM_.open) { fmSync_(); fmRender_(); } }, 6000); }
-function fmScrollTo_(id) { var el = document.getElementById(id), ov = document.getElementById('fmOv'); if (el && ov) ov.scrollTop = Math.max(0, el.offsetTop - 80); }
+function fmScrollTo_(id) { var el = document.getElementById(id), ov = document.getElementById('fmOv'); if (el && ov) ov.scrollTop = Math.max(0, ov.scrollTop + el.getBoundingClientRect().top - ov.getBoundingClientRect().top - 90); } // works inside nested threads too
 
 /* ---------- clicks ---------- */
 function fmClick_(e) {
@@ -33443,6 +33457,9 @@ function fmClick_(e) {
   var a = b.getAttribute('data-a'), v = b.getAttribute('data-v'), k = b.getAttribute('data-k'), xv = b.getAttribute('data-x'), L = L_;
   fmSync_();
   if (a === 'open') fmGo_('topic', v);
+  else if (a === 'look') { // admin 👀 Look from a report: open the topic, unfold the thread, jump to the reported post
+    FM_.fold = {}; fmGo_('topic', v);
+    setTimeout(function () { fmScrollTo_('fmr_' + k); var el = document.getElementById('fmr_' + k); if (el) { el.classList.add('flash'); setTimeout(function () { el.classList.remove('flash'); }, 2600); } }, 60); }
   else if (a === 'list') fmGo_('list');
   else if (a === 'cat') { FM_.cat = v; fmRender_(); }
   else if (a === 'filt') { FM_.filt = v; fmRender_(); }
