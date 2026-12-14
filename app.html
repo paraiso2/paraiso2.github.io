@@ -16293,7 +16293,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '884', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '885', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -32979,6 +32979,11 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .flagd.flash{outline-color:#facc15}
 .fm-flag{background:#fee2e2;color:#7f1d1d;border-radius:12px;padding:8px 10px;margin:0 0 8px;font-weight:800;line-height:1.35}
 .fm-flag small{font-weight:700;color:#991b1b}
+.fm-pd{display:none}
+.fm-pdr{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:6px 0 10px}
+.fm-pd .fm-sel{width:100%;min-height:40px;font-size:.95rem}
+.fm-pdc{border-width:3px!important}
+@media(max-width:600px){.fm-dk{display:none}.fm-pd{display:block}}
 .fm-kids{margin:0 0 0 14px;padding-left:10px;border-left:3px solid #93c5fd}
 .fm-kids.flat{margin-left:0;padding-left:0;border-left:0}
 [data-theme="dark"] .fm-kids{border-left-color:#1e4b8a}
@@ -33144,12 +33149,22 @@ function fmModHtml_() {
 }
 function fmListBody_() { // the part under the search box (redrawn while typing so the box keeps focus)
   var L = L_, all = FM_.topics || [], list = fmFiltered_();
-  var h = '<div class="fm-chips">' + ['all'].concat(Object.keys(FM_CAT_)).map(function (k) {
+  var cats = ['all'].concat(Object.keys(FM_CAT_)).map(function (k) {
     var c = k === 'all' ? ['🌐', 'Everything', 'Todo', '#1d4ed8'] : fmCat_(k), n = all.filter(function (x) { return (FM_.filt === 'arch' ? x.arch : !x.arch) && (k === 'all' || x.cat === k); }).length;
-    return '<button type="button" class="fm-chip' + (FM_.cat === k ? ' on' : '') + '" style="--cc:' + c[3] + '" data-a="cat" data-v="' + k + '">' + c[0] + ' ' + fmE_(L(c[1], c[2])) + ' (' + n + ')</button>'; }).join('') + '</div>' +
-    '<div class="fm-bar">' + FM_FILT_.map(function (f) { return '<button type="button" class="fm-b sm' + (FM_.filt === f[0] ? ' on' : '') + '" data-a="filt" data-v="' + f[0] + '">' + fmE_(L(f[1], f[2])) + '</button>'; }).join('') +
-    '<select class="fm-sel" data-a="sort" aria-label="' + fmE_(L('Sort topics', 'Ordenar temas')) + '">' + [['act', '🔄 Latest activity', '🔄 Actividad reciente'], ['new', '🆕 Newest topics', '🆕 Temas más nuevos'], ['love', '❤️ Most loved', '❤️ Más queridos']].map(function (s) {
-      return '<option value="' + s[0] + '"' + (FM_.sort === s[0] ? ' selected' : '') + '>' + fmE_(L(s[1], s[2])) + '</option>'; }).join('') + '</select></div>';
+    return { k: k, c: c, n: n };
+  });
+  var sorts = [['act', '🔄 Latest activity', '🔄 Actividad reciente'], ['new', '🆕 Newest topics', '🆕 Temas más nuevos'], ['love', '❤️ Most loved', '❤️ Más queridos']];
+  var sortSel = '<select class="fm-sel" data-a="sort" aria-label="' + fmE_(L('Sort topics', 'Ordenar temas')) + '">' + sorts.map(function (s) {
+    return '<option value="' + s[0] + '"' + (FM_.sort === s[0] ? ' selected' : '') + '>' + fmE_(L(s[1], s[2])) + '</option>'; }).join('') + '</select>';
+  // computers: chips + filter buttons
+  var h = '<div class="fm-dk"><div class="fm-chips">' + cats.map(function (q) {
+    return '<button type="button" class="fm-chip' + (FM_.cat === q.k ? ' on' : '') + '" style="--cc:' + q.c[3] + '" data-a="cat" data-v="' + q.k + '">' + q.c[0] + ' ' + fmE_(L(q.c[1], q.c[2])) + ' (' + q.n + ')</button>'; }).join('') + '</div>' +
+    '<div class="fm-bar">' + FM_FILT_.map(function (f) { return '<button type="button" class="fm-b sm' + (FM_.filt === f[0] ? ' on' : '') + '" data-a="filt" data-v="' + f[0] + '">' + fmE_(L(f[1], f[2])) + '</button>'; }).join('') + sortSel + '</div></div>';
+  // phones (user, Dec 14, 2026): dropdowns to save room - category, then what to show + sort side by side
+  h += '<div class="fm-pd"><select class="fm-sel fm-pdc" data-a="catSel" aria-label="' + fmE_(L('Category', 'Categoría')) + '">' + cats.map(function (q) {
+    return '<option value="' + q.k + '"' + (FM_.cat === q.k ? ' selected' : '') + '>' + q.c[0] + ' ' + fmE_(L(q.c[1], q.c[2])) + ' (' + q.n + ')</option>'; }).join('') + '</select>' +
+    '<div class="fm-pdr"><select class="fm-sel" data-a="filtSel" aria-label="' + fmE_(L('Show', 'Mostrar')) + '">' + FM_FILT_.map(function (f) {
+      return '<option value="' + f[0] + '"' + (FM_.filt === f[0] ? ' selected' : '') + '>' + fmE_(L(f[1], f[2])) + '</option>'; }).join('') + '</select>' + sortSel + '</div></div>';
   if (!list.length) return h + '<div class="fm-empty">🌴 ' + fmE_(FM_.filt === 'arch' && !FM_.q ? L('Nothing archived yet.', 'Aún no hay nada archivado.') : FM_.q ? L('Nothing matches your search.', 'Nada coincide con tu búsqueda.') : all.length ? L('No topics here yet.', 'Aún no hay temas aquí.') : L('No topics yet. Start the first conversation!', 'Aún no hay temas. ¡Empieza la primera conversación!')) + '</div>';
   return h + list.map(fmCardHtml_).join('');
 }
@@ -33509,6 +33524,8 @@ function fmChange_(e) {
   var a = t.getAttribute('data-a');
   fmSync_();
   if (a === 'sort') { FM_.sort = t.value; fmRender_(); }
+  else if (a === 'catSel') { FM_.cat = t.value; fmRender_(); }
+  else if (a === 'filtSel') { FM_.filt = t.value; fmRender_(); }
   else if (a === 'move') { var v = t.getAttribute('data-v'), x = fmTopic_(v); if (x && t.value !== x.cat) fmCall_('fmAdmin', ['move', v, t.value], L_('Moved.', 'Movido.')); }
 }
 function fmInput_(e) { // live search: redraw only the list under the box so typing isn't interrupted
