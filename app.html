@@ -16291,7 +16291,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '878', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '879', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -32875,7 +32875,7 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 .fm-b.lov{background:#ffe4e6;color:#9f1239;box-shadow:0 3px 0 #fda4af}
 .fm-b.lov.on{background:#e11d48;color:#fff;box-shadow:0 3px 0 #881337}
 .fm-b[disabled]{opacity:.55;cursor:not-allowed}
-[data-theme="dark"] .fm-b:not(.on):not(.go):not(.red):not(.pur):not(.lov){background:#0c4a6e;color:#e0f2fe;box-shadow:0 3px 0 #082f49}
+[data-theme="dark"] .fm-b:not(.on):not(.go):not(.red):not(.pur):not(.lov):not(.org){background:#0c4a6e;color:#e0f2fe;box-shadow:0 3px 0 #082f49}
 .fm-top{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
 .fm-top .fm-b.lg{flex:1 1 220px}
 /* search + chips */
@@ -32910,6 +32910,9 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 @keyframes fmPulse{0%,100%{box-shadow:0 0 0 0 rgba(249,115,22,.5)}50%{box-shadow:0 0 0 5px rgba(249,115,22,0)}}
 .fm-tag.ok{background:#16a34a;color:#fff}
 .fm-tag.adm{background:#7c3aed;color:#fff}
+.fm-tag.test{background:#f97316;color:#fff;border:2px dashed #fff7ed}
+.fm-tmb{background:#ffedd5;color:#7c2d12;border:2px dashed #f97316;border-radius:12px;padding:4px 10px;font-weight:900;font-size:.9rem;margin:0 0 8px}
+.fm-b.org{background:#ea580c;color:#fff;box-shadow:0 3px 0 #7c2d12}
 .fm-tag.warn{background:#fde68a;color:#713f12}
 .fm-empty{text-align:center;font-weight:800;padding:24px 10px;font-size:1.05rem}
 .fm-foot{font-weight:800;font-size:.92rem;line-height:1.4;margin:16px 0 0}
@@ -33065,7 +33068,7 @@ function fmCardHtml_(x) {
   var L = L_, c = fmCat_(x.cat), n = fmNewN_(x), live = (x.r || []).filter(function (r) { return !r.del && !r.hid; }).length;
   var title = x.del && !FM_.admin ? L('Topic removed by the poster', 'Tema quitado por quien lo publicó') : fmTx_(x, 'title');
   return '<button type="button" class="fm-card' + (x.pin ? ' pin' : '') + (x.hid || x.del ? ' hid' : '') + '" style="--cc:' + c[3] + '" data-a="open" data-v="' + x.id + '"><div>' +
-    (x.pin ? '<span class="fm-tag warn">📌 ' + fmE_(L('Pinned', 'Fijado')) + '</span>' : '') + fmCatTag_(x.cat) +
+    fmTestTag_(x) + (x.pin ? '<span class="fm-tag warn">📌 ' + fmE_(L('Pinned', 'Fijado')) + '</span>' : '') + fmCatTag_(x.cat) +
     (n === -1 ? '<span class="fm-tag new">🆕 ' + fmE_(L('New', 'Nuevo')) + '</span>' : n > 0 ? '<span class="fm-tag new">💬 ' + fmE_(n === 1 ? L('1 new reply', '1 respuesta nueva') : L(n + ' new replies', n + ' respuestas nuevas')) + '</span>' : '') +
     (x.ans || x.off ? '<span class="fm-tag ok">✅ ' + fmE_(L('Answered', 'Respondido')) + '</span>' : '') + (x.lock ? '<span class="fm-tag">🔒 ' + fmE_(L('Closed', 'Cerrado')) + '</span>' : '') +
     (x.hid ? '<span class="fm-tag warn">🙈 ' + fmE_(L('Hidden by admin', 'Oculto por admin')) + '</span>' : '') + (x.del ? '<span class="fm-tag warn">🗑️ ' + fmE_(L('Removed by poster', 'Quitado por quien publicó')) + '</span>' : '') + '</div>' +
@@ -33083,6 +33086,7 @@ function fmAlertsHtml_() {
     (on ? '' : '<div class="fm-note" style="margin:8px 0 0">' + fmE_(L('Notifications are off on this device, so alerts can\'t reach you here yet.', 'Las notificaciones están apagadas en este equipo, así que los avisos aún no te llegan aquí.')) +
       ' <button type="button" class="fm-b go sm" data-a="push">🔔 ' + fmE_(L('Turn on notifications', 'Activar notificaciones')) + '</button><span id="chatPushMsg"></span></div>') + '</div>';
 }
+function fmTestTag_(x) { return x.test ? '<span class="fm-tag test">🧪 ' + fmE_(L_('TEST', 'PRUEBA')) + '</span>' : ''; }
 function fmModHtml_() {
   var L = L_, m = FM_.mod; if (!FM_.admin || !m) return '';
   var h = '<div class="fm-mod"><h3>🛡️ ' + fmE_(L('Moderation', 'Moderación')) + ' · ' + fmE_(m.rep.length ? L(m.rep.length + ' open report(s)', m.rep.length + ' reporte(s) abiertos') : L('no open reports', 'sin reportes abiertos')) + '</h3>';
@@ -33093,6 +33097,11 @@ function fmModHtml_() {
       '<button type="button" class="fm-b go sm" data-a="adm" data-k="report" data-v="' + r.id + '" data-x="kept">👍 ' + fmE_(L('Keep it', 'Dejarlo')) + '</button>' +
       '<button type="button" class="fm-b red sm" data-a="adm" data-k="report" data-v="' + r.id + '" data-x="hidden">🙈 ' + fmE_(L('Hide it', 'Ocultarlo')) + '</button></div></div>';
   });
+  var tm = FM_.me && FM_.me.tm, nt = (FM_.topics || []).filter(function (x) { return x.test; }).length;
+  h += '<div class="fm-sw" style="border:0;margin:0 0 4px">🧪 ' + fmE_(L('Test mode - everything you post is marked TEST (for demos)', 'Modo de prueba: todo lo que publiques se marca PRUEBA (para demostraciones)')) +
+    '<button type="button" class="fm-b sm' + (tm ? ' org' : '') + '" data-a="tm" data-v="' + (tm ? 0 : 1) + '">' + (tm ? '🧪 ' + fmE_(L('On', 'Sí')) : fmE_(L('Off', 'No'))) + '</button></div>' +
+    '<div class="fm-act" style="margin:0 0 10px"><button type="button" class="fm-b sm pur" data-a="seed">🧪 ' + fmE_(L('Add sample topics', 'Agregar temas de ejemplo')) + '</button>' +
+    '<button type="button" class="fm-b red sm" data-a="clearTest"' + (nt || (FM_.topics || []).some(function (x) { return (x.r || []).some(function (r) { return r.test; }); }) ? '' : ' disabled') + '>🧹 ' + fmE_(L('Clear all test data', 'Borrar datos de prueba')) + (nt ? ' (' + nt + ')' : '') + '</button></div>';
   h += '<div class="fm-sw" style="border:0;margin:0 0 8px">🤝 ' + fmE_(L('Good-neighbor tips when someone starts a topic (once per app session)', 'Consejos de buen vecino al iniciar un tema (una vez por sesión de la app)')) +
     '<button type="button" class="fm-b sm' + (FM_.gnOn ? ' go' : '') + '" data-a="adm" data-k="gnCfg" data-v="" data-x="' + (FM_.gnOn ? '0' : '1') + '">' + (FM_.gnOn ? '✅ ' + fmE_(L('On', 'Sí')) : '🚫 ' + fmE_(L('Off', 'No'))) + '</button></div>';
   h += '<button type="button" class="fm-b sm' + (FM_.log ? ' on' : '') + '" data-a="log">📜 ' + fmE_(FM_.log ? L('Hide the log', 'Ocultar registro') : L('Moderation log', 'Registro de moderación')) + '</button>';
@@ -33114,6 +33123,7 @@ function fmListBody_() { // the part under the search box (redrawn while typing 
 function fmListHtml_(m) {
   var L = L_;
   var h = fmHero_() + (FM_.live ? '' : '<div class="fm-prev">👁️ ' + fmE_(L('Admin preview: owners can\'t see the forum yet.', 'Vista previa de admin: los propietarios aún no ven el foro.')) + '</div>') + m +
+    (FM_.me && FM_.me.tm ? '<div class="fm-tmb">🧪 ' + fmE_(L('Test mode is on - what you post is marked TEST.', 'Modo de prueba activado: lo que publiques se marca PRUEBA.')) + '</div>' : '') +
     '<div class="fm-top"><button type="button" class="fm-b go lg" data-a="new">✍️ ' + fmE_(L('Start a topic', 'Iniciar un tema')) + '</button>' +
     '<button type="button" class="fm-b sm' + (FM_.set ? ' on' : '') + '" data-a="set">🔔 ' + fmE_(L('Alerts', 'Avisos')) + '</button></div>' +
     (FM_.set ? fmAlertsHtml_() : '') + fmModHtml_() +
@@ -33157,7 +33167,7 @@ function fmReplyHtml_(x, r, flat) {
   var L = L_, own = x.mine || FM_.admin, isAns = x.ans === r.id, isOff = x.off === r.id;
   if (r.del && !FM_.admin) return '<div class="fm-r"><span class="fm-rm">🗑️ ' + fmE_(L('This reply was removed by the person who wrote it.', 'Quien escribió esta respuesta la quitó.')) + '</span></div>';
   if (FM_.rw && FM_.rw.eid === r.id && !flat) return '<div class="fm-r mine">' + fmComposerHtml_(true) + '</div>';
-  var h = '<div class="fm-r' + (r.mine ? ' mine' : '') + (isAns ? ' ans' : '') + (isOff && !flat ? ' off' : '') + (r.hid || r.del ? ' hid' : '') + '" id="fmr_' + r.id + '"><div class="fm-by">👤 ' + fmWho_(r) + ' · ' + fmE_(fmAgo_(r.at)) + (r.ed ? ' · ' + fmE_(L('edited', 'editado')) : '') +
+  var h = '<div class="fm-r' + (r.mine ? ' mine' : '') + (isAns ? ' ans' : '') + (isOff && !flat ? ' off' : '') + (r.hid || r.del ? ' hid' : '') + '" id="fmr_' + r.id + '"><div class="fm-by">' + fmTestTag_(r) + '👤 ' + fmWho_(r) + ' · ' + fmE_(fmAgo_(r.at)) + (r.ed ? ' · ' + fmE_(L('edited', 'editado')) : '') +
     (isAns ? ' <span class="fm-tag ok">✅ ' + fmE_(L('Answer', 'Respuesta')) + '</span>' : '') + (isOff ? ' <span class="fm-tag adm">⭐ ' + fmE_(L('Official answer', 'Respuesta oficial')) + '</span>' : '') +
     (r.hid ? ' <span class="fm-tag warn">🙈 ' + fmE_(L('Hidden', 'Oculto')) + '</span>' : '') + (r.del ? ' <span class="fm-tag warn">🗑️ ' + fmE_(L('Removed by poster', 'Quitado por quien publicó')) + '</span>' : '') + '</div>' +
     '<div class="fm-body">' + fmLinks_(fmTx_(r, 'body')) + '</div>' + fmPhHtml_(r.ph);
@@ -33172,7 +33182,7 @@ function fmReplyHtml_(x, r, flat) {
 }
 function fmComposerHtml_(edit) {
   var L = L_, w = FM_.rw || {};
-  return '<div class="fm-box" id="fmCompose" style="margin:0"><h3>' + (edit ? '✏️ ' + fmE_(L('Edit your reply', 'Edita tu respuesta')) : '💬 ' + fmE_(L('Write a reply', 'Escribe una respuesta'))) + '</h3>' +
+  return '<div class="fm-box" id="fmCompose" style="margin:0">' + (FM_.me && FM_.me.tm ? '<div class="fm-tmb">🧪 ' + fmE_(L('Test mode is on - this is marked TEST.', 'Modo de prueba activado: esto se marca PRUEBA.')) + '</div>' : '') + '<h3>' + (edit ? '✏️ ' + fmE_(L('Edit your reply', 'Edita tu respuesta')) : '💬 ' + fmE_(L('Write a reply', 'Escribe una respuesta'))) + '</h3>' +
     '<textarea class="fm-in" id="fmRBody" rows="4" maxlength="3000" placeholder="' + fmE_(L('Share what you know, ask a follow-up, or say thanks…', 'Comparte lo que sabes, haz otra pregunta o da las gracias…')) + '">' + fmE_(w.body || '') + '</textarea>' +
     fmThumbsHtml_(w.ph || [], 'r') + (FM_.heat === 'r' ? fmHeatHtml_('r') : '') +
     '<div class="fm-act"><button type="button" class="fm-b go" data-a="rsend"' + (FM_.busy || FM_.up ? ' disabled' : '') + '>' + (FM_.busy ? '⏳' : '📨 ' + fmE_(edit ? L('Save changes', 'Guardar cambios') : L('Post reply', 'Publicar respuesta'))) + '</button>' +
@@ -33184,7 +33194,7 @@ function fmTopicHtml_(m) {
   var back = '<div class="fm-bar"><button type="button" class="fm-b" data-a="list">‹ ' + fmE_(L('All topics', 'Todos los temas')) + '</button></div>';
   if (!x) return back + m + '<div class="fm-empty">🌴 ' + fmE_(L('This topic isn\'t here anymore.', 'Este tema ya no está.')) + '</div>';
   var c = fmCat_(x.cat), off = x.off ? (x.r || []).filter(function (r) { return r.id === x.off; })[0] : null;
-  var h = back + m + '<article class="fm-t" style="--cc:' + c[3] + '"><div>' + (x.pin ? '<span class="fm-tag warn">📌 ' + fmE_(L('Pinned', 'Fijado')) + '</span>' : '') + fmCatTag_(x.cat) +
+  var h = back + m + '<article class="fm-t" style="--cc:' + c[3] + '"><div>' + fmTestTag_(x) + (x.pin ? '<span class="fm-tag warn">📌 ' + fmE_(L('Pinned', 'Fijado')) + '</span>' : '') + fmCatTag_(x.cat) +
     (x.ans || x.off ? '<span class="fm-tag ok">✅ ' + fmE_(L('Answered', 'Respondido')) + '</span>' : '') + (x.lock ? '<span class="fm-tag">🔒 ' + fmE_(L('Closed to new replies', 'Cerrado a nuevas respuestas')) + '</span>' : '') +
     (x.hid ? '<span class="fm-tag warn">🙈 ' + fmE_(L('Hidden by admin', 'Oculto por admin')) + '</span>' : '') + (x.del ? '<span class="fm-tag warn">🗑️ ' + fmE_(L('Removed by the poster', 'Quitado por quien lo publicó')) + '</span>' : '') + '</div>' +
     '<h2>' + fmE_(x.del && !FM_.admin ? L('Topic removed by the poster', 'Tema quitado por quien lo publicó') : fmTx_(x, 'title')) + '</h2>' +
@@ -33260,7 +33270,7 @@ function fmGnHtml_() { // once per app session (FM_.gnSeen), while the admin swi
 function fmFormHtml_(m) {
   var L = L_, w = FM_.w, cats = Object.keys(FM_CAT_).filter(function (k) { return k !== 'ann' || FM_.isAdm; });
   var h = '<div class="fm-bar"><button type="button" class="fm-b" data-a="fcancel">‹ ' + fmE_(L('Forum', 'Foro')) + '</button></div>' + m + fmGnHtml_() +
-    '<div class="fm-box" id="fmForm"><h3>' + (w.id ? '✏️ ' + fmE_(L('Edit your topic', 'Edita tu tema')) : '✍️ ' + fmE_(L('Start a topic', 'Iniciar un tema'))) + '</h3>';
+    '<div class="fm-box" id="fmForm">' + (FM_.me && FM_.me.tm ? '<div class="fm-tmb">🧪 ' + fmE_(L('Test mode is on - this topic will be marked TEST.', 'Modo de prueba activado: este tema se marcará PRUEBA.')) + '</div>' : '') + '<h3>' + (w.id ? '✏️ ' + fmE_(L('Edit your topic', 'Edita tu tema')) : '✍️ ' + fmE_(L('Start a topic', 'Iniciar un tema'))) + '</h3>';
   if (w.lang && w.lang !== fmLg_()) h += '<div class="fm-note">' + fmE_(L('This was written in Spanish. Edit it in Spanish; it\'s translated for everyone else when you save.', 'Esto se escribió en inglés. Edítalo en inglés; se traduce para los demás al guardar.')) + '</div>';
   h += '<label class="fm-lb">' + fmE_(L('Category', 'Categoría')) + '</label><div class="fm-chips" style="flex-wrap:wrap;overflow:visible">' + cats.map(function (k) {
     var c = fmCat_(k); return '<button type="button" class="fm-chip' + (w.cat === k ? ' on' : '') + '" style="--cc:' + c[3] + '" data-a="fcat" data-v="' + k + '">' + c[0] + ' ' + fmE_(L(c[1], c[2])) + '</button>'; }).join('') + '</div>' +
@@ -33322,7 +33332,7 @@ var FM_LIVE_ = false; // Dec 14, 2026 (user): admin preview
 var FM_ = { open: false, view: 'list', tid: '', cat: 'all', filt: 'all', sort: 'act', q: '', topics: null, admin: false, isAdm: false, live: false, me: null, mod: null,
   w: null, rw: null, busy: false, up: 0, msg: '', err: false, at: 0, key: '', loading: false, orig: {}, rep: '', set: false, log: false, heat: '', heatOk: '', big: '', gnOn: true, gnSeen: false, gnNow: false };
 function fmTok_() { return (typeof NB !== 'undefined' && NB.token) || ''; }
-function fmAdm_() { return typeof NB !== 'undefined' && (NB.role === 'admin' || !!NB.std); }
+function fmAdm_() { return typeof NB !== 'undefined' && (NB.role === 'admin' || !!NB.std || NB.va === 'own'); } // Dec 14, 2026: View as Owner still sees the preview (no admin tools - the server sends admin false)
 function fmOk_() { return typeof ownOk_ === 'function' && ownOk_() && (FM_LIVE_ || fmAdm_()); }
 function fmNewCount_() { return (FM_.topics || []).filter(function (x) { return typeof fmNewN_ === 'function' && fmNewN_(x); }).length; }
 
@@ -33416,6 +33426,11 @@ function fmClick_(e) {
   else if (a === 'rep') { FM_.rep = v || ''; fmRender_(); }
   else if (a === 'repSend') { var why = ((document.getElementById('fmRepWhy') || {}).value || '').trim(); if (why.length < 3) { fmFlash_(L('Please say briefly why.', 'Por favor di brevemente por qué.'), true); return; } FM_.rep = ''; fmCall_('fmReport', [v, why], L('Thanks - the admin will take a look.', 'Gracias, el administrador lo revisará.')); }
   else if (a === 'adm') fmCall_('fmAdmin', [k, v, xv || ''], L('Done.', 'Listo.'));
+  else if (a === 'tm') fmCall_('fmMe', ['tm', { on: v === '1' }], v === '1' ? L('🧪 Test mode on: what you post now is marked TEST.', '🧪 Modo de prueba activado: lo que publiques se marca como PRUEBA.') : L('Test mode off.', 'Modo de prueba desactivado.'));
+  else if (a === 'seed') { if (confirm(L('Add about 18 sample topics (marked TEST) covering every category and situation?', '¿Agregar unos 18 temas de ejemplo (marcados PRUEBA) que cubren cada categoría y situación?'))) fmCall_('fmAdmin', ['seed', '', ''], L('Sample topics added.', 'Temas de ejemplo agregados.')); }
+  else if (a === 'clearTest') { var nt = (FM_.topics || []).filter(function (x) { return x.test; }).length, nr = 0; (FM_.topics || []).forEach(function (x) { if (!x.test) nr += (x.r || []).filter(function (r) { return r.test; }).length; });
+    if (confirm(L('Delete ALL test data for good? (' + nt + ' test topics with their replies, plus ' + nr + ' test replies on other topics)', '¿Borrar TODOS los datos de prueba para siempre? (' + nt + ' temas de prueba con sus respuestas, más ' + nr + ' respuestas de prueba en otros temas)')))
+      fmCall_('fmAdmin', ['clearTest', '', ''], null, function (r) { fmFlash_(L('🧹 Test data cleared.', '🧹 Datos de prueba borrados.')); }); }
   else if (a === 'big') { FM_.big = v; fmRender_(); }
   else if (a === 'bigx') { FM_.big = ''; fmRender_(); }
 }
@@ -33444,6 +33459,7 @@ function fmErr_(r) {
     e === 'LIMIT' ? L('That\'s ' + (r.per || 8) + ' new topics today - please wait until tomorrow.', 'Ya van ' + (r.per || 8) + ' temas nuevos hoy; espera a mañana.') :
     e === 'LOCKED' ? L('This topic is closed to new replies.', 'Este tema está cerrado a nuevas respuestas.') : e === 'WHY' ? L('Please say briefly why.', 'Por favor di brevemente por qué.') :
     e === 'GONE' ? L('That post isn\'t there anymore.', 'Esa publicación ya no está.') : e === 'SIGNIN' ? L('Please sign in again.', 'Vuelve a iniciar sesión.') :
+    e === 'VIEW' ? L('View as is for looking only - switch back to your admin view to post or change things.', 'Ver como es solo para mirar: vuelve a tu vista de admin para publicar o cambiar algo.') :
     e === 'SOON' || e === 'NOACCESS' ? L('The forum isn\'t open yet.', 'El foro aún no está abierto.') : L('Could not save. Please try again.', 'No se pudo guardar. Intenta de nuevo.');
 }
 function fmTake_(r) { FM_.gnOn = r.gnOn !== false; FM_.topics = r.topics || []; FM_.admin = !!r.admin; FM_.live = !!r.live; FM_.me = r.me || null; FM_.mod = r.mod || null; FM_.at = Date.now(); FM_.key = fmTok_(); FM_.err = false; }
