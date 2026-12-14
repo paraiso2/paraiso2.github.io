@@ -18,7 +18,7 @@
     nbUnitData: 1, nsMine: 1, qaSummary: 1, nbDeployInfo: 1, getOurCalendar: 1, palFlyImgs: 1, ownGet: 1, drvGet: 1, bdGet: 1, bdThumbs: 1, svcGet: 1, fltGet: 1, ossGet: 1, vfmGet: 1, rsGet: 1, vaPhones: 1, ofcSchedGet: 1 };
   // LIVE = reads that stay fresh on purpose (admin alerts, live conversations, one-off history pop-ups). Every read the page
   // makes must be in SAVED, KEEP or LIVE - the safety check stops a deploy with a new read that isn't sorted.
-  var LIVE = { ossNotices: 1, getTickerSummary: 1, nbAdminData: 1, nbFlyerHistory: 1, nbReenableStatus: 1, palLog: 1, qaGet: 1, qaModData: 1, usgLog: 1 };
+  var LIVE = { ossNotices: 1, getTickerSummary: 1, nbAdminData: 1, nbFlyerHistory: 1, nbReenableStatus: 1, palLog: 1, qaGet: 1, qaModData: 1, usgLog: 1, bioGet: 1, bioAdminList: 1 }; // bio*: lock on/off must be current (admin can turn one off)
   var DC = 'mp-data', dcOk = typeof caches !== 'undefined' && !!caches.open, dcReady = Promise.resolve();
   try { // another person signed in on this device: their kept copies go away
     var tk = localStorage.getItem('mzToken') || '';
@@ -2646,6 +2646,7 @@ function nbAfterAuth_() {
   if (typeof bdSoon_ === 'function') bdSoon_(7000); // Owner's Market (admin preview): same (p_own_market)
   if (typeof vfmSoon_ === 'function') vfmSoon_(9000); // Vote for Me (p_vfm)
   if (typeof rsSoon_ === 'function') rsSoon_(9500); // Ride Share (p_own_ride)
+  if (typeof bioSoon_ === 'function') bioSoon_(12000); // face/fingerprint lock: drop this device's lock if admin turned it off (p_bio_lock)
   if (typeof ossSoon_ === 'function') ossSoon_(8500); // Suggestions + Property Suggestions (admin preview): same (p_own_sugg)
   if (typeof ffxSoon_ === 'function') ffxSoon_(20000); // admin: one-time clean-up of old event pictures, in the background (p_flyer_fix)
   if (typeof flSoon_ === 'function') flSoon_(3000); // Lists: load in the background after sign-in / sign-out (p_lists)
@@ -12694,7 +12695,7 @@ function cfgCss_() {
   '\nbody.cfg-tip-calc #tipOv .tp-two>*:not(.tp-calc){display:none !important}' +
   '\nbody.cfg-tip-calc #tipOv .tp-two{display:block !important}' +
   '\n.container,.tip-ov>*,#appLf>*,.nf-card,.nb-overlay>*,.rate-hist-card,#bdCpL>.sh{zoom:var(--mz-tz,1)}' +
-  '\n.ft-ov>*,.cfg-ov>*,.ch-ov>*,.fly-ov>*,.np-ov>*,.cr-ov>*,.appi-ov>*,.pal-pop>*,#qaOv>*,#evhAbOv>*,#palBioOv>*,#palPickOv>*,.flt-pop>*,.vfm-tr-ov>*,.nbr-ov>*,.nb-paused,#vaBar,#osnCard{zoom:var(--mz-tz,1)}' + // Dec 1, 2026: every pop-up follows text size too (Features, Configure, Chat, flyers, Cruise, install, Q&A, Palapa)
+  '\n.ft-ov>*,.cfg-ov>*,.ch-ov>*,.fly-ov>*,.np-ov>*,.cr-ov>*,.appi-ov>*,.pal-pop>*,#qaOv>*,#evhAbOv>*,#palBioOv>*,#palPickOv>*,.flt-pop>*,.vfm-tr-ov>*,.nbr-ov>*,.bio-ov>*,.nb-paused,#vaBar,#osnCard{zoom:var(--mz-tz,1)}' + // Dec 1, 2026: every pop-up follows text size too (Features, Configure, Chat, flyers, Cruise, install, Q&A, Palapa)
   '\nbody .ch-box{height:min(calc(88vh / var(--mz-tz,1)),820px)}body .appi-box{max-height:calc(92vh / var(--mz-tz,1));box-sizing:border-box}body .np-box{max-height:calc(85vh / var(--mz-tz,1))}body .cr-ov .cr-sh{max-height:calc(86vh / var(--mz-tz,1))}body.app-on #nbOverlay .nb-card{max-height:calc(94vh / var(--mz-tz,1))}' + // zoomed boxes: screen-height limits divided by the text size so they still fit the screen
   '\n#hlpPop{font-size:calc(14px * var(--mz-tz,1));width:min(calc(280px * var(--mz-tz,1)),92vw)}' + // help balloons: bigger text, same placement // Nov 22, 2026: every full-screen panel (app screens, Bus, Getting Around, Cruise, Fun) + app Places, not just Tipping
   '\n.cfg-empty{display:none !important}' +
@@ -13091,6 +13092,7 @@ function cfgRender_(msg, ok) {
     else if (g.key === 'news') body = noTitle(call('nsCfgHtml_'));
     else if (g.key === 'messaging') body = call('chatCfgHtml_') + call('flyerCfgHtml_');
     else if (g.key === 'admin') body = adminH;
+    else if (g.key === 'bio') body = call('bioCfgHtml_');
     else if (g.key === 'sections') body = '<p class="cfg-sub" style="margin:6px 0 2px">' + L_('Which sections show on your ', 'Qué secciones se ven en tu ') + devName(dev).toLowerCase() + L_(', and whether they start open or closed.', ', y si empiezan abiertas o cerradas.') + '</p>' + rowsIn('sections');
     else if (g.key === 'buttons') body = dev === 'phone' && typeof aptCfgHtml_ === 'function' ? aptCfgHtml_(rowOf) : rowsIn('buttons'); // phone: Explore buttons Show/Hide + ▲▼ (p_app_tiles, Dec 10, 2026)
     else if (g.key === 'dkbtns') body = dev === 'computer' ? call('dkCfgHtml_') : ''; // computer postcards (p_desk)
@@ -13154,6 +13156,7 @@ var CFG_GROUPS = [
   { key: 'news',      icon: '📰', en: 'News sources',         es: 'Fuentes de noticias' },
   { key: 'messaging', icon: '💬', en: 'Messaging & flyers',   es: 'Mensajes y volantes' },
   { key: 'admin',     icon: '🛡️', en: 'Admin settings',       es: 'Ajustes de administrador' },
+  { key: 'bio',       icon: '🔐', en: 'Face / fingerprint lock', es: 'Bloqueo con rostro / huella' }, // Dec 13, 2026 (p_bio_lock; empty = hidden for people who can't use it)
   { key: 'dkbtns',    icon: '🗂️', en: 'Buttons',              es: 'Botones', dev: true },
   { key: 'sections',  icon: '🧩', en: 'Sections shown',       es: 'Secciones visibles', dev: true },
   { key: 'buttons',   icon: '🔘', en: 'Buttons & guides',     es: 'Botones y guías', dev: true },
@@ -16286,7 +16289,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '865', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '866', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -26497,6 +26500,7 @@ function ownFlash_(t, err) {
 }
 function ownOpen_() {
   if (OWN_.open || !ownOk_()) return;
+  if (typeof bioGate_ === 'function' && bioGate_(ownOpen_, 'own')) return; // Dec 13, 2026 face/fingerprint lock, once per app session (p_bio_lock)
   OWN_.open = true; OWN_.view = 'hub';
   if (typeof dkFonts_ === 'function') dkFonts_();
   if (typeof appFonts_ === 'function') appFonts_();
@@ -26837,6 +26841,7 @@ function ofcRender_() {
 function ofcFlash_(t, err) { OFC_.msg = t; OFC_.msgErr = !!err; ofcRender_(); clearTimeout(OFC_.mt); OFC_.mt = setTimeout(function () { OFC_.msg = ''; ofcRender_(); }, 6000); }
 function ofcOpen_() {
   if (OFC_.open || !ofcOk_()) return;
+  if (typeof bioGate_ === 'function' && bioGate_(ofcOpen_, 'ofc')) return; // Dec 13, 2026 face/fingerprint lock, once per app session (p_bio_lock)
   OFC_.open = true; OFC_.view = 'hub'; OFC_.arch = false;
   if (typeof dkFonts_ === 'function') dkFonts_();
   if (typeof appFonts_ === 'function') appFonts_();
@@ -27644,6 +27649,252 @@ function ofgHtml_() {
     '<div class="gd-chips">' + secs.map(function (s) { return '<button type="button" class="gd-chip" data-jump="ofg-' + s[0] + '">' + s[1] + ' ' + gdE_(s[2]) + '</button>'; }).join('') + '</div>';
   return h + secs.map(function (s) { return ofgSec_(s[0], s[1], s[2], s[3], s[4], s[5], s[6]); }).join('');
 }
+</script>
+
+<!-- FACE / FINGERPRINT LOCK (bio_ family, Dec 13, 2026; spec = memory "biometric-lock-spec"). Optional, per person per device:
+     opening the Owner's Page or the Office asks for face, fingerprint or the phone's own PIN (a passkey), once per app session.
+     ADMIN-ONLY TEST while BIO_LIVE_ = false (server: BIO_OPEN in bio_lock.gs). Hooks: bioGate_ at the top of ownOpen_ (p_own_page)
+     and ofcOpen_ (p_ofc_page); Configure group 'bio' (p_configure CFG_GROUPS + cfgRender_) = bioCfgHtml_; bioSoon_ from nbAfterAuth_. -->
+<style>
+.bio-ov{position:fixed;inset:0;z-index:10050;background:rgba(2,10,30,.62);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box}
+.bio-box{position:relative;background:linear-gradient(180deg,#14406f,#0b2545);color:#fff;border:2px solid #f6c453;border-radius:16px;max-width:380px;width:100%;padding:20px 18px 16px;box-shadow:0 12px 40px rgba(0,0,0,.5);text-align:center;font:16px/1.4 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-sizing:border-box}
+.bio-box h3{margin:0 0 6px;font-size:1.25rem;color:#fff;border:0;padding:0}
+.bio-ico{font-size:2.6rem;line-height:1;margin-bottom:6px}
+.bio-box p{margin:6px 0;color:#f1f6ff;font-weight:600}
+.bio-box p.bio-err{color:#ffd166}
+.bio-btn{display:block;width:100%;margin:12px 0 0;padding:12px;border:0;border-radius:24px;background:linear-gradient(90deg,#ff9a3c,#ff5e62);color:#fff;font:700 1.02rem system-ui,sans-serif;cursor:pointer}
+.bio-btn[disabled]{opacity:.6;cursor:default}
+.bio-lnk{background:none;border:0;color:#a8dcff;font:700 .98rem system-ui,sans-serif;text-decoration:underline;margin-top:14px;cursor:pointer;padding:4px}
+.bio-x{position:absolute;top:6px;right:8px;background:none;border:0;color:#fff;font-size:1.3rem;cursor:pointer;padding:4px 8px}
+.bio-pw{display:flex;gap:6px;margin-top:10px}
+.bio-pw input{flex:1;min-width:0;padding:10px 12px;border-radius:10px;border:2px solid #a8dcff;font-size:1rem;color:#0b2a6b;background:#fff;font-weight:600}
+.bio-pw button{flex:none;border:2px solid #a8dcff;background:#fff;color:#0b2a6b;border-radius:10px;padding:0 10px;font-size:1.1rem;cursor:pointer}
+.bio-cfg .bio-t{margin:6px 0;font-size:.92rem;font-weight:600}
+.bio-cfg .bio-test{margin:6px 0;padding:6px 10px;border-radius:8px;background:#fff3c4;color:#1e3a8a;font-weight:700;font-size:.88rem}
+.bio-cfg .bio-msg{margin:6px 0;padding:6px 10px;border-radius:8px;background:#dbeafe;color:#1e3a8a;font-weight:700;font-size:.88rem}
+.bio-cfg .bio-adm{margin-top:10px;border-top:1px dotted var(--border-color);padding-top:6px}
+.bio-cfg .bio-adm b{display:block;margin:4px 0;font-size:.92rem}
+.bio-cfg .bio-who{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-bottom:1px dotted var(--border-color);font-size:.9rem;font-weight:600;flex-wrap:wrap}
+.bio-cfg .bio-who small{display:block;font-weight:600;font-size:.82rem}
+.bio-cfg .bio-who button{border:1px solid var(--border-color);background:transparent;color:inherit;border-radius:8px;padding:5px 10px;cursor:pointer;font:inherit;font-size:.85rem;font-weight:700}
+</style>
+<script>
+var BIO_LIVE_ = false; // false = admin-only test (server BIO_OPEN). true = owners, co-owners and Office can turn it on too.
+var BIO_ = { ok: false, okKey: '', next: null, what: 'own', pop: false, busy: false, err: '', pw: false, pwShow: false, sup: null, msg: '', adm: null, admBusy: false };
+
+function bioKey_() { return (typeof NB === 'undefined') ? '' : String(NB.unit || '') + '|' + String(NB.name || ''); }
+// Who may use it: admin (also in Standard view); once live, anyone who can open the Owner's Page or the Office. Never View as / test mode.
+function bioAvail_() {
+  if (typeof NB === 'undefined' || !NB.token || NB.va || NB.test || NB.preview) return false;
+  if (NB.role === 'admin' || NB.std) return true;
+  return BIO_LIVE_ && ((typeof ownOk_ === 'function' && ownOk_()) || (typeof ofcOk_ === 'function' && ofcOk_()));
+}
+// Passkeys work only on the real site (paraiso2.github.io), in a secure page, with the browser's support.
+function bioSupBasic_() {
+  try {
+    return !!(window.PublicKeyCredential && navigator.credentials && window.isSecureContext &&
+      /(^|\.)paraiso2\.github\.io$|^localhost$|^127\.0\.0\.1$/.test(location.hostname));
+  } catch (e) { return false; }
+}
+function bioAll_() { try { return JSON.parse(localStorage.getItem('mzBio') || '{}') || {}; } catch (e) { return {}; } }
+function bioMine_() { var a = bioAll_(), m = a[bioKey_()]; return m && m.id ? m : null; }
+function bioPut_(m) { var a = bioAll_(); if (m) a[bioKey_()] = m; else delete a[bioKey_()]; try { localStorage.setItem('mzBio', JSON.stringify(a)); } catch (e) {} }
+function bioPassed_() { return BIO_.ok && BIO_.okKey === bioKey_(); }
+
+function bioRand_(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return a; }
+function bioB64e_(buf) {
+  var b = new Uint8Array(buf), s = '';
+  for (var i = 0; i < b.length; i++) s += String.fromCharCode(b[i]);
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function bioB64d_(s) {
+  s = String(s).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+  var r = atob(s), a = new Uint8Array(r.length);
+  for (var i = 0; i < r.length; i++) a[i] = r.charCodeAt(i);
+  return a;
+}
+function bioDevName_() {
+  var u = navigator.userAgent || '';
+  var os = /iPhone/.test(u) ? 'iPhone' : /iPad/.test(u) ? 'iPad' : /Android/.test(u) ? 'Android' : /Windows/.test(u) ? 'Windows' : /Mac/.test(u) ? 'Mac' : L_('Device', 'Equipo');
+  var br = /Edg\//.test(u) ? 'Edge' : /SamsungBrowser/.test(u) ? 'Samsung Internet' : /CriOS|Chrome\//.test(u) ? 'Chrome' : /Firefox|FxiOS/.test(u) ? 'Firefox' : /Safari/.test(u) ? 'Safari' : '';
+  return os + (br ? ' · ' + br : '');
+}
+
+/* ---------- the gate: called first thing by ownOpen_ / ofcOpen_. true = it took over (asks, then opens on success) ---------- */
+function bioGate_(next, what) {
+  if (bioPassed_() || !bioAvail_() || !bioSupBasic_()) return false;
+  var m = bioMine_(); if (!m) return false;
+  BIO_.next = next || null; BIO_.what = what || (next === (typeof ofcOpen_ === 'function' ? ofcOpen_ : 0) ? 'ofc' : 'own');
+  BIO_.err = ''; BIO_.pw = false;
+  bioAsk_(); // straight from the tap, so the phone's prompt is allowed to show
+  return true;
+}
+function bioAsk_() {
+  var m = bioMine_(); if (!m) { bioClose_(); return; }
+  BIO_.busy = true; BIO_.err = ''; if (BIO_.pop) bioRender_();
+  var opts = { publicKey: { challenge: bioRand_(32), rpId: location.hostname, timeout: 60000, userVerification: 'required',
+    allowCredentials: [{ type: 'public-key', id: bioB64d_(m.id) }] } };
+  var p;
+  try { p = navigator.credentials.get(opts); } catch (e) { p = Promise.reject(e); }
+  p.then(function (c) {
+    var ad = c && c.response && c.response.authenticatorData ? new Uint8Array(c.response.authenticatorData) : null;
+    // the device must say it really checked the person (face / fingerprint / PIN = "user verified" flag)
+    if (!c || bioB64e_(c.rawId) !== m.id || !ad || ad.length < 33 || !(ad[32] & 4)) throw { name: 'UV' };
+    bioPass_(m.id);
+  }).catch(function (e) {
+    BIO_.busy = false;
+    BIO_.err = (e && e.name === 'NotAllowedError') ? L_('It was cancelled or didn\'t match. Try again, or use your password.', 'Se canceló o no coincidió. Inténtalo de nuevo o usa tu contraseña.')
+      : L_('Face or fingerprint isn\'t working on this device right now. Use your password instead.', 'El rostro o la huella no funcionan en este equipo ahora. Usa tu contraseña.');
+    bioShow_();
+  });
+}
+function bioPass_(id) {
+  BIO_.ok = true; BIO_.okKey = bioKey_(); BIO_.busy = false;
+  var n = BIO_.next; BIO_.next = null;
+  bioClose_();
+  if (id) nbRun_('bioSetUsed', [NB.token, id], function (r) { if (r && r.ok && r.on === false) bioPut_(null); }, function () {});
+  if (typeof n === 'function') n();
+}
+
+/* ---------- pop-up when the check didn't go through: Try again / Can't use face/fingerprint? (password) ---------- */
+function bioShow_() {
+  if (!BIO_.pop) { BIO_.pop = true; if (typeof tkBackOpen_ === 'function') tkBackOpen_('bio', bioClose_); }
+  bioRender_();
+}
+function bioRender_() {
+  var ov = document.getElementById('bioOv');
+  if (!ov) { ov = document.createElement('div'); ov.id = 'bioOv'; ov.className = 'bio-ov'; document.body.appendChild(ov); }
+  var where = BIO_.what === 'ofc' ? L_('the Office', 'la Oficina') : BIO_.what === 'cfg' ? L_('this setting', 'este ajuste') : L_('the Owner\'s Page', 'la Página de propietarios');
+  var h = '<div class="bio-box" role="dialog" aria-label="' + escapeHtml_(L_('Confirm it\'s you', 'Confirma que eres tú')) + '">' +
+    '<button type="button" class="bio-x" onclick="bioClose_()" aria-label="' + escapeHtml_(L_('Close', 'Cerrar')) + '">✕</button>' +
+    '<div class="bio-ico">🔐</div><h3>' + L_('Confirm it\'s you', 'Confirma que eres tú') + '</h3>' +
+    '<p>' + L_('Use your face, fingerprint or phone PIN to open ', 'Usa tu rostro, huella o el PIN del teléfono para abrir ') + escapeHtml_(where) + '.</p>' +
+    (BIO_.err ? '<p class="bio-err">' + escapeHtml_(BIO_.err) + '</p>' : '');
+  if (!BIO_.pw) {
+    h += '<button type="button" class="bio-btn" onclick="bioAsk_()"' + (BIO_.busy ? ' disabled' : '') + '>🔁 ' + L_('Try again', 'Intentar de nuevo') + '</button>' +
+      '<button type="button" class="bio-lnk" onclick="BIO_.pw=true;BIO_.err=\'\';bioRender_();var i=document.getElementById(\'bioPwIn\');if(i)i.focus()">' + L_('Can\'t use face/fingerprint?', '¿No puedes usar rostro/huella?') + '</button>';
+  } else {
+    h += '<p>' + L_('Enter your Mi Paraiso password instead.', 'Escribe tu contraseña de Mi Paraiso.') + '</p>' +
+      '<div class="bio-pw"><input id="bioPwIn" type="' + (BIO_.pwShow ? 'text' : 'password') + '" autocomplete="current-password" aria-label="' + escapeHtml_(L_('Password', 'Contraseña')) + '" onkeydown="if(event.key===\'Enter\')bioPwGo_()">' +
+      '<button type="button" onclick="bioPwEye_()" aria-label="' + escapeHtml_(L_('Show or hide password', 'Mostrar u ocultar contraseña')) + '">' + (BIO_.pwShow ? '🙈' : '👁') + '</button></div>' +
+      '<button type="button" class="bio-btn" onclick="bioPwGo_()"' + (BIO_.busy ? ' disabled' : '') + '>🔓 ' + L_('Unlock with password', 'Desbloquear con contraseña') + '</button>' +
+      '<button type="button" class="bio-lnk" onclick="BIO_.pw=false;bioAsk_()">' + L_('Use face/fingerprint instead', 'Usar rostro/huella') + '</button>';
+  }
+  ov.innerHTML = h + '</div>';
+}
+function bioPwEye_() { var i = document.getElementById('bioPwIn'), v = i ? i.value : ''; BIO_.pwShow = !BIO_.pwShow; bioRender_(); i = document.getElementById('bioPwIn'); if (i) { i.value = v; i.focus(); } }
+function bioPwGo_() {
+  var i = document.getElementById('bioPwIn'), v = i ? i.value : '';
+  if (!v || BIO_.busy) return;
+  BIO_.busy = true; BIO_.err = ''; bioRender_();
+  nbRun_('bioPwCheck', [NB.token, v], function (r) {
+    BIO_.busy = false;
+    if (r && r.ok) { var m = bioMine_(); bioPass_(m ? m.id : ''); return; }
+    var e = r && r.error;
+    BIO_.err = e === 'PAUSED_BIO' ? L_('Too many wrong tries. Wait 30 minutes, or use face/fingerprint.', 'Demasiados intentos. Espera 30 minutos o usa rostro/huella.')
+      : e === 'WRONG' ? L_('Wrong password.', 'Contraseña incorrecta.') + ' ' + L_('Tries left: ', 'Intentos restantes: ') + (r.left || 0)
+      : L_('Couldn\'t check right now. Try again.', 'No se pudo revisar ahora. Inténtalo de nuevo.');
+    bioRender_();
+  }, function () { BIO_.busy = false; BIO_.err = L_('Couldn\'t check right now. Try again.', 'No se pudo revisar ahora. Inténtalo de nuevo.'); bioRender_(); });
+}
+function bioClose_() {
+  BIO_.pop = false; BIO_.pw = false; BIO_.pwShow = false; BIO_.busy = false;
+  if (typeof tkBackDone_ === 'function') tkBackDone_('bio');
+  var ov = document.getElementById('bioOv'); if (ov) ov.remove();
+  if (!bioPassed_()) BIO_.next = null;
+}
+
+/* ---------- Configure group "Face / fingerprint lock" ---------- */
+function bioCfgRedraw_() { if (document.getElementById('cfgOv') && typeof cfgRender_ === 'function') cfgRender_(); }
+function bioCfgHtml_() {
+  if (!bioAvail_()) return '';
+  var m = bioMine_(), sup = bioSupBasic_() && BIO_.sup !== false, adm = NB.role === 'admin' || !!NB.std;
+  var h = '<div class="bio-cfg"><p class="bio-t">' + L_('When on, opening the Owner\'s Page or the Office asks for your face, fingerprint or phone PIN — once each time you open the app. Set it on each device you use.',
+    'Si está activado, al abrir la Página de propietarios o la Oficina se pide tu rostro, huella o PIN del teléfono — una vez cada vez que abres la app. Actívalo en cada equipo que uses.') + '</p>';
+  if (!BIO_LIVE_) h += '<p class="bio-test">🧪 ' + L_('Admin-only test: owners and Office don\'t see this yet.', 'Prueba solo para admin: propietarios y Oficina aún no lo ven.') + '</p>';
+  if (!sup && !m) h += '<p class="bio-msg">' + L_('This device can\'t use face or fingerprint for Mi Paraiso. Open Mi Paraiso from paraiso2.github.io on a phone or computer that has face, fingerprint or Windows Hello set up.',
+    'Este equipo no puede usar rostro o huella para Mi Paraiso. Abre Mi Paraiso desde paraiso2.github.io en un teléfono o computadora con rostro, huella o Windows Hello configurado.') + '</p>';
+  else h += '<div class="cfg-row"><span class="cfg-name">🔐 ' + L_('Lock on this device', 'Bloqueo en este equipo') + ' (' + escapeHtml_(bioDevName_()) + ')</span><span class="cfg-seg">' +
+    '<button type="button" class="' + (m ? 'on' : '') + '" onclick="bioTurn_(true)">' + L_('On', 'Sí') + '</button>' +
+    '<button type="button" class="' + (m ? '' : 'on') + '" onclick="bioTurn_(false)">' + L_('Off', 'No') + '</button></span></div>';
+  if (BIO_.msg) h += '<p class="bio-msg">' + escapeHtml_(BIO_.msg) + '</p>';
+  if (adm) h += bioAdmHtml_();
+  return h + '</div>';
+}
+function bioTurn_(on) {
+  var m = bioMine_();
+  if (on && !m) return bioCreate_();
+  if (!on && m) {
+    if (!bioPassed_()) { BIO_.what = 'cfg'; BIO_.next = function () { bioTurn_(false); }; BIO_.err = ''; bioAsk_(); return; } // only the person can turn it off
+    bioPut_(null);
+    nbRun_('bioSetOff', [NB.token, m.id], function () { BIO_.adm = null; bioCfgRedraw_(); }, function () {});
+    BIO_.msg = L_('Lock is off on this device.', 'El bloqueo está apagado en este equipo.');
+    bioCfgRedraw_();
+  }
+}
+function bioCreate_() {
+  if (!bioSupBasic_()) return;
+  var uid = new TextEncoder().encode(bioKey_()).slice(0, 64);
+  var name = 'Unit ' + (NB.unit || '') + ' · ' + (NB.name || '');
+  var p;
+  try {
+    p = navigator.credentials.create({ publicKey: {
+      rp: { name: 'Mi Paraiso', id: location.hostname }, user: { id: uid, name: name, displayName: 'Mi Paraiso · ' + (NB.name || '') },
+      challenge: bioRand_(32), pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+      authenticatorSelection: { authenticatorAttachment: 'platform', userVerification: 'required', residentKey: 'preferred' },
+      timeout: 60000, attestation: 'none' } });
+  } catch (e) { p = Promise.reject(e); }
+  BIO_.msg = L_('Follow your device\'s prompt…', 'Sigue el aviso de tu equipo…'); bioCfgRedraw_();
+  p.then(function (c) {
+    var id = bioB64e_(c.rawId);
+    bioPut_({ id: id, at: Date.now() });
+    BIO_.ok = true; BIO_.okKey = bioKey_(); // they just proved it's them
+    BIO_.msg = L_('Lock is on. Next time you open the app, the Owner\'s Page and Office will ask for your face or fingerprint.',
+      'Bloqueo activado. La próxima vez que abras la app, la Página de propietarios y la Oficina pedirán tu rostro o huella.');
+    nbRun_('bioAdd', [NB.token, id, bioDevName_()], function (r) {
+      if (!r || !r.ok) { BIO_.msg = L_('Saved on this device, but the list on the server didn\'t update. It will try again next time.', 'Guardado en este equipo, pero la lista del servidor no se actualizó.'); }
+      BIO_.adm = null; bioCfgRedraw_();
+    }, function () {});
+    bioCfgRedraw_();
+  }).catch(function (e) {
+    BIO_.msg = (e && e.name === 'NotAllowedError') ? L_('Setup was cancelled. Nothing changed.', 'Se canceló la configuración. No cambió nada.')
+      : L_('This device couldn\'t set up face or fingerprint for Mi Paraiso.', 'Este equipo no pudo configurar rostro o huella para Mi Paraiso.');
+    bioCfgRedraw_();
+  });
+}
+// Admin: who has the lock on, with Turn off for anyone who is stuck.
+function bioAdmHtml_() {
+  if (!BIO_.adm && !BIO_.admBusy) {
+    BIO_.admBusy = true;
+    nbRun_('bioAdminList', [NB.token], function (r) { BIO_.admBusy = false; BIO_.adm = (r && r.ok) ? r.list : []; bioCfgRedraw_(); }, function () { BIO_.admBusy = false; BIO_.adm = []; });
+  }
+  var h = '<div class="bio-adm"><b>🛡️ ' + L_('Who has the lock on', 'Quién tiene el bloqueo') + '</b>';
+  if (!BIO_.adm) return h + '<p class="bio-t">' + L_('Loading…', 'Cargando…') + '</p></div>';
+  if (!BIO_.adm.length) return h + '<p class="bio-t">' + L_('Nobody yet.', 'Nadie todavía.') + '</p></div>';
+  return h + BIO_.adm.map(function (k) {
+    return '<div class="bio-who"><span>' + escapeHtml_(L_('Unit ', 'Unidad ') + k.unit + ' · ' + k.name) +
+      '<small>' + escapeHtml_(k.device + ' · ' + L_('last used ', 'último uso ') + k.used) + '</small></span>' +
+      '<button type="button" onclick="bioAdmOff_(\'' + escapeHtml_(k.id) + '\')">' + L_('Turn off', 'Apagar') + '</button></div>';
+  }).join('') + '</div>';
+}
+function bioAdmOff_(id) {
+  nbRun_('bioAdminSetOff', [NB.token, id], function () { BIO_.adm = null; bioCfgRedraw_(); }, function () {});
+}
+
+/* ---------- background: drop this device's lock if admin turned it off; learn whether face/fingerprint exists here ---------- */
+function bioSoon_(ms) {
+  clearTimeout(BIO_.st);
+  BIO_.st = setTimeout(function () {
+    var m = bioMine_(); if (!m || !bioAvail_()) return;
+    nbRun_('bioGet', [NB.token], function (r) { if (r && r.ok && r.on && r.on.indexOf(m.id) < 0) bioPut_(null); }, function () {});
+  }, ms || 12000);
+}
+function bioBoot_() {
+  if (window.__bioBooted) return; window.__bioBooted = true;
+  try { if (bioSupBasic_() && PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable) PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(function (v) { BIO_.sup = !!v; }, function () { BIO_.sup = false; }); } catch (e) {}
+  bioSoon_(12000); // page load when already signed in
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bioBoot_); else bioBoot_();
 </script>
 
 <style>
