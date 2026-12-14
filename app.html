@@ -16291,7 +16291,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '880', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '881', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -32968,6 +32968,18 @@ if (document.readyState === 'loading') document.addEventListener('DOMContentLoad
 [data-theme="dark"] .fm-off{background:linear-gradient(135deg,#2e1065,#14532d)}
 .fm-off .hd{font-weight:900;color:#5b21b6;margin:0 0 4px}
 [data-theme="dark"] .fm-off .hd{color:#e9d5ff}
+.fm-closed{margin:-12px -16px 10px;padding:7px 14px;background:repeating-linear-gradient(135deg,#7f1d1d 0 14px,#991b1b 14px 28px);color:#fff;font:900 1.02rem 'Nunito Sans',sans-serif;letter-spacing:.06em;text-align:center;border-radius:12px 12px 0 0}
+.fm-closed span{letter-spacing:0;font-weight:800;color:#fde68a}
+.fm-closed.card{margin:-10px -14px 8px -14px;padding:4px 12px;font-size:.86rem;border-radius:10px 10px 0 0}
+.fm-kids{margin:0 0 0 14px;padding-left:10px;border-left:3px solid #93c5fd}
+.fm-kids.flat{margin-left:0;padding-left:0;border-left:0}
+[data-theme="dark"] .fm-kids{border-left-color:#1e4b8a}
+.fm-kids>.fm-box{margin:0 0 10px!important}
+.fm-fold{display:block;border:0;background:none;color:#1d4ed8;font:900 .9rem 'Nunito Sans',sans-serif;cursor:pointer;padding:0 4px 8px 14px;margin-top:-4px}
+[data-theme="dark"] .fm-fold{color:#93c5fd}
+.fm-ctx{font-weight:900;font-size:.82rem;color:#c2410c;margin:0 0 2px}
+[data-theme="dark"] .fm-ctx{color:#fdba74}
+@media(max-width:480px){.fm-kids{margin-left:6px;padding-left:8px}}
 .fm-rm{font-weight:800;font-style:italic;font-size:.95rem}
 /* forms */
 .fm-lb{display:block;font-weight:900;margin:10px 0 4px}
@@ -33068,7 +33080,7 @@ function fmFiltered_() {
 function fmCardHtml_(x) {
   var L = L_, c = fmCat_(x.cat), n = fmNewN_(x), live = (x.r || []).filter(function (r) { return !r.del && !r.hid; }).length;
   var title = x.del && !FM_.admin ? L('Topic removed by the poster', 'Tema quitado por quien lo publicó') : fmTx_(x, 'title');
-  return '<button type="button" class="fm-card' + (x.pin ? ' pin' : '') + (x.hid || x.del ? ' hid' : '') + '" style="--cc:' + c[3] + '" data-a="open" data-v="' + x.id + '"><div>' +
+  return '<button type="button" class="fm-card' + (x.pin ? ' pin' : '') + (x.hid || x.del ? ' hid' : '') + '" style="--cc:' + c[3] + '" data-a="open" data-v="' + x.id + '">' + fmClosedHtml_(x, true) + '<div>' +
     fmTestTag_(x) + (x.pin ? '<span class="fm-tag warn">📌 ' + fmE_(L('Pinned', 'Fijado')) + '</span>' : '') + fmCatTag_(x.cat) +
     (n === -1 ? '<span class="fm-tag new">🆕 ' + fmE_(L('New', 'Nuevo')) + '</span>' : n > 0 ? '<span class="fm-tag new">💬 ' + fmE_(n === 1 ? L('1 new reply', '1 respuesta nueva') : L(n + ' new replies', n + ' respuestas nuevas')) + '</span>' : '') +
     (x.ans || x.off ? '<span class="fm-tag ok">✅ ' + fmE_(L('Answered', 'Respondido')) + '</span>' : '') + (x.lock ? '<span class="fm-tag">🔒 ' + fmE_(L('Closed', 'Cerrado')) + '</span>' : '') +
@@ -33088,6 +33100,9 @@ function fmAlertsHtml_() {
     (on ? '' : '<div class="fm-note" style="margin:8px 0 0">' + fmE_(L('Notifications are off on this device, so alerts can\'t reach you here yet.', 'Las notificaciones están apagadas en este equipo, así que los avisos aún no te llegan aquí.')) +
       ' <button type="button" class="fm-b go sm" data-a="push">🔔 ' + fmE_(L('Turn on notifications', 'Activar notificaciones')) + '</button><span id="chatPushMsg"></span></div>') + '</div>';
 }
+// Closed topics (user, Dec 14, 2026): a bold banner says it can't take replies, and why. Hidden-by-admin is admin-only, so it gets its own note.
+function fmClosedWhy_(x) { return x.arch ? L_('Archived - read only', 'Archivado: solo lectura') : x.del ? L_('Removed by the poster', 'Quitado por quien lo publicó') : x.lock ? L_('Closed to new replies', 'Cerrado a nuevas respuestas') : ''; }
+function fmClosedHtml_(x, card) { var w = fmClosedWhy_(x); return w ? '<div class="fm-closed' + (card ? ' card' : '') + '">' + (x.arch ? '🗄️' : '🔒') + ' ' + fmE_(L_('CLOSED', 'CERRADO')) + ' <span>· ' + fmE_(w) + '</span></div>' : ''; }
 function fmTestTag_(x) { return x.test ? '<span class="fm-tag test">🧪 ' + fmE_(L_('TEST', 'PRUEBA')) + '</span>' : ''; }
 function fmModHtml_() {
   var L = L_, m = FM_.mod; if (!FM_.admin || !m) return '';
@@ -33166,16 +33181,19 @@ function fmPollHtml_(x) {
   if ((x.mine || FM_.admin) && !x.arch) h += '<button type="button" class="fm-b sm" style="margin-top:6px" data-a="pollEnd" data-v="' + x.id + '" data-k="' + (p.cl ? 0 : 1) + '">' + (p.cl ? '🔓 ' + fmE_(L('Reopen poll', 'Reabrir encuesta')) : '🏁 ' + fmE_(L('End poll', 'Terminar encuesta'))) + '</button>';
   return h + '</div>';
 }
-function fmReplyHtml_(x, r, flat) {
+// Can people answer this reply? (open topic, reply not removed/hidden)
+function fmCanSub_(x, r) { return !x.arch && !x.del && !x.hid && !(x.lock && !FM_.admin) && !r.del && !r.hid; }
+function fmReplyHtml_(x, r, flat, ctx) { // ctx (deep threads): "↪ Name" so people know who it answers once the indent stops growing
   var L = L_, own = x.mine || FM_.admin, isAns = x.ans === r.id, isOff = x.off === r.id;
   if (r.del && !FM_.admin) return '<div class="fm-r"><span class="fm-rm">🗑️ ' + fmE_(L('This reply was removed by the person who wrote it.', 'Quien escribió esta respuesta la quitó.')) + '</span></div>';
-  if (FM_.rw && FM_.rw.eid === r.id && !flat) return '<div class="fm-r mine">' + fmComposerHtml_(true) + '</div>';
-  var h = '<div class="fm-r' + (r.mine ? ' mine' : '') + (isAns ? ' ans' : '') + (isOff && !flat ? ' off' : '') + (r.hid || r.del ? ' hid' : '') + '" id="fmr_' + r.id + '"><div class="fm-by">' + fmTestTag_(r) + '👤 ' + fmWho_(r) + ' · ' + fmE_(fmAgo_(r.at)) + (r.ed ? ' · ' + fmE_(L('edited', 'editado')) : '') +
+  if (FM_.rw && FM_.rw.eid === r.id && !flat) return '<div class="fm-r mine">' + fmComposerHtml_('edit') + '</div>';
+  var h = '<div class="fm-r' + (r.mine ? ' mine' : '') + (isAns ? ' ans' : '') + (isOff && !flat ? ' off' : '') + (r.hid || r.del ? ' hid' : '') + '" id="fmr_' + r.id + '">' + (ctx ? '<div class="fm-ctx">↪ ' + fmE_(ctx) + '</div>' : '') + '<div class="fm-by">' + fmTestTag_(r) + '👤 ' + fmWho_(r) + ' · ' + fmE_(fmAgo_(r.at)) + (r.ed ? ' · ' + fmE_(L('edited', 'editado')) : '') +
     (isAns ? ' <span class="fm-tag ok">✅ ' + fmE_(L('Answer', 'Respuesta')) + '</span>' : '') + (isOff ? ' <span class="fm-tag adm">⭐ ' + fmE_(L('Official answer', 'Respuesta oficial')) + '</span>' : '') +
     (r.hid ? ' <span class="fm-tag warn">🙈 ' + fmE_(L('Hidden', 'Oculto')) + '</span>' : '') + (r.del ? ' <span class="fm-tag warn">🗑️ ' + fmE_(L('Removed by poster', 'Quitado por quien publicó')) + '</span>' : '') + '</div>' +
     '<div class="fm-body">' + fmLinks_(fmTx_(r, 'body')) + '</div>' + fmPhHtml_(r.ph);
   if (flat || x.arch) return h + (x.arch && !flat ? '<div class="fm-act">' + fmOrigBtn_(r) + '</div>' : '') + '</div>';
-  h += '<div class="fm-act"><button type="button" class="fm-b sm lov' + (r.hm ? ' on' : '') + '" data-a="heart" data-v="' + r.id + '">' + (r.hm ? '❤️' : '🤍') + ' ' + r.hearts + '</button>' + fmOrigBtn_(r);
+  h += '<div class="fm-act"><button type="button" class="fm-b sm lov' + (r.hm ? ' on' : '') + '" data-a="heart" data-v="' + r.id + '">' + (r.hm ? '❤️' : '🤍') + ' ' + r.hearts + '</button>' +
+    (fmCanSub_(x, r) ? '<button type="button" class="fm-b sm go" data-a="sub" data-v="' + r.id + '">↩️ ' + fmE_(L('Reply', 'Responder')) + '</button>' : '') + fmOrigBtn_(r);
   if (own && !r.del && !x.del) h += '<button type="button" class="fm-b sm' + (isAns ? ' go' : '') + '" data-a="answer" data-v="' + x.id + '" data-k="' + (isAns ? '' : r.id) + '">✅ ' + fmE_(isAns ? L('Unmark answer', 'Quitar como respuesta') : L('This answered it', 'Esto lo respondió')) + '</button>';
   if (FM_.admin && !r.del) h += '<button type="button" class="fm-b sm' + (isOff ? ' pur' : '') + '" data-a="adm" data-k="official" data-v="' + x.id + '" data-x="' + (isOff ? '' : r.id) + '">⭐ ' + fmE_(isOff ? L('Unmark official', 'Quitar oficial') : L('Official answer', 'Respuesta oficial')) + '</button>';
   if ((r.mine || FM_.admin) && !r.del) h += '<button type="button" class="fm-b sm" data-a="redit" data-v="' + r.id + '">✏️ ' + fmE_(L('Edit', 'Editar')) + '</button><button type="button" class="fm-b red sm" data-a="rdel" data-v="' + r.id + '">🗑️ ' + fmE_(L('Remove', 'Quitar')) + '</button>';
@@ -33183,21 +33201,21 @@ function fmReplyHtml_(x, r, flat) {
   if (FM_.admin) h += '<button type="button" class="fm-b sm" data-a="adm" data-k="' + (r.hid ? 'unhide' : 'hide') + '" data-v="' + r.id + '">' + (r.hid ? '👁️ ' + fmE_(L('Unhide', 'Mostrar')) : '🙈 ' + fmE_(L('Hide', 'Ocultar'))) + '</button>';
   return h + '</div>' + fmRepBox_(r.id) + '</div>';
 }
-function fmComposerHtml_(edit) {
-  var L = L_, w = FM_.rw || {};
-  return '<div class="fm-box" id="fmCompose" style="margin:0">' + (FM_.me && FM_.me.tm ? '<div class="fm-tmb">🧪 ' + fmE_(L('Test mode is on - this is marked TEST.', 'Modo de prueba activado: esto se marca PRUEBA.')) + '</div>' : '') + '<h3>' + (edit ? '✏️ ' + fmE_(L('Edit your reply', 'Edita tu respuesta')) : '💬 ' + fmE_(L('Write a reply', 'Escribe una respuesta'))) + '</h3>' +
+function fmComposerHtml_(mode) { // mode: '' = new reply to the topic, 'edit' = your reply, 'sub' = reply to a reply (w.pid)
+  var L = L_, w = FM_.rw || {}, edit = mode === 'edit', sub = mode === 'sub', to = sub ? fmRep_(w.pid) : null;
+  return '<div class="fm-box" id="fmCompose" style="margin:0">' + (FM_.me && FM_.me.tm ? '<div class="fm-tmb">🧪 ' + fmE_(L('Test mode is on - this is marked TEST.', 'Modo de prueba activado: esto se marca PRUEBA.')) + '</div>' : '') + '<h3>' + (edit ? '✏️ ' + fmE_(L('Edit your reply', 'Edita tu respuesta')) : sub ? '↩️ ' + fmE_(L('Reply to ', 'Responder a ') + (to ? (to.mine ? L('yourself', 'ti mismo') : to.who) : '')) : '💬 ' + fmE_(L('Write a reply', 'Escribe una respuesta'))) + '</h3>' +
     '<textarea class="fm-in" id="fmRBody" rows="4" maxlength="3000" placeholder="' + fmE_(L('Share what you know, ask a follow-up, or say thanks…', 'Comparte lo que sabes, haz otra pregunta o da las gracias…')) + '">' + fmE_(w.body || '') + '</textarea>' +
     fmThumbsHtml_(w.ph || [], 'r') + (FM_.heat === 'r' ? fmHeatHtml_('r') : '') +
     '<div class="fm-act"><button type="button" class="fm-b go" data-a="rsend"' + (FM_.busy || FM_.up ? ' disabled' : '') + '>' + (FM_.busy ? '⏳' : '📨 ' + fmE_(edit ? L('Save changes', 'Guardar cambios') : L('Post reply', 'Publicar respuesta'))) + '</button>' +
     ((w.ph || []).length < 2 ? '<button type="button" class="fm-b sm" data-a="photo" data-v="r">' + (FM_.up ? '⏳ ' + fmE_(L('Adding photo…', 'Agregando foto…')) : '📷 ' + fmE_(L('Add a photo', 'Agregar foto'))) + '</button>' : '') +
-    (edit ? '<button type="button" class="fm-b sm" data-a="rcancel">' + fmE_(L('Never mind', 'Mejor no')) + '</button>' : '') + '</div></div>';
+    (edit || sub ? '<button type="button" class="fm-b sm" data-a="rcancel">' + fmE_(L('Never mind', 'Mejor no')) + '</button>' : '') + '</div></div>';
 }
 function fmTopicHtml_(m) {
   var L = L_, x = (FM_.topics || []).filter(function (q) { return q.id === FM_.tid; })[0];
   var back = '<div class="fm-bar"><button type="button" class="fm-b" data-a="list">‹ ' + fmE_(L('All topics', 'Todos los temas')) + '</button></div>';
   if (!x) return back + m + '<div class="fm-empty">🌴 ' + fmE_(L('This topic isn\'t here anymore.', 'Este tema ya no está.')) + '</div>';
   var c = fmCat_(x.cat), off = x.off ? (x.r || []).filter(function (r) { return r.id === x.off; })[0] : null;
-  var h = back + m + '<article class="fm-t" style="--cc:' + c[3] + '"><div>' + fmTestTag_(x) + (x.pin ? '<span class="fm-tag warn">📌 ' + fmE_(L('Pinned', 'Fijado')) + '</span>' : '') + fmCatTag_(x.cat) +
+  var h = back + m + '<article class="fm-t" style="--cc:' + c[3] + '">' + fmClosedHtml_(x) + '<div>' + fmTestTag_(x) + (x.pin ? '<span class="fm-tag warn">📌 ' + fmE_(L('Pinned', 'Fijado')) + '</span>' : '') + fmCatTag_(x.cat) +
     (x.ans || x.off ? '<span class="fm-tag ok">✅ ' + fmE_(L('Answered', 'Respondido')) + '</span>' : '') + (x.lock ? '<span class="fm-tag">🔒 ' + fmE_(L('Closed to new replies', 'Cerrado a nuevas respuestas')) + '</span>' : '') +
     (x.arch ? '<span class="fm-tag">🗄️ ' + fmE_(L('Archived', 'Archivado')) + '</span>' : '') +
     (x.hid ? '<span class="fm-tag warn">🙈 ' + fmE_(L('Hidden by admin', 'Oculto por admin')) + '</span>' : '') + (x.del ? '<span class="fm-tag warn">🗑️ ' + fmE_(L('Removed by the poster', 'Quitado por quien lo publicó')) + '</span>' : '') + '</div>' +
@@ -33221,11 +33239,36 @@ function fmTopicHtml_(m) {
   var rs = x.r || [];
   h += '<div class="fm-rh">💬 ' + fmE_(rs.length === 1 ? L('1 reply', '1 respuesta') : L(rs.length + ' replies', rs.length + ' respuestas')) + '</div>';
   if (!rs.length && !x.arch) h += '<div class="fm-empty" style="padding:10px">' + fmE_(L('No replies yet - be the first to chime in.', 'Aún no hay respuestas. Sé el primero en opinar.')) + '</div>';
-  h += rs.map(function (r) { return fmReplyHtml_(x, r); }).join('');
+  h += fmThreadHtml_(x, rs);
   if (x.arch) return h + '<div class="fm-note">🗄️ ' + fmE_(L('This topic is archived. You can read it, but it\'s closed to replies, hearts and votes.', 'Este tema está archivado. Puedes leerlo, pero ya no admite respuestas, corazones ni votos.')) + '</div>';
-  if (x.del || x.hid) return h;
+  if (x.del) return h + '<div class="fm-note">🔒 ' + fmE_(L('The person who posted this topic removed it, so it\'s closed to new replies.', 'Quien publicó este tema lo quitó, así que está cerrado a nuevas respuestas.')) + '</div>';
+  if (x.hid) return h;
   if (x.lock && !FM_.admin) return h + '<div class="fm-note">🔒 ' + fmE_(L('This topic is closed to new replies.', 'Este tema está cerrado a nuevas respuestas.')) + '</div>';
-  return h + (FM_.rw && FM_.rw.eid ? '' : fmComposerHtml_(false));
+  return h + (FM_.rw && (FM_.rw.eid || FM_.rw.pid) ? '' : fmComposerHtml_(''));
+}
+function fmRep_(id) { var x = fmTopic_(FM_.tid); return x && (x.r || []).filter(function (r) { return r.id === id; })[0]; }
+/* Threads (Dec 14, 2026): replies nest under the reply they answer (r.pid), as deep as people go. Indent grows for 4 levels, then stays put
+ * with an "↪ Name" line so phones keep their width. A reply whose parent isn't shown (hidden) sits at the top level with "↪ an earlier comment".
+ * Each reply with answers gets a Hide / Show replies toggle (FM_.fold, kept for the visit). */
+function fmThreadHtml_(x, rs) {
+  var L = L_, ids = {}, kids = {};
+  rs.forEach(function (r) { ids[r.id] = r; });
+  rs.forEach(function (r) { var p = r.pid && ids[r.pid] ? r.pid : ''; (kids[p] = kids[p] || []).push(r); });
+  var count = function (id) { return (kids[id] || []).reduce(function (n, c) { return n + 1 + count(c.id); }, 0); };
+  var walk = function (pid, depth) {
+    return (kids[pid] || []).sort(function (a, b) { return a.at - b.at; }).map(function (r) {
+      var par = r.pid && ids[r.pid], ctx = !r.pid ? '' : !par ? L('an earlier comment', 'un comentario anterior') : depth >= 4 ? (par.mine ? L('You', 'Tú') : par.who) : '';
+      var h = fmReplyHtml_(x, r, false, ctx), n = count(r.id);
+      if (FM_.rw && FM_.rw.pid === r.id && !FM_.rw.eid) h += '<div class="fm-kids">' + fmComposerHtml_('sub') + '</div>';
+      if (n) {
+        var shut = FM_.fold[r.id];
+        h += '<button type="button" class="fm-fold" data-a="fold" data-v="' + r.id + '">' + (shut ? '▸ ' + fmE_(n === 1 ? L('Show 1 reply', 'Ver 1 respuesta') : L('Show ' + n + ' replies', 'Ver ' + n + ' respuestas')) : '▾ ' + fmE_(L('Hide replies', 'Ocultar respuestas'))) + '</button>';
+        if (!shut) h += '<div class="fm-kids' + (depth >= 3 ? ' flat' : '') + '">' + walk(r.id, depth + 1) + '</div>';
+      }
+      return h;
+    }).join('');
+  };
+  return walk('', 0);
 }
 </script>
 
@@ -33336,7 +33379,7 @@ function fmPick_(k) {
  * Background load: fmBoot_ (page load) + fmSoon_ from nbAfterAuth_ (p_nb_signin). Language: p_tipping watcher -> fmLang_. */
 var FM_LIVE_ = false; // Dec 14, 2026 (user): admin preview
 var FM_ = { open: false, view: 'list', tid: '', cat: 'all', filt: 'all', sort: 'act', q: '', topics: null, admin: false, isAdm: false, live: false, me: null, mod: null,
-  w: null, rw: null, busy: false, up: 0, msg: '', err: false, at: 0, key: '', loading: false, orig: {}, rep: '', set: false, log: false, heat: '', heatOk: '', big: '', gnOn: true, gnSeen: false, gnNow: false };
+  w: null, rw: null, busy: false, up: 0, msg: '', err: false, at: 0, key: '', loading: false, orig: {}, rep: '', set: false, log: false, heat: '', heatOk: '', big: '', fold: {}, gnOn: true, gnSeen: false, gnNow: false };
 function fmTok_() { return (typeof NB !== 'undefined' && NB.token) || ''; }
 function fmAdm_() { return typeof NB !== 'undefined' && (NB.role === 'admin' || !!NB.std || NB.va === 'own'); } // Dec 14, 2026: View as Owner still sees the preview (no admin tools - the server sends admin false)
 function fmOk_() { return typeof ownOk_ === 'function' && ownOk_() && (FM_LIVE_ || fmAdm_()); }
@@ -33421,6 +33464,8 @@ function fmClick_(e) {
   else if (a === 'heatGo') { FM_.heat = ''; if (v === 't') fmSaveTopic_(true); else fmSendReply_(true); }
   else if (a === 'redit') { var t = fmTopic_(FM_.tid), r = t && (t.r || []).filter(function (q) { return q.id === v; })[0]; if (!r) return; FM_.rw = { eid: r.id, body: (r.t[r.lang] || {}).body || fmTx_(r, 'body'), ph: (r.ph || []).map(function (id) { return { id: id }; }), lang: r.lang }; fmRender_(); fmScrollTo_('fmCompose'); }
   else if (a === 'rcancel') { FM_.rw = null; fmRender_(); }
+  else if (a === 'sub') { FM_.rw = { pid: v, body: '', ph: [] }; FM_.fold[v] = false; fmRender_(); fmScrollTo_('fmCompose'); var ta = document.getElementById('fmRBody'); if (ta) try { ta.focus({ preventScroll: true }); } catch (er) {} }
+  else if (a === 'fold') { FM_.fold[v] = !FM_.fold[v]; fmRender_(); }
   else if (a === 'rdel') { if (confirm(L('Remove your reply? Neighbors will see that a reply was removed.', '¿Quitar tu respuesta? Los vecinos verán que se quitó una respuesta.'))) fmCall_('fmReplyEd', [v, 'del', {}], L('Reply removed.', 'Respuesta quitada.')); }
   else if (a === 'del') { if (confirm(L('Remove this topic? It disappears for everyone (if it has replies, they stay with a "removed" note).', '¿Quitar este tema? Desaparece para todos (si tiene respuestas, se quedan con una nota de "quitado").'))) fmCall_('fmAct', ['del', v, ''], L('Topic removed.', 'Tema quitado.'), function () { fmGo_('list'); }); }
   else if (a === 'heart') fmCall_('fmAct', ['heart', v, '']);
@@ -33496,8 +33541,9 @@ function fmSendReply_(force) {
   var w = FM_.rw || { body: '', ph: [] }; if (FM_.busy) return;
   if (!String(w.body || '').trim() && !(w.ph || []).length) { fmFlash_(fmErr_({ error: 'BODY' }), true); return; }
   if (!force && fmHeat_(w.body)) { FM_.rw = w; FM_.heat = 'r'; fmRender_(); fmScrollTo_('fmCompose'); return; }
-  var o = { body: w.body, ph: (w.ph || []).map(function (p) { return p.id; }), lang: fmLg_() };
+  var o = { body: w.body, ph: (w.ph || []).map(function (p) { return p.id; }), lang: fmLg_(), pid: w.pid || '' };
   if (w.eid) fmCall_('fmReplyEd', [w.eid, 'edit', o], L_('Changes saved.', 'Cambios guardados.'), function () { FM_.rw = null; });
+  else if (w.pid) fmCall_('fmReply', [FM_.tid, o], L_('Reply posted!', '¡Respuesta publicada!'), function () { FM_.rw = null; });
   else fmCall_('fmReply', [FM_.tid, o], L_('Reply posted!', '¡Respuesta publicada!'), function () { FM_.rw = null; setTimeout(function () { var ov = document.getElementById('fmOv'); if (ov) ov.scrollTop = ov.scrollHeight; }, 30); });
 }
 
