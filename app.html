@@ -16291,7 +16291,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '874', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '875', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -32987,7 +32987,18 @@ textarea.fm-in{resize:vertical;line-height:1.4}
 [data-theme="dark"] .fm-mod h3{color:#e9d5ff}
 .fm-log{font-weight:700;font-size:.88rem;line-height:1.45;max-height:260px;overflow:auto;background:#fff;border-radius:12px;padding:8px 10px}
 [data-theme="dark"] .fm-log{background:#1e1b4b}
-@media(max-width:480px){.fm-hero{padding:24px 40px 30px}.fm-hero h2{font-size:1.75rem}.fm-hero .pm{font-size:2rem}.fm-t h2{font-size:1.25rem}.fm-ph{grid-template-columns:repeat(2,1fr)}}
+/* user's picture (Dec 14, 2026) - title is in the picture; Spanish shows a bar under it */
+.fm-pic{position:relative;border-radius:20px;overflow:hidden;margin:8px 0 12px;box-shadow:0 8px 22px rgba(12,74,110,.25);line-height:0;background:#1e293b}
+.fm-pic img{display:block;width:100%;height:auto}
+.fm-pic .es{line-height:1.3;background:rgba(22,48,107,.92);color:#fff3d6;font-weight:900;text-align:center;padding:7px 6px;font-size:1.02rem}
+/* Owner's Page tile = the picture: English hides the label (it's in the picture) but keeps the small line; Spanish shows a bar */
+#ownOv .ap-t[data-k^="own-forum"]{justify-content:flex-end;padding:0;overflow:hidden;text-shadow:none;aspect-ratio:1.78;min-height:0;min-width:0;width:100%}
+#ownOv .ap-t[data-k^="own-forum"]>span:first-child{display:none}
+#ownOv .ap-t[data-k^="own-forum"] .ap-tx{width:100%}
+#ownOv .ap-t[data-k="own-forum"] .ap-tx>span:first-child{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+#ownOv .ap-t[data-k="own-forum"] .ap-n,#ownOv .ap-t[data-k="own-forum-es"] .ap-tx{display:block;background:rgba(22,48,107,.92);color:#fff3d6;padding:6px 4px;font-weight:800;opacity:1}
+#ownOv .ap-t[data-k="own-forum"] .ap-n:empty{display:none}
+@media(max-width:480px){.fm-pic{border-radius:14px}.fm-hero{padding:24px 40px 30px}.fm-hero h2{font-size:1.75rem}.fm-hero .pm{font-size:2rem}.fm-t h2{font-size:1.25rem}.fm-ph{grid-template-columns:repeat(2,1fr)}}
 </style>
 
 <script>
@@ -33018,7 +33029,9 @@ function fmWho_(x) { // "You" / name · Unit 101A (+ user id for admin) and the 
   var L = L_;
   return (x.adm ? '<span class="fm-tag adm">🛡️ ' + fmE_(L('Admin', 'Administrador')) + '</span>' : '') + fmE_((x.mine ? L('You', 'Tú') : x.who) + (x.adm ? '' : ' · ' + L('Unit ', 'Unidad ') + x.unit) + (FM_.admin && x.user ? ' · ' + x.user : ''));
 }
+var FM_IMG_ = 'https://paraiso2.github.io/own/forum.jpg?v=1'; // user's picture (Dec 14, 2026): site/own/forum.jpg 1376x774 + forum-tile.jpg 800x450 (title is in the picture)
 function fmHero_() {
+  if (FM_IMG_) return '<div class="fm-pic"><img src="' + FM_IMG_ + '" alt="' + fmE_(L_('Paraiso II Forum', 'Foro de Paraiso II')) + '">' + (fmLg_() === 'es' ? '<div class="es">💬 ' + fmE_(L_('Owner\'s Forum', 'Foro de propietarios')) + '</div>' : '') + '</div>';
   return '<div class="fm-hero"><span class="bb" style="left:10px;top:8px">💬</span><span class="bb" style="right:10px;top:8px;animation-delay:1.1s">🗨️</span>' +
     '<span class="pm l">🌴</span><span class="pm r">🌴</span><h2>' + fmE_(L_('Owner\'s Forum', 'Foro de propietarios')) + '</h2><div class="sb">' + fmE_(L_('Talk it over with your Paraiso II neighbors', 'Platica con tus vecinos de Paraiso II')) + '</div></div>';
 }
@@ -33292,7 +33305,7 @@ function fmNewCount_() { return (FM_.topics || []).filter(function (x) { return 
 
 /* ---------- tile on the Owner's Page ---------- */
 if (typeof APH_ART_ !== 'undefined') APH_ART_.forum = ['#7c3aed', '#f97316', "<g fill='#fff'><path d='M18 24h56a10 10 0 0 1 10 10v26a10 10 0 0 1-10 10H44l-16 12v-12H18A10 10 0 0 1 8 60V34a10 10 0 0 1 10-10z'/><path d='M92 44h12a8 8 0 0 1 8 8v22a8 8 0 0 1-8 8h-6v10l-12-10H70a8 8 0 0 1-8-8v-2h12a14 14 0 0 0 14-14z' opacity='.85'/></g><g fill='#7c3aed'><circle cx='30' cy='47' r='5'/><circle cx='46' cy='47' r='5'/><circle cx='62' cy='47' r='5'/></g>"];
-if (typeof OWN_TILES_ !== 'undefined') OWN_TILES_.push({ k: 'forum', art: 'forum', ico: '💬', en: 'Owner\'s Forum', es: 'Foro de propietarios', js: 'fmOpen_()', show: function () { return fmOk_(); },
+if (typeof OWN_TILES_ !== 'undefined') OWN_TILES_.push({ k: 'forum', art: 'forum', img: 'https://paraiso2.github.io/own/forum-tile.jpg?v=1', ico: '💬', en: 'Owner\'s Forum', es: 'Foro de propietarios', js: 'fmOpen_()', show: function () { return fmOk_(); },
   n: function () { var n = fmNewCount_(); return n ? L_(n + ' new', n + (n === 1 ? ' nuevo' : ' nuevos')) : (FM_LIVE_ ? '' : L_('Admin preview', 'Vista de admin')); } });
 
 /* ---------- open / close / screens ---------- */
