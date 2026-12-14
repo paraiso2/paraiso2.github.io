@@ -15,7 +15,7 @@
      A different sign-in on this device (mzToken) clears every kept copy. Safety check (smoke.py) enforces the list. */
   var KEEP = { getDiningData: 1, getDiningRefreshInfo: 1, getPlacesRefreshStatus: 1, nbHelpInfo: 1, nbGetLayoutDefault: 1,
     palGet: 1, stfGet: 1, ctList: 1, cwInfo: 1, gaInfo: 1, getNeighborReviews: 1, nbFavoriteCounts: 1, nbEventAccess: 1,
-    nbUnitData: 1, nsMine: 1, qaSummary: 1, nbDeployInfo: 1, getOurCalendar: 1, palFlyImgs: 1, ownGet: 1, drvGet: 1, bdGet: 1, bdThumbs: 1, svcGet: 1, fltGet: 1, ossGet: 1, vfmGet: 1, rsGet: 1, vaPhones: 1, ofcSchedGet: 1 };
+    nbUnitData: 1, nsMine: 1, qaSummary: 1, nbDeployInfo: 1, getOurCalendar: 1, palFlyImgs: 1, ownGet: 1, drvGet: 1, bdGet: 1, bdThumbs: 1, svcGet: 1, fltGet: 1, ossGet: 1, vfmGet: 1, rsGet: 1, fmGet: 1, vaPhones: 1, ofcSchedGet: 1 };
   // LIVE = reads that stay fresh on purpose (admin alerts, live conversations, one-off history pop-ups). Every read the page
   // makes must be in SAVED, KEEP or LIVE - the safety check stops a deploy with a new read that isn't sorted.
   var LIVE = { ossNotices: 1, getTickerSummary: 1, nbAdminData: 1, nbFlyerHistory: 1, nbReenableStatus: 1, palLog: 1, qaGet: 1, qaModData: 1, usgLog: 1, bioGet: 1, bioAdminList: 1 }; // bio*: lock on/off must be current (admin can turn one off)
@@ -916,6 +916,7 @@ var TKBG_ = [
   ['ftd', '#ftdOv', 760, '#fde68a,#fdba74,#a5f3fc', '#713f12,#7c2d12,#164e63', '✨💡🌴📱🧭⭐'], // one feature's own page (p_features, Dec 1, 2026)
   ['flt', '#fltOv', 1000, '#7dd3fc,#fdba74,#f9a8d4', '#0c4a6e,#7c2d12,#831843', '✈️🌴🛬☀️🧳🌺'], // Flight Tracker (p_flt, Dec 4, 2026)
   ['oss', '#ossOv,#ossmOv', 760, '#fde68a,#fdba74,#a5f3fc', '#713f12,#7c2d12,#164e63', '💡🌴❤️🏝️✨💬'], // Suggestions + Property Suggestions (p_own_sugg, Dec 5, 2026)
+  ['fm', '#fmOv', 820, '#c4b5fd,#fdba74,#7dd3fc', '#3b0764,#7c2d12,#0c4a6e', '💬🌴🗨️☀️🏝️📣'], // Owner's Forum (p_own_forum, Dec 14, 2026)
   ['rs', '#rsOv', 760, '#86efac,#fdba74,#7dd3fc', '#14532d,#7c2d12,#0c4a6e', '🚗🌴✈️🛒🏖️🙋'], // Ride Share (p_own_ride, Dec 12, 2026)
   ['vfm', '#vfmOv', 760, '#c4b5fd,#fdba74,#a5f3fc', '#3b0764,#7c2d12,#164e63', '🗳️👍🌴💬✨🏝️'], // Vote for Me (p_vfm, Dec 6, 2026)
   ['usage', '#usgOv', 1160, '#93c5fd,#a5f3fc,#bbf7d0', '#1e3a8a,#164e63,#14532d', '📊📈👥🌴📅☀️'],
@@ -2646,6 +2647,7 @@ function nbAfterAuth_() {
   if (typeof bdSoon_ === 'function') bdSoon_(7000); // Owner's Market (admin preview): same (p_own_market)
   if (typeof vfmSoon_ === 'function') vfmSoon_(9000); // Vote for Me (p_vfm)
   if (typeof rsSoon_ === 'function') rsSoon_(9500); // Ride Share (p_own_ride)
+  if (typeof fmSoon_ === 'function') fmSoon_(10000); // Owner's Forum (p_own_forum)
   if (typeof bioSoon_ === 'function') bioSoon_(12000); // face/fingerprint lock: drop this device's lock if admin turned it off (p_bio_lock)
   if (typeof ossSoon_ === 'function') ossSoon_(8500); // Suggestions + Property Suggestions (admin preview): same (p_own_sugg)
   if (typeof ffxSoon_ === 'function') ffxSoon_(20000); // admin: one-time clean-up of old event pictures, in the background (p_flyer_fix)
@@ -11357,7 +11359,7 @@ function tipBoot_() {
   setTimeout(function () { tipInit_(0); }, 0);
   // Re-label and re-render when the dashboard language changes.
   try {
-    new MutationObserver(function () { tipSyncBtns_(); if (TIP_.open) tipRender_(); if (typeof busLang_ === 'function') busLang_(); if (typeof petLang_ === 'function') petLang_(); if (typeof crLang_ === 'function') crLang_(); if (typeof funLang_ === 'function') funLang_(); if (typeof gaLang_ === 'function') gaLang_(); if (typeof emFill_ === 'function') emFill_(); if (typeof skyLang_ === 'function') skyLang_(); if (typeof palLang_ === 'function') palLang_(); if (typeof stfLang_ === 'function') stfLang_(); if (typeof ownLang_ === 'function') ownLang_(); if (typeof bdLang_ === 'function') bdLang_(); if (typeof svcLang_ === 'function') svcLang_(); if (typeof fltLang_ === 'function') fltLang_(); if (typeof ossLang_ === 'function') ossLang_(); if (typeof vfmLang_ === 'function') vfmLang_(); if (typeof rsLang_ === 'function') rsLang_(); })
+    new MutationObserver(function () { tipSyncBtns_(); if (TIP_.open) tipRender_(); if (typeof busLang_ === 'function') busLang_(); if (typeof petLang_ === 'function') petLang_(); if (typeof crLang_ === 'function') crLang_(); if (typeof funLang_ === 'function') funLang_(); if (typeof gaLang_ === 'function') gaLang_(); if (typeof emFill_ === 'function') emFill_(); if (typeof skyLang_ === 'function') skyLang_(); if (typeof palLang_ === 'function') palLang_(); if (typeof stfLang_ === 'function') stfLang_(); if (typeof ownLang_ === 'function') ownLang_(); if (typeof bdLang_ === 'function') bdLang_(); if (typeof svcLang_ === 'function') svcLang_(); if (typeof fltLang_ === 'function') fltLang_(); if (typeof ossLang_ === 'function') ossLang_(); if (typeof vfmLang_ === 'function') vfmLang_(); if (typeof rsLang_ === 'function') rsLang_(); if (typeof fmLang_ === 'function') fmLang_(); })
       .observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
   } catch (e) {}
   // Staying just below the tickers is handled by tkCoverPlace_ (p_shared).
@@ -16289,7 +16291,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '873', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '874', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -17619,7 +17621,7 @@ var USG_IDLE_CAP = 5 * 60000; // v537 time per section: at most 5 min counted be
 var USG_GAP = 30 * 60000;
 // Extra places on top of the Configure sections (checked first: more specific).
 var USG_SECS = [
-  ['tipping', '#tipOv,#tipBtnD,#tipBtnM,.tip-wrap-m'], ['bus', '#busOv,#busBtnD,#busBtnM,.bus-wrap-m'], ['cruise', '#crOv,#crUp,#crBtnD,#crBtnM,#crHz,#crTomPop,.ap-t[data-k="cruise"]'], ['fun', '#funOv,#funBtnD,#funBtnM,.ap-t[data-k="fun"]'], ['sky', '#skyOv,#skyBtnD,#skyBtnM,.ap-t[data-k="sky"]'], ['ga', '#gaOv,#gaBtnD,#gaBtnM,.ap-t[data-k="ga"]'], ['drivers', '#drvOv'], ['board', '#bdOv'], ['flights', '#fltOv'], ['sugg', '#ossOv'], ['vote', '#vfmOv'], ['ride', '#rsOv'],
+  ['tipping', '#tipOv,#tipBtnD,#tipBtnM,.tip-wrap-m'], ['bus', '#busOv,#busBtnD,#busBtnM,.bus-wrap-m'], ['cruise', '#crOv,#crUp,#crBtnD,#crBtnM,#crHz,#crTomPop,.ap-t[data-k="cruise"]'], ['fun', '#funOv,#funBtnD,#funBtnM,.ap-t[data-k="fun"]'], ['sky', '#skyOv,#skyBtnD,#skyBtnM,.ap-t[data-k="sky"]'], ['ga', '#gaOv,#gaBtnD,#gaBtnM,.ap-t[data-k="ga"]'], ['drivers', '#drvOv'], ['board', '#bdOv'], ['flights', '#fltOv'], ['sugg', '#ossOv'], ['vote', '#vfmOv'], ['ride', '#rsOv'], ['forum', '#fmOv'],
   ['acctGuide', '#agOv'], ['ownerServices', '#svcOv,.ap-t[data-k="svc"]'], ['ownerGuide', '#ogOv'], ['office', '#ofcOv,.ap-t[data-k="office"]'], ['favorites', '#nfOv,#nfBtn'], ['configure', '#cfgOv,#cfgBtn'], ['chat', '#chatOv,#chatBtn'],
   ['contractors', '#appScr[data-scr="contractors"],#appScr[data-scr="ct"],#appScr[data-scr="ctAdd"],#appScr[data-scr="ctEdit"]'], ['addPlace', '#appScr[data-scr="placeAdd"]'],
   ['guides', '#appScr[data-scr="stone"],#appScr[data-scr="tv"]'], ['appPlaces', '#appScr[data-scr="places"],#appScr[data-scr="place"]'],
@@ -26472,7 +26474,7 @@ function ownHubHtml_() {
   var L = L_;
   // Tile order (user, Dec 5, 2026): Owner's Guide, Owner's Market, Paradise Flight Tracker (was Paradise Arrivals), Suggestions, Property Suggestions, Vote for Me (Dec 6), Your Pets in Paradise (Dec 7), Stellar Staff! last;
   // any tile not listed follows in the order added.
-  var ord = ['guide', 'board', 'flights', 'ride', 'sugg', 'prop', 'vote', 'pets', 'staff'], pos = function (t) { var i = ord.indexOf(t.k); return i < 0 ? ord.length + OWN_TILES_.indexOf(t) : i; };
+  var ord = ['guide', 'board', 'flights', 'ride', 'sugg', 'prop', 'vote', 'forum', 'pets', 'staff'], pos = function (t) { var i = ord.indexOf(t.k); return i < 0 ? ord.length + OWN_TILES_.indexOf(t) : i; };
   var tiles = OWN_TILES_.filter(function (t) { return !t.show || t.show(); }).sort(function (a, b) { return pos(a) - pos(b); });
   return '<div class="own-hub">' + appGridHtml_(tiles.map(function (t) {
     return { k: 'own-' + t.k + (t.img && typeof NB !== 'undefined' && NB.lang === 'es' ? '-es' : ''), lk: 'own', ico: t.ico, label: L(t.en, t.es), n: typeof t.n === 'function' ? t.n() : (t.n || ''), color: t.img ? "url('" + t.img + "') center top/cover no-repeat #1e3a8a" : (typeof aphArt_ === 'function' ? aphArt_(t.art) : '#7c3aed'), js: t.js };
@@ -32836,6 +32838,631 @@ function rsSoon_(ms) {
 }
 function rsBoot_() { if (window.__rsBooted) return; window.__rsBooted = true; rsSoon_(11000); } // page load when already signed in
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rsBoot_); else rsBoot_();
+</script>
+
+<!-- OWNER'S FORUM (own_ family, Dec 14, 2026). Pieces, in page order: p_own_forum_style (look) -> p_own_forum_views (list, cards, alerts,
+     moderation) -> p_own_forum_topic (one topic + replies) -> p_own_forum_form (new/edit topic, photos, poll, heated check) -> p_own_forum (core).
+     Server: own_forum.gs + own_forum_mod.gs. -->
+<style>
+/* ============ Owner's Forum ============
+   Full-screen #fmOv (tip-ov tk-cover = follows Text size; side doodles = TKBG_ 'fm' in p_shared).
+   Text: dark blue on light, white/pale yellow on dark - never gray on gray, never black. */
+#fmOv{padding:0}
+.fm-col{max-width:820px;margin:0 auto;padding:0 14px 56px;color:#15336e;font-family:'Nunito Sans',sans-serif}
+[data-theme="dark"] .fm-col{color:#e0f2fe}
+/* hero: sunset sky, sea, palms, chat bubbles */
+.fm-hero{position:relative;border-radius:22px;overflow:hidden;margin:8px 0 12px;padding:22px 44px 30px;text-align:center;color:#fff;
+  background:linear-gradient(180deg,#1e3a8a 0%,#7c3aed 38%,#f97316 72%,#fbbf24 86%,#0ea5e9 86.5%,#0369a1 100%);box-shadow:0 8px 22px rgba(12,74,110,.3)}
+.fm-hero h2{margin:0;font-family:'Baloo 2','Nunito Sans',sans-serif;font-size:2.1rem;line-height:1.05;text-shadow:0 3px 0 rgba(30,27,75,.45)}
+.fm-hero .sb{font-weight:900;font-size:1.02rem;margin-top:4px;color:#fff7d6;text-shadow:0 2px 0 rgba(30,27,75,.4)}
+.fm-hero .pm{position:absolute;bottom:2px;font-size:2.6rem;line-height:1}
+.fm-hero .pm.l{left:8px}.fm-hero .pm.r{right:8px;transform:scaleX(-1)}
+.fm-hero .bb{position:absolute;font-size:1.5rem;animation:fmBob 3.2s ease-in-out infinite}
+@keyframes fmBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:reduce){.fm-hero .bb{animation:none}}
+.fm-prev{background:#ede9fe;color:#3b0764;border:2px dashed #7c3aed;border-radius:14px;padding:8px 12px;font-weight:900;margin:0 0 10px}
+.fm-msg{background:#dcfce7;color:#14532d;border-radius:12px;padding:8px 12px;font-weight:800;margin:0 0 10px}
+.fm-msg.err{background:#fee2e2;color:#7f1d1d}
+/* buttons */
+.fm-b{border:0;border-radius:14px;padding:8px 14px;font:800 .96rem 'Nunito Sans',sans-serif;cursor:pointer;background:#e0f2fe;color:#15336e;box-shadow:0 3px 0 #7dd3fc;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;text-decoration:none;line-height:1.15}
+.fm-b.on{background:#1d4ed8;color:#fff;box-shadow:0 3px 0 #1e3a8a}
+.fm-b.go{background:#16a34a;color:#fff;box-shadow:0 4px 0 #14532d}
+.fm-b.pur{background:#7c3aed;color:#fff;box-shadow:0 4px 0 #3b0764}
+.fm-b.red{background:#dc2626;color:#fff;box-shadow:0 3px 0 #7f1d1d}
+.fm-b.lg{font-size:1.1rem;min-height:54px;border-radius:16px;padding:10px 18px}
+.fm-b.sm{padding:4px 10px;font-size:.88rem;min-height:34px;border-radius:11px}
+.fm-b.lov{background:#ffe4e6;color:#9f1239;box-shadow:0 3px 0 #fda4af}
+.fm-b.lov.on{background:#e11d48;color:#fff;box-shadow:0 3px 0 #881337}
+.fm-b[disabled]{opacity:.55;cursor:not-allowed}
+[data-theme="dark"] .fm-b:not(.on):not(.go):not(.red):not(.pur):not(.lov){background:#0c4a6e;color:#e0f2fe;box-shadow:0 3px 0 #082f49}
+.fm-top{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 10px}
+.fm-top .fm-b.lg{flex:1 1 220px}
+/* search + chips */
+.fm-search{width:100%;box-sizing:border-box;border:2px solid #93c5fd;border-radius:14px;padding:10px 12px;font:800 1rem 'Nunito Sans',sans-serif;color:#15336e;background:#f8fbff;margin:0 0 10px}
+[data-theme="dark"] .fm-search{background:#082f49;color:#fff;border-color:#1e4b8a}
+.fm-chips{display:flex;gap:6px;overflow-x:auto;padding:2px 2px 8px;margin:0 0 4px;scrollbar-width:thin}
+.fm-in::placeholder,.fm-search::placeholder{color:#3b6fd1;opacity:1;font-weight:700}
+[data-theme="dark"] .fm-in::placeholder,[data-theme="dark"] .fm-search::placeholder{color:#93c5fd}
+@media(min-width:700px){.fm-chips{flex-wrap:wrap;overflow:visible}}
+.fm-chip{flex:0 0 auto;border:2px solid var(--cc,#93c5fd);background:#fff;color:#15336e;border-radius:999px;padding:5px 12px;font:900 .9rem 'Nunito Sans',sans-serif;cursor:pointer;white-space:nowrap}
+.fm-chip.on{background:var(--cc,#1d4ed8);color:#fff}
+[data-theme="dark"] .fm-chip:not(.on){background:#0f2747;color:#e0f2fe}
+.fm-bar{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:0 0 12px}
+.fm-sel{border:2px solid #93c5fd;border-radius:11px;padding:6px 8px;font:800 .9rem 'Nunito Sans',sans-serif;color:#15336e;background:#fff;min-height:36px}
+[data-theme="dark"] .fm-sel{background:#082f49;color:#fff;border-color:#1e4b8a}
+/* topic cards */
+.fm-card{display:block;width:100%;text-align:left;background:#fff;border:2px solid #bfdbfe;border-left:8px solid var(--cc,#2563eb);border-radius:18px;padding:10px 14px;margin:0 0 10px;
+  box-shadow:0 4px 0 #bfdbfe;cursor:pointer;font-family:inherit;color:inherit;box-sizing:border-box}
+.fm-card:hover{transform:translateY(-1px)}
+.fm-card.pin{background:#fffbeb;border-color:#fcd34d}
+.fm-card.hid{opacity:.7;border-style:dashed}
+[data-theme="dark"] .fm-card{background:#0f2747;border-color:#1e4b8a;box-shadow:0 4px 0 #0b1f3a}
+[data-theme="dark"] .fm-card.pin{background:#3b2a06;border-color:#a16207}
+.fm-card h3{margin:3px 0 3px;font-size:1.12rem;font-weight:900;color:#15336e;line-height:1.25}
+[data-theme="dark"] .fm-card h3{color:#fff}
+.fm-snip{font-weight:700;font-size:.95rem;line-height:1.35;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.fm-meta{display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-weight:800;font-size:.86rem;margin-top:6px;color:#1d4ed8}
+[data-theme="dark"] .fm-meta{color:#93c5fd}
+.fm-tag{display:inline-block;border-radius:999px;padding:1px 9px;font-weight:900;font-size:.8rem;margin:0 5px 3px 0;background:#dbeafe;color:#1e3a8a}
+.fm-tag.cat{background:var(--cc,#2563eb);color:#fff}
+.fm-tag.new{background:#f97316;color:#fff;animation:fmPulse 2s ease-in-out infinite}
+@keyframes fmPulse{0%,100%{box-shadow:0 0 0 0 rgba(249,115,22,.5)}50%{box-shadow:0 0 0 5px rgba(249,115,22,0)}}
+.fm-tag.ok{background:#16a34a;color:#fff}
+.fm-tag.adm{background:#7c3aed;color:#fff}
+.fm-tag.warn{background:#fde68a;color:#713f12}
+.fm-empty{text-align:center;font-weight:800;padding:24px 10px;font-size:1.05rem}
+.fm-foot{font-weight:800;font-size:.92rem;line-height:1.4;margin:16px 0 0}
+/* boxes */
+.fm-box{background:#fff;border:2px solid #bfdbfe;border-radius:18px;padding:12px 14px;margin:0 0 12px}
+[data-theme="dark"] .fm-box{background:#0f2747;border-color:#1e4b8a}
+.fm-box h3{margin:0 0 8px;font-size:1.15rem;font-weight:900}
+.fm-sw{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;padding:6px 0;border-bottom:1px dashed #bfdbfe}
+.fm-sw:last-of-type{border-bottom:0}
+.fm-note{background:#fef3c7;color:#713f12;border-radius:14px;padding:10px 12px;font-weight:800;line-height:1.4;margin:0 0 12px}
+.fm-note.grn{background:#dcfce7;color:#14532d}
+/* one topic */
+.fm-t{background:#fff;border:2px solid #bfdbfe;border-top:8px solid var(--cc,#2563eb);border-radius:20px;padding:12px 16px;margin:0 0 12px}
+[data-theme="dark"] .fm-t{background:#0f2747;border-color:#1e4b8a}
+.fm-t h2{margin:4px 0 6px;font-size:1.45rem;font-weight:900;line-height:1.2;color:#15336e}
+[data-theme="dark"] .fm-t h2{color:#fff}
+.fm-by{font-weight:800;font-size:.92rem;color:#1d4ed8;margin:0 0 8px}
+[data-theme="dark"] .fm-by{color:#93c5fd}
+.fm-body{font-weight:700;font-size:1.02rem;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.fm-body a{color:#1d4ed8;font-weight:900}
+[data-theme="dark"] .fm-body a{color:#7dd3fc}
+.fm-act{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+.fm-adm{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:10px;padding-top:10px;border-top:2px dashed #c4b5fd}
+.fm-ph{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px;margin:10px 0 0}
+.fm-ph button{border:0;padding:0;border-radius:12px;overflow:hidden;cursor:zoom-in;background:#1e3a8a;aspect-ratio:4/3}
+.fm-ph img{width:100%;height:100%;object-fit:cover;display:block}
+.fm-big{position:fixed;inset:0;z-index:400;background:rgba(15,23,42,.92);display:flex;align-items:center;justify-content:center;padding:16px;cursor:zoom-out}
+.fm-big img{max-width:100%;max-height:92%;border-radius:12px}
+.fm-big span{position:absolute;top:12px;right:14px;color:#fff;font-size:1.1rem;font-weight:900;background:#dc2626;border-radius:999px;padding:6px 12px}
+/* poll */
+.fm-poll{margin:12px 0 0;background:#f5f3ff;border:2px solid #c4b5fd;border-radius:16px;padding:10px 12px}
+[data-theme="dark"] .fm-poll{background:#2e1065;border-color:#6d28d9}
+.fm-poll h4{margin:0 0 8px;font-weight:900;font-size:1rem}
+.fm-opt{position:relative;display:block;width:100%;text-align:left;border:2px solid #a78bfa;background:#fff;border-radius:12px;padding:8px 12px;margin:0 0 6px;font:800 .97rem 'Nunito Sans',sans-serif;color:#2e1065;cursor:pointer;overflow:hidden}
+.fm-opt .fl{position:absolute;left:0;top:0;bottom:0;background:#ddd6fe;z-index:0;transition:width .4s}
+.fm-opt .tx{position:relative;z-index:1;display:flex;justify-content:space-between;gap:8px}
+.fm-opt.my{border-color:#7c3aed;box-shadow:0 0 0 2px #7c3aed}
+.fm-opt.my .fl{background:#c4b5fd}
+[data-theme="dark"] .fm-opt{background:#1e1b4b;color:#ede9fe}
+[data-theme="dark"] .fm-opt .fl{background:#4c1d95}
+/* replies */
+.fm-rh{font-family:'Baloo 2','Nunito Sans',sans-serif;font-size:1.25rem;font-weight:800;color:#c2410c;margin:16px 0 8px}
+[data-theme="dark"] .fm-rh{color:#fdba74}
+.fm-r{background:#fff;border:2px solid #bfdbfe;border-radius:18px 18px 18px 6px;padding:10px 14px;margin:0 0 10px;position:relative}
+.fm-r.mine{background:#eff6ff;border-radius:18px 18px 6px 18px}
+.fm-r.ans{border-color:#16a34a;box-shadow:0 0 0 2px #86efac}
+.fm-r.off{border-color:#7c3aed;background:#f5f3ff}
+.fm-r.hid{opacity:.7;border-style:dashed}
+[data-theme="dark"] .fm-r{background:#0f2747;border-color:#1e4b8a}
+[data-theme="dark"] .fm-r.mine{background:#12305a}
+[data-theme="dark"] .fm-r.off{background:#2e1065;border-color:#8b5cf6}
+.fm-off{background:linear-gradient(135deg,#ede9fe,#dcfce7);border:2px solid #7c3aed;border-radius:18px;padding:10px 14px;margin:0 0 12px}
+[data-theme="dark"] .fm-off{background:linear-gradient(135deg,#2e1065,#14532d)}
+.fm-off .hd{font-weight:900;color:#5b21b6;margin:0 0 4px}
+[data-theme="dark"] .fm-off .hd{color:#e9d5ff}
+.fm-rm{font-weight:800;font-style:italic;font-size:.95rem}
+/* forms */
+.fm-lb{display:block;font-weight:900;margin:10px 0 4px}
+.fm-in{width:100%;box-sizing:border-box;border:2px solid #93c5fd;border-radius:12px;padding:9px 11px;font:700 1rem 'Nunito Sans',sans-serif;color:#15336e;background:#f8fbff}
+[data-theme="dark"] .fm-in{background:#082f49;color:#fff;border-color:#1e4b8a}
+textarea.fm-in{resize:vertical;line-height:1.4}
+.fm-hint{font-weight:700;font-size:.88rem;margin:4px 0 0}
+.fm-thumbs{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+.fm-thumbs span{position:relative;width:86px;height:66px;border-radius:10px;overflow:hidden;background:#1e3a8a}
+.fm-thumbs img{width:100%;height:100%;object-fit:cover}
+.fm-thumbs button{position:absolute;top:2px;right:2px;border:0;border-radius:999px;background:#dc2626;color:#fff;font-weight:900;width:24px;height:24px;cursor:pointer;padding:0}
+.fm-heat{background:#fff7ed;border:2px solid #fb923c;color:#7c2d12;border-radius:14px;padding:10px 12px;font-weight:800;margin:10px 0 0;line-height:1.4}
+.fm-gn{background:linear-gradient(135deg,#ecfeff,#fef9c3);border:2px solid #22d3ee;color:#164e63;border-radius:16px;padding:10px 12px;font-weight:800;line-height:1.45;margin:0 0 10px}
+.fm-gn ul{margin:6px 0 6px 18px;padding:0}
+.fm-rep{background:#fff1f2;border:2px solid #fda4af;border-radius:14px;padding:10px 12px;margin:8px 0 0;color:#881337;font-weight:800}
+/* moderation */
+.fm-mod{border:2px solid #7c3aed;background:#faf5ff;border-radius:18px;padding:12px 14px;margin:0 0 12px}
+[data-theme="dark"] .fm-mod{background:#2e1065;border-color:#8b5cf6}
+.fm-mod h3{margin:0 0 8px;font-weight:900;color:#5b21b6}
+[data-theme="dark"] .fm-mod h3{color:#e9d5ff}
+.fm-log{font-weight:700;font-size:.88rem;line-height:1.45;max-height:260px;overflow:auto;background:#fff;border-radius:12px;padding:8px 10px}
+[data-theme="dark"] .fm-log{background:#1e1b4b}
+@media(max-width:480px){.fm-hero{padding:24px 40px 30px}.fm-hero h2{font-size:1.75rem}.fm-hero .pm{font-size:2rem}.fm-t h2{font-size:1.25rem}.fm-ph{grid-template-columns:repeat(2,1fr)}}
+</style>
+
+<script>
+/* ============ Owner's Forum - list screen + shared helpers (Dec 14, 2026) ============
+ * fmListHtml_ = hero, admin-preview note, Start a topic / Alerts, alerts box, search, category chips, filter + sort, pinned first, topic cards.
+ * fmModHtml_ = admin moderation box (open reports with Keep / Hide, read-only log). Clicks: data-a -> fmClick_ (p_own_forum). */
+function fmE_(t) { return escapeHtml_(String(t == null ? '' : t)); }
+function fmLg_() { return typeof NB !== 'undefined' && NB.lang === 'es' ? 'es' : 'en'; }
+// text in the viewer's language (or the original when "Show original" is on for that post)
+function fmTx_(x, f) { var l = FM_.orig[x.id] ? x.lang : fmLg_(), o = (x.t && x.t[l]) || {}, y = (x.t && x.t[l === 'es' ? 'en' : 'es']) || {}; return o[f] || y[f] || ''; }
+var FM_CAT_ = { ann: ['📣', 'Announcements', 'Avisos', '#dc2626'], bld: ['🛠️', 'Building & maintenance', 'Edificio y mantenimiento', '#2563eb'],
+  pool: ['🏊', 'Pools, beach & grounds', 'Albercas, playa y jardines', '#0891b2'], pal: ['🌴', 'La Palapa & social', 'La Palapa y convivencia', '#16a34a'],
+  town: ['🌮', 'Around Mazatlán', 'Por Mazatlán', '#ea580c'], ask: ['🙋', 'Questions & help', 'Preguntas y ayuda', '#7c3aed'],
+  lost: ['🔎', 'Lost & found', 'Objetos perdidos', '#a16207'], gen: ['💬', 'General chat', 'Plática general', '#db2777'] };
+function fmCat_(k) { return FM_CAT_[k] || FM_CAT_.gen; }
+function fmCatTag_(k) { var c = fmCat_(k); return '<span class="fm-tag cat" style="--cc:' + c[3] + '">' + c[0] + ' ' + fmE_(L_(c[1], c[2])) + '</span>'; }
+function fmImg_(id, w) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (w || 1280); }
+function fmAgo_(ms) {
+  var s = Math.max(0, (Date.now() - ms) / 1000), L = L_;
+  if (s < 60) return L('just now', 'justo ahora');
+  if (s < 3600) { var m = Math.floor(s / 60); return L(m + ' min ago', 'hace ' + m + ' min'); }
+  if (s < 86400) { var h = Math.floor(s / 3600); return L(h + (h === 1 ? ' hour ago' : ' hours ago'), 'hace ' + h + (h === 1 ? ' hora' : ' horas')); }
+  if (s < 7 * 86400) { var d = Math.floor(s / 86400); return d === 1 ? L('yesterday', 'ayer') : L(d + ' days ago', 'hace ' + d + ' días'); }
+  try { return new Date(ms).toLocaleDateString(fmLg_() === 'es' ? 'es-MX' : 'en-US', { month: 'short', day: 'numeric', year: new Date(ms).getFullYear() === new Date().getFullYear() ? undefined : 'numeric', timeZone: 'America/Mazatlan' }); } catch (e) { return ''; }
+}
+function fmLinks_(t) { return fmE_(t).replace(/(https?:\/\/[^\s<]+[^\s<.,;:!?)\]'"])/g, '<a href="$1" target="_blank" rel="noopener">$1</a>'); }
+function fmWho_(x) { // "You" / name · Unit 101A (+ user id for admin) and the 🛡️ Admin badge
+  var L = L_;
+  return (x.adm ? '<span class="fm-tag adm">🛡️ ' + fmE_(L('Admin', 'Administrador')) + '</span>' : '') + fmE_((x.mine ? L('You', 'Tú') : x.who) + (x.adm ? '' : ' · ' + L('Unit ', 'Unidad ') + x.unit) + (FM_.admin && x.user ? ' · ' + x.user : ''));
+}
+function fmHero_() {
+  return '<div class="fm-hero"><span class="bb" style="left:10px;top:8px">💬</span><span class="bb" style="right:10px;top:8px;animation-delay:1.1s">🗨️</span>' +
+    '<span class="pm l">🌴</span><span class="pm r">🌴</span><h2>' + fmE_(L_('Owner\'s Forum', 'Foro de propietarios')) + '</h2><div class="sb">' + fmE_(L_('Talk it over with your Paraiso II neighbors', 'Platica con tus vecinos de Paraiso II')) + '</div></div>';
+}
+function fmNewN_(x) { return x.nw === -1 ? -1 : (x.fol || x.mine) ? x.nw : 0; } // new replies only count on topics you follow
+function fmMatch_(x, q) {
+  if (!q) return true; q = q.toLowerCase();
+  var hay = [fmTx_(x, 'title'), fmTx_(x, 'body'), x.who].concat((x.r || []).map(function (r) { return fmTx_(r, 'body'); })).join(' ').toLowerCase();
+  return q.split(/\s+/).every(function (w) { return hay.indexOf(w) >= 0; });
+}
+function fmFiltered_() {
+  var all = FM_.topics || [], f = FM_.filt;
+  var list = all.filter(function (x) {
+    if (FM_.cat !== 'all' && x.cat !== FM_.cat) return false;
+    if (f === 'fol' && !x.fol) return false;
+    if (f === 'mine' && !x.mine) return false;
+    if (f === 'unans' && (x.cat !== 'ask' || x.ans || x.off || x.lock)) return false;
+    if (f === 'new' && !fmNewN_(x)) return false;
+    return fmMatch_(x, FM_.q);
+  });
+  var key = FM_.sort === 'new' ? function (x) { return x.added; } : FM_.sort === 'love' ? function (x) { return x.hearts * 1e13 + x.upd; } : function (x) { return x.upd; };
+  return list.sort(function (a, b) { return (b.pin - a.pin) || (key(b) - key(a)); });
+}
+function fmCardHtml_(x) {
+  var L = L_, c = fmCat_(x.cat), n = fmNewN_(x), live = (x.r || []).filter(function (r) { return !r.del && !r.hid; }).length;
+  var title = x.del && !FM_.admin ? L('Topic removed by the poster', 'Tema quitado por quien lo publicó') : fmTx_(x, 'title');
+  return '<button type="button" class="fm-card' + (x.pin ? ' pin' : '') + (x.hid || x.del ? ' hid' : '') + '" style="--cc:' + c[3] + '" data-a="open" data-v="' + x.id + '"><div>' +
+    (x.pin ? '<span class="fm-tag warn">📌 ' + fmE_(L('Pinned', 'Fijado')) + '</span>' : '') + fmCatTag_(x.cat) +
+    (n === -1 ? '<span class="fm-tag new">🆕 ' + fmE_(L('New', 'Nuevo')) + '</span>' : n > 0 ? '<span class="fm-tag new">💬 ' + fmE_(n === 1 ? L('1 new reply', '1 respuesta nueva') : L(n + ' new replies', n + ' respuestas nuevas')) + '</span>' : '') +
+    (x.ans || x.off ? '<span class="fm-tag ok">✅ ' + fmE_(L('Answered', 'Respondido')) + '</span>' : '') + (x.lock ? '<span class="fm-tag">🔒 ' + fmE_(L('Closed', 'Cerrado')) + '</span>' : '') +
+    (x.hid ? '<span class="fm-tag warn">🙈 ' + fmE_(L('Hidden by admin', 'Oculto por admin')) + '</span>' : '') + (x.del ? '<span class="fm-tag warn">🗑️ ' + fmE_(L('Removed by poster', 'Quitado por quien publicó')) + '</span>' : '') + '</div>' +
+    '<h3>' + fmE_(title) + '</h3>' + (x.del ? '' : '<div class="fm-snip">' + fmE_(fmTx_(x, 'body')) + '</div>') +
+    '<div class="fm-meta"><span>👤 ' + fmWho_(x) + '</span><span>🕒 ' + fmE_(fmAgo_(x.upd)) + '</span><span>❤️ ' + x.hearts + '</span><span>💬 ' + live + '</span>' +
+    (x.poll ? '<span>📊 ' + fmE_(L('Poll', 'Encuesta')) + '</span>' : '') + (x.ph && x.ph.length ? '<span>📷 ' + x.ph.length + '</span>' : '') + (x.fol ? '<span>⭐ ' + fmE_(L('Following', 'Siguiendo')) + '</span>' : '') + '</div></button>';
+}
+var FM_FILT_ = [['all', 'All topics', 'Todos'], ['new', '🆕 New for you', '🆕 Nuevo para ti'], ['fol', '⭐ Following', '⭐ Siguiendo'], ['unans', '🙋 Unanswered', '🙋 Sin respuesta'], ['mine', '✍️ My topics', '✍️ Mis temas']];
+function fmAlertsHtml_() {
+  var L = L_, a = (FM_.me && FM_.me.al) || { rep: 1, nw: 0, ann: 1 }, on = typeof CH !== 'undefined' && !!CH.pushOn;
+  var sw = function (k, t) { return '<div class="fm-sw"><span>' + fmE_(t) + '</span><button type="button" class="fm-b sm' + (a[k] ? ' go' : '') + '" data-a="al" data-v="' + k + '">' + (a[k] ? '🔔 ' + fmE_(L('On', 'Sí')) : '🔕 ' + fmE_(L('Off', 'No'))) + '</button></div>'; };
+  return '<div class="fm-box"><h3>🔔 ' + fmE_(L('Forum alerts', 'Avisos del foro')) + '</h3>' +
+    sw('rep', L('New replies on topics I follow (you follow your own topics and ones you reply to)', 'Respuestas nuevas en temas que sigo (sigues tus temas y los que respondes)')) +
+    sw('ann', L('New 📣 Announcements', 'Nuevos 📣 Avisos')) + sw('nw', L('Every new topic', 'Cada tema nuevo')) +
+    (on ? '' : '<div class="fm-note" style="margin:8px 0 0">' + fmE_(L('Notifications are off on this device, so alerts can\'t reach you here yet.', 'Las notificaciones están apagadas en este equipo, así que los avisos aún no te llegan aquí.')) +
+      ' <button type="button" class="fm-b go sm" data-a="push">🔔 ' + fmE_(L('Turn on notifications', 'Activar notificaciones')) + '</button><span id="chatPushMsg"></span></div>') + '</div>';
+}
+function fmModHtml_() {
+  var L = L_, m = FM_.mod; if (!FM_.admin || !m) return '';
+  var h = '<div class="fm-mod"><h3>🛡️ ' + fmE_(L('Moderation', 'Moderación')) + ' · ' + fmE_(m.rep.length ? L(m.rep.length + ' open report(s)', m.rep.length + ' reporte(s) abiertos') : L('no open reports', 'sin reportes abiertos')) + '</h3>';
+  m.rep.forEach(function (r) {
+    var t = (FM_.topics || []).filter(function (x) { return x.id === r.tid; })[0], what = t ? fmTx_(t, 'title') : r.target;
+    h += '<div class="fm-box" style="margin:0 0 8px"><b>🚩 ' + fmE_(r.kind === 'r' ? L('Reply in: ', 'Respuesta en: ') : L('Topic: ', 'Tema: ')) + fmE_(what) + '</b><div class="fm-hint">' + fmE_(L('Reported by ', 'Reportado por ') + r.who + ' · ' + r.unit + ' · ' + r.user + ' · ' + fmAgo_(r.at)) + '</div>' +
+      '<div class="fm-body" style="margin:4px 0">“' + fmE_(r.why) + '”</div><div class="fm-act"><button type="button" class="fm-b sm" data-a="open" data-v="' + r.tid + '">👀 ' + fmE_(L('Look', 'Ver')) + '</button>' +
+      '<button type="button" class="fm-b go sm" data-a="adm" data-k="report" data-v="' + r.id + '" data-x="kept">👍 ' + fmE_(L('Keep it', 'Dejarlo')) + '</button>' +
+      '<button type="button" class="fm-b red sm" data-a="adm" data-k="report" data-v="' + r.id + '" data-x="hidden">🙈 ' + fmE_(L('Hide it', 'Ocultarlo')) + '</button></div></div>';
+  });
+  h += '<button type="button" class="fm-b sm' + (FM_.log ? ' on' : '') + '" data-a="log">📜 ' + fmE_(FM_.log ? L('Hide the log', 'Ocultar registro') : L('Moderation log', 'Registro de moderación')) + '</button>';
+  if (FM_.log) h += '<div class="fm-hint" style="margin:6px 0">' + fmE_(L('Every report and moderation step is recorded here. Nobody can edit or delete these entries.', 'Cada reporte y acción de moderación queda aquí. Nadie puede editar ni borrar estas entradas.')) + '</div><div class="fm-log">' +
+    (m.log.length ? m.log.map(function (g) { return '🕒 ' + fmE_(fmAgo_(g.at)) + ' · <b>' + fmE_(g.who + ' (' + g.unit + ')') + '</b> · ' + fmE_(g.act) + (g.note ? ' · “' + fmE_(g.note) + '”' : ''); }).join('<br>') : fmE_(L('Nothing yet.', 'Nada todavía.'))) + '</div>';
+  return h + '</div>';
+}
+function fmListBody_() { // the part under the search box (redrawn while typing so the box keeps focus)
+  var L = L_, all = FM_.topics || [], list = fmFiltered_();
+  var h = '<div class="fm-chips">' + ['all'].concat(Object.keys(FM_CAT_)).map(function (k) {
+    var c = k === 'all' ? ['🌐', 'Everything', 'Todo', '#1d4ed8'] : fmCat_(k), n = all.filter(function (x) { return k === 'all' || x.cat === k; }).length;
+    return '<button type="button" class="fm-chip' + (FM_.cat === k ? ' on' : '') + '" style="--cc:' + c[3] + '" data-a="cat" data-v="' + k + '">' + c[0] + ' ' + fmE_(L(c[1], c[2])) + ' (' + n + ')</button>'; }).join('') + '</div>' +
+    '<div class="fm-bar">' + FM_FILT_.map(function (f) { return '<button type="button" class="fm-b sm' + (FM_.filt === f[0] ? ' on' : '') + '" data-a="filt" data-v="' + f[0] + '">' + fmE_(L(f[1], f[2])) + '</button>'; }).join('') +
+    '<select class="fm-sel" data-a="sort" aria-label="' + fmE_(L('Sort topics', 'Ordenar temas')) + '">' + [['act', '🔄 Latest activity', '🔄 Actividad reciente'], ['new', '🆕 Newest topics', '🆕 Temas más nuevos'], ['love', '❤️ Most loved', '❤️ Más queridos']].map(function (s) {
+      return '<option value="' + s[0] + '"' + (FM_.sort === s[0] ? ' selected' : '') + '>' + fmE_(L(s[1], s[2])) + '</option>'; }).join('') + '</select></div>';
+  if (!list.length) return h + '<div class="fm-empty">🌴 ' + fmE_(FM_.q ? L('Nothing matches your search.', 'Nada coincide con tu búsqueda.') : all.length ? L('No topics here yet.', 'Aún no hay temas aquí.') : L('No topics yet. Start the first conversation!', 'Aún no hay temas. ¡Empieza la primera conversación!')) + '</div>';
+  return h + list.map(fmCardHtml_).join('');
+}
+function fmListHtml_(m) {
+  var L = L_;
+  var h = fmHero_() + (FM_.live ? '' : '<div class="fm-prev">👁️ ' + fmE_(L('Admin preview: owners can\'t see the forum yet.', 'Vista previa de admin: los propietarios aún no ven el foro.')) + '</div>') + m +
+    '<div class="fm-top"><button type="button" class="fm-b go lg" data-a="new">✍️ ' + fmE_(L('Start a topic', 'Iniciar un tema')) + '</button>' +
+    '<button type="button" class="fm-b sm' + (FM_.set ? ' on' : '') + '" data-a="set">🔔 ' + fmE_(L('Alerts', 'Avisos')) + '</button></div>' +
+    (FM_.set ? fmAlertsHtml_() : '') + fmModHtml_() +
+    '<input class="fm-search" id="fmQ" type="search" value="' + fmE_(FM_.q) + '" placeholder="🔍 ' + fmE_(L('Search topics, replies and names', 'Buscar temas, respuestas y nombres')) + '" aria-label="' + fmE_(L('Search the forum', 'Buscar en el foro')) + '">' +
+    '<div id="fmList">' + fmListBody_() + '</div>';
+  return h + '<p class="fm-foot">🔒 ' + fmE_(L('Only Paraiso II owners see the forum, and posts show your name and unit. Everything is shown in your language - tap 🌐 Show original to see a post as written. Be kind; for repairs or emergencies, contact the office directly.',
+    'Solo los propietarios de Paraiso II ven el foro, y las publicaciones muestran tu nombre y unidad. Todo se muestra en tu idioma: toca 🌐 Ver original para ver una publicación como se escribió. Sé amable; para reparaciones o emergencias, contacta directamente a la oficina.')) + '</p>';
+}
+</script>
+
+<script>
+/* ============ Owner's Forum - one topic (Dec 14, 2026) ============
+ * fmTopicHtml_ = topic card (category, flags, title, who, body with clickable links, photos, quick poll), actions (Love, Follow, Show original,
+ *   Edit, Remove, Report), admin tools (Pin, Close, Move, Hide), Official answer box, replies (Answer / Official answer marks, Love, Edit,
+ *   Remove, Report), reply box (photos + heated check). Photo viewer = FM_.big (.fm-big, inside #fmOv so it follows Text size). */
+function fmPhHtml_(ph) {
+  if (!ph || !ph.length) return '';
+  return '<div class="fm-ph">' + ph.map(function (id) { return '<button type="button" data-a="big" data-v="' + fmE_(id) + '" aria-label="' + fmE_(L_('Open photo', 'Abrir foto')) + '"><img loading="lazy" src="' + fmImg_(id, 600) + '" alt=""></button>'; }).join('') + '</div>';
+}
+function fmOrigBtn_(x) { return x.lang && x.lang !== fmLg_() ? '<button type="button" class="fm-b sm" data-a="orig" data-v="' + x.id + '">🌐 ' + fmE_(FM_.orig[x.id] ? L_('Show translation', 'Ver traducción') : L_('Show original', 'Ver original')) + '</button>' : ''; }
+function fmRepBox_(id) { // report reason box under a post
+  if (FM_.rep !== id) return '';
+  return '<div class="fm-rep">🚩 ' + fmE_(L_('Why are you reporting this? Only the admin sees reports and who sent them.', '¿Por qué lo reportas? Solo el administrador ve los reportes y quién los envió.')) +
+    '<textarea class="fm-in" id="fmRepWhy" rows="2" maxlength="300" style="margin-top:6px" placeholder="' + fmE_(L_('e.g. rude, personal attack, spam, private information', 'p. ej. grosero, ataque personal, spam, información privada')) + '"></textarea>' +
+    '<div class="fm-act"><button type="button" class="fm-b red sm" data-a="repSend" data-v="' + id + '">🚩 ' + fmE_(L_('Send report', 'Enviar reporte')) + '</button><button type="button" class="fm-b sm" data-a="rep" data-v="">' + fmE_(L_('Never mind', 'Mejor no')) + '</button></div></div>';
+}
+function fmPollHtml_(x) {
+  var p = x.poll; if (!p) return '';
+  var L = L_, tot = p.c.reduce(function (a, b) { return a + b; }, 0), voted = p.my >= 0, show = voted || p.cl || x.mine || FM_.admin;
+  var h = '<div class="fm-poll"><h4>📊 ' + fmE_(p.cl ? L('Poll (closed)', 'Encuesta (cerrada)') : L('Quick poll - tap your answer', 'Encuesta rápida: toca tu respuesta')) + '</h4>';
+  p.o.forEach(function (o, i) {
+    var pct = tot ? Math.round(p.c[i] * 100 / tot) : 0, t = (FM_.orig[x.id] ? o[x.lang] : o[fmLg_()]) || o.en || o.es || '';
+    h += '<button type="button" class="fm-opt' + (p.my === i ? ' my' : '') + '" data-a="vote" data-v="' + x.id + '" data-k="' + (p.my === i ? -1 : i) + '"' + (p.cl ? ' disabled' : '') + '>' +
+      '<span class="fl" style="width:' + (show ? pct : 0) + '%"></span><span class="tx"><span>' + (p.my === i ? '✔️ ' : '') + fmE_(t) + '</span>' + (show ? '<b>' + pct + '% · ' + p.c[i] + '</b>' : '') + '</span></button>';
+  });
+  h += '<div class="fm-hint">' + fmE_(tot === 1 ? L('1 vote', '1 voto') : L(tot + ' votes', tot + ' votos')) + (voted && !p.cl ? ' · ' + fmE_(L('tap your answer again to take it back', 'toca tu respuesta otra vez para quitarla')) : '') + (!show ? ' · ' + fmE_(L('results show after you vote', 'los resultados se ven después de votar')) : '') + '</div>';
+  if ((x.mine || FM_.admin)) h += '<button type="button" class="fm-b sm" style="margin-top:6px" data-a="pollEnd" data-v="' + x.id + '" data-k="' + (p.cl ? 0 : 1) + '">' + (p.cl ? '🔓 ' + fmE_(L('Reopen poll', 'Reabrir encuesta')) : '🏁 ' + fmE_(L('End poll', 'Terminar encuesta'))) + '</button>';
+  return h + '</div>';
+}
+function fmReplyHtml_(x, r, flat) {
+  var L = L_, own = x.mine || FM_.admin, isAns = x.ans === r.id, isOff = x.off === r.id;
+  if (r.del && !FM_.admin) return '<div class="fm-r"><span class="fm-rm">🗑️ ' + fmE_(L('This reply was removed by the person who wrote it.', 'Quien escribió esta respuesta la quitó.')) + '</span></div>';
+  if (FM_.rw && FM_.rw.eid === r.id && !flat) return '<div class="fm-r mine">' + fmComposerHtml_(true) + '</div>';
+  var h = '<div class="fm-r' + (r.mine ? ' mine' : '') + (isAns ? ' ans' : '') + (isOff && !flat ? ' off' : '') + (r.hid || r.del ? ' hid' : '') + '" id="fmr_' + r.id + '"><div class="fm-by">👤 ' + fmWho_(r) + ' · ' + fmE_(fmAgo_(r.at)) + (r.ed ? ' · ' + fmE_(L('edited', 'editado')) : '') +
+    (isAns ? ' <span class="fm-tag ok">✅ ' + fmE_(L('Answer', 'Respuesta')) + '</span>' : '') + (isOff ? ' <span class="fm-tag adm">⭐ ' + fmE_(L('Official answer', 'Respuesta oficial')) + '</span>' : '') +
+    (r.hid ? ' <span class="fm-tag warn">🙈 ' + fmE_(L('Hidden', 'Oculto')) + '</span>' : '') + (r.del ? ' <span class="fm-tag warn">🗑️ ' + fmE_(L('Removed by poster', 'Quitado por quien publicó')) + '</span>' : '') + '</div>' +
+    '<div class="fm-body">' + fmLinks_(fmTx_(r, 'body')) + '</div>' + fmPhHtml_(r.ph);
+  if (flat) return h + '</div>';
+  h += '<div class="fm-act"><button type="button" class="fm-b sm lov' + (r.hm ? ' on' : '') + '" data-a="heart" data-v="' + r.id + '">' + (r.hm ? '❤️' : '🤍') + ' ' + r.hearts + '</button>' + fmOrigBtn_(r);
+  if (own && !r.del && !x.del) h += '<button type="button" class="fm-b sm' + (isAns ? ' go' : '') + '" data-a="answer" data-v="' + x.id + '" data-k="' + (isAns ? '' : r.id) + '">✅ ' + fmE_(isAns ? L('Unmark answer', 'Quitar como respuesta') : L('This answered it', 'Esto lo respondió')) + '</button>';
+  if (FM_.admin && !r.del) h += '<button type="button" class="fm-b sm' + (isOff ? ' pur' : '') + '" data-a="adm" data-k="official" data-v="' + x.id + '" data-x="' + (isOff ? '' : r.id) + '">⭐ ' + fmE_(isOff ? L('Unmark official', 'Quitar oficial') : L('Official answer', 'Respuesta oficial')) + '</button>';
+  if ((r.mine || FM_.admin) && !r.del) h += '<button type="button" class="fm-b sm" data-a="redit" data-v="' + r.id + '">✏️ ' + fmE_(L('Edit', 'Editar')) + '</button><button type="button" class="fm-b red sm" data-a="rdel" data-v="' + r.id + '">🗑️ ' + fmE_(L('Remove', 'Quitar')) + '</button>';
+  if (!r.mine) h += '<button type="button" class="fm-b sm" data-a="rep" data-v="' + r.id + '">🚩 ' + fmE_(L('Report', 'Reportar')) + '</button>';
+  if (FM_.admin) h += '<button type="button" class="fm-b sm" data-a="adm" data-k="' + (r.hid ? 'unhide' : 'hide') + '" data-v="' + r.id + '">' + (r.hid ? '👁️ ' + fmE_(L('Unhide', 'Mostrar')) : '🙈 ' + fmE_(L('Hide', 'Ocultar'))) + '</button>';
+  return h + '</div>' + fmRepBox_(r.id) + '</div>';
+}
+function fmComposerHtml_(edit) {
+  var L = L_, w = FM_.rw || {};
+  return '<div class="fm-box" id="fmCompose" style="margin:0"><h3>' + (edit ? '✏️ ' + fmE_(L('Edit your reply', 'Edita tu respuesta')) : '💬 ' + fmE_(L('Write a reply', 'Escribe una respuesta'))) + '</h3>' +
+    '<textarea class="fm-in" id="fmRBody" rows="4" maxlength="3000" placeholder="' + fmE_(L('Share what you know, ask a follow-up, or say thanks…', 'Comparte lo que sabes, haz otra pregunta o da las gracias…')) + '">' + fmE_(w.body || '') + '</textarea>' +
+    fmThumbsHtml_(w.ph || [], 'r') + (FM_.heat === 'r' ? fmHeatHtml_('r') : '') +
+    '<div class="fm-act"><button type="button" class="fm-b go" data-a="rsend"' + (FM_.busy || FM_.up ? ' disabled' : '') + '>' + (FM_.busy ? '⏳' : '📨 ' + fmE_(edit ? L('Save changes', 'Guardar cambios') : L('Post reply', 'Publicar respuesta'))) + '</button>' +
+    ((w.ph || []).length < 2 ? '<button type="button" class="fm-b sm" data-a="photo" data-v="r">' + (FM_.up ? '⏳ ' + fmE_(L('Adding photo…', 'Agregando foto…')) : '📷 ' + fmE_(L('Add a photo', 'Agregar foto'))) + '</button>' : '') +
+    (edit ? '<button type="button" class="fm-b sm" data-a="rcancel">' + fmE_(L('Never mind', 'Mejor no')) + '</button>' : '') + '</div></div>';
+}
+function fmTopicHtml_(m) {
+  var L = L_, x = (FM_.topics || []).filter(function (q) { return q.id === FM_.tid; })[0];
+  var back = '<div class="fm-bar"><button type="button" class="fm-b" data-a="list">‹ ' + fmE_(L('All topics', 'Todos los temas')) + '</button></div>';
+  if (!x) return back + m + '<div class="fm-empty">🌴 ' + fmE_(L('This topic isn\'t here anymore.', 'Este tema ya no está.')) + '</div>';
+  var c = fmCat_(x.cat), off = x.off ? (x.r || []).filter(function (r) { return r.id === x.off; })[0] : null;
+  var h = back + m + '<article class="fm-t" style="--cc:' + c[3] + '"><div>' + (x.pin ? '<span class="fm-tag warn">📌 ' + fmE_(L('Pinned', 'Fijado')) + '</span>' : '') + fmCatTag_(x.cat) +
+    (x.ans || x.off ? '<span class="fm-tag ok">✅ ' + fmE_(L('Answered', 'Respondido')) + '</span>' : '') + (x.lock ? '<span class="fm-tag">🔒 ' + fmE_(L('Closed to new replies', 'Cerrado a nuevas respuestas')) + '</span>' : '') +
+    (x.hid ? '<span class="fm-tag warn">🙈 ' + fmE_(L('Hidden by admin', 'Oculto por admin')) + '</span>' : '') + (x.del ? '<span class="fm-tag warn">🗑️ ' + fmE_(L('Removed by the poster', 'Quitado por quien lo publicó')) + '</span>' : '') + '</div>' +
+    '<h2>' + fmE_(x.del && !FM_.admin ? L('Topic removed by the poster', 'Tema quitado por quien lo publicó') : fmTx_(x, 'title')) + '</h2>' +
+    '<div class="fm-by">👤 ' + fmWho_(x) + ' · ' + fmE_(fmAgo_(x.added)) + (x.ed ? ' · ' + fmE_(L('edited', 'editado')) : '') + '</div>' +
+    (x.del && !FM_.admin ? '' : '<div class="fm-body">' + fmLinks_(fmTx_(x, 'body')) + '</div>' + fmPhHtml_(x.ph) + fmPollHtml_(x));
+  if (!x.del) {
+    h += '<div class="fm-act"><button type="button" class="fm-b sm lov' + (x.hm ? ' on' : '') + '" data-a="heart" data-v="' + x.id + '">' + (x.hm ? '❤️' : '🤍') + ' ' + fmE_(L('Love', 'Me encanta')) + ' · ' + x.hearts + '</button>' +
+      '<button type="button" class="fm-b sm' + (x.fol ? ' on' : '') + '" data-a="follow" data-v="' + x.id + '" data-k="' + (x.fol ? 0 : 1) + '">' + (x.fol ? '⭐ ' + fmE_(L('Following', 'Siguiendo')) : '☆ ' + fmE_(L('Follow', 'Seguir'))) + '</button>' + fmOrigBtn_(x);
+    if (x.mine || FM_.admin) h += '<button type="button" class="fm-b sm" data-a="edit" data-v="' + x.id + '">✏️ ' + fmE_(L('Edit', 'Editar')) + '</button><button type="button" class="fm-b red sm" data-a="del" data-v="' + x.id + '">🗑️ ' + fmE_(L('Remove', 'Quitar')) + '</button>';
+    if (!x.mine) h += '<button type="button" class="fm-b sm" data-a="rep" data-v="' + x.id + '">🚩 ' + fmE_(L('Report', 'Reportar')) + '</button>';
+    h += '</div>' + fmRepBox_(x.id);
+  }
+  if (FM_.admin) h += '<div class="fm-adm"><b>🛡️</b><button type="button" class="fm-b sm' + (x.pin ? ' on' : '') + '" data-a="adm" data-k="' + (x.pin ? 'unpin' : 'pin') + '" data-v="' + x.id + '">📌 ' + fmE_(x.pin ? L('Unpin', 'Desfijar') : L('Pin to top', 'Fijar arriba')) + '</button>' +
+    '<button type="button" class="fm-b sm' + (x.lock ? ' on' : '') + '" data-a="adm" data-k="' + (x.lock ? 'unlock' : 'lock') + '" data-v="' + x.id + '">🔒 ' + fmE_(x.lock ? L('Reopen replies', 'Reabrir respuestas') : L('Close replies', 'Cerrar respuestas')) + '</button>' +
+    '<button type="button" class="fm-b sm" data-a="adm" data-k="' + (x.hid || x.del ? 'unhide' : 'hide') + '" data-v="' + x.id + '">' + (x.hid || x.del ? '👁️ ' + fmE_(L('Show again', 'Mostrar de nuevo')) : '🙈 ' + fmE_(L('Hide topic', 'Ocultar tema'))) + '</button>' +
+    '<select class="fm-sel" data-a="move" data-v="' + x.id + '" aria-label="' + fmE_(L('Move to category', 'Mover a categoría')) + '">' + Object.keys(FM_CAT_).map(function (k) { var q = fmCat_(k); return '<option value="' + k + '"' + (k === x.cat ? ' selected' : '') + '>' + q[0] + ' ' + fmE_(L('Move to: ', 'Mover a: ') + L(q[1], q[2])) + '</option>'; }).join('') + '</select></div>';
+  h += '</article>';
+  if (off && (!off.del || FM_.admin)) h += '<div class="fm-off"><div class="hd">⭐ ' + fmE_(L('Official answer', 'Respuesta oficial')) + '</div>' + fmReplyHtml_(x, off, true) + '</div>';
+  var rs = x.r || [];
+  h += '<div class="fm-rh">💬 ' + fmE_(rs.length === 1 ? L('1 reply', '1 respuesta') : L(rs.length + ' replies', rs.length + ' respuestas')) + '</div>';
+  if (!rs.length) h += '<div class="fm-empty" style="padding:10px">' + fmE_(L('No replies yet - be the first to chime in.', 'Aún no hay respuestas. Sé el primero en opinar.')) + '</div>';
+  h += rs.map(function (r) { return fmReplyHtml_(x, r); }).join('');
+  if (x.del || x.hid) return h;
+  if (x.lock && !FM_.admin) return h + '<div class="fm-note">🔒 ' + fmE_(L('This topic is closed to new replies.', 'Este tema está cerrado a nuevas respuestas.')) + '</div>';
+  return h + (FM_.rw && FM_.rw.eid ? '' : fmComposerHtml_(false));
+}
+</script>
+
+<script>
+/* ============ Owner's Forum - new / edit topic, photos, heated-words check (Dec 14, 2026) ============
+ * fmFormHtml_ = good-neighbor note (first post only, fmMe 'gn'), category picker (📣 Announcements = admin only), title, details, up to 4 photos,
+ *   optional quick poll (2-5 choices, new topics only). Photos: flyerShrink_ (p_flyer, right way up + shrunk) -> bdPhoto (own_market.gs, Drive).
+ * fmHeat_ = gentle "this may come across as heated" check before posting (ALL CAPS, !!!, harsh words) - Post anyway or Let me edit. */
+function fmThumbsHtml_(ph, k) {
+  if (!ph.length) return '';
+  return '<div class="fm-thumbs">' + ph.map(function (p, i) { return '<span><img src="' + (p.src || fmImg_(p.id, 300)) + '" alt=""><button type="button" data-a="unph" data-v="' + k + '" data-k="' + i + '" aria-label="' + fmE_(L_('Remove photo', 'Quitar foto')) + '">✕</button></span>'; }).join('') + '</div>';
+}
+var FM_HARSH_ = ['idiot', 'stupid', 'moron', 'ridiculous', 'disgusting', 'incompetent', 'liar', 'pathetic', 'shut up', 'useless', 'clueless',
+  'idiota', 'estúpido', 'estupido', 'ridículo', 'ridiculo', 'incompetente', 'mentiroso', 'patético', 'patetico', 'cállate', 'callate', 'inútil', 'inutil', 'pendejo'];
+function fmHeat_(t) {
+  t = String(t || ''); var low = t.toLowerCase(), letters = t.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g, ''), caps = t.replace(/[^A-ZÁÉÍÓÚÑ]/g, '').length;
+  if (letters.length >= 15 && caps / letters.length > 0.6) return true;
+  if (/[!?]{3,}/.test(t)) return true;
+  return FM_HARSH_.some(function (w) { return new RegExp('(^|[^a-záéíóúñ])' + w + '([^a-záéíóúñ]|$)').test(low); });
+}
+function fmHeatHtml_(k) {
+  return '<div class="fm-heat">🌴 ' + fmE_(L_('Quick check: this may come across as heated. Neighbors read these posts too, and a calm note usually gets a better answer. Post it anyway?',
+    'Una revisión rápida: esto podría sonar molesto. Los vecinos también leen estas publicaciones, y un mensaje tranquilo suele recibir mejor respuesta. ¿Publicarlo de todos modos?')) +
+    '<div class="fm-act"><button type="button" class="fm-b sm" data-a="heatEdit">✏️ ' + fmE_(L_('Let me edit it', 'Déjame editarlo')) + '</button><button type="button" class="fm-b go sm" data-a="heatGo" data-v="' + k + '">📨 ' + fmE_(L_('Post anyway', 'Publicar de todos modos')) + '</button></div></div>';
+}
+function fmGnHtml_() {
+  if (FM_.me && FM_.me.gn) return '';
+  var L = L_;
+  return '<div class="fm-gn">🤝 <b>' + fmE_(L('Welcome to the forum! A few good-neighbor tips:', '¡Bienvenido al foro! Unos consejos de buen vecino:')) + '</b><ul>' +
+    ['Your name and unit show on everything you post.|Tu nombre y unidad aparecen en todo lo que publicas.', 'Be kind and stick to the topic. Disagree with ideas, not people.|Sé amable y no te salgas del tema. Discrepa de las ideas, no de las personas.',
+     'No private information about others (phone numbers, unit problems, money).|Nada de información privada de otros (teléfonos, problemas de su unidad, dinero).', 'Repairs and emergencies go to the office, not the forum.|Reparaciones y emergencias van a la oficina, no al foro.']
+      .map(function (s) { var p = s.split('|'); return '<li>' + fmE_(L(p[0], p[1])) + '</li>'; }).join('') + '</ul><button type="button" class="fm-b go sm" data-a="gn">👍 ' + fmE_(L('Got it', 'Entendido')) + '</button></div>';
+}
+function fmFormHtml_(m) {
+  var L = L_, w = FM_.w, cats = Object.keys(FM_CAT_).filter(function (k) { return k !== 'ann' || FM_.isAdm; });
+  var h = '<div class="fm-bar"><button type="button" class="fm-b" data-a="fcancel">‹ ' + fmE_(L('Forum', 'Foro')) + '</button></div>' + m + fmGnHtml_() +
+    '<div class="fm-box" id="fmForm"><h3>' + (w.id ? '✏️ ' + fmE_(L('Edit your topic', 'Edita tu tema')) : '✍️ ' + fmE_(L('Start a topic', 'Iniciar un tema'))) + '</h3>';
+  if (w.lang && w.lang !== fmLg_()) h += '<div class="fm-note">' + fmE_(L('This was written in Spanish. Edit it in Spanish; it\'s translated for everyone else when you save.', 'Esto se escribió en inglés. Edítalo en inglés; se traduce para los demás al guardar.')) + '</div>';
+  h += '<label class="fm-lb">' + fmE_(L('Category', 'Categoría')) + '</label><div class="fm-chips" style="flex-wrap:wrap;overflow:visible">' + cats.map(function (k) {
+    var c = fmCat_(k); return '<button type="button" class="fm-chip' + (w.cat === k ? ' on' : '') + '" style="--cc:' + c[3] + '" data-a="fcat" data-v="' + k + '">' + c[0] + ' ' + fmE_(L(c[1], c[2])) + '</button>'; }).join('') + '</div>' +
+    (w.cat === 'ann' ? '<div class="fm-hint">📣 ' + fmE_(L('Announcements go to every owner who has announcement alerts on.', 'Los avisos llegan a todos los propietarios con los avisos de anuncios activados.')) + '</div>' : '') +
+    '<label class="fm-lb">' + fmE_(L('Title', 'Título')) + '</label><input class="fm-in" id="fmTitle" maxlength="140" value="' + fmE_(w.title) + '" placeholder="' + fmE_(L('e.g. Is the north pool heater working?', 'p. ej. ¿Funciona el calentador de la alberca norte?')) + '">' +
+    '<label class="fm-lb">' + fmE_(L('Details', 'Detalles')) + '</label><textarea class="fm-in" id="fmBody" rows="6" maxlength="4000" placeholder="' + fmE_(L('Tell your neighbors more. Links are fine.', 'Cuéntales más a tus vecinos. Puedes poner enlaces.')) + '">' + fmE_(w.body) + '</textarea>' +
+    '<div class="fm-hint">' + fmE_(L('Write in your own language - it\'s translated for everyone else.', 'Escribe en tu idioma: se traduce para los demás.')) + '</div>' +
+    '<label class="fm-lb">📷 ' + fmE_(L('Photos (up to 4, optional)', 'Fotos (hasta 4, opcional)')) + '</label>' + fmThumbsHtml_(w.ph, 't') +
+    (w.ph.length < 4 ? '<button type="button" class="fm-b sm" style="margin-top:6px" data-a="photo" data-v="t">' + (FM_.up ? '⏳ ' + fmE_(L('Adding photo…', 'Agregando foto…')) : '📷 ' + fmE_(L('Add photos', 'Agregar fotos'))) + '</button>' : '');
+  if (!w.id) {
+    h += '<label class="fm-lb">📊 ' + fmE_(L('Quick poll (optional)', 'Encuesta rápida (opcional)')) + '</label>';
+    if (!w.poll) h += '<button type="button" class="fm-b sm pur" data-a="poll" data-v="1">📊 ' + fmE_(L('Add a poll', 'Agregar encuesta')) + '</button>';
+    else {
+      h += w.poll.map(function (o, i) { return '<input class="fm-in fmPo" data-i="' + i + '" maxlength="80" style="margin-top:6px" value="' + fmE_(o) + '" placeholder="' + fmE_(L('Choice ', 'Opción ') + (i + 1)) + '">'; }).join('') +
+        '<div class="fm-act">' + (w.poll.length < 5 ? '<button type="button" class="fm-b sm" data-a="poll" data-v="add">➕ ' + fmE_(L('Add a choice', 'Agregar opción')) + '</button>' : '') +
+        '<button type="button" class="fm-b red sm" data-a="poll" data-v="0">✕ ' + fmE_(L('Remove poll', 'Quitar encuesta')) + '</button></div>';
+    }
+  }
+  h += (FM_.heat === 't' ? fmHeatHtml_('t') : '') + '<div class="fm-act" style="margin-top:14px"><button type="button" class="fm-b go lg" data-a="fsave"' + (FM_.busy || FM_.up ? ' disabled' : '') + '>' +
+    (FM_.busy ? '⏳' : '📨 ' + fmE_(w.id ? L('Save changes', 'Guardar cambios') : L('Post topic', 'Publicar tema'))) + '</button><button type="button" class="fm-b" data-a="fcancel">' + fmE_(L('Never mind', 'Mejor no')) + '</button></div></div>';
+  return h;
+}
+// keep typed text across redraws
+function fmSync_() {
+  var g = function (id) { var el = document.getElementById(id); return el ? el.value : null; };
+  if (FM_.w) { var t = g('fmTitle'), b = g('fmBody'); if (t !== null) FM_.w.title = t; if (b !== null) FM_.w.body = b;
+    if (FM_.w.poll) Array.prototype.forEach.call(document.querySelectorAll('#fmOv .fmPo'), function (el) { FM_.w.poll[+el.getAttribute('data-i')] = el.value; }); }
+  if (FM_.rw) { var r = g('fmRBody'); if (r !== null) FM_.rw.body = r; }
+  var q = g('fmQ'); if (q !== null) FM_.q = q;
+}
+function fmPick_(k) {
+  var dst = k === 't' ? FM_.w : (FM_.rw = FM_.rw || { body: '', ph: [] }), max = k === 't' ? 4 : 2;
+  if (!dst || typeof flyerShrink_ !== 'function') return;
+  var i = document.createElement('input'); i.type = 'file'; i.accept = 'image/*'; i.multiple = k === 't'; i.style.display = 'none'; document.body.appendChild(i);
+  i.onchange = function () {
+    var fs = Array.prototype.slice.call(i.files || []).slice(0, Math.max(0, max - dst.ph.length)); i.remove(); if (!fs.length) return;
+    FM_.up = (FM_.up || 0) + fs.length; fmSync_(); fmRender_();
+    var next = function () {
+      var f = fs.shift(); if (!f) return;
+      var done = function () { FM_.up = Math.max(0, FM_.up - 1); if (FM_.open) { fmSync_(); fmRender_(); } next(); };
+      flyerShrink_(f, function (b64) {
+        nbRun_('bdPhoto', [NB.token, NB.dev, b64], function (r) { if (r && r.ok && dst.ph.length < max) dst.ph.push({ id: r.id, src: 'data:image/jpeg;base64,' + b64 }); else if (!r || !r.ok) fmFlash_(L_('That photo could not be added. Please try another.', 'No se pudo agregar esa foto. Prueba con otra.'), true); done(); }, done);
+      }, done, 1600);
+    };
+    next();
+  };
+  i.click();
+}
+</script>
+
+<script>
+/* ============ Paraiso II Owner's Forum - core (Dec 14, 2026) ============
+ * Tile 'forum' on the Owner's Page (OWN_TILES_), full-screen #fmOv. Owners + co-owners + admin (ownOk_), never guests or Office.
+ * ADMIN PREVIEW: FM_LIVE_ false (mirror of FM_OPEN in own_forum.gs) = only admin (+ Standard view) sees the tile.
+ * Screens (FM_.view): 'list' (p_own_forum_views), 'topic' (p_own_forum_topic), 'form' (p_own_forum_form). Phone Back steps topic/form -> list -> closed.
+ * Server: own_forum.gs (fmGet KEEP read, fmSave, fmReply, fmReplyEd, fmAct) + own_forum_mod.gs (fmReport, fmAdmin, fmMe).
+ * Background load: fmBoot_ (page load) + fmSoon_ from nbAfterAuth_ (p_nb_signin). Language: p_tipping watcher -> fmLang_. */
+var FM_LIVE_ = false; // Dec 14, 2026 (user): admin preview
+var FM_ = { open: false, view: 'list', tid: '', cat: 'all', filt: 'all', sort: 'act', q: '', topics: null, admin: false, isAdm: false, live: false, me: null, mod: null,
+  w: null, rw: null, busy: false, up: 0, msg: '', err: false, at: 0, key: '', loading: false, orig: {}, rep: '', set: false, log: false, heat: '', heatOk: '', big: '' };
+function fmTok_() { return (typeof NB !== 'undefined' && NB.token) || ''; }
+function fmAdm_() { return typeof NB !== 'undefined' && (NB.role === 'admin' || !!NB.std); }
+function fmOk_() { return typeof ownOk_ === 'function' && ownOk_() && (FM_LIVE_ || fmAdm_()); }
+function fmNewCount_() { return (FM_.topics || []).filter(function (x) { return typeof fmNewN_ === 'function' && fmNewN_(x); }).length; }
+
+/* ---------- tile on the Owner's Page ---------- */
+if (typeof APH_ART_ !== 'undefined') APH_ART_.forum = ['#7c3aed', '#f97316', "<g fill='#fff'><path d='M18 24h56a10 10 0 0 1 10 10v26a10 10 0 0 1-10 10H44l-16 12v-12H18A10 10 0 0 1 8 60V34a10 10 0 0 1 10-10z'/><path d='M92 44h12a8 8 0 0 1 8 8v22a8 8 0 0 1-8 8h-6v10l-12-10H70a8 8 0 0 1-8-8v-2h12a14 14 0 0 0 14-14z' opacity='.85'/></g><g fill='#7c3aed'><circle cx='30' cy='47' r='5'/><circle cx='46' cy='47' r='5'/><circle cx='62' cy='47' r='5'/></g>"];
+if (typeof OWN_TILES_ !== 'undefined') OWN_TILES_.push({ k: 'forum', art: 'forum', ico: '💬', en: 'Owner\'s Forum', es: 'Foro de propietarios', js: 'fmOpen_()', show: function () { return fmOk_(); },
+  n: function () { var n = fmNewCount_(); return n ? L_(n + ' new', n + (n === 1 ? ' nuevo' : ' nuevos')) : (FM_LIVE_ ? '' : L_('Admin preview', 'Vista de admin')); } });
+
+/* ---------- open / close / screens ---------- */
+function fmOpen_(tid) {
+  if (!fmOk_()) return;
+  if (!FM_.open) {
+    FM_.open = true; FM_.msg = ''; FM_.view = 'list'; FM_.w = null; FM_.rw = null; FM_.rep = ''; FM_.heat = ''; FM_.big = '';
+    if (typeof appFonts_ === 'function') appFonts_();
+    if (typeof dkFonts_ === 'function') dkFonts_();
+    if (typeof tkBgCss_ === 'function') tkBgCss_();
+    var ov = document.createElement('div'); ov.id = 'fmOv'; ov.className = 'tip-ov tk-cover'; ov.setAttribute('data-nt', '1');
+    document.body.appendChild(ov); document.body.classList.add('tip-lock');
+    ov.addEventListener('click', fmClick_); ov.addEventListener('change', fmChange_); ov.addEventListener('input', fmInput_);
+    if (typeof tkCoverPlace_ === 'function') tkCoverPlace_();
+    tkBackOpen_('fm', fmClose_);
+    if (FM_.topics && FM_.key !== fmTok_()) FM_.topics = null;
+    FM_.isAdm = typeof NB !== 'undefined' && NB.role === 'admin';
+  }
+  if (tid) fmGo_('topic', tid); else fmRender_(true);
+  if (!FM_.topics || Date.now() - FM_.at > 45000) fmFetch_(false);
+  else if (FM_.me && !FM_.me.join) fmQuiet_('fmAct', ['seen', '', fmLg_()]);
+}
+function fmClose_() {
+  if (!FM_.open) return;
+  FM_.open = false; tkBackDone_('fm'); tkBackDone_('fmSub'); clearInterval(FM_.pt);
+  var ov = document.getElementById('fmOv'); if (ov) ov.remove();
+  if (typeof ownUnlock_ === 'function' && typeof OWN_ !== 'undefined' && OWN_.open) { ownUnlock_(); if (OWN_.view === 'hub') ownRender_(); } else document.body.classList.remove('tip-lock');
+}
+function fmGo_(v, tid) {
+  FM_.view = v; FM_.rep = ''; FM_.heat = ''; FM_.big = '';
+  if (v === 'topic') { FM_.tid = tid; FM_.rw = null; var x = fmTopic_(tid); if (x && x.nw) { x.nw = 0; fmQuiet_('fmAct', ['seen', tid, fmLg_()]); } }
+  if (v === 'list') { FM_.w = null; FM_.rw = null; tkBackDone_('fmSub'); } else tkBackOpen_('fmSub', function () { fmGo_('list'); });
+  fmRender_(true);
+}
+function fmLang_() { if (FM_.open) { fmSync_(); fmRender_(); } }
+function fmTopic_(id) { return (FM_.topics || []).filter(function (x) { return x.id === id; })[0]; }
+function fmRender_(top) {
+  var ov = document.getElementById('fmOv'); if (!ov) return;
+  var y = ov.scrollTop, m = FM_.msg ? '<div class="fm-msg' + (FM_.err ? ' err' : '') + '">' + fmE_(FM_.msg) + '</div>' : '', body;
+  if (!FM_.topics) body = fmHero_() + m + '<div class="fm-empty">' + (FM_.err && FM_.msg ? '' : '💬 ' + fmE_(L_('Loading…', 'Cargando…'))) + '</div>';
+  else body = FM_.view === 'topic' ? fmTopicHtml_(m) : FM_.view === 'form' && FM_.w ? fmFormHtml_(m) : fmListHtml_(m);
+  if (FM_.big) body += '<div class="fm-big" data-a="bigx"><img src="' + fmImg_(FM_.big, 1600) + '" alt=""><span>✕ ' + fmE_(L_('Close', 'Cerrar')) + '</span></div>';
+  ov.innerHTML = tkBackHtml_('fmClose_()', 'fmBackBar', typeof ownUpOpt_ === 'function' ? ownUpOpt_('fmClose_()') : null) + '<div class="fm-col">' + body + '</div>';
+  ov.scrollTop = top ? 0 : y;
+}
+function fmFlash_(t, err) { FM_.msg = t; FM_.err = !!err; fmSync_(); fmRender_(); clearTimeout(FM_.mt); FM_.mt = setTimeout(function () { FM_.msg = ''; if (FM_.open) { fmSync_(); fmRender_(); } }, 6000); }
+function fmScrollTo_(id) { var el = document.getElementById(id), ov = document.getElementById('fmOv'); if (el && ov) ov.scrollTop = Math.max(0, el.offsetTop - 80); }
+
+/* ---------- clicks ---------- */
+function fmClick_(e) {
+  var b = e.target.closest && e.target.closest('[data-a]'); if (!b || b.disabled || b.tagName === 'SELECT') return;
+  var a = b.getAttribute('data-a'), v = b.getAttribute('data-v'), k = b.getAttribute('data-k'), xv = b.getAttribute('data-x'), L = L_;
+  fmSync_();
+  if (a === 'open') fmGo_('topic', v);
+  else if (a === 'list') fmGo_('list');
+  else if (a === 'cat') { FM_.cat = v; fmRender_(); }
+  else if (a === 'filt') { FM_.filt = v; fmRender_(); }
+  else if (a === 'set') { FM_.set = !FM_.set; fmRender_(); }
+  else if (a === 'log') { FM_.log = !FM_.log; fmRender_(); }
+  else if (a === 'al') { var al = Object.assign({}, (FM_.me && FM_.me.al) || { rep: 1, nw: 0, ann: 1 }); al[v] = al[v] ? 0 : 1; al.lang = fmLg_(); fmCall_('fmMe', ['al', al], L('Alerts saved.', 'Avisos guardados.'), function () { if (al[v] && !(typeof CH !== 'undefined' && CH.pushOn)) fmPushAsk_(); }); }
+  else if (a === 'push') fmPushAsk_();
+  else if (a === 'gn') fmCall_('fmMe', ['gn', { lang: fmLg_() }]);
+  else if (a === 'new') { FM_.w = { id: '', cat: FM_.cat !== 'all' && (FM_.cat !== 'ann' || FM_.isAdm) ? FM_.cat : 'ask', title: '', body: '', ph: [], poll: null, lang: '' }; fmGo_('form'); }
+  else if (a === 'edit') { var x = fmTopic_(v); if (!x) return; FM_.w = { id: x.id, cat: x.cat, title: (x.t[x.lang] || {}).title || fmTx_(x, 'title'), body: (x.t[x.lang] || {}).body || fmTx_(x, 'body'), ph: (x.ph || []).map(function (id) { return { id: id }; }), poll: null, lang: x.lang }; fmGo_('form'); }
+  else if (a === 'fcat' && FM_.w) { FM_.w.cat = v; fmRender_(); }
+  else if (a === 'fcancel') fmGo_(FM_.w && FM_.w.id ? 'topic' : 'list', FM_.w && FM_.w.id);
+  else if (a === 'poll' && FM_.w) { if (v === '1') FM_.w.poll = ['', '']; else if (v === '0') FM_.w.poll = null; else if (FM_.w.poll.length < 5) FM_.w.poll.push(''); fmRender_(); }
+  else if (a === 'photo') fmPick_(v);
+  else if (a === 'unph') { var dst = v === 't' ? FM_.w : FM_.rw; if (dst) { dst.ph.splice(+k, 1); fmRender_(); } }
+  else if (a === 'fsave') fmSaveTopic_(false);
+  else if (a === 'rsend') fmSendReply_(false);
+  else if (a === 'heatEdit') { FM_.heat = ''; fmRender_(); }
+  else if (a === 'heatGo') { FM_.heat = ''; if (v === 't') fmSaveTopic_(true); else fmSendReply_(true); }
+  else if (a === 'redit') { var t = fmTopic_(FM_.tid), r = t && (t.r || []).filter(function (q) { return q.id === v; })[0]; if (!r) return; FM_.rw = { eid: r.id, body: (r.t[r.lang] || {}).body || fmTx_(r, 'body'), ph: (r.ph || []).map(function (id) { return { id: id }; }), lang: r.lang }; fmRender_(); fmScrollTo_('fmCompose'); }
+  else if (a === 'rcancel') { FM_.rw = null; fmRender_(); }
+  else if (a === 'rdel') { if (confirm(L('Remove your reply? Neighbors will see that a reply was removed.', '¿Quitar tu respuesta? Los vecinos verán que se quitó una respuesta.'))) fmCall_('fmReplyEd', [v, 'del', {}], L('Reply removed.', 'Respuesta quitada.')); }
+  else if (a === 'del') { if (confirm(L('Remove this topic? It disappears for everyone (if it has replies, they stay with a "removed" note).', '¿Quitar este tema? Desaparece para todos (si tiene respuestas, se quedan con una nota de "quitado").'))) fmCall_('fmAct', ['del', v, ''], L('Topic removed.', 'Tema quitado.'), function () { fmGo_('list'); }); }
+  else if (a === 'heart') fmCall_('fmAct', ['heart', v, '']);
+  else if (a === 'follow') fmCall_('fmAct', ['follow', v, k === '1'], k === '1' ? L('Following - you\'ll get alerts for new replies (if alerts are on).', 'Siguiendo: recibirás avisos de respuestas nuevas (si tienes los avisos activados).') : L('Stopped following.', 'Dejaste de seguir.'));
+  else if (a === 'vote') fmCall_('fmAct', ['vote', v, +k]);
+  else if (a === 'pollEnd') fmCall_('fmAct', ['pollEnd', v, k === '1'], k === '1' ? L('Poll ended.', 'Encuesta terminada.') : L('Poll reopened.', 'Encuesta reabierta.'));
+  else if (a === 'answer') fmCall_('fmAct', ['answer', v, k || ''], k ? L('Marked as answered. Thanks!', 'Marcado como respondido. ¡Gracias!') : L('Answer mark removed.', 'Se quitó la marca de respuesta.'));
+  else if (a === 'orig') { FM_.orig[v] = !FM_.orig[v]; fmRender_(); }
+  else if (a === 'rep') { FM_.rep = v || ''; fmRender_(); }
+  else if (a === 'repSend') { var why = ((document.getElementById('fmRepWhy') || {}).value || '').trim(); if (why.length < 3) { fmFlash_(L('Please say briefly why.', 'Por favor di brevemente por qué.'), true); return; } FM_.rep = ''; fmCall_('fmReport', [v, why], L('Thanks - the admin will take a look.', 'Gracias, el administrador lo revisará.')); }
+  else if (a === 'adm') fmCall_('fmAdmin', [k, v, xv || ''], L('Done.', 'Listo.'));
+  else if (a === 'big') { FM_.big = v; fmRender_(); }
+  else if (a === 'bigx') { FM_.big = ''; fmRender_(); }
+}
+function fmChange_(e) {
+  var t = e.target; if (!t || t.tagName !== 'SELECT') return;
+  var a = t.getAttribute('data-a');
+  fmSync_();
+  if (a === 'sort') { FM_.sort = t.value; fmRender_(); }
+  else if (a === 'move') { var v = t.getAttribute('data-v'), x = fmTopic_(v); if (x && t.value !== x.cat) fmCall_('fmAdmin', ['move', v, t.value], L_('Moved.', 'Movido.')); }
+}
+function fmInput_(e) { // live search: redraw only the list under the box so typing isn't interrupted
+  if (!e.target || e.target.id !== 'fmQ') return;
+  FM_.q = e.target.value; clearTimeout(FM_.qt);
+  FM_.qt = setTimeout(function () { var el = document.getElementById('fmList'); if (el) el.innerHTML = fmListBody_(); }, 150);
+}
+function fmPushAsk_() {
+  if (typeof chatPush_ !== 'function') return;
+  chatPush_(true);
+  clearInterval(FM_.pt); var n = 0;
+  FM_.pt = setInterval(function () { var on = typeof CH !== 'undefined' && CH.pushOn; if (on || ++n > 40 || !FM_.open) { clearInterval(FM_.pt); if (FM_.open && on) { fmSync_(); fmRender_(); } } }, 1500);
+}
+function fmErr_(r) {
+  var e = r && r.error, L = L_;
+  return e === 'TITLE' ? L('Give your topic a short title.', 'Ponle un título corto a tu tema.') : e === 'BODY' ? L('Write a little more first.', 'Escribe un poco más primero.') :
+    e === 'POLL' ? L('A poll needs at least 2 choices.', 'Una encuesta necesita al menos 2 opciones.') : e === 'ANN' ? L('Only the admin can post Announcements.', 'Solo el administrador puede publicar Avisos.') :
+    e === 'LIMIT' ? L('That\'s ' + (r.per || 8) + ' new topics today - please wait until tomorrow.', 'Ya van ' + (r.per || 8) + ' temas nuevos hoy; espera a mañana.') :
+    e === 'LOCKED' ? L('This topic is closed to new replies.', 'Este tema está cerrado a nuevas respuestas.') : e === 'WHY' ? L('Please say briefly why.', 'Por favor di brevemente por qué.') :
+    e === 'GONE' ? L('That post isn\'t there anymore.', 'Esa publicación ya no está.') : e === 'SIGNIN' ? L('Please sign in again.', 'Vuelve a iniciar sesión.') :
+    e === 'SOON' || e === 'NOACCESS' ? L('The forum isn\'t open yet.', 'El foro aún no está abierto.') : L('Could not save. Please try again.', 'No se pudo guardar. Intenta de nuevo.');
+}
+function fmTake_(r) { FM_.topics = r.topics || []; FM_.admin = !!r.admin; FM_.live = !!r.live; FM_.me = r.me || null; FM_.mod = r.mod || null; FM_.at = Date.now(); FM_.key = fmTok_(); FM_.err = false; }
+function fmCall_(fn, args, ok, done) {
+  FM_.busy = true;
+  nbRun_(fn, [fmTok_(), NB.dev].concat(args), function (r) {
+    FM_.busy = false;
+    if (!r || !r.ok) { fmFlash_(fmErr_(r), true); return; }
+    fmTake_(r); if (done) done(); if (ok) fmFlash_(ok); else { fmSync_(); fmRender_(); }
+  }, function (r) { FM_.busy = false; fmFlash_(fmErr_(r), true); });
+}
+function fmQuiet_(fn, args) { nbRun_(fn, [fmTok_(), NB.dev].concat(args), function (r) { if (r && r.ok) { fmTake_(r); if (typeof ownRender_ === 'function' && typeof OWN_ !== 'undefined' && OWN_.open && !FM_.open) ownRender_(); } }, function () {}); }
+function fmSaveTopic_(force) {
+  var w = FM_.w; if (!w || FM_.busy) return;
+  if (String(w.title || '').trim().length < 3) { fmFlash_(fmErr_({ error: 'TITLE' }), true); return; }
+  if (String(w.body || '').trim().length < 2 && !w.ph.length) { fmFlash_(fmErr_({ error: 'BODY' }), true); return; }
+  var poll = (w.poll || []).map(function (s) { return String(s || '').trim(); }).filter(Boolean);
+  if (w.poll && poll.length < 2) { fmFlash_(fmErr_({ error: 'POLL' }), true); return; }
+  if (!force && fmHeat_(w.title + '\n' + w.body)) { FM_.heat = 't'; fmRender_(); fmScrollTo_('fmForm'); return; }
+  var id = w.id;
+  fmRender_();
+  fmCall_('fmSave', [id, { cat: w.cat, title: w.title, body: w.body, ph: w.ph.map(function (p) { return p.id; }), poll: poll, lang: fmLg_() }],
+    id ? L_('Changes saved.', 'Cambios guardados.') : L_('Posted! Your neighbors can see it now.', '¡Publicado! Tus vecinos ya lo pueden ver.'),
+    function () { if (id) fmGo_('topic', id); else { var mine = (FM_.topics || []).filter(function (x) { return x.mine; }).sort(function (a, b) { return b.added - a.added; })[0]; fmGo_(mine ? 'topic' : 'list', mine && mine.id); } });
+}
+function fmSendReply_(force) {
+  var w = FM_.rw || { body: '', ph: [] }; if (FM_.busy) return;
+  if (!String(w.body || '').trim() && !(w.ph || []).length) { fmFlash_(fmErr_({ error: 'BODY' }), true); return; }
+  if (!force && fmHeat_(w.body)) { FM_.rw = w; FM_.heat = 'r'; fmRender_(); fmScrollTo_('fmCompose'); return; }
+  var o = { body: w.body, ph: (w.ph || []).map(function (p) { return p.id; }), lang: fmLg_() };
+  if (w.eid) fmCall_('fmReplyEd', [w.eid, 'edit', o], L_('Changes saved.', 'Cambios guardados.'), function () { FM_.rw = null; });
+  else fmCall_('fmReply', [FM_.tid, o], L_('Reply posted!', '¡Respuesta publicada!'), function () { FM_.rw = null; setTimeout(function () { var ov = document.getElementById('fmOv'); if (ov) ov.scrollTop = ov.scrollHeight; }, 30); });
+}
+
+/* ---------- load (background at sign-in + page load) ---------- */
+function fmFetch_(bg, force) {
+  if (!fmOk_()) { FM_.topics = null; FM_.key = ''; return; }
+  if (bg && !force && FM_.topics && FM_.key === fmTok_() && Date.now() - FM_.at < 45000) return;
+  if (FM_.loading) return;
+  FM_.loading = true;
+  var key = fmTok_(), fail = function () { FM_.loading = false; if (!bg && !FM_.topics) { FM_.msg = L_('Could not load. Please try again.', 'No se pudo cargar. Intenta de nuevo.'); FM_.err = true; fmRender_(); } };
+  google.script.run.withSuccessHandler(function (r) { // quiet KEEP read (device copy first, then a version check)
+    FM_.loading = false;
+    if (!r || !r.ok) { fail(); return; }
+    if (key !== fmTok_()) return;
+    fmTake_(r);
+    if (FM_.open) { fmSync_(); fmRender_(); if (FM_.me && !FM_.me.join) fmQuiet_('fmAct', ['seen', '', fmLg_()]); }
+    if (typeof ownRender_ === 'function' && typeof OWN_ !== 'undefined' && OWN_.open && OWN_.view === 'hub' && !FM_.open) ownRender_(); // tile count
+  }).withFailureHandler(fail).fmGet(key, NB.dev);
+}
+function fmSoon_(ms) {
+  if (FM_.key && FM_.key !== fmTok_()) { FM_.topics = null; FM_.key = ''; }
+  clearTimeout(FM_.st); FM_.st = setTimeout(function () { fmFetch_(true); }, ms || 3000);
+}
+function fmBoot_() { if (window.__fmBooted) return; window.__fmBooted = true; fmSoon_(11500); } // page load when already signed in
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fmBoot_); else fmBoot_();
 </script>
 
 <style>
