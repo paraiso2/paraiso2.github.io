@@ -16293,7 +16293,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '885', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '886', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -34940,6 +34940,7 @@ body.dk-on #wxCard>h2.wx-h{color:#fff;border-bottom-color:rgba(255,255,255,.35)}
 .dkw-ph .ap-hero,.dkw-ph .ap-hero.hd,.dkw-ph .ap-hero.hs,.dkw-ph .ap-hero.hn{position:absolute;inset:0;height:auto;aspect-ratio:auto;max-height:none;margin:0;border-radius:0;box-shadow:none!important}
 .dkw-ph .ap-hero::before{content:"";position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(180deg,rgba(15,23,42,0),rgba(15,23,42,.7));pointer-events:none;z-index:1}
 .dkw-ph .ap-hero .crp{top:14px;bottom:auto;left:14px;transform:none;white-space:normal;max-width:calc(100% - 28px);text-align:left}
+.dkw-ph .ap-hero .rn-btn{left:auto;right:14px;top:14px;z-index:5} /* Dec 14, 2026: admin 🌧️ Test button top-right on computers so it never covers the cruise banner / title (top-left) */
 /* "Mazatlán Weather" (Nov 28, 2026): sunny letters on the sky, top-left of the picture, no box; fixed colors (never by weather).
    Ship days (#wxCard.dk-ships = the "ships in port" bubble is on the picture): it moves to the top of the blue Now card instead. */
 .dkw-tt{position:absolute;top:10px;left:16px;z-index:4;pointer-events:none;font-family:Pacifico,'Baloo 2',cursive;font-size:34px;line-height:1.2;-webkit-text-stroke:5px #0C3A7A;paint-order:stroke fill;transform:rotate(-3deg);transform-origin:left top}
