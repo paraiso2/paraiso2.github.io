@@ -16293,7 +16293,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '886', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '887', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -27242,7 +27242,12 @@ function schSoon_() { if (schOk_() && !SCH_.d && !SCH_.asked) { SCH_.asked = tru
 .sch-wr.pick{background:rgba(245,158,11,.18);border-radius:8px}
 .sch-wr .dn{min-width:96px}
 .sch-wr.is-w .cv,.sch-wr.is-x .tm,.sch-wr.is-n .tm,.sch-wr.is-n .cv{display:none}
-.sch-wr select.chg{border-color:#f59e0b;box-shadow:0 0 0 2px #f59e0b}
+.sch-wr select.chg{border-color:#f59e0b;box-shadow:0 0 0 2px var(--card-bg),0 0 0 5px #f59e0b}
+.sch-ed select[data-st=rest],.sch-ed select[data-st=off]{background:#fbbf24;border-color:#fbbf24;color:#1e3a8a;font-weight:800}
+.sch-ed select[data-st=sick]{background:#f9a8d4;border-color:#f9a8d4;color:#1e3a8a;font-weight:800}
+.sch-ed select[data-st=vac]{background:#5eead4;border-color:#5eead4;color:#1e3a8a;font-weight:800}
+.sch-ed select[data-st=hol]{background:#86efac;border-color:#86efac;color:#1e3a8a;font-weight:800}
+.sch-ed select[data-st] option{background:#1e293b;color:#fff;font-weight:400}
 .sch-ed .cv{display:flex;align-items:center;gap:6px;font-weight:800}
 .sch-ed .bt{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
 </style>
@@ -27267,7 +27272,7 @@ function schEdHtml_() {
     schDays_().forEach(function (d, i) {
       var c = schCell_(ed.p, d, i), b = schBase_(ed.p, i), st = { w: 'w', r: 'rest', n: 'rest', o: 'off', s: 'sick', v: 'vac', h: 'hol' }[c.k] || 'off', xs = (SCH_.d.ex[d] || {})[ed.p], tm = c.k === 'w' ? c : (b || { s: '09:00', e: '17:00' });
       h += '<div class="sch-wr ' + (st === 'w' ? 'is-w' : st === 'rest' ? 'is-n' : 'is-x') + (d === ed.d ? ' pick' : '') + '" id="schR' + i + '"><b class="dn">' + E(schFmtD_(d, { weekday: 'short', month: 'short', day: 'numeric' })) + (schOn_('hol') && schHol_(d) ? '<br><span class="holb">🇲🇽 ' + L('Paid holiday', 'Día festivo pagado') + '</span>' : '') + '</b>' +
-        '<select id="schT' + i + '" data-a="schSt" data-v="' + i + '"' + (xs ? ' class="chg"' : '') + '>' + (b ? [] : [['rest', SCH_.d.week[ed.p] ? L('Normal day off', 'Descanso normal') : L('Not scheduled', 'Sin horario')]]).concat(sts).map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === st ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
+        '<select id="schT' + i + '" data-a="schSt" data-v="' + i + '" data-st="' + st + '"' + (xs ? ' class="chg"' : '') + '>' + (b ? [] : [['rest', SCH_.d.week[ed.p] ? L('Normal day off', 'Descanso normal') : L('Not scheduled', 'Sin horario')]]).concat(sts).map(function (o) { return '<option value="' + o[0] + '"' + (o[0] === st ? ' selected' : '') + '>' + o[1] + '</option>'; }).join('') + '</select>' +
         '<span class="tm"><input type="time" id="schS' + i + '" value="' + E(tm.s) + '"> ' + L('to', 'a') + ' <input type="time" id="schE' + i + '" value="' + E(tm.e) + '"></span>' +
         '<span class="cv">' + L('Covered by', 'Lo cubre') + ' <select id="schCv' + i + '">' + schPeopleOpts_(c.cv, ed.p, L('No one', 'Nadie')) + '</select></span></div>';
     });
@@ -27453,7 +27458,7 @@ function schCfgChange_(el) { // checkbox / select / date changes in Settings sav
   var a = el.getAttribute('data-a'), v = el.getAttribute('data-v'), c = SCH_.d.cfg;
   if (a === 'schTm') { schPickR_(v); return; } // editor time boxes (p_ofc_sched_ed)
   if (a === 'schMonGrp') { SCH_.mgrp = el.value; ofcRender_(); return; } // month view group (p_ofc_sched_month)
-  if (a === 'schSt') { var row = document.getElementById('schR' + v); if (row) row.className = row.className.replace(/is-[wxn]/, el.value === 'w' ? 'is-w' : el.value === 'rest' ? 'is-n' : 'is-x'); return; } // week editor: show hours or Covered by
+  if (a === 'schSt') { el.setAttribute('data-st', el.value); var row = document.getElementById('schR' + v); if (row) row.className = row.className.replace(/is-[wxn]/, el.value === 'w' ? 'is-w' : el.value === 'rest' ? 'is-n' : 'is-x'); return; } // week editor: show hours or Covered by
   if (a === 'schTmD') { var w = document.getElementById('schW' + v); if (w) w.checked = true; return; }
   if (a === 'schRule') { var o = {}; o[v] = el.checked ? 1 : 0; schSave_({ k: 'cfg', v: o }); }
   else if (a === 'schStartIn') schSave_({ k: 'start', p: v, v: el.value });
