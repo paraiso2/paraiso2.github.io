@@ -2119,7 +2119,7 @@ acct = (NB.test
 // Computers say "Switch user" (Nov 28, 2026: most people only sign out to change user, so it should not look like something to do every visit); phones keep "Sign out".
 function nbSignLbl_(armed) {
   var dk = typeof DK_ !== 'undefined' && DK_.on;
-  if (dk) return armed ? L_('Tap again to switch user', 'Toca otra vez para cambiar de usuario') : L_('Switch user', 'Cambiar de usuario');
+  if (dk) return armed ? L_('Tap again to switch user', 'Toca otra vez para cambiar usuario') : L_('Switch user', 'Cambiar usuario');
   return nbTx_(armed ? 'Tap again to sign out' : 'Sign out');
 }
 // How a unit is shown: never with a trailing "!" (the Family account shows as 103A).
@@ -4079,6 +4079,7 @@ var NB_ES = {
   'Send a suggestion to the owner': 'Enviar una sugerencia al dueño',
   'Ideas, fixes or things you would like added. Only the owner sees them.': 'Ideas, correcciones o cosas que le gustaría agregar. Solo el dueño las ve.',
   // sign-in with user IDs, Suggestions/Help, comment dates (Nov 2026)
+  'Switch user': 'Cambiar usuario', 'Tap again to switch user': 'Toca otra vez para cambiar usuario', // Dec 14, 2026: computer header (was auto-translated to lowercase 'cambiar de usuario', 2 lines)
   'Sign out': 'Cerrar sesión', 'Tap again to sign out': 'Toque otra vez para cerrar sesión', 'Sign out on this device': 'Cerrar sesión en este dispositivo',
   'Suggestions/Help': 'Sugerencias/Ayuda', 'Send a suggestion or ask for help': 'Enviar una sugerencia o pedir ayuda',
   'What would you like to send?': '¿Qué desea enviar?', 'Suggestion': 'Sugerencia', 'Help': 'Ayuda', 'Back': 'Atrás',
@@ -16292,7 +16293,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '883', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '884', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
