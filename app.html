@@ -16289,7 +16289,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '866', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '867', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -27685,7 +27685,8 @@ var BIO_ = { ok: false, okKey: '', next: null, what: 'own', pop: false, busy: fa
 function bioKey_() { return (typeof NB === 'undefined') ? '' : String(NB.unit || '') + '|' + String(NB.name || ''); }
 // Who may use it: admin (also in Standard view); once live, anyone who can open the Owner's Page or the Office. Never View as / test mode.
 function bioAvail_() {
-  if (typeof NB === 'undefined' || !NB.token || NB.va || NB.test || NB.preview) return false;
+  if (typeof NB === 'undefined' || !NB.token || NB.test || NB.preview) return false;
+  if (NB.va) return NB.va === 'own' || NB.va === 'ofc'; // admin View as Owner / Office: test it the way they'll see it (its own lock, key 103A|Owner / OFFICE|Office)
   if (NB.role === 'admin' || NB.std) return true;
   return BIO_LIVE_ && ((typeof ownOk_ === 'function' && ownOk_()) || (typeof ofcOk_ === 'function' && ofcOk_()));
 }
@@ -27698,7 +27699,12 @@ function bioSupBasic_() {
 }
 function bioAll_() { try { return JSON.parse(localStorage.getItem('mzBio') || '{}') || {}; } catch (e) { return {}; } }
 function bioMine_() { var a = bioAll_(), m = a[bioKey_()]; return m && m.id ? m : null; }
-function bioPut_(m) { var a = bioAll_(); if (m) a[bioKey_()] = m; else delete a[bioKey_()]; try { localStorage.setItem('mzBio', JSON.stringify(a)); } catch (e) {} }
+function bioPut_(m) {
+  var a = bioAll_(); if (m) a[bioKey_()] = m; else delete a[bioKey_()];
+  try { localStorage.setItem('mzBio', JSON.stringify(a)); } catch (e) {}
+  // View as puts this browser's saved settings back on "Back to Admin" (nbStdRestoreStore_): keep the lock list in that copy too
+  try { var sn = NB.va ? JSON.parse(sessionStorage.getItem('mzStdSnap') || 'null') : null; if (sn) { sn.mzBio = JSON.stringify(a); sessionStorage.setItem('mzStdSnap', JSON.stringify(sn)); } } catch (e) {}
+}
 function bioPassed_() { return BIO_.ok && BIO_.okKey === bioKey_(); }
 
 function bioRand_(n) { var a = new Uint8Array(n); crypto.getRandomValues(a); return a; }
@@ -27818,6 +27824,7 @@ function bioCfgHtml_() {
     '<button type="button" class="' + (m ? 'on' : '') + '" onclick="bioTurn_(true)">' + L_('On', 'Sí') + '</button>' +
     '<button type="button" class="' + (m ? '' : 'on') + '" onclick="bioTurn_(false)">' + L_('Off', 'No') + '</button></span></div>';
   if (BIO_.msg) h += '<p class="bio-msg">' + escapeHtml_(BIO_.msg) + '</p>';
+  if (NB.va) h += '<p class="bio-test">👁 ' + L_('View as: this is a separate test lock for this view. Your password still works as the backup.', 'Ver como: este es un bloqueo de prueba aparte para esta vista. Tu contraseña sigue sirviendo de respaldo.') + '</p>';
   if (adm) h += bioAdmHtml_();
   return h + '</div>';
 }
@@ -27848,8 +27855,9 @@ function bioCreate_() {
   p.then(function (c) {
     var id = bioB64e_(c.rawId);
     bioPut_({ id: id, at: Date.now() });
-    BIO_.ok = true; BIO_.okKey = bioKey_(); // they just proved it's them
-    BIO_.msg = L_('Lock is on. Next time you open the app, the Owner\'s Page and Office will ask for your face or fingerprint.',
+    if (NB.va) BIO_.msg = L_('Test lock is on for this view. Open the Owner\'s Page or Office now to see the prompt.', 'Bloqueo de prueba activado para esta vista. Abre ahora la Página de propietarios o la Oficina para ver el aviso.');
+    else { BIO_.ok = true; BIO_.okKey = bioKey_(); } // they just proved it's them (View as: not, so the prompt can be tried right away)
+    if (!NB.va) BIO_.msg = L_('Lock is on. Next time you open the app, the Owner\'s Page and Office will ask for your face or fingerprint.',
       'Bloqueo activado. La próxima vez que abras la app, la Página de propietarios y la Oficina pedirán tu rostro o huella.');
     nbRun_('bioAdd', [NB.token, id, bioDevName_()], function (r) {
       if (!r || !r.ok) { BIO_.msg = L_('Saved on this device, but the list on the server didn\'t update. It will try again next time.', 'Guardado en este equipo, pero la lista del servidor no se actualizó.'); }
