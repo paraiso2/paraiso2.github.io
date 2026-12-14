@@ -3448,6 +3448,22 @@ function nbRenHistHtml_(d) {
 </script>
 <script>
 
+/* Sign-ups waiting for approval with Approve / Reject (Dec 14, 2026: also on the computer Neighbor Access page, p_desk_counts). */
+function nbPendingHtml_(d) {
+  var h = '';
+  if (d.pending && d.pending.length) {
+    h += '<p style="margin-top:10px"><strong><span>Sign-ups waiting for approval</span></strong></p>';
+    d.pending.forEach(function (p) {
+      h += '<div class="nb-help"><strong><span>Unit</span> <span data-nt="1">' + escapeHtml_(p.unit) + '</span></strong>' +
+        (p.name ? ' · ' + (typeof rnmHtml_ === 'function' ? rnmHtml_(p.unit, p.name, p.name) : '<span data-nt="1">' + escapeHtml_(p.name) + '</span>') : '') +
+        (p.ms && typeof nbWhen_ === 'function' ? '<br><span class="evsub" data-nt="1">🕒 ' + escapeHtml_(nbWhen_(p.ms)) + '</span>' : '') +
+        '<br><span class="evsub">' + (p.rank === 'office' ? 'New Office account' + (p.job ? ' · job: ' + escapeHtml_(p.job) : '') : p.kind === 'guest' ? 'New guest account' : (p.rank === 'co' ? 'New co-owner account (second owner)' : 'New owner account')) + '</span><br>' +
+        '<button class="btn" type="button" data-user="' + escapeHtml_(p.id) + '" data-ok="1" onclick="nbAdminDecide_(this)">Approve</button> ' +
+        '<button class="btn" type="button" data-user="' + escapeHtml_(p.id) + '" data-ok="0" onclick="nbAdminDecide_(this)">Reject</button></div>';
+    });
+  }
+  return h;
+}
 /* ---------------- Family: neighbor access card ---------------- */
 var nbAdminTimer_ = null;
 function nbLoadAdmin_() {
@@ -3585,17 +3601,7 @@ if (dcN) addBadge('⚠️ ' + dcN + (es ? (dcN === 1 ? ' acceso señuelo' : ' ac
   if (sg.report.length && typeof sugReportHtml_ === 'function') h += sugReportHtml_(sg.report);
   }
   var sugH = h; h = '';
-  if (d.pending && d.pending.length) {
-    h += '<p style="margin-top:10px"><strong><span>Sign-ups waiting for approval</span></strong></p>';
-    d.pending.forEach(function (p) {
-      h += '<div class="nb-help"><strong><span>Unit</span> <span data-nt="1">' + escapeHtml_(p.unit) + '</span></strong>' +
-        (p.name ? ' · ' + (typeof rnmHtml_ === 'function' ? rnmHtml_(p.unit, p.name, p.name) : '<span data-nt="1">' + escapeHtml_(p.name) + '</span>') : '') +
-        (p.ms && typeof nbWhen_ === 'function' ? '<br><span class="evsub" data-nt="1">🕒 ' + escapeHtml_(nbWhen_(p.ms)) + '</span>' : '') +
-        '<br><span class="evsub">' + (p.rank === 'office' ? 'New Office account' + (p.job ? ' · job: ' + escapeHtml_(p.job) : '') : p.kind === 'guest' ? 'New guest account' : (p.rank === 'co' ? 'New co-owner account (second owner)' : 'New owner account')) + '</span><br>' +
-        '<button class="btn" type="button" data-user="' + escapeHtml_(p.id) + '" data-ok="1" onclick="nbAdminDecide_(this)">Approve</button> ' +
-        '<button class="btn" type="button" data-user="' + escapeHtml_(p.id) + '" data-ok="0" onclick="nbAdminDecide_(this)">Reject</button></div>';
-    });
-  }
+  h += nbPendingHtml_(d); // Dec 14, 2026: shared with the computer Neighbor Access page (p_desk_counts)
   // Requests (help, suggestions, sign-ups) above; neighbor access below. On phones they are two tabs.
   if (typeof flyerReqHtml_ === 'function') h += flyerReqHtml_(d); // flyer scan requests + failed scans (p_flyer)
   if (typeof nsReqHtml_ === 'function') h += nsReqHtml_(d); // news sources that keep failing (p_news_sources)
@@ -16293,7 +16299,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '887', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '888', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -35757,6 +35763,94 @@ function dkPreload_() {
     window.addEventListener('resize', function () { clearTimeout(DK_.rz); DK_.rz = setTimeout(dkSync_, 200); });
   };
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else setTimeout(go, 0);
+})();
+</script>
+
+<style>
+/* Dec 14, 2026 (user): a postcard's count must lead to the items it counts (p_desk_counts). */
+body.dk-on .dk-safe{--ap-card:var(--card-bg);--ap-bd:var(--border-color);--ap-tx:var(--text-main);--ap-mu:var(--text-main);--ap-ac:var(--primary);
+  border-radius:16px;padding:14px 16px;margin:0 0 16px;border:2px solid #FACC15;background:var(--card-bg)}
+body.dk-on .dk-safe.crit{border-color:#B3261E}
+body.dk-on .dk-safe.calm{border-color:#1F7A6E}
+body.dk-on .dk-safe h3{margin:0 0 10px;font-size:1.15em;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+body.dk-on .dk-safe h3 small{font-size:.8em;font-weight:800;padding:2px 10px;border-radius:10px;background:#FACC15;color:#1E3A8A}
+body.dk-on .dk-safe.crit h3 small{background:#B3261E;color:#fff}
+body.dk-on .dk-safe .nw-list{display:flex;flex-direction:column;gap:8px;margin:0 0 10px}
+body.dk-on .dk-safe .nw-al .lv.critical{color:#fff}
+body.dk-on .dk-safe .nw-al a.tl{color:var(--text-main);text-decoration:none}
+body.dk-on .dk-safe .nw-al a.tl:hover b{text-decoration:underline}
+body.dk-on .dk-safe .nw-al .m{display:block;font-weight:700}
+body.dk-on .dk-safe p{margin:0 0 10px;font-weight:700}
+body.dk-on .dk-safe .dk-safe-all{font:inherit;font-weight:800;font-size:.95em;padding:8px 14px;border-radius:12px;border:0;cursor:pointer;background:#1E3A8A;color:#fff}
+body.dk-on .dk-pend{border:2px solid #FACC15;border-radius:16px;padding:12px 16px;margin:0 0 14px;background:var(--card-bg);color:var(--text-main)}
+body.dk-on .dk-pend:empty{display:none}
+body.dk-on .dk-pend > p:first-child{margin-top:0!important}
+</style>
+<script>
+/* ============ Postcard counts lead to their items (Dec 14, 2026, computers) ============
+ * Local & Safety "N alerts now" (= tickerShownIds, the stories scrolling in the safety ticker): its page now opens with
+ *   an "In the safety ticker now (N)" box listing those alerts (nwAlertHtml_ from p_app_news) + "See all safety alerts"
+ *   (closes the page, opens the ticker's See all list). Redrawn when the ticker changes (dkDescSoon_ hook).
+ * Neighbor Access "N waiting for approval": its page opens with those sign-ups + Approve / Reject (nbPendingHtml_,
+ *   p_nb_admin), redrawn with the admin data (dkAdmPg_ hook).
+ * Local Events "N today": the card opens Events with only the Today group open (evOpenToday_, p_calendar_events).
+ * No new server calls - data already on the page. */
+function dkSafeBoxHtml_() {
+  var all = (typeof nwAlerts_ === 'function') ? nwAlerts_() : [], tk = (typeof nwTickAlerts_ === 'function') ? nwTickAlerts_() : [];
+  var crit = tk.some(function (i) { return i.level === 'critical'; });
+  var btn = '<button type="button" class="dk-safe-all" data-nt="1" onclick="dkSafeAll_()">' + escapeHtml_(L_('See all safety alerts (', 'Ver todas las alertas (') + all.length + ') ›') + '</button>';
+  if (!tk.length) return '<div class="dk-safe calm" id="dkSafeBox"><h3 data-nt="1">🛡️ ' + escapeHtml_(L_('Safety ticker', 'Barra de seguridad')) + '</h3><p data-nt="1">' +
+    escapeHtml_(L_('All clear right now - no alerts in the ticker.', 'Todo tranquilo ahora - no hay alertas en la barra.')) + '</p>' + (all.length ? btn : '') + '</div>';
+  return '<div class="dk-safe' + (crit ? ' crit' : '') + '" id="dkSafeBox"><h3 data-nt="1">' + (crit ? '🚨 ' : '⚠️ ') + escapeHtml_(L_('In the safety ticker now', 'En la barra de seguridad ahora')) +
+    ' <small>' + tk.length + '</small></h3><div class="nw-list">' + tk.map(nwAlertHtml_).join('') + '</div>' + btn + '</div>';
+}
+function dkSafeAll_() {
+  if (typeof appCloseAll_ === 'function') appCloseAll_();
+  setTimeout(function () {
+    var p = document.getElementById('tickerPanel');
+    if (p && !p.classList.contains('open') && typeof toggleTickerPanel === 'function') toggleTickerPanel();
+    var b = document.getElementById('tickerBar') || p; if (b) b.scrollIntoView({ block: 'start', behavior: 'smooth' });
+  }, 80);
+}
+function dkSafeRedraw_() {
+  var el = document.getElementById('dkSafeBox'); if (!el) return;
+  var h = dkSafeBoxHtml_(); if (el.outerHTML !== h) el.outerHTML = h;
+}
+(function () {
+  if (typeof APP_SCR === 'undefined') return;
+  // Local & Safety page: alerts box above the stories (computers only; the phone app has its own Safety chip).
+  var nb = APP_SCR.dkNews && APP_SCR.dkNews.build;
+  if (nb) APP_SCR.dkNews.build = function (body, cat) {
+    var r = nb(body, cat);
+    if (cat === 'Local & Safety' && typeof nwAlertHtml_ === 'function') body.insertAdjacentHTML('afterbegin', dkSafeBoxHtml_());
+    return r;
+  };
+  // Neighbor Access page: sign-ups waiting for approval on top (computers; phones keep them with Requests).
+  if (APP_SCR.access) {
+    var ab = APP_SCR.access.build;
+    APP_SCR.access.build = function (body, arg) {
+      var r = ab ? ab(body, arg) : null;
+      if (!APP_.on) { var d = (typeof NB !== 'undefined' && NB.lastAdmin) || null; body.insertAdjacentHTML('afterbegin', '<div class="dk-pend" id="dkAccPend">' + (d && typeof nbPendingHtml_ === 'function' ? nbPendingHtml_(d) : '') + '</div>'); }
+      return r;
+    };
+  }
+})();
+if (typeof dkDescSoon_ === 'function') { var dkDescSoon0_ = dkDescSoon_; dkDescSoon_ = function () { dkDescSoon0_(); try { dkSafeRedraw_(); } catch (e) {} }; }
+if (typeof dkAdmPg_ === 'function') {
+  var dkAdmPg0_ = dkAdmPg_;
+  dkAdmPg_ = function (d) {
+    dkAdmPg0_(d);
+    var el = document.getElementById('dkAccPend'), dd = d || (typeof NB !== 'undefined' && NB.lastAdmin) || null;
+    if (el && dd && typeof nbPendingHtml_ === 'function') { var h = nbPendingHtml_(dd); if (el._dkV !== h) { el._dkV = h; el.innerHTML = h; } }
+  };
+}
+// Local Events card: "N today" -> open with Today unfolded (when something runs today).
+(function () {
+  var b = (typeof dkBtn_ === 'function') ? dkBtn_('events') : null; if (!b) return;
+  b.go = function () {
+    dkPage_('evList', null, function () { var c = document.getElementById('eventsCard'); if (c) c.classList.remove('ev-closed'); });
+    try { var t = gnToday_(); if (gnEvents_(t, t).length && typeof evOpenToday_ === 'function') setTimeout(evOpenToday_, 0); } catch (e) {}
+  };
 })();
 </script>
 
