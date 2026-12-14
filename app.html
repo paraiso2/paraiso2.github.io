@@ -4302,6 +4302,7 @@ function nbApplyLang_() {
   if (typeof nbAlertLang_ === 'function') try { nbAlertLang_(); } catch (e) {} // admin red alert banner (p_nb_live)
   if (typeof calLangRefresh_ === 'function') try { calLangRefresh_(); } catch (e) {} // admin Calendar (p_calendar_events)
   if (typeof dkLang_ === 'function') try { dkLang_(); } catch (e) {} // computer postcards + weather panel (p_desk)
+  if (typeof vaBar_ === 'function' && typeof NB !== 'undefined' && NB.va) try { vaBar_(); } catch (e) {} // admin View as purple bar (p_nb_viewas)
 }
 
 /* ---------------- live admin updates (Family only) ----------------
@@ -16291,7 +16292,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '882', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '883', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -35187,6 +35188,11 @@ body.dk-on .dk-cad{display:contents}
    Unit | Weather | Configure | Switch user  /  Lists | Suggestions/Help | Owner's Page  /  Chat | Message Admin (admin: Chat | Calendar | Admin HQ | 🧪 Test mode switch).
    Row-3 buttons are locked to row 3 (body.dk-r3on, signed in only), so rows 1-2 never spill into it; signed out everything fits in 2 rows. */
 body.dk-on #dashHeader:not(.caution)>.hdr-btns{flex:1 1 0;min-width:0;display:grid;grid-template-columns:repeat(4,minmax(max-content,1fr));grid-auto-flow:row;gap:6px 10px}
+/* Dec 14, 2026: Spanish labels are longer and pushed the 4th column past the panel's right edge. In Spanish the columns size to their
+   labels and shrink when needed (a long label wraps onto 2 lines instead of overflowing), with slightly tighter padding. English unchanged. */
+html[lang=es] body.dk-on #dashHeader:not(.caution)>.hdr-btns{grid-template-columns:repeat(4,auto);gap:6px 8px}
+html[lang=es] body.dk-on #dashHeader .hdr-btns .dark-toggle:not([hidden]){white-space:normal;line-height:1.15;padding-right:12px;min-width:0}
+html[lang=es] body.dk-on #dashHeader .hdr-btns .dark-toggle:not([hidden]):not(:has(.dk-ic)){padding-left:12px}
 body.dk-on.dk-r3on #dashHeader:not(.caution) .hdr-btns #chatBtn,body.dk-on.dk-r3on #dashHeader:not(.caution) .hdr-btns #maBtn,
 body.dk-on.dk-r3on #dashHeader:not(.caution) .hdr-btns #dkCalBtn,body.dk-on.dk-r3on #dashHeader:not(.caution) .hdr-btns #dkHqBtn,
 body.dk-on.dk-r3on #dashHeader:not(.caution) .hdr-btns .nb-mode-btn{grid-row:3}
