@@ -16286,7 +16286,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '863', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '864', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -26706,7 +26706,7 @@ function ownEdSave_() {
 </script>
 
 <!-- OFFICE AREA / Office page hub (ofc_ family, Dec 8, 2026). Admin + Office accounts only; Office sees a Coming soon banner for now (user).
-     Tiles OFC_TILES_: Stellar Staff! (real photos + editing + archived staff), La Palapa (palOpen_, already editable by admin + Office), Lists (flOpen_), Staff Schedule (p_ofc_sched).
+     Tiles OFC_TILES_: Office Guide (p_ofc_guide), Stellar Staff! (real photos + editing + archived staff), La Palapa (palOpen_, already editable by admin + Office), Lists (flOpen_), Staff Schedule (p_ofc_sched).
      Staff data = the Owner's Page data (OWN_ / ownGet in own_staff.gs, KEEP device copy); restore = ofcRestore (ofc_staff.gs). -->
 <style>
 #ofcOv{padding:0;background:var(--bg-color);z-index:199} /* one below the pages it opens (Lists is preloaded earlier in the page, so it must sit on top by z-index) */
@@ -26765,6 +26765,7 @@ function ofcUpOpt_(js) { // tkBackHtml_ opt: 🗂️ Office as a small wave butt
   return OFC_.open ? { left: { js: js, ico: '🗂️', en: 'Office', es: 'Oficina' } } : null;
 }
 var OFC_TILES_ = [
+  { k: 'guide', pic: 'guide_btn.jpg', ico: '📘', en: 'Office Guide', es: 'Guía de la Oficina', n: ['How to use the Office page', 'Cómo usar la página de la Oficina'], js: "ofcGo_('ofgOpen_')" }, // Dec 13, 2026 (p_ofc_guide)
   { k: 'staff', pic: 'staff_btn.jpg', ico: '⭐', en: 'Stellar Staff!', es: '¡Personal estelar!', n: ['Photos, names & bios', 'Fotos, nombres y biografías'], js: "ofcView_('staff')" },
   { k: 'palapa', pic: 'palapa_btn.jpg', ico: '🌴', en: 'La Palapa', es: 'La Palapa', n: ['Menus, hours, events & staff', 'Menús, horario, eventos y personal'], js: 'ofcGo_(\'palOpen_\')' },
   { k: 'lists', pic: 'lists_btn.jpg', ico: '📝', en: 'Lists', es: 'Listas', n: ['Office & personal lists', 'Listas de la oficina y personales'], js: 'ofcGo_(\'flOpen_\')' },
@@ -27007,7 +27008,7 @@ window.addEventListener('load', ofcBoot_);
  * Mexico rules: weekly hours vs the legal limit for that year (48 h in 2026, then -2 h each Jan 1 to 40 h in 2030),
  *   and a warning when someone has no rest day in the week (at least 1 per 6 worked). Tap a cell / day = editor (p_ofc_sched_ed).
  * Background load: schSoon_ from ofcAuthSync_ (p_ofc_page) when the Office page becomes available; KEEP device copy (gh_shim). */
-var SCH_OFFICE_ = false; // Dec 12, 2026 (user): admin only for now - must match OFC_SCHED_OFFICE in ofc_sched.gs
+var SCH_OFFICE_ = true; // Dec 13, 2026 (user): open to the Office (was admin only) - must match OFC_SCHED_OFFICE in ofc_sched.gs
 var SCH_ = { lay: 'week', open: {}, ropen: {}, can: {}, office: [], d: null, err: '', mode: 'week', wk: '', day: -1, ed: null, busy: false, msg: '', msgErr: false, asked: false, del: '' };
 function schOk_() {
   if (typeof NB === 'undefined' || !NB.token || NB.preview) return false;
@@ -27561,6 +27562,61 @@ function schMonClick_(a, v) { // true = handled
   }
   if (a === 'schMonDay') { SCH_.wk = schMon_(v); SCH_.lay = 'day'; SCH_.day = (schDt_(v).getDay() + 6) % 7; ofcRender_(); return true; }
   return false;
+}
+</script>
+
+<!-- OFFICE AREA / Office Guide (#ofgOv, Dec 13, 2026): how-to for the Office page - opened from the first Office tile (postcard site/office/guide_btn.jpg).
+     Uses the shared guide look + helpers (gd*_ in p_guides, which loads first). English + Spanish follow the viewer's language. -->
+<script>
+function ofgOpen_() { if (typeof ofcOk_ === 'function' && !ofcOk_()) return; GD_.ofg = true; gdOpen_('ofgOv', ofgHtml_(), ofgClose_); }
+function ofgClose_() { if (!GD_.ofg) return; GD_.ofg = false; gdShut_('ofgOv'); }
+function ofgSec_(id, ico, t, lead, how) {
+  return '<div class="gd-sec" id="ofg-' + id + '"><h3>' + ico + ' ' + gdE_(t) + '</h3><p class="gd-lead">' + lead + '</p>' + gdHow_(how) + gdTop_() + '</div>';
+}
+function ofgHtml_() {
+  var L = L_;
+  var secs = [
+    ['start', '🗂️', L('Getting to the Office page', 'Cómo llegar a la página de la Oficina'),
+      L('The Office page is only for Office accounts and the site admin. Everything the Office takes care of in the app is here.', 'La página de la Oficina es solo para cuentas de la Oficina y el administrador. Aquí está todo lo que la Oficina maneja en la app.'),
+      [L('<b>Computer:</b> the <b>🗂️ Office</b> button at the top of the dashboard.', '<b>Computadora:</b> el botón <b>🗂️ Oficina</b> arriba en el tablero.'),
+       L('<b>Phone:</b> the <b>🗂️ Office</b> tile on Home.', '<b>Teléfono:</b> el mosaico <b>🗂️ Oficina</b> en Inicio.'),
+       L('The <b>teal lock</b> on a button means it is just for the Office. Owners, guests and visitors never see what is inside.', 'El <b>candado verde azulado</b> en un botón significa que es solo para la Oficina. Propietarios, invitados y visitantes nunca ven lo que hay dentro.'),
+       L('Pages opened from here have a small <b>🗂️ Office</b> button next to the blue bar at the top to come back.', 'Las páginas que abres desde aquí tienen un pequeño botón <b>🗂️ Oficina</b> junto a la barra azul de arriba para regresar.')]],
+    ['staff', '⭐', L('Stellar Staff!', '¡Personal estelar!'),
+      L('The Paraiso II staff with their <b>real photos, full names and bios</b>, grouped by section. The Office keeps it up to date.', 'El personal de Paraiso II con sus <b>fotos reales, nombres completos y biografías</b>, por sección. La Oficina lo mantiene al día.'),
+      [L('Each section has its own <b>Edit</b> button: add people, change photos, names, bios and their section.', 'Cada sección tiene su propio botón <b>Editar</b>: agrega personas y cambia fotos, nombres, biografías y su sección.'),
+       L('<b>Nobody is ever deleted.</b> When someone leaves, <b>Archive</b> them. Archived staff are listed at the bottom (only the Office and admin see them) with a <b>Restore</b> button.', '<b>Nunca se borra a nadie.</b> Cuando alguien se va, <b>Archívalo</b>. El personal archivado aparece abajo (solo lo ven la Oficina y el administrador) con un botón <b>Restaurar</b>.'),
+       L('Residents see the public <b>Stellar Staff!</b> page with avatars and nicknames. Owners see the real photos and names on their Owner\'s Page.', 'Los residentes ven la página pública de <b>¡Personal estelar!</b> con avatares y apodos. Los propietarios ven las fotos y nombres reales en su Página de propietarios.'),
+       L('The people here are also the list used by the Staff Schedule.', 'Las personas de aquí también son la lista que usa el Horario del personal.')]],
+    ['palapa', '🌴', L('La Palapa', 'La Palapa'),
+      L('The pool bar page everyone sees. The Office can change it: menus and prices, hours, events and the Palapa staff.', 'La página del bar de la alberca que todos ven. La Oficina puede cambiarla: menús y precios, horario, eventos y el personal de la Palapa.'),
+      [L('Changes show for everyone as soon as they are saved.', 'Los cambios se ven para todos en cuanto se guardan.'),
+       L('<b>🖨️ Generate flyer</b> makes a printable menu flyer from what is on the page.', '<b>🖨️ Generar volante</b> crea un volante del menú para imprimir con lo que está en la página.'),
+       L('Each change is recorded with who made it (Office or Admin).', 'Cada cambio queda registrado con quién lo hizo (Oficina o Administrador).'),
+       L('Palapa staff are archived, never deleted, just like Stellar Staff.', 'El personal de la Palapa se archiva, nunca se borra, igual que en Personal estelar.')]],
+    ['lists', '📝', L('Lists', 'Listas'),
+      L('Checklists for the Office and for yourself: supplies to buy, things to fix, to-dos.', 'Listas para la Oficina y para ti: compras, cosas por arreglar, pendientes.'),
+      [L('Make a list, add items and check them off. Group items and sort them the way you like.', 'Crea una lista, agrega cosas y márcalas al terminar. Agrupa y ordena como prefieras.'),
+       L('Lists keep working without internet and catch up when you are back online.', 'Las listas funcionan sin internet y se actualizan al volver a conectarte.')]],
+    ['sched', '🗓️', L('Staff Schedule', 'Horario del personal'),
+      L('Who works when: each person\'s normal schedule, this week\'s changes, vacations and a weekly report, with Mexico\'s labor rules checked for you.', 'Quién trabaja y cuándo: el horario normal de cada persona, los cambios de la semana, vacaciones y un reporte semanal, revisando las reglas laborales de México por ti.'),
+      [L('<b>🔁 Normal schedule:</b> tap a person and check the days they work with their hours (starts at 9:00–5:00, Monday to Friday). Unchecked days are days off. This repeats every week.', '<b>🔁 Horario normal:</b> toca a una persona y marca los días que trabaja con su horario (empieza en 9:00–17:00, de lunes a viernes). Los días sin marcar son de descanso. Se repite cada semana.'),
+       L('<b>📅 Weekly schedule:</b> tap anyone\'s day to see their whole week. For each day pick <b>Works</b> (with hours), <b>Day off</b>, <b>Sick</b>, <b>Vacation</b> or <b>Holiday</b>, and who covers. One Save for the week. Days already changed have an orange box.', '<b>📅 Horario semanal:</b> toca el día de alguien para ver toda su semana. Para cada día elige <b>Trabaja</b> (con horario), <b>Día libre</b>, <b>Enfermo</b>, <b>Vacaciones</b> o <b>Día festivo</b>, y quién cubre. Se guarda una vez por semana. Los días ya cambiados tienen un recuadro naranja.'),
+       L('<b>Views:</b> Whole week (computer), One day (everyone\'s hours that day) and 🗓️ Month (pick a group, like Security, to see who works each day). Groups start folded: tap a group to open it.', '<b>Vistas:</b> Semana completa (computadora), Un día (el horario de todos ese día) y 🗓️ Mes (elige un grupo, como Seguridad, para ver quién trabaja cada día). Los grupos empiezan cerrados: toca uno para abrirlo.'),
+       L('Tap a date to add a <b>note for the day</b> (holiday hours, pool closed...). Notes show in each person\'s language.', 'Toca una fecha para agregar una <b>nota del día</b> (horario festivo, alberca cerrada...). Las notas se ven en el idioma de cada persona.'),
+       L('<b>🌴 Vacations:</b> add longer time off with dates and who covers.', '<b>🌴 Vacaciones:</b> agrega descansos largos con fechas y quién cubre.'),
+       L('<b>📊 Weekly report:</b> hours, days worked, days off, sick, vacation, covering and overtime, with totals for each group.', '<b>📊 Reporte semanal:</b> horas, días trabajados, días libres, enfermo, vacaciones, cubriendo y horas extra, con totales por grupo.'),
+       L('<b>🇲🇽 Rules:</b> weekly hours are checked against the legal limit for that year (48 h in 2026, then 2 h less each January 1 until 40 h in 2030). Paid holidays show in red. A warning shows if someone has no rest day.', '<b>🇲🇽 Reglas:</b> las horas semanales se revisan contra el límite legal de ese año (48 h en 2026, luego 2 h menos cada 1 de enero hasta 40 h en 2030). Los días festivos pagados se ven en rojo. Hay un aviso si alguien no tiene día de descanso.'),
+       L('<b>Who can make changes:</b> the schedule manager and the Office people she approves (in ⚙️ Settings). Everyone else in the Office can look. 🖨️ Print makes a copy for the wall.', '<b>Quién puede hacer cambios:</b> la encargada del horario y las personas de la Oficina que ella apruebe (en ⚙️ Ajustes). Los demás de la Oficina pueden ver. 🖨️ Imprimir hace una copia para la pared.')]],
+    ['lang', '🌐', L('Language and text size', 'Idioma y tamaño de letra'),
+      L('Everything shows in the language you pick, and the text size setting makes every page bigger.', 'Todo se ve en el idioma que elijas, y el tamaño de letra agranda todas las páginas.'),
+      [L('Change them in <b>⚙️ Configure</b>: <b>Español / English</b> and <b>Text size</b>.', 'Cámbialos en <b>⚙️ Configurar</b>: <b>Español / English</b> y <b>Tamaño de letra</b>.'),
+       L('What the Office types (notes, menus) is shown to each person in their own language.', 'Lo que escribe la Oficina (notas, menús) se muestra a cada persona en su propio idioma.')]]
+  ];
+  var h = tkBackHtml_('ofgClose_()', 'ofgBack', typeof ofcUpOpt_ === 'function' ? ofcUpOpt_('ofgClose_()') : null) +
+    '<div class="gd-hero"><div class="cr">📘</div><h2>' + L('Office Guide', 'Guía de la Oficina') + '</h2><div class="sb">' + L('How to use the Office page', 'Cómo usar la página de la Oficina') + '</div></div>' +
+    '<div class="gd-chips">' + secs.map(function (s) { return '<button type="button" class="gd-chip" data-jump="ofg-' + s[0] + '">' + s[1] + ' ' + gdE_(s[2]) + '</button>'; }).join('') + '</div>';
+  return h + secs.map(function (s) { return ofgSec_(s[0], s[1], s[2], s[3], s[4]); }).join('');
 }
 </script>
 
