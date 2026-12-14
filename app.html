@@ -16291,7 +16291,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '879', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '880', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -33054,6 +33054,7 @@ function fmMatch_(x, q) {
 function fmFiltered_() {
   var all = FM_.topics || [], f = FM_.filt;
   var list = all.filter(function (x) {
+    if (f === 'arch' ? !x.arch : x.arch) return false; // archived topics live only under the Archive tab
     if (FM_.cat !== 'all' && x.cat !== FM_.cat) return false;
     if (f === 'fol' && !x.fol) return false;
     if (f === 'mine' && !x.mine) return false;
@@ -33071,12 +33072,13 @@ function fmCardHtml_(x) {
     fmTestTag_(x) + (x.pin ? '<span class="fm-tag warn">📌 ' + fmE_(L('Pinned', 'Fijado')) + '</span>' : '') + fmCatTag_(x.cat) +
     (n === -1 ? '<span class="fm-tag new">🆕 ' + fmE_(L('New', 'Nuevo')) + '</span>' : n > 0 ? '<span class="fm-tag new">💬 ' + fmE_(n === 1 ? L('1 new reply', '1 respuesta nueva') : L(n + ' new replies', n + ' respuestas nuevas')) + '</span>' : '') +
     (x.ans || x.off ? '<span class="fm-tag ok">✅ ' + fmE_(L('Answered', 'Respondido')) + '</span>' : '') + (x.lock ? '<span class="fm-tag">🔒 ' + fmE_(L('Closed', 'Cerrado')) + '</span>' : '') +
+    (x.arch ? '<span class="fm-tag">🗄️ ' + fmE_(L('Archived', 'Archivado')) + '</span>' : '') +
     (x.hid ? '<span class="fm-tag warn">🙈 ' + fmE_(L('Hidden by admin', 'Oculto por admin')) + '</span>' : '') + (x.del ? '<span class="fm-tag warn">🗑️ ' + fmE_(L('Removed by poster', 'Quitado por quien publicó')) + '</span>' : '') + '</div>' +
     '<h3>' + fmE_(title) + '</h3>' + (x.del ? '' : '<div class="fm-snip">' + fmE_(fmTx_(x, 'body')) + '</div>') +
     '<div class="fm-meta"><span>👤 ' + fmWho_(x) + '</span><span>🕒 ' + fmE_(fmAgo_(x.upd)) + '</span><span>❤️ ' + x.hearts + '</span><span>💬 ' + live + '</span>' +
     (x.poll ? '<span>📊 ' + fmE_(L('Poll', 'Encuesta')) + '</span>' : '') + (x.ph && x.ph.length ? '<span>📷 ' + x.ph.length + '</span>' : '') + (x.fol ? '<span>⭐ ' + fmE_(L('Following', 'Siguiendo')) + '</span>' : '') + '</div></button>';
 }
-var FM_FILT_ = [['all', 'All topics', 'Todos'], ['new', '🆕 New for you', '🆕 Nuevo para ti'], ['fol', '⭐ Following', '⭐ Siguiendo'], ['unans', '🙋 Unanswered', '🙋 Sin respuesta'], ['mine', '✍️ My topics', '✍️ Mis temas']];
+var FM_FILT_ = [['all', 'All topics', 'Todos'], ['new', '🆕 New for you', '🆕 Nuevo para ti'], ['fol', '⭐ Following', '⭐ Siguiendo'], ['unans', '🙋 Unanswered', '🙋 Sin respuesta'], ['mine', '✍️ My topics', '✍️ Mis temas'], ['arch', '🗄️ Archive', '🗄️ Archivo']];
 function fmAlertsHtml_() {
   var L = L_, a = (FM_.me && FM_.me.al) || { rep: 1, nw: 0, ann: 1 }, on = typeof CH !== 'undefined' && !!CH.pushOn;
   var sw = function (k, t) { return '<div class="fm-sw"><span>' + fmE_(t) + '</span><button type="button" class="fm-b sm' + (a[k] ? ' go' : '') + '" data-a="al" data-v="' + k + '">' + (a[k] ? '🔔 ' + fmE_(L('On', 'Sí')) : '🔕 ' + fmE_(L('Off', 'No'))) + '</button></div>'; };
@@ -33100,7 +33102,7 @@ function fmModHtml_() {
   var tm = FM_.me && FM_.me.tm, nt = (FM_.topics || []).filter(function (x) { return x.test; }).length;
   h += '<div class="fm-sw" style="border:0;margin:0 0 4px">🧪 ' + fmE_(L('Test mode - everything you post is marked TEST (for demos)', 'Modo de prueba: todo lo que publiques se marca PRUEBA (para demostraciones)')) +
     '<button type="button" class="fm-b sm' + (tm ? ' org' : '') + '" data-a="tm" data-v="' + (tm ? 0 : 1) + '">' + (tm ? '🧪 ' + fmE_(L('On', 'Sí')) : fmE_(L('Off', 'No'))) + '</button></div>' +
-    '<div class="fm-act" style="margin:0 0 10px"><button type="button" class="fm-b sm pur" data-a="seed">🧪 ' + fmE_(L('Add sample topics', 'Agregar temas de ejemplo')) + '</button>' +
+    '<div class="fm-act" style="margin:0 0 10px"><button type="button" class="fm-b sm pur" data-a="seed">' + ((FM_.topics || []).some(function (x) { return x.seed; }) ? '🔄 ' + fmE_(L('Reload sample topics', 'Recargar temas de ejemplo')) : '🧪 ' + fmE_(L('Add sample topics', 'Agregar temas de ejemplo'))) + '</button>' +
     '<button type="button" class="fm-b red sm" data-a="clearTest"' + (nt || (FM_.topics || []).some(function (x) { return (x.r || []).some(function (r) { return r.test; }); }) ? '' : ' disabled') + '>🧹 ' + fmE_(L('Clear all test data', 'Borrar datos de prueba')) + (nt ? ' (' + nt + ')' : '') + '</button></div>';
   h += '<div class="fm-sw" style="border:0;margin:0 0 8px">🤝 ' + fmE_(L('Good-neighbor tips when someone starts a topic (once per app session)', 'Consejos de buen vecino al iniciar un tema (una vez por sesión de la app)')) +
     '<button type="button" class="fm-b sm' + (FM_.gnOn ? ' go' : '') + '" data-a="adm" data-k="gnCfg" data-v="" data-x="' + (FM_.gnOn ? '0' : '1') + '">' + (FM_.gnOn ? '✅ ' + fmE_(L('On', 'Sí')) : '🚫 ' + fmE_(L('Off', 'No'))) + '</button></div>';
@@ -33112,12 +33114,12 @@ function fmModHtml_() {
 function fmListBody_() { // the part under the search box (redrawn while typing so the box keeps focus)
   var L = L_, all = FM_.topics || [], list = fmFiltered_();
   var h = '<div class="fm-chips">' + ['all'].concat(Object.keys(FM_CAT_)).map(function (k) {
-    var c = k === 'all' ? ['🌐', 'Everything', 'Todo', '#1d4ed8'] : fmCat_(k), n = all.filter(function (x) { return k === 'all' || x.cat === k; }).length;
+    var c = k === 'all' ? ['🌐', 'Everything', 'Todo', '#1d4ed8'] : fmCat_(k), n = all.filter(function (x) { return (FM_.filt === 'arch' ? x.arch : !x.arch) && (k === 'all' || x.cat === k); }).length;
     return '<button type="button" class="fm-chip' + (FM_.cat === k ? ' on' : '') + '" style="--cc:' + c[3] + '" data-a="cat" data-v="' + k + '">' + c[0] + ' ' + fmE_(L(c[1], c[2])) + ' (' + n + ')</button>'; }).join('') + '</div>' +
     '<div class="fm-bar">' + FM_FILT_.map(function (f) { return '<button type="button" class="fm-b sm' + (FM_.filt === f[0] ? ' on' : '') + '" data-a="filt" data-v="' + f[0] + '">' + fmE_(L(f[1], f[2])) + '</button>'; }).join('') +
     '<select class="fm-sel" data-a="sort" aria-label="' + fmE_(L('Sort topics', 'Ordenar temas')) + '">' + [['act', '🔄 Latest activity', '🔄 Actividad reciente'], ['new', '🆕 Newest topics', '🆕 Temas más nuevos'], ['love', '❤️ Most loved', '❤️ Más queridos']].map(function (s) {
       return '<option value="' + s[0] + '"' + (FM_.sort === s[0] ? ' selected' : '') + '>' + fmE_(L(s[1], s[2])) + '</option>'; }).join('') + '</select></div>';
-  if (!list.length) return h + '<div class="fm-empty">🌴 ' + fmE_(FM_.q ? L('Nothing matches your search.', 'Nada coincide con tu búsqueda.') : all.length ? L('No topics here yet.', 'Aún no hay temas aquí.') : L('No topics yet. Start the first conversation!', 'Aún no hay temas. ¡Empieza la primera conversación!')) + '</div>';
+  if (!list.length) return h + '<div class="fm-empty">🌴 ' + fmE_(FM_.filt === 'arch' && !FM_.q ? L('Nothing archived yet.', 'Aún no hay nada archivado.') : FM_.q ? L('Nothing matches your search.', 'Nada coincide con tu búsqueda.') : all.length ? L('No topics here yet.', 'Aún no hay temas aquí.') : L('No topics yet. Start the first conversation!', 'Aún no hay temas. ¡Empieza la primera conversación!')) + '</div>';
   return h + list.map(fmCardHtml_).join('');
 }
 function fmListHtml_(m) {
@@ -33152,6 +33154,7 @@ function fmRepBox_(id) { // report reason box under a post
 }
 function fmPollHtml_(x) {
   var p = x.poll; if (!p) return '';
+  if (x.arch) p = Object.assign({}, p, { cl: 1 }); // archived = read only
   var L = L_, tot = p.c.reduce(function (a, b) { return a + b; }, 0), voted = p.my >= 0, show = voted || p.cl || x.mine || FM_.admin;
   var h = '<div class="fm-poll"><h4>📊 ' + fmE_(p.cl ? L('Poll (closed)', 'Encuesta (cerrada)') : L('Quick poll - tap your answer', 'Encuesta rápida: toca tu respuesta')) + '</h4>';
   p.o.forEach(function (o, i) {
@@ -33160,7 +33163,7 @@ function fmPollHtml_(x) {
       '<span class="fl" style="width:' + (show ? pct : 0) + '%"></span><span class="tx"><span>' + (p.my === i ? '✔️ ' : '') + fmE_(t) + '</span>' + (show ? '<b>' + pct + '% · ' + p.c[i] + '</b>' : '') + '</span></button>';
   });
   h += '<div class="fm-hint">' + fmE_(tot === 1 ? L('1 vote', '1 voto') : L(tot + ' votes', tot + ' votos')) + (voted && !p.cl ? ' · ' + fmE_(L('tap your answer again to take it back', 'toca tu respuesta otra vez para quitarla')) : '') + (!show ? ' · ' + fmE_(L('results show after you vote', 'los resultados se ven después de votar')) : '') + '</div>';
-  if ((x.mine || FM_.admin)) h += '<button type="button" class="fm-b sm" style="margin-top:6px" data-a="pollEnd" data-v="' + x.id + '" data-k="' + (p.cl ? 0 : 1) + '">' + (p.cl ? '🔓 ' + fmE_(L('Reopen poll', 'Reabrir encuesta')) : '🏁 ' + fmE_(L('End poll', 'Terminar encuesta'))) + '</button>';
+  if ((x.mine || FM_.admin) && !x.arch) h += '<button type="button" class="fm-b sm" style="margin-top:6px" data-a="pollEnd" data-v="' + x.id + '" data-k="' + (p.cl ? 0 : 1) + '">' + (p.cl ? '🔓 ' + fmE_(L('Reopen poll', 'Reabrir encuesta')) : '🏁 ' + fmE_(L('End poll', 'Terminar encuesta'))) + '</button>';
   return h + '</div>';
 }
 function fmReplyHtml_(x, r, flat) {
@@ -33171,7 +33174,7 @@ function fmReplyHtml_(x, r, flat) {
     (isAns ? ' <span class="fm-tag ok">✅ ' + fmE_(L('Answer', 'Respuesta')) + '</span>' : '') + (isOff ? ' <span class="fm-tag adm">⭐ ' + fmE_(L('Official answer', 'Respuesta oficial')) + '</span>' : '') +
     (r.hid ? ' <span class="fm-tag warn">🙈 ' + fmE_(L('Hidden', 'Oculto')) + '</span>' : '') + (r.del ? ' <span class="fm-tag warn">🗑️ ' + fmE_(L('Removed by poster', 'Quitado por quien publicó')) + '</span>' : '') + '</div>' +
     '<div class="fm-body">' + fmLinks_(fmTx_(r, 'body')) + '</div>' + fmPhHtml_(r.ph);
-  if (flat) return h + '</div>';
+  if (flat || x.arch) return h + (x.arch && !flat ? '<div class="fm-act">' + fmOrigBtn_(r) + '</div>' : '') + '</div>';
   h += '<div class="fm-act"><button type="button" class="fm-b sm lov' + (r.hm ? ' on' : '') + '" data-a="heart" data-v="' + r.id + '">' + (r.hm ? '❤️' : '🤍') + ' ' + r.hearts + '</button>' + fmOrigBtn_(r);
   if (own && !r.del && !x.del) h += '<button type="button" class="fm-b sm' + (isAns ? ' go' : '') + '" data-a="answer" data-v="' + x.id + '" data-k="' + (isAns ? '' : r.id) + '">✅ ' + fmE_(isAns ? L('Unmark answer', 'Quitar como respuesta') : L('This answered it', 'Esto lo respondió')) + '</button>';
   if (FM_.admin && !r.del) h += '<button type="button" class="fm-b sm' + (isOff ? ' pur' : '') + '" data-a="adm" data-k="official" data-v="' + x.id + '" data-x="' + (isOff ? '' : r.id) + '">⭐ ' + fmE_(isOff ? L('Unmark official', 'Quitar oficial') : L('Official answer', 'Respuesta oficial')) + '</button>';
@@ -33196,18 +33199,20 @@ function fmTopicHtml_(m) {
   var c = fmCat_(x.cat), off = x.off ? (x.r || []).filter(function (r) { return r.id === x.off; })[0] : null;
   var h = back + m + '<article class="fm-t" style="--cc:' + c[3] + '"><div>' + fmTestTag_(x) + (x.pin ? '<span class="fm-tag warn">📌 ' + fmE_(L('Pinned', 'Fijado')) + '</span>' : '') + fmCatTag_(x.cat) +
     (x.ans || x.off ? '<span class="fm-tag ok">✅ ' + fmE_(L('Answered', 'Respondido')) + '</span>' : '') + (x.lock ? '<span class="fm-tag">🔒 ' + fmE_(L('Closed to new replies', 'Cerrado a nuevas respuestas')) + '</span>' : '') +
+    (x.arch ? '<span class="fm-tag">🗄️ ' + fmE_(L('Archived', 'Archivado')) + '</span>' : '') +
     (x.hid ? '<span class="fm-tag warn">🙈 ' + fmE_(L('Hidden by admin', 'Oculto por admin')) + '</span>' : '') + (x.del ? '<span class="fm-tag warn">🗑️ ' + fmE_(L('Removed by the poster', 'Quitado por quien lo publicó')) + '</span>' : '') + '</div>' +
     '<h2>' + fmE_(x.del && !FM_.admin ? L('Topic removed by the poster', 'Tema quitado por quien lo publicó') : fmTx_(x, 'title')) + '</h2>' +
     '<div class="fm-by">👤 ' + fmWho_(x) + ' · ' + fmE_(fmAgo_(x.added)) + (x.ed ? ' · ' + fmE_(L('edited', 'editado')) : '') + '</div>' +
     (x.del && !FM_.admin ? '' : '<div class="fm-body">' + fmLinks_(fmTx_(x, 'body')) + '</div>' + fmPhHtml_(x.ph) + fmPollHtml_(x));
-  if (!x.del) {
+  if (x.arch && !x.del) h += '<div class="fm-act"><span class="fm-tag">❤️ ' + x.hearts + '</span>' + fmOrigBtn_(x) + '</div>';
+  else if (!x.del) {
     h += '<div class="fm-act"><button type="button" class="fm-b sm lov' + (x.hm ? ' on' : '') + '" data-a="heart" data-v="' + x.id + '">' + (x.hm ? '❤️' : '🤍') + ' ' + fmE_(L('Love', 'Me encanta')) + ' · ' + x.hearts + '</button>' +
       '<button type="button" class="fm-b sm' + (x.fol ? ' on' : '') + '" data-a="follow" data-v="' + x.id + '" data-k="' + (x.fol ? 0 : 1) + '">' + (x.fol ? '⭐ ' + fmE_(L('Following', 'Siguiendo')) : '☆ ' + fmE_(L('Follow', 'Seguir'))) + '</button>' + fmOrigBtn_(x);
     if (x.mine || FM_.admin) h += '<button type="button" class="fm-b sm" data-a="edit" data-v="' + x.id + '">✏️ ' + fmE_(L('Edit', 'Editar')) + '</button><button type="button" class="fm-b red sm" data-a="del" data-v="' + x.id + '">🗑️ ' + fmE_(L('Remove', 'Quitar')) + '</button>';
     if (!x.mine) h += '<button type="button" class="fm-b sm" data-a="rep" data-v="' + x.id + '">🚩 ' + fmE_(L('Report', 'Reportar')) + '</button>';
     h += '</div>' + fmRepBox_(x.id);
   }
-  if (FM_.admin) h += '<div class="fm-adm"><b>🛡️</b><button type="button" class="fm-b sm' + (x.pin ? ' on' : '') + '" data-a="adm" data-k="' + (x.pin ? 'unpin' : 'pin') + '" data-v="' + x.id + '">📌 ' + fmE_(x.pin ? L('Unpin', 'Desfijar') : L('Pin to top', 'Fijar arriba')) + '</button>' +
+  if (FM_.admin) h += '<div class="fm-adm"><b>🛡️</b><button type="button" class="fm-b sm' + (x.arch ? ' on' : '') + '" data-a="adm" data-k="' + (x.arch ? 'unarch' : 'arch') + '" data-v="' + x.id + '">' + (x.arch ? '📤 ' + fmE_(L('Unarchive', 'Desarchivar')) : '🗄️ ' + fmE_(L('Archive', 'Archivar'))) + '</button><button type="button" class="fm-b sm' + (x.pin ? ' on' : '') + '" data-a="adm" data-k="' + (x.pin ? 'unpin' : 'pin') + '" data-v="' + x.id + '">📌 ' + fmE_(x.pin ? L('Unpin', 'Desfijar') : L('Pin to top', 'Fijar arriba')) + '</button>' +
     '<button type="button" class="fm-b sm' + (x.lock ? ' on' : '') + '" data-a="adm" data-k="' + (x.lock ? 'unlock' : 'lock') + '" data-v="' + x.id + '">🔒 ' + fmE_(x.lock ? L('Reopen replies', 'Reabrir respuestas') : L('Close replies', 'Cerrar respuestas')) + '</button>' +
     '<button type="button" class="fm-b sm" data-a="adm" data-k="' + (x.hid || x.del ? 'unhide' : 'hide') + '" data-v="' + x.id + '">' + (x.hid || x.del ? '👁️ ' + fmE_(L('Show again', 'Mostrar de nuevo')) : '🙈 ' + fmE_(L('Hide topic', 'Ocultar tema'))) + '</button>' +
     '<select class="fm-sel" data-a="move" data-v="' + x.id + '" aria-label="' + fmE_(L('Move to category', 'Mover a categoría')) + '">' + Object.keys(FM_CAT_).map(function (k) { var q = fmCat_(k); return '<option value="' + k + '"' + (k === x.cat ? ' selected' : '') + '>' + q[0] + ' ' + fmE_(L('Move to: ', 'Mover a: ') + L(q[1], q[2])) + '</option>'; }).join('') + '</select></div>';
@@ -33215,8 +33220,9 @@ function fmTopicHtml_(m) {
   if (off && (!off.del || FM_.admin)) h += '<div class="fm-off"><div class="hd">⭐ ' + fmE_(L('Official answer', 'Respuesta oficial')) + '</div>' + fmReplyHtml_(x, off, true) + '</div>';
   var rs = x.r || [];
   h += '<div class="fm-rh">💬 ' + fmE_(rs.length === 1 ? L('1 reply', '1 respuesta') : L(rs.length + ' replies', rs.length + ' respuestas')) + '</div>';
-  if (!rs.length) h += '<div class="fm-empty" style="padding:10px">' + fmE_(L('No replies yet - be the first to chime in.', 'Aún no hay respuestas. Sé el primero en opinar.')) + '</div>';
+  if (!rs.length && !x.arch) h += '<div class="fm-empty" style="padding:10px">' + fmE_(L('No replies yet - be the first to chime in.', 'Aún no hay respuestas. Sé el primero en opinar.')) + '</div>';
   h += rs.map(function (r) { return fmReplyHtml_(x, r); }).join('');
+  if (x.arch) return h + '<div class="fm-note">🗄️ ' + fmE_(L('This topic is archived. You can read it, but it\'s closed to replies, hearts and votes.', 'Este tema está archivado. Puedes leerlo, pero ya no admite respuestas, corazones ni votos.')) + '</div>';
   if (x.del || x.hid) return h;
   if (x.lock && !FM_.admin) return h + '<div class="fm-note">🔒 ' + fmE_(L('This topic is closed to new replies.', 'Este tema está cerrado a nuevas respuestas.')) + '</div>';
   return h + (FM_.rw && FM_.rw.eid ? '' : fmComposerHtml_(false));
@@ -33427,7 +33433,7 @@ function fmClick_(e) {
   else if (a === 'repSend') { var why = ((document.getElementById('fmRepWhy') || {}).value || '').trim(); if (why.length < 3) { fmFlash_(L('Please say briefly why.', 'Por favor di brevemente por qué.'), true); return; } FM_.rep = ''; fmCall_('fmReport', [v, why], L('Thanks - the admin will take a look.', 'Gracias, el administrador lo revisará.')); }
   else if (a === 'adm') fmCall_('fmAdmin', [k, v, xv || ''], L('Done.', 'Listo.'));
   else if (a === 'tm') fmCall_('fmMe', ['tm', { on: v === '1' }], v === '1' ? L('🧪 Test mode on: what you post now is marked TEST.', '🧪 Modo de prueba activado: lo que publiques se marca como PRUEBA.') : L('Test mode off.', 'Modo de prueba desactivado.'));
-  else if (a === 'seed') { if (confirm(L('Add about 18 sample topics (marked TEST) covering every category and situation?', '¿Agregar unos 18 temas de ejemplo (marcados PRUEBA) que cubren cada categoría y situación?'))) fmCall_('fmAdmin', ['seed', '', ''], L('Sample topics added.', 'Temas de ejemplo agregados.')); }
+  else if (a === 'seed') { if (confirm(L('Load a fresh set of about 19 sample topics (marked TEST) covering every category and situation? Any earlier sample topics are replaced; your own test posts stay.', '¿Cargar un juego nuevo de unos 19 temas de ejemplo (marcados PRUEBA) que cubren cada categoría y situación? Los temas de ejemplo anteriores se reemplazan; tus propias publicaciones de prueba se quedan.'))) fmCall_('fmAdmin', ['seed', '', ''], L('Sample topics loaded.', 'Temas de ejemplo cargados.')); }
   else if (a === 'clearTest') { var nt = (FM_.topics || []).filter(function (x) { return x.test; }).length, nr = 0; (FM_.topics || []).forEach(function (x) { if (!x.test) nr += (x.r || []).filter(function (r) { return r.test; }).length; });
     if (confirm(L('Delete ALL test data for good? (' + nt + ' test topics with their replies, plus ' + nr + ' test replies on other topics)', '¿Borrar TODOS los datos de prueba para siempre? (' + nt + ' temas de prueba con sus respuestas, más ' + nr + ' respuestas de prueba en otros temas)')))
       fmCall_('fmAdmin', ['clearTest', '', ''], null, function (r) { fmFlash_(L('🧹 Test data cleared.', '🧹 Datos de prueba borrados.')); }); }
@@ -33459,6 +33465,7 @@ function fmErr_(r) {
     e === 'LIMIT' ? L('That\'s ' + (r.per || 8) + ' new topics today - please wait until tomorrow.', 'Ya van ' + (r.per || 8) + ' temas nuevos hoy; espera a mañana.') :
     e === 'LOCKED' ? L('This topic is closed to new replies.', 'Este tema está cerrado a nuevas respuestas.') : e === 'WHY' ? L('Please say briefly why.', 'Por favor di brevemente por qué.') :
     e === 'GONE' ? L('That post isn\'t there anymore.', 'Esa publicación ya no está.') : e === 'SIGNIN' ? L('Please sign in again.', 'Vuelve a iniciar sesión.') :
+    e === 'ARCH' ? L('This topic is archived - it\'s read only now.', 'Este tema está archivado; ahora es solo de lectura.') :
     e === 'VIEW' ? L('View as is for looking only - switch back to your admin view to post or change things.', 'Ver como es solo para mirar: vuelve a tu vista de admin para publicar o cambiar algo.') :
     e === 'SOON' || e === 'NOACCESS' ? L('The forum isn\'t open yet.', 'El foro aún no está abierto.') : L('Could not save. Please try again.', 'No se pudo guardar. Intenta de nuevo.');
 }
