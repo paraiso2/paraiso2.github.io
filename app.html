@@ -16291,7 +16291,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '876', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '877', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -32977,6 +32977,8 @@ textarea.fm-in{resize:vertical;line-height:1.4}
 .fm-thumbs img{width:100%;height:100%;object-fit:cover}
 .fm-thumbs button{position:absolute;top:2px;right:2px;border:0;border-radius:999px;background:#dc2626;color:#fff;font-weight:900;width:24px;height:24px;cursor:pointer;padding:0}
 .fm-heat{background:#fff7ed;border:2px solid #fb923c;color:#7c2d12;border-radius:14px;padding:10px 12px;font-weight:800;margin:10px 0 0;line-height:1.4}
+.fm-hmk{background:#fff;color:#15336e;border:2px solid #fdba74;border-radius:12px;padding:8px 10px;margin:8px 0 0;font-weight:700;white-space:pre-wrap;overflow-wrap:anywhere;max-height:220px;overflow:auto}
+.fm-hmk mark{background:#fde047;color:#15336e;border-radius:4px;padding:0 2px;font-weight:900}
 .fm-gn{background:linear-gradient(135deg,#ecfeff,#fef9c3);border:2px solid #22d3ee;color:#164e63;border-radius:16px;padding:10px 12px;font-weight:800;line-height:1.45;margin:0 0 10px}
 .fm-gn ul{margin:6px 0 6px 18px;padding:0}
 .fm-rep{background:#fff1f2;border:2px solid #fda4af;border-radius:14px;padding:10px 12px;margin:8px 0 0;color:#881337;font-weight:800}
@@ -33223,9 +33225,23 @@ function fmHeat_(t) {
   if (/[!?]{3,}/.test(t)) return true;
   return FM_HARSH_.some(function (w) { return new RegExp('(^|[^a-záéíóúñ])' + w + '([^a-záéíóúñ]|$)').test(low); });
 }
+// Dec 14, 2026 (user): show their text with the parts that set off the check highlighted in yellow - only here; the post itself is saved as typed.
+function fmHeatMark_(t) {
+  t = String(t || ''); var letters = t.replace(/[^A-Za-zÁÉÍÓÚÑáéíóúñ]/g, ''), caps = t.replace(/[^A-ZÁÉÍÓÚÑ]/g, '').length, m = [];
+  var add = function (re) { var x; re.lastIndex = 0; while ((x = re.exec(t))) { m.push([x.index + (x[1] || '').length, x.index + x[0].length - (x[3] || '').length]); if (!x[0].length) re.lastIndex++; } };
+  if (letters.length >= 15 && caps / letters.length > 0.6) add(/()([A-ZÁÉÍÓÚÑ]{2,}(?:[\s,.'-]+[A-ZÁÉÍÓÚÑ]{2,})*)()/g);
+  add(/()([!?]{3,})()/g);
+  FM_HARSH_.forEach(function (w) { add(new RegExp('(^|[^a-záéíóúñA-ZÁÉÍÓÚÑ])(' + w + ')([^a-záéíóúñA-ZÁÉÍÓÚÑ]|$)', 'gi')); });
+  m.sort(function (a, b) { return a[0] - b[0]; });
+  var out = '', at = 0;
+  m.forEach(function (r) { if (r[0] < at) r[0] = at; if (r[1] <= r[0]) return; out += fmE_(t.slice(at, r[0])) + '<mark>' + fmE_(t.slice(r[0], r[1])) + '</mark>'; at = r[1]; });
+  return out + fmE_(t.slice(at));
+}
 function fmHeatHtml_(k) {
+  var w = k === 't' ? FM_.w : FM_.rw, txt = !w ? '' : k === 't' ? (w.title || '') + '\n\n' + (w.body || '') : (w.body || '');
   return '<div class="fm-heat">🌴 ' + fmE_(L_('Quick check: this may come across as heated. Neighbors read these posts too, and a calm note usually gets a better answer. Post it anyway?',
     'Una revisión rápida: esto podría sonar molesto. Los vecinos también leen estas publicaciones, y un mensaje tranquilo suele recibir mejor respuesta. ¿Publicarlo de todos modos?')) +
+    '<div class="fm-hmk">' + fmHeatMark_(txt) + '</div>' +
     '<div class="fm-act"><button type="button" class="fm-b sm" data-a="heatEdit">✏️ ' + fmE_(L_('Let me edit it', 'Déjame editarlo')) + '</button><button type="button" class="fm-b go sm" data-a="heatGo" data-v="' + k + '">📨 ' + fmE_(L_('Post anyway', 'Publicar de todos modos')) + '</button></div></div>';
 }
 function fmGnHtml_() { // once per app session (FM_.gnSeen), while the admin switch is on (FM_.gnOn)
