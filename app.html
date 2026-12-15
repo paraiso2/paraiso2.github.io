@@ -1716,8 +1716,9 @@ function vaBar_() {
 </script>
 
 <style>
-/* Demo looks fully released: hide every 'Admin preview' tag (house class .pv; Fun Places .fn-prev) */
-body.va-demo .pv,body.va-demo .fn-prev{display:none!important}
+/* Demo looks fully released: hide every 'Admin preview' tag/note (house class .pv; Fun Places .fn-prev; Forum .fm-prev) and the
+   forum's 🧪 TEST tags on sample topics (.fm-tag.test). New preview notes: use class pv so Demo hides them too. */
+body.va-demo .pv,body.va-demo .fn-prev,body.va-demo .fm-prev,body.va-demo .fm-tag.test{display:none!important}
 </style>
 <script>
 /* ===== ADMIN VIEW AS > DEMO (Dec 14, 2026) - client; server = demo_view.gs =====
@@ -16343,7 +16344,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '889', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '890', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -33434,7 +33435,8 @@ function fmSync_() {
   var g = function (id) { var el = document.getElementById(id); return el ? el.value : null; };
   if (FM_.w) { var t = g('fmTitle'), b = g('fmBody'); if (t !== null) FM_.w.title = t; if (b !== null) FM_.w.body = b;
     if (FM_.w.poll) Array.prototype.forEach.call(document.querySelectorAll('#fmOv .fmPo'), function (el) { FM_.w.poll[+el.getAttribute('data-i')] = el.value; }); }
-  if (FM_.rw) { var r = g('fmRBody'); if (r !== null) FM_.rw.body = r; }
+  var r = g('fmRBody'); // Dec 14, 2026 fix: the plain reply box (no FM_.rw yet) lost its text, so Post reply said "Write a little more first"
+  if (r !== null && (FM_.rw || r.trim())) { FM_.rw = FM_.rw || { body: '', ph: [] }; FM_.rw.body = r; }
   var q = g('fmQ'); if (q !== null) FM_.q = q;
 }
 function fmPick_(k) {
