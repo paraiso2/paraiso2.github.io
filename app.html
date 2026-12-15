@@ -16346,7 +16346,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '892', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '893', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -18381,29 +18381,42 @@ function rnmUnitsHtml_(d, us) {
 </script>
 
 <!-- p_rnm_board: 🏛️ Board section inside 📇 Who's who (admin only, Dec 14, 2026). Server unit_info.gs (d.unitInfo.board from nbAdminData).
-     Board members from TownSq Groups -> "Board member", with their unit, how TownSq names that unit when different, and the unit's
-     dashboard accounts shown like the 🏢 Units table (rnuAccHtml_ in p_rnm_units). No officer titles on TownSq. -->
+     Board members with titles from the 2026 board minutes (AGM Feb 25 + board meeting Nov 18) and TownSq, their unit, how TownSq names
+     that unit when different, and the unit's dashboard accounts shown like the 🏢 Units table (rnuAccHtml_ in p_rnm_units).
+     Also: who left the board in 2026 and which seats are up at the next AGM. -->
 <style>
 .rnb-row{padding:7px 0;border-bottom:1px solid var(--border-color);color:#1e3a8a}
 [data-theme="dark"] .rnb-row{color:var(--text-main)}
 .rnb-row .nm{font-weight:800;font-size:1.02rem}
+.rnb-row .ttl{font-weight:800;color:var(--primary)}
 .rnb-row .sub{display:block;font-weight:600;font-size:.9rem}
 .rnb-row .acc{display:block;margin-left:10px}
 .rnb-row .none{font-weight:700;opacity:.85}
+.rnb-h{font-weight:800;margin:10px 0 2px}
 </style>
 <script>
+function rnbRow_(m, acc) {
+  var es = typeof L_ === 'function' && L_('e', 's') === 's';
+  var t = m.t ? (es && m.tEs ? m.tEs : m.t) : '';
+  var h = '<div class="rnb-row" data-nt="1"><span class="nm">' + escapeHtml_(m.n) + '</span>' + (t ? ' · <span class="ttl">' + escapeHtml_(t) + '</span>' : '');
+  if (m.shared) return h + '<span class="sub">' + escapeHtml_(L_('The board’s shared TownSq account (not a person)', 'Cuenta compartida de la mesa directiva en TownSq (no es una persona)')) + '</span></div>';
+  if (m.note) h += '<span class="sub">' + escapeHtml_(es && m.noteEs ? m.noteEs : m.note) + '</span>';
+  if (!m.u) return h + '<span class="sub">' + escapeHtml_(L_('No unit found', 'Sin unidad encontrada')) + '</span></div>';
+  h += '<span class="sub">' + escapeHtml_(L_('Unit ', 'Unidad ') + m.u) + (m.as ? ' · ' + escapeHtml_(L_('TownSq lists this unit as “' + m.as + '”', 'TownSq lista esta unidad como “' + m.as + '”')) : '') + '</span>';
+  if (!acc) return h + '</div>';
+  return h + '<span class="sub">' + escapeHtml_(L_('Dashboard accounts:', 'Cuentas del dashboard:')) + '</span>' + rnuAccHtml_(acc[m.u]) + '</div>';
+}
 function rnmBoardHtml_(d, us) {
   var b = d && d.unitInfo && d.unitInfo.board; if (!b || !b.list || !b.list.length) return '';
   var acc = {};
   (us || []).forEach(function (u) { (acc[u.unit] = acc[u.unit] || []).push(u); });
-  var h = '<p class="rnu-note" data-nt="1" style="font-weight:600">' + escapeHtml_(L_('From TownSq, as of ' + b.asOf + '. TownSq shows no officer titles.', 'De TownSq, al ' + (b.asOfEs || b.asOf) + '. TownSq no muestra cargos.')) + '</p>';
-  b.list.forEach(function (m) {
-    h += '<div class="rnb-row" data-nt="1"><span class="nm">' + escapeHtml_(m.n) + '</span>';
-    if (m.shared) { h += '<span class="sub">' + escapeHtml_(L_('The board’s shared TownSq account (not a person)', 'Cuenta compartida de la mesa directiva en TownSq (no es una persona)')) + '</span></div>'; return; }
-    if (!m.u) { h += '<span class="sub">' + escapeHtml_(L_('No unit found', 'Sin unidad encontrada')) + '</span></div>'; return; }
-    h += '<span class="sub">' + escapeHtml_(L_('Unit ', 'Unidad ') + m.u) + (m.as ? ' · ' + escapeHtml_(L_('TownSq lists this unit as “' + m.as + '”', 'TownSq lista esta unidad como “' + m.as + '”')) : '') + '</span>' +
-      '<span class="sub">' + escapeHtml_(L_('Dashboard accounts:', 'Cuentas del dashboard:')) + '</span>' + rnuAccHtml_(acc[m.u]) + '</div>';
-  });
+  var h = '<p class="rnu-note" data-nt="1" style="font-weight:600">' + escapeHtml_(L_('From the 2026 board minutes (AGM Feb 25 and board meeting ' + b.asOf + ') and TownSq.', 'De las minutas 2026 (asamblea del 25 feb. y junta del ' + (b.asOfEs || b.asOf) + ') y TownSq.')) + '</p>';
+  b.list.forEach(function (m) { h += rnbRow_(m, acc); });
+  if (b.open) h += '<p class="rnu-note" data-nt="1">🗳️ ' + escapeHtml_(L_(b.open, b.openEs || b.open)) + '</p>';
+  if (b.left && b.left.length) {
+    h += '<p class="rnb-h" data-nt="1">' + escapeHtml_(L_('Left the board in 2026', 'Dejaron la mesa en 2026')) + '</p>';
+    b.left.forEach(function (m) { h += rnbRow_(m, acc); });
+  }
   return '<details class="rnm-grp"' + (RNM_.bo ? ' open' : '') + ' ontoggle="RNM_.bo=this.open"><summary data-nt="1">🏛️ <strong>' + escapeHtml_(L_('Board', 'Mesa directiva')) + '</strong> (' + b.list.filter(function (m) { return !m.shared; }).length + ')</summary>' + h + '</details>';
 }
 </script>
