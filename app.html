@@ -1600,7 +1600,8 @@ body.va-on{padding-top:calc(env(safe-area-inset-top,0px) + 50px)!important}
 </style>
 <script>
 /* ======================= Admin "View as" (Dec 5, 2026) =======================
- * Admin only: see the dashboard exactly as a Signed-out visitor, a Guest, an Owner or Office staff sees it,
+ * Admin only: see the dashboard exactly as a Signed-out visitor, a Guest, an Owner or Office staff sees it - or Demo
+ * (Dec 14, 2026: everything non-admin, released or not, saves wiped after; p_nb_vademo + demo_view.gs) -
  * without signing out. The admin device key is kept in memory (VA_.saved); views use the admin key plus a
  * suffix the server turns into that kind of person (nbSession_ in neighbors.gs: .vgst / .vown / .vofc -> s.va).
  * Signed out = no key at all (NB.preview). Looking only: nothing is saved on this device (nbSet_ skips while
@@ -1612,6 +1613,7 @@ body.va-on{padding-top:calc(env(safe-area-inset-top,0px) + 50px)!important}
  * ========================================================================== */
 var VA_ = { saved: null };
 var VA_MODES_ = [
+  { k: 'all', i: '\u{1F3AC}', t: ['Demo: everything non-admin', 'Demo: todo menos admin'], s: ['Demo (everything)', 'Demo (todo)'], d: ['Owner, guest and Office features, released or not - fully working, wiped when you leave', 'Funciones de propietario, invitado y oficina, publicadas o no; todo funciona y se borra al salir'] },
   { k: 'out', i: '\u{1F6AA}', t: ['Signed out', 'Sin sesión'], d: ['A visitor who has not signed in', 'Un visitante que no ha iniciado sesión'] },
   { k: 'gst', i: '\u{1F9F3}', t: ['Guest', 'Invitado'], d: ['A guest of unit 103A', 'Un invitado de la unidad 103A'] },
   { k: 'own', i: '\u{1F3E0}', t: ['Owner', 'Propietario'], d: ['A regular owner (unit 103A), no admin extras', 'Un propietario normal (unidad 103A), sin extras de admin'] },
@@ -1632,7 +1634,7 @@ function vaMenu_() {
   if (!vaOk_()) return;
   vaClose_();
   var cur = NB.va || '', h = '<div class="nb-card" role="dialog" aria-modal="true"><h3 class="va-h">\u{1F441}️ ' + escapeHtml_(L_('View the dashboard as…', 'Ver el panel como…')) + '</h3>' +
-    '<p class="va-note">' + escapeHtml_(L_('For looking only - make real changes from your admin view. Chat is off while viewing.', 'Solo para mirar: haz cambios reales desde tu vista de admin. El chat se apaga mientras miras.')) + '</p>';
+    '<p class="va-note">' + escapeHtml_(L_('For looking only (Demo works fully, then wipes what you added) - make real changes from your admin view. Chat is off while viewing.', 'Solo para mirar (Demo funciona por completo y luego borra lo que agregaste); haz cambios reales desde tu vista de admin. El chat se apaga mientras miras.')) + '</p>';
   VA_MODES_.forEach(function (m) {
     h += '<button type="button" class="va-opt' + (cur === m.k ? ' va-on' : '') + '" onclick="vaSet_(\'' + m.k + '\')"><span class="va-i">' + m.i + '</span><span><b>' +
       escapeHtml_(L_(m.t[0], m.t[1])) + (cur === m.k ? ' ✓' : '') + '</b><span class="va-d">' + escapeHtml_(L_(m.d[0], m.d[1])) + '</span></span></button>';
@@ -1672,6 +1674,8 @@ function vaSet_(k) {
   }
   var s = VA_.saved;
   if (!s) return;
+  if (typeof dmSwitch_ === 'function') dmSwitch_(NB.va || '', k); // Demo (p_nb_vademo): wipe its saves when leaving, mark when starting
+  NB.std = k === 'all'; // Demo = Standard-view session, so every preview/owner gate opens (server: demo_view.gs)
   if (typeof nbClosePanel_ === 'function') nbClosePanel_();
   NB.reviews = {}; NB.unitWaiting = 0; NB.rank = '';
   if (!k) { // back to admin, exactly as before
@@ -1684,9 +1688,9 @@ function vaSet_(k) {
     if (k === 'out') { NB.preview = true; NB.token = ''; NB.role = ''; NB.unit = ''; NB.name = ''; NB.kind = ''; NB.prefs = {}; }
     else {
       NB.preview = false;
-      NB.token = s.token + (k === 'gst' ? '.vgst' : k === 'own' ? '.vown' : '.vofc');
-      NB.role = 'neighbor'; NB.name = k === 'gst' ? 'Guest' : k === 'own' ? 'Owner' : 'Office'; // shown like a user ID (Welcome, …)
-      NB.unit = k === 'ofc' ? 'OFFICE' : '103A';
+      NB.token = s.token + (k === 'gst' ? '.vgst' : k === 'own' ? '.vown' : k === 'all' ? '.vall' : '.vofc');
+      NB.role = 'neighbor'; NB.name = k === 'gst' ? 'Guest' : k === 'own' ? 'Owner' : k === 'all' ? 'Demo' : 'Office'; // shown like a user ID (Welcome, …)
+      NB.unit = k === 'ofc' || k === 'all' ? 'OFFICE' : '103A'; // Demo sits on unit Office so Office tools open too
       NB.kind = k === 'gst' ? 'guest' : 'owner';
       NB.prefs = vaLook_(s.prefs);
     }
@@ -1701,12 +1705,50 @@ function vaSet_(k) {
 function vaBar_() {
   var b = document.getElementById('vaBar');
   document.body.classList.toggle('va-on', !!NB.va);
+  document.body.classList.toggle('va-demo', NB.va === 'all'); // Demo: no 'Admin preview' tags (p_nb_vademo)
   if (!NB.va) { if (b) b.remove(); return; }
   var m = vaMode_(NB.va);
   if (!b) { b = document.createElement('div'); b.id = 'vaBar'; b.setAttribute('data-nt', '1'); b.setAttribute('role', 'status'); document.body.appendChild(b); }
   b.innerHTML = '<button type="button" class="va-who" onclick="vaMenu_()" title="' + escapeHtml_(L_('Switch to another view', 'Cambiar a otra vista')) + '">\u{1F441}️ ' +
-    escapeHtml_(L_('Viewing as', 'Viendo como') + ': ' + (m ? L_(m.t[0], m.t[1]) : '')) + ' ▾</button>' +
+    escapeHtml_(L_('Viewing as', 'Viendo como') + ': ' + (m ? (m.s ? L_(m.s[0], m.s[1]) : L_(m.t[0], m.t[1])) : '')) + ' ▾</button>' +
     '<button type="button" class="va-back" onclick="vaSet_(\'\')">\u{1F6E1}️ ' + escapeHtml_(L_('Back to Admin', 'Volver a Admin')) + '</button>';
+}
+</script>
+
+<style>
+/* Demo looks fully released: hide every 'Admin preview' tag (house class .pv; Fun Places .fn-prev) */
+body.va-demo .pv,body.va-demo .fn-prev{display:none!important}
+</style>
+<script>
+/* ===== ADMIN VIEW AS > DEMO (Dec 14, 2026) - client; server = demo_view.gs =====
+ * 🎬 Demo: everything non-admin (first choice in 👁️ View as, p_nb_viewas): owner + guest + Office features, released or
+ * in admin preview, fully working, no admin tools. NB.std = true + NB.unit 'OFFICE' + NB.va 'all', so every gate written the
+ * house way opens by itself - new non-admin features show up here with no extra work. Saves go to the throwaway user UDEMO and
+ * are wiped (dmWipe) when Demo starts and ends; a refresh during Demo leaves the mzDemoDirty mark, cleared on the next admin load.
+ */
+function dmMark_(on) {
+  try {
+    if (on) localStorage.setItem('mzDemoDirty', '1'); else localStorage.removeItem('mzDemoDirty');
+    var snap = JSON.parse(sessionStorage.getItem('mzStdSnap') || 'null'); // keep the mark in View as's saved copy too
+    if (snap) { if (on) snap.mzDemoDirty = '1'; else delete snap.mzDemoDirty; sessionStorage.setItem('mzStdSnap', JSON.stringify(snap)); }
+  } catch (e) {}
+}
+function dmWipeNow_(token) {
+  if (!token) return;
+  nbRun_('dmWipe', [token, NB.dev], function (r) { if (r && r.ok) dmMark_(false); });
+}
+// From vaSet_: from/to are View as keys ('' = admin).
+function dmSwitch_(from, to) {
+  var adm = VA_.saved && VA_.saved.token;
+  if (to === 'all' && from !== 'all') { dmMark_(true); dmWipeNow_(adm); } // start clean
+  else if (from === 'all' && to !== 'all') dmWipeNow_(adm);
+}
+// Admin load after a refresh / reopen that ended a Demo early.
+function dmCleanupIfNeeded_() {
+  if (NB.va || NB.test || NB.std || NB.role !== 'admin' || !NB.token) return;
+  var d = '';
+  try { d = localStorage.getItem('mzDemoDirty') || ''; } catch (e) {}
+  if (d) dmWipeNow_(NB.token);
 }
 </script>
 
@@ -2082,7 +2124,7 @@ function nbRenderHeader_() {
   var box = document.getElementById('nbHdr');
   if (!box) return;
   var acct;
-  if (NB.std) {
+  if (NB.std && !NB.va) { // (View as > Demo also has NB.std, but shows the normal owner header)
     // Admin in Standard view: what a regular owner sees. Tap the unit number to go back.
     acct = '<button type="button" class="dark-toggle nb-unit-lbl nb-std-on" onclick="nbToggleStd_()" title="' + escapeHtml_(nbTx_('Standard view. Tap to go back to the admin view.')) + '">' +
       escapeHtml_('\u{1F3E0} Unit ' + nbShowUnit_(NB.unit)) + '</button>';
@@ -2562,6 +2604,7 @@ function nbEndTest_() {
   nbApplyAccountLook_(NB.prefs);
   nbAfterAuth_();
   nbTestCleanupIfNeeded_();
+  if (typeof dmCleanupIfNeeded_ === 'function') dmCleanupIfNeeded_(); // View as > Demo leftovers (p_nb_vademo)
 }
 // After a refresh (or when test mode ends) the Family device clears the leftover 7777! data.
 function nbTestCleanupIfNeeded_() {
@@ -2686,6 +2729,7 @@ function nbInit_() {
   else nbGuestRefresh_(); // Test on this device: show its saved favorites
   if (!NB.token) return;
   nbTestCleanupIfNeeded_();
+  if (typeof dmCleanupIfNeeded_ === 'function') dmCleanupIfNeeded_(); // View as > Demo leftovers (p_nb_vademo)
   nbRun_('nbWhoAmI', [NB.token, NB.dev], function (r) {
     if (NB.preview) return;
     if (!r || !r.ok) { var was = NB.role; nbForget_(); if (was) nbAfterAuth_(); return; }
@@ -16299,7 +16343,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '888', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '889', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -18703,7 +18747,7 @@ function appTopRender_() {
   var t = document.getElementById('appTop'); if (!t) return;
   var chat = typeof CH !== 'undefined' && CH.show;
   var badge = document.getElementById('chatBadge'), n = badge && badge.style.display !== 'none' ? badge.textContent : '';
-  var adm = typeof NB !== 'undefined' && !NB.test && (NB.std || NB.role === 'admin');
+  var adm = typeof NB !== 'undefined' && !NB.test && !NB.va && (NB.std || NB.role === 'admin'); // not in View as > Demo
   // Dec 1, 2026 layout (see CSS above). ✨ Features lives in the Me tab; language is asked at first sign-in and set in ⚙️ Configure.
   t.innerHTML = '<button type="button" class="ap-brand" onclick="appTab_(\'home\')" aria-label="Mi Paraiso home"><b>Mi Paraiso</b><span>MAZATLÁN</span></button>' +
     '<div class="ap-l2">' + (typeof flLinkHtml_ === 'function' ? flLinkHtml_().replace('class="ft-link"', 'class="ft-link fl-big"') : '') + '</div>' + // 📝 Lists (p_lists)
@@ -18763,6 +18807,7 @@ function appVerHtml_() {
 }
 function appWho_() { // name shown in the header greeting
   if (NB.role === 'admin' && !NB.std) return 'Admin';
+  if (NB.va) return NB.name || ''; // View as (incl. Demo)
   var n = NB.std ? ((NB.stdSaved && NB.stdSaved.name) || '') : (NB.name || '');
   if (NB.std && (!n || n === 'Family')) return 'drgnlvrs';   // primary admin (unit 103A) user ID
   return n || nbShowUnit_(NB.unit);
@@ -20179,7 +20224,7 @@ APP_SCR.me = {
       var role = (NB.role === 'admin' && !NB.std) ? 'Admin' : (NB.kind === 'guest' ? L_('Guest', 'Invitado') : L_('Owner', 'Propietario'));
       h += '<div class="ap-card ap-me"><div class="ap-av" data-nt="1">' + escapeHtml_(u.slice(0, 4)) + '</div><div style="flex:1;min-width:0"><b data-nt="1">' + escapeHtml_(u) + '</b>' +
         '<span data-nt="1">' + escapeHtml_(NB.name || '') + '</span><br><span>' + escapeHtml_(role + (tw ? ' · ' + tw : '')) + '</span></div>' +
-        ((NB.role === 'admin' && !NB.test) ? '<button type="button" class="ap-sw" onclick="nbToggleStd_()">' + escapeHtml_(NB.std ? L_('Standard', 'Estándar') : 'Admin') + '</button>' : '') + '</div>';
+        ((NB.role === 'admin' && !NB.test && !NB.va) ? '<button type="button" class="ap-sw" onclick="nbToggleStd_()">' + escapeHtml_(NB.std ? L_('Standard', 'Estándar') : 'Admin') + '</button>' : '') + '</div>';
       if (typeof vaBtnHtml_ === 'function' && vaBtnHtml_()) h += '<div class="ap-card">' + vaBtnHtml_('ap-act') + '</div>'; // 👁 View as (admin; p_nb_viewas)
     } else {
       h += '<div class="ap-card"><p style="margin:0 0 10px">' + escapeHtml_(L_('Sign in to save favorites, rate places and contractors, and add events.', 'Entra para guardar favoritos, calificar lugares y contratistas y agregar eventos.')) + '</p>' +
@@ -26774,7 +26819,7 @@ function ofcOk_() { // admin + Office only (not admin Standard view, not View as
   return (NB.role === 'admin' && !NB.std) || NB.unit === 'OFFICE';
 }
 var OFC_LIVE_ = true; // Dec 8, 2026 (user): turned on for the Office - no Coming soon note (false = Office sees it again)
-function ofcSoon_() { return !OFC_LIVE_ && typeof NB !== 'undefined' && NB.unit === 'OFFICE' && NB.role !== 'admin' && !OFC_.soonOff; }
+function ofcSoon_() { return !OFC_LIVE_ && typeof NB !== 'undefined' && NB.unit === 'OFFICE' && NB.role !== 'admin' && !NB.va && !OFC_.soonOff; } // never in View as > Demo
 function ofcUpOpt_(js) { // tkBackHtml_ opt: 🗂️ Office as a small wave button left of the blue bar, while the Office page is open underneath
   return OFC_.open ? { left: { js: js, ico: '🗂️', en: 'Office', es: 'Oficina' } } : null;
 }
@@ -33430,7 +33475,7 @@ function fmNewCount_() { return (FM_.topics || []).filter(function (x) { return 
 /* ---------- tile on the Owner's Page ---------- */
 if (typeof APH_ART_ !== 'undefined') APH_ART_.forum = ['#7c3aed', '#f97316', "<g fill='#fff'><path d='M18 24h56a10 10 0 0 1 10 10v26a10 10 0 0 1-10 10H44l-16 12v-12H18A10 10 0 0 1 8 60V34a10 10 0 0 1 10-10z'/><path d='M92 44h12a8 8 0 0 1 8 8v22a8 8 0 0 1-8 8h-6v10l-12-10H70a8 8 0 0 1-8-8v-2h12a14 14 0 0 0 14-14z' opacity='.85'/></g><g fill='#7c3aed'><circle cx='30' cy='47' r='5'/><circle cx='46' cy='47' r='5'/><circle cx='62' cy='47' r='5'/></g>"];
 if (typeof OWN_TILES_ !== 'undefined') OWN_TILES_.push({ k: 'forum', art: 'forum', img: 'https://paraiso2.github.io/own/forum-tile.jpg?v=1', ico: '💬', en: 'Owner\'s Forum', es: 'Foro de propietarios', js: 'fmOpen_()', show: function () { return fmOk_(); },
-  n: function () { var n = fmNewCount_(); return n ? L_(n + ' new', n + (n === 1 ? ' nuevo' : ' nuevos')) : (FM_LIVE_ ? '' : L_('Admin preview', 'Vista de admin')); } });
+  n: function () { var n = fmNewCount_(); return n ? L_(n + ' new', n + (n === 1 ? ' nuevo' : ' nuevos')) : (FM_LIVE_ || NB.va === 'all' ? '' : L_('Admin preview', 'Vista de admin')); } });
 
 /* ---------- open / close / screens ---------- */
 function fmOpen_(tid) {
