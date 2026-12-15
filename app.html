@@ -1581,11 +1581,13 @@ window.addEventListener('scroll', akHide_, true);
 
 <style>
 /* ===== ADMIN "VIEW AS" (Dec 5, 2026) - see the script below ===== */
-#vaBar{position:fixed;top:calc(env(safe-area-inset-top,0px) + 6px);left:50%;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:6px;
+/* Dec 14, 2026: bar moved to the BOTTOM - at the top it covered the Back to Dashboard / Owner's Page buttons of full-screen pages */
+#vaBar{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);left:50%;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:6px;
   background:#6a1b9a;color:#fff;border:2px solid #ffd54f;border-radius:999px;padding:4px 5px 4px 12px;box-shadow:0 4px 16px rgba(0,0,0,.45);font-weight:700;font-size:.95rem;white-space:nowrap;max-width:calc(100vw - 16px);box-sizing:border-box}
 #vaBar .va-who{background:none;border:0;color:#fff;font:inherit;font-weight:800;cursor:pointer;padding:2px 2px;overflow:hidden;text-overflow:ellipsis}
 #vaBar .va-back{background:#fff;color:#1e3a8a;border:0;border-radius:999px;padding:6px 12px;font-weight:800;font-size:.9rem;cursor:pointer}
-body.va-on{padding-top:calc(env(safe-area-inset-top,0px) + 50px)!important}
+body.va-on{padding-bottom:60px!important}
+body.app-on #vaBar{bottom:calc(var(--mp-sab, env(safe-area-inset-bottom,0px)) + 74px)} /* above the phone tab bar */
 #vaOv{z-index:2147483001}
 #vaOv .va-h{margin:0 0 4px;font-size:1.15rem;color:var(--text-main)}
 #vaOv .va-note{margin:0 0 12px;font-size:.92rem;font-weight:600;color:var(--text-main)}
@@ -1734,14 +1736,14 @@ function dmMark_(on) {
     if (snap) { if (on) snap.mzDemoDirty = '1'; else delete snap.mzDemoDirty; sessionStorage.setItem('mzStdSnap', JSON.stringify(snap)); }
   } catch (e) {}
 }
-function dmWipeNow_(token) {
+function dmWipeNow_(token, keep) { // keep = Demo is starting: leave the mark on (it means "Demo saves may exist")
   if (!token) return;
-  nbRun_('dmWipe', [token, NB.dev], function (r) { if (r && r.ok) dmMark_(false); });
+  nbRun_('dmWipe', [token, NB.dev], function (r) { if (r && r.ok && !keep && NB.va !== 'all') dmMark_(false); });
 }
 // From vaSet_: from/to are View as keys ('' = admin).
 function dmSwitch_(from, to) {
   var adm = VA_.saved && VA_.saved.token;
-  if (to === 'all' && from !== 'all') { dmMark_(true); dmWipeNow_(adm); } // start clean
+  if (to === 'all' && from !== 'all') { dmMark_(true); dmWipeNow_(adm, true); } // start clean
   else if (from === 'all' && to !== 'all') dmWipeNow_(adm);
 }
 // Admin load after a refresh / reopen that ended a Demo early.
@@ -16344,7 +16346,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '890', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '891', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -33636,9 +33638,10 @@ function fmSendReply_(force) {
   if (!String(w.body || '').trim() && !(w.ph || []).length) { fmFlash_(fmErr_({ error: 'BODY' }), true); return; }
   if (!force && fmHeat_(w.body)) { FM_.rw = w; FM_.heat = 'r'; fmRender_(); fmScrollTo_('fmCompose'); return; }
   var o = { body: w.body, ph: (w.ph || []).map(function (p) { return p.id; }), lang: fmLg_(), pid: w.pid || '' };
-  if (w.eid) fmCall_('fmReplyEd', [w.eid, 'edit', o], L_('Changes saved.', 'Cambios guardados.'), function () { FM_.rw = null; });
-  else if (w.pid) fmCall_('fmReply', [FM_.tid, o], L_('Reply posted!', '¡Respuesta publicada!'), function () { FM_.rw = null; });
-  else fmCall_('fmReply', [FM_.tid, o], L_('Reply posted!', '¡Respuesta publicada!'), function () { FM_.rw = null; setTimeout(function () { var ov = document.getElementById('fmOv'); if (ov) ov.scrollTop = ov.scrollHeight; }, 30); });
+  var clr = function () { FM_.rw = null; var ta = document.getElementById('fmRBody'); if (ta) ta.value = ''; }; // empty the box too, or fmSync_ would pick the old text back up
+  if (w.eid) fmCall_('fmReplyEd', [w.eid, 'edit', o], L_('Changes saved.', 'Cambios guardados.'), clr);
+  else if (w.pid) fmCall_('fmReply', [FM_.tid, o], L_('Reply posted!', '¡Respuesta publicada!'), clr);
+  else fmCall_('fmReply', [FM_.tid, o], L_('Reply posted!', '¡Respuesta publicada!'), function () { clr(); setTimeout(function () { var ov = document.getElementById('fmOv'); if (ov) ov.scrollTop = ov.scrollHeight; }, 30); });
 }
 
 /* ---------- load (background at sign-in + page load) ---------- */
@@ -35350,6 +35353,7 @@ body:not([data-theme="dark"]) .dk-reset{color:#1d4ed8}
 .dk-att{position:absolute;right:66px;top:14px;background:#fde047;color:#0b3a6b;border-radius:999px;padding:4px 12px;font-weight:900;font-size:13px;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .dk-att.hot{background:#dc2626;color:#fff}
 .dk-sub{position:absolute;left:12px;top:12px;color:#fff;font-weight:800;font-size:13px;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+.dk-wide .dk-sun{left:46%} /* Dec 14, 2026: the Admin HQ sun sat on top of its caption and title */
 .dk-list{display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .dk-wide .dk-list{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 @media (max-width:1100px){.dk-wide .dk-list{grid-template-columns:repeat(2,minmax(0,1fr))}}
