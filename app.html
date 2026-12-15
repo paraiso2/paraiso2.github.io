@@ -16346,7 +16346,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '891', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '892', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -18243,6 +18243,7 @@ function rnmAdminHtml_(d) {
     h += '</details>';
   });
   if (typeof nbRenHistHtml_ === 'function') h += nbRenHistHtml_(d); // 🕘 user ID changes (p_nb_rename, Dec 6, 2026)
+  if (typeof rnmBoardHtml_ === 'function') h += rnmBoardHtml_(d, us); // 🏛️ Board members from TownSq (p_rnm_board, Dec 14, 2026)
   if (typeof rnmUnitsHtml_ === 'function') h += rnmUnitsHtml_(d, us); // 🏢 Units: sizes + TownSq names (p_rnm_units, Dec 4, 2026)
   h += '<div class="rnm-paste"><p style="margin:10px 0 0"><strong>' + escapeHtml_(L_('Paste a list', 'Pegar una lista')) + '</strong></p>' +
     '<p class="evsub" data-nt="1">' + escapeHtml_(L_('One per line, like: 303B Gow = Maria Lopez', 'Uno por línea, así: 303B Gow = María López')) + '</p>' +
@@ -18332,6 +18333,12 @@ function rnuGrp_(k) { return /^CAB/.test(k) ? 'C' : k.slice(-1); }
 function rnuLbl_(k) { return /^CAB/.test(k) ? L_('Cabaña ', 'Cabaña ') + k.slice(3) : k; }
 function rnuNum_(v, dec) { return v === undefined || v === null || v === '' ? '—' : Number(v).toLocaleString(undefined, { minimumFractionDigits: Math.min(dec, 2), maximumFractionDigits: dec }); }
 
+// a unit's dashboard accounts, one per line (user ID → real name, guests marked); also used by 🏛️ Board (p_rnm_board)
+function rnuAccHtml_(a) {
+  return a && a.length ? a.map(function (u) {
+    return '<span class="acc">' + escapeHtml_(u.name) + (u._rn ? ' → <strong>' + escapeHtml_(u._rn) + '</strong>' : '') + (u.kind === 'guest' ? ' (' + escapeHtml_(L_('guest', 'huésped')) + ')' : '') + '</span>';
+  }).join('') : '<span class="none">—</span>';
+}
 function rnmUnitsHtml_(d, us) {
   var ui = d && d.unitInfo; if (!ui) return '';
   var sz = ui.sizes || {}, tq = ui.tsq || {}, have = Object.keys(sz).length > 0, acc = {};
@@ -18359,9 +18366,7 @@ function rnmUnitsHtml_(d, us) {
         (s.note ? '<span class="sub">' + escapeHtml_(s.note) + '</span>' : '') + '</td>' +
         cols.map(function (c) { return '<td class="n" data-nt="1" data-l="' + escapeHtml_(c[0]) + '">' + rnuNum_(s[c[1]], c[2]) + '</td>'; }).join('') +
         '<td class="t" data-nt="1" data-l="TownSq">' + (t.length ? escapeHtml_(t.join(', ')) : '<span class="none">—</span>') + '</td>' +
-        '<td class="t" data-nt="1" data-l="' + escapeHtml_(L_('Dashboard', 'Dashboard')) + '">' + (a.length ? a.map(function (u) {
-          return '<span class="acc">' + escapeHtml_(u.name) + (u._rn ? ' → <strong>' + escapeHtml_(u._rn) + '</strong>' : '') + (u.kind === 'guest' ? ' (' + escapeHtml_(L_('guest', 'huésped')) + ')' : '') + '</span>';
-        }).join('') : '<span class="none">—</span>') + '</td></tr>';
+        '<td class="t" data-nt="1" data-l="' + escapeHtml_(L_('Dashboard', 'Dashboard')) + '">' + rnuAccHtml_(a) + '</td></tr>';
     });
     return h + '</tbody></table></div>';
   };
@@ -18372,6 +18377,34 @@ function rnmUnitsHtml_(d, us) {
     (have ? '' : '<p class="rnu-note" data-nt="1">' + escapeHtml_(L_('Unit sizes coming soon.', 'Medidas de las unidades próximamente.')) + '</p>') +
     '<p class="rnu-note" data-nt="1" style="font-weight:600">' + escapeHtml_(L_('Sources: ', 'Fuentes: ') + (ui.src ? [ui.src.sizes, ui.src.tsq].join(' · ') : 'TownSq')) + '</p>';
   return '<details class="rnm-grp"' + (RNM_.uo ? ' open' : '') + ' ontoggle="RNM_.uo=this.open"><summary data-nt="1">🏢 <strong>' + escapeHtml_(L_('Units: sizes & TownSq names', 'Unidades: medidas y nombres de TownSq')) + '</strong>' + (clashes ? ' <span class="rnu-warn">⚠️ ' + clashes + '</span>' : '') + '</summary>' + note + inner + '</details>';
+}
+</script>
+
+<!-- p_rnm_board: 🏛️ Board section inside 📇 Who's who (admin only, Dec 14, 2026). Server unit_info.gs (d.unitInfo.board from nbAdminData).
+     Board members from TownSq Groups -> "Board member", with their unit, how TownSq names that unit when different, and the unit's
+     dashboard accounts shown like the 🏢 Units table (rnuAccHtml_ in p_rnm_units). No officer titles on TownSq. -->
+<style>
+.rnb-row{padding:7px 0;border-bottom:1px solid var(--border-color);color:#1e3a8a}
+[data-theme="dark"] .rnb-row{color:var(--text-main)}
+.rnb-row .nm{font-weight:800;font-size:1.02rem}
+.rnb-row .sub{display:block;font-weight:600;font-size:.9rem}
+.rnb-row .acc{display:block;margin-left:10px}
+.rnb-row .none{font-weight:700;opacity:.85}
+</style>
+<script>
+function rnmBoardHtml_(d, us) {
+  var b = d && d.unitInfo && d.unitInfo.board; if (!b || !b.list || !b.list.length) return '';
+  var acc = {};
+  (us || []).forEach(function (u) { (acc[u.unit] = acc[u.unit] || []).push(u); });
+  var h = '<p class="rnu-note" data-nt="1" style="font-weight:600">' + escapeHtml_(L_('From TownSq, as of ' + b.asOf + '. TownSq shows no officer titles.', 'De TownSq, al ' + (b.asOfEs || b.asOf) + '. TownSq no muestra cargos.')) + '</p>';
+  b.list.forEach(function (m) {
+    h += '<div class="rnb-row" data-nt="1"><span class="nm">' + escapeHtml_(m.n) + '</span>';
+    if (m.shared) { h += '<span class="sub">' + escapeHtml_(L_('The board’s shared TownSq account (not a person)', 'Cuenta compartida de la mesa directiva en TownSq (no es una persona)')) + '</span></div>'; return; }
+    if (!m.u) { h += '<span class="sub">' + escapeHtml_(L_('No unit found', 'Sin unidad encontrada')) + '</span></div>'; return; }
+    h += '<span class="sub">' + escapeHtml_(L_('Unit ', 'Unidad ') + m.u) + (m.as ? ' · ' + escapeHtml_(L_('TownSq lists this unit as “' + m.as + '”', 'TownSq lista esta unidad como “' + m.as + '”')) : '') + '</span>' +
+      '<span class="sub">' + escapeHtml_(L_('Dashboard accounts:', 'Cuentas del dashboard:')) + '</span>' + rnuAccHtml_(acc[m.u]) + '</div>';
+  });
+  return '<details class="rnm-grp"' + (RNM_.bo ? ' open' : '') + ' ontoggle="RNM_.bo=this.open"><summary data-nt="1">🏛️ <strong>' + escapeHtml_(L_('Board', 'Mesa directiva')) + '</strong> (' + b.list.filter(function (m) { return !m.shared; }).length + ')</summary>' + h + '</details>';
 }
 </script>
 
