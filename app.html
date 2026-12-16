@@ -8810,7 +8810,8 @@ function wxTideDay_() {
     var mins = Math.round((Number(String(m.t[k]).slice(11, 13)) + off) * 60);
     var hh = Math.floor(mins / 60) % 24, mm = mins % 60;
     var clock = ((hh % 12) || 12) + ':' + (mm < 10 ? '0' : '') + mm + ' ' + (hh < 12 ? 'AM' : 'PM');
-    var e = { hi: hi, clock: clock, min: mins };
+    var e = { hi: hi, clock: clock, min: mins }; // Dec 16, 2026: m = height at the turn (meters, tide-chart datum - p_tide_beach)
+    if (den && typeof TB_MLLW_ !== 'undefined') e.m = b - (c - a) * (c - a) / (8 * den) + TB_MLLW_;
     if (!nextSet && mins > nowMin) { e.next = true; nextSet = true; }
     out.push(e);
   }
@@ -8957,6 +8958,69 @@ function wxMoonTipPlace_(sx, sy, r) {
   t.style.width = t.style.height = (2 * (r + pad)) + 'px';
   t.style.display = 'block';
 }
+// ---- Tide height + "Beach at Paraiso II" (Dec 16, 2026, owner suggestion; open to everyone) ----
+// Heights come from the same free Open-Meteo sea-level series the tide times use (WX_MAR, live.gs - no new calls, no cost).
+// Open-Meteo gives height above mean sea level; tide charts for Mazatlán (tide-forecast.com) use Mean Lower Low Water,
+// so TB_MLLW_ is added to match the numbers people see on tide charts (checked against tide-forecast.com, Dec 15-16, 2026).
+// BEACH: the sand in front of Paraiso II is counted as covered when the tide is at or above TB_COVER_ (meters, MLLW).
+// TB_COVER_ is a starting estimate - nobody has measured it yet. When someone notices the real cutoff, change this one number.
+// Used by: wxTideDay_ (p_ocean, x.m = height), aphTideHtml_ (p_app_home: phone Home + computer photo strip pop-up), p_app_wx Beach & water.
+var TB_MLLW_ = 0.55, TB_COVER_ = 1.0, TB_DAY_ = [7, 19]; // daytime window for the beach line: 7 AM - 7 PM
+var TB_CHART_ = 'https://www.tide-forecast.com/locations/Mazatlan-Sinaloa-Mexico/tides/latest';
+function tbM_() { return typeof distUnit_ === 'function' && distUnit_() === 'km'; } // km people get meters, miles people get feet
+function tbH_(m) { // "2.7 ft" / "0.83 m"
+  if (m === null || m === undefined || isNaN(m)) return '';
+  return tbM_() ? m.toFixed(2) + ' m' : (m * 3.281).toFixed(1) + ' ft';
+}
+function tbClock_(mins) { mins = Math.round(mins / 5) * 5; var hh = Math.floor(mins / 60) % 24, mm = mins % 60; return ((hh % 12) || 12) + ':' + (mm < 10 ? '0' : '') + mm + ' ' + (hh < 12 ? 'AM' : 'PM'); }
+// Today's hourly tide (MLLW meters) as [{min, m}] for the Mazatlán day.
+function tbToday_() {
+  var w = (typeof lastWx_ !== 'undefined' && lastWx_ && lastWx_.marine) ? lastWx_ : ((typeof WXB_ !== 'undefined' && WXB_.wx) || (typeof lastWx_ !== 'undefined' ? lastWx_ : null));
+  var m = w && w.marine; if (!m || !m.t || !m.sl) return [];
+  var day = new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mazatlan' }), out = [];
+  for (var k = 0; k < m.t.length; k++) {
+    var t = String(m.t[k]), v = m.sl[k];
+    if (t.slice(0, 10) !== day || v === null || v === undefined || isNaN(v)) continue;
+    out.push({ min: Number(t.slice(11, 13)) * 60, m: Number(v) + TB_MLLW_ });
+  }
+  return out;
+}
+// Covered stretches during the day: [{a, b}] in minutes, crossings found by straight lines between the hours.
+function tbCovered_(pts) {
+  var a0 = TB_DAY_[0] * 60, b0 = TB_DAY_[1] * 60, out = [], cur = null;
+  for (var i = 0; i < pts.length; i++) {
+    var p = pts[i], q = pts[i + 1], up = p.m >= TB_COVER_;
+    if (up && cur === null) cur = p.min;
+    if (q && (q.m >= TB_COVER_) !== up) {
+      var x = p.min + (TB_COVER_ - p.m) / (q.m - p.m) * (q.min - p.min);
+      if (up) { out.push({ a: cur, b: x }); cur = null; } else cur = x;
+    }
+  }
+  if (cur !== null && pts.length) out.push({ a: cur, b: pts[pts.length - 1].min + 59 });
+  return out.map(function (r) { return { a: Math.max(r.a, a0), b: Math.min(r.b, b0) }; }).filter(function (r) { return r.b - r.a >= 30; });
+}
+// "🏖️ Beach at Paraiso II today" card. cls = the host's card class.
+function tbBeachHtml_(cls) {
+  var pts = tbToday_(); if (pts.length < 12) return '';
+  var cov = tbCovered_(pts), days = TB_DAY_[1] * 60 - TB_DAY_[0] * 60, tot = cov.reduce(function (s, r) { return s + r.b - r.a; }, 0), L = L_, E = escapeHtml_;
+  var lows = (typeof wxTideDay_ === 'function' ? wxTideDay_() : []).filter(function (x) { return !x.hi && x.min >= TB_DAY_[0] * 60 && x.min <= TB_DAY_[1] * 60; });
+  var best = lows.length ? lows.reduce(function (a, b) { return (b.m !== undefined && (a.m === undefined || b.m < a.m)) ? b : a; }) : null;
+  var col, lab, txt;
+  if (!cov.length) { col = '#16a34a'; lab = L('Yes — beach all day', 'Sí — hay playa todo el día'); txt = L('The tide stays below the sand today.', 'La marea se queda debajo de la arena hoy.'); }
+  else if (tot < days * 0.6) {
+    col = '#d97706'; lab = L('Yes, except at high tide', 'Sí, menos en la marea alta');
+    txt = L('Little or no beach about ', 'Poca o nada de playa aprox. ') + cov.map(function (r) { return tbClock_(r.a) + '–' + tbClock_(r.b); }).join(L(' and ', ' y ')) + '.';
+  } else { col = '#dc2626'; lab = L('Mostly covered today', 'Casi toda cubierta hoy'); txt = L('High tides cover most of the sand during the day.', 'Las mareas altas cubren casi toda la arena durante el día.'); }
+  if (best) txt += ' ' + L('Most beach around low tide, ', 'Más playa cerca de la marea baja, ') + best.clock + (best.m !== undefined ? ' (' + tbH_(best.m) + ')' : '') + '.';
+  var b = null; try { b = typeof wxMar_ === 'function' ? wxMar_() : null; } catch (e) {}
+  if (b && b.lvl !== 'green' && cov.length) txt += ' ' + L('Bigger waves today can wash up farther.', 'Hoy las olas más grandes pueden subir más.');
+  return '<div class="' + (cls || 'ap-card') + ' tb-beach" data-nt="1" style="display:block;text-align:left;border-left:5px solid ' + col + '">' +
+    '<b style="display:block;font-size:1.02em;color:var(--text-main)">🏖️ ' + E(L('Beach at Paraiso II today: ', 'Playa en Paraiso II hoy: ')) + '<span style="color:' + col + '">' + E(lab) + '</span></b>' +
+    '<span style="display:block;font-weight:600;margin-top:3px;color:var(--text-main)">' + E(txt) + '</span>' +
+    '<span style="display:block;font-size:.88em;font-weight:700;margin-top:4px;color:var(--text-main)">' + E(L('Estimated from the tide forecast. ', 'Estimado del pronóstico de mareas. ')) +
+    '<a href="' + TB_CHART_ + '" target="_blank" rel="noopener" style="color:var(--ap-ac,#0369a1);font-weight:800">' + E(L('Mazatlán tide chart ↗', 'Tabla de mareas de Mazatlán ↗')) + '</a></span></div>';
+}
+
 // Real moon position over Mazatlán (low-precision formulas, about 1 degree accurate).
 // alt = degrees above the horizon; az = radians from south, east negative, west positive.
 function wxMoonPos_(ms) {
@@ -16421,7 +16485,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '908', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '909', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16976,9 +17040,9 @@ Toca una (o pasa el mouse en la computadora) para ver qué significa y la escala
       d: ['Dawn, sunny, cloudy, rain, dusk and night (also on the Classic phone layout). Turn it on or off in ⚙️ Configure > Computer > Weather background.',
           'Amanecer, soleado, nublado, lluvia, atardecer y noche (también en el diseño clásico del teléfono). Enciéndelo o apágalo en ⚙️ Configurar > Computadora > Fondo del clima.'] },
     { i: '🌙', t: ['Moon & tides', 'Luna y mareas'],
-      s: ['The real moon over Mazatlán, in its real phase, plus today\'s tides.', 'La luna real sobre Mazatlán, en su fase real, y las mareas de hoy.'],
-      d: ['Tap the moon for phase, % lit and the next full moon (date, traditional name, and whether it is a supermoon). Tap Tide for today\'s highs and lows.',
-          'Toca la luna para ver la fase, el % iluminado y la próxima luna llena (fecha, nombre tradicional y si es superluna). Toca Marea para ver las altas y bajas de hoy.'] },
+      s: ['The real moon over Mazatlán, in its real phase, plus today\'s tides and whether there\'s beach at Paraiso II.', 'La luna real sobre Mazatlán, en su fase real, las mareas de hoy y si hay playa en Paraiso II.'],
+      d: ['Tap the moon for phase, % lit and the next full moon (date, traditional name, and whether it is a supermoon). Tap Tide for today\'s highs and lows with their heights (feet, or meters if you use km), plus 🏖️ Beach at Paraiso II today: when high tide is expected to cover the sand and when there\'s the most beach. It\'s an estimate from the tide forecast, with a link to the Mazatlán tide chart.',
+          'Toca la luna para ver la fase, el % iluminado y la próxima luna llena (fecha, nombre tradicional y si es superluna). Toca Marea para ver las altas y bajas de hoy con su altura (pies, o metros si usas km), y 🏖️ Playa en Paraiso II hoy: cuándo se espera que la marea alta cubra la arena y cuándo hay más playa. Es un estimado del pronóstico de mareas, con enlace a la tabla de mareas de Mazatlán.'] },
     { i: '🌙', t: ['Sky Calendar', 'Calendario del cielo'], go: 'sky',
       s: ['Full moons, eclipses, meteor showers and planets over Mazatlán for the next 12 months.', 'Lunas llenas, eclipses, lluvias de estrellas y planetas sobre Mazatlán los próximos 12 meses.'],
       d: [`All in Mazatlán time:
@@ -17178,9 +17242,9 @@ Oculta cualquier línea que no necesites; Mostrar todo en su sección las regres
       d: ['On Home Base (computer), a tile next to Contractors (phone) and a category in the Owner\'s Market. Everyone can look. Owners can list their own business (one each) and see the owners-only perks (⭐), like discounts for owners.',
           'En Home Base (computadora), un ícono junto a Contratistas (teléfono) y una categoría en el Mercado de propietarios. Todos pueden verlo. Los propietarios pueden anunciar su propio negocio (uno cada uno) y ver los beneficios solo para propietarios (⭐), como descuentos.'] },
     { i: '⭐', t: ['Stellar Staff!', '¡Personal estelar!'], lk: 'in', go: 'staff',
-      s: ['Meet the people who make Paraiso II shine, by section, with a picture, nickname and job.', 'Conoce a quienes hacen brillar a Paraiso II, por sección, con foto, apodo y puesto.'],
-      d: ['Sections: Office, La Palapa, Security, Grounds, Maintenance and Housekeeping. Tap a picture for their full bio postcard (on a computer, hover a card for a short bio). 🗣️ Speech bubbles under each card show how much English they speak; tap them for what that means. Signed-in neighbors only; signed-out visitors are asked to sign in.',
-          'Secciones: Oficina, La Palapa, Seguridad, Jardines, Mantenimiento y Limpieza. Toca una foto para ver su postal con biografía completa (en la computadora, pasa el mouse para una biografía corta). 🗣️ Las burbujas bajo cada tarjeta muestran cuánto inglés habla; tócalas para ver qué significa. Solo vecinos con sesión; a los demás se les pide iniciar sesión.'] },
+      s: ['Meet the people who make Paraiso II shine, by section, with their real photo, full name, nickname and job.', 'Conoce a quienes hacen brillar a Paraiso II, por sección, con su foto real, nombre completo, apodo y puesto.'],
+      d: ['Sections: Office, La Palapa, Security, Grounds, Maintenance and Housekeeping. Each card shows their photo, full name, job and bio; tap a picture for their postcard. 🗣️ Speech bubbles under each card show how much English they speak; tap them for what that means. Signed-in neighbors only; signed-out visitors are asked to sign in.',
+          'Secciones: Oficina, La Palapa, Seguridad, Jardines, Mantenimiento y Limpieza. Cada tarjeta muestra su foto, nombre completo, puesto y biografía; toca una foto para ver su postal. 🗣️ Las burbujas bajo cada tarjeta muestran cuánto inglés habla; tócalas para ver qué significa. Solo vecinos con sesión; a los demás se les pide iniciar sesión.'] },
     { i: '👑', t: ['Owner\'s Page', 'Página de propietarios'], lk: 'own', go: 'owners', // Dec 2, 2026 (user): Owner's section items are NOT listed here - only this mention; details live in the Owner's Guide
       s: ['Owners only: more owner features are on the Owner\'s Page — look there for more information.', 'Solo propietarios: hay más funciones para propietarios en la Página de propietarios — búscala ahí para más información.'] },
     { i: '🌴', t: ['La Palapa', 'La Palapa'], go: 'palapa',
@@ -17406,8 +17470,8 @@ Arriba están Agregar/Escanear, búsqueda y el corazón (Todos → ♥ Míos →
 Toca un evento para ver su página: imagen, fecha y hora, lugar con Cómo llegar, detalles, fuente y sus preguntas.`] },
     { i: '🗞️', t: ['News & Weather screens', 'Pantallas de Noticias y Clima'], go: 'weather',
       s: ['App screens for News and Weather, with a safety card that matches the safety ticker.', 'Pantallas de app para Noticias y Clima, con una tarjeta de seguridad igual a la barra.'],
-      d: ['Weather: a big now card, sunrise/sunset/humidity/wind, the next 24 hours, Beach & water (risk, water temperature, waves, swell, tides, rip-current tip), 10 days and the moon.',
-          'Clima: tarjeta grande de ahora, amanecer/atardecer/humedad/viento, las próximas 24 horas, Playa y agua (riesgo, temperatura del agua, olas, oleaje, mareas, consejo de corrientes), 10 días y la luna.'] },
+      d: ['Weather: a big now card, sunrise/sunset/humidity/wind, the next 24 hours, Beach & water (risk, water temperature, waves, swell, tides with heights, beach at Paraiso II today, rip-current tip), 10 days and the moon.',
+          'Clima: tarjeta grande de ahora, amanecer/atardecer/humedad/viento, las próximas 24 horas, Playa y agua (riesgo, temperatura del agua, olas, oleaje, mareas con altura, playa en Paraiso II hoy, consejo de corrientes), 10 días y la luna.'] },
     { i: '🎨', t: ['One app look everywhere', 'El mismo estilo en todo'],
       s: ['Every screen and pop-up opens in the same app style: app colors, rounded cards, big buttons.', 'Cada pantalla y ventana abre con el mismo estilo de app: colores, tarjetas redondeadas, botones grandes.'] },
     { i: '📲', t: ['Get the app', 'Obtén la app'], go: 'install',
@@ -19241,6 +19305,8 @@ body.app-on.ap-tmini #apToday{display:none}
 .ap-tides{margin:8px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
 .ap-tides div b{display:block;font-size:11px;font-weight:800;color:var(--ap-mu)}.ap-tides div span{font-weight:800;font-size:14px}
 .ap-tides .nx b{color:var(--ap-ac)}
+.ap-tides div em,.wx-tides em{display:block;font-style:normal;font-weight:800;font-size:12.5px;color:var(--text-main)} /* Dec 16, 2026: tide height */
+.ap-card.tb-beach{margin-top:8px;font-size:14px;line-height:1.4}
 .ap-moon{margin:8px 0 0;font-size:13px}
 .ap-two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px;padding:14px 0 0} /* Nov 27, 2026: wider Weather card */
 .ap-two>div{display:flex}.ap-two>div>*{flex:1;width:100%;min-width:0;box-sizing:border-box}
@@ -19456,8 +19522,9 @@ function aphTideHtml_() {
   if (!d.length) return '<div class="ap-card ap-tides" style="display:block">' + escapeHtml_(L_('Tide times are on their way…', 'Las mareas vienen en camino…')) + '</div>';
   return '<div class="ap-card ap-tides">' + d.map(function (x) {
     var lab = x.hi ? L_('HIGH', 'PLEAMAR') : L_('LOW', 'BAJAMAR');
-    return '<div class="' + (x.next ? 'nx' : '') + '"><b>' + (x.next ? L_('NEXT ', 'PRÓX. ') : '') + lab + '</b><span>' + escapeHtml_(x.clock) + '</span></div>';
-  }).join('') + '</div>';
+    return '<div class="' + (x.next ? 'nx' : '') + '"><b>' + (x.next ? L_('NEXT ', 'PRÓX. ') : '') + lab + '</b><span>' + escapeHtml_(x.clock) + '</span>' +
+      (typeof tbH_ === 'function' && tbH_(x.m) ? '<em>' + escapeHtml_(tbH_(x.m)) + '</em>' : '') + '</div>'; // Dec 16, 2026: tide height (p_tide_beach)
+  }).join('') + '</div>' + (typeof tbBeachHtml_ === 'function' ? tbBeachHtml_('ap-card') : '');
 }
 function aphF_() { return typeof distUnit_ === 'function' && distUnit_() === 'km' ? 'C' : 'F'; }
 function aphWxHtml_() {
@@ -23298,6 +23365,8 @@ function nwQIn_(inp) {
 .wx-tides div{background:var(--ap-bg);border-radius:12px;padding:8px 4px}
 .wx-tides b{display:block;font-size:11px;font-weight:800;color:var(--ap-mu)}.wx-tides span{font-size:14px;font-weight:800}
 .wx-tides .nx b{color:var(--ap-ac)}
+.wx-tides em{display:block;font-style:normal;font-weight:800;font-size:12.5px;color:var(--text-main)} /* Dec 16, 2026: tide height */
+.wx-tbb{margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--ap-bg);font-size:14px;line-height:1.4}
 .wx-rip{margin-top:10px;width:100%;text-align:left;background:none;border:0;padding:0;color:var(--ap-ac);font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
 .wx-ripb{font-size:14px;font-weight:600;line-height:1.45;margin-top:6px}
 /* Contacts */
@@ -23435,8 +23504,9 @@ function wxaSeaHtml_() {
     '<div><b>' + escapeHtml_(L_('Swell', 'Oleaje')) + '</b><span>' + escapeHtml_(b.pMax ? Math.round(b.pMax) + ' s' : '—') + '</span></div></div>';
   var td = typeof wxTideDay_ === 'function' ? wxTideDay_() : [];
   if (td.length) h += '<div class="wx-tides">' + td.map(function (x) {
-    return '<div class="' + (x.next ? 'nx' : '') + '"><b>' + escapeHtml_((x.next ? L_('NEXT ', 'PRÓX. ') : '') + (x.hi ? L_('HIGH', 'PLEAMAR') : L_('LOW', 'BAJAMAR'))) + '</b><span>' + escapeHtml_(x.clock) + '</span></div>';
-  }).join('') + '</div>';
+    return '<div class="' + (x.next ? 'nx' : '') + '"><b>' + escapeHtml_((x.next ? L_('NEXT ', 'PRÓX. ') : '') + (x.hi ? L_('HIGH', 'PLEAMAR') : L_('LOW', 'BAJAMAR'))) + '</b><span>' + escapeHtml_(x.clock) + '</span>' +
+      (typeof tbH_ === 'function' && tbH_(x.m) ? '<em>' + escapeHtml_(tbH_(x.m)) + '</em>' : '') + '</div>'; // Dec 16, 2026: tide height (p_tide_beach)
+  }).join('') + '</div>' + (typeof tbBeachHtml_ === 'function' ? tbBeachHtml_('wx-tbb') : '');
   h += '<div class="up">' + escapeHtml_(L_('Next 12 hours, estimated from the wave forecast', 'Próximas 12 h, estimado del pronóstico de olas') + (typeof wxUpd_ === 'function' && wxUpd_(b.at) ? ' · ' + wxUpd_(b.at) : '')) + '</div>' +
     '<button type="button" class="wx-rip" aria-expanded="' + WXA_.rip + '" onclick="WXA_.rip=!WXA_.rip;wxaRedraw_()">🌊 ' + escapeHtml_(L_('If caught in a rip current', 'Si te atrapa una corriente de resaca')) + ' ' + (WXA_.rip ? '▴' : '▾') + '</button>' +
     (WXA_.rip ? '<div class="wx-ripb">' + escapeHtml_(L_("Stay calm and float — don't fight it or swim straight back. Swim parallel to the shore until you're out of the pull, then head in at an angle. If you can't, float or tread water and wave and yell for help.",
@@ -26270,6 +26340,7 @@ function stfFindP_(id) {
   return null;
 }
 function stfSecOf_(id) { var D = stfD_(); for (var i = 0; i < D.sections.length; i++) if (D.sections[i].id === id) return D.sections[i]; return null; }
+function stfReal_(p) { return typeof ownP_ === 'function' ? ownP_(p, STF_.real || {}) : p; } // Dec 16, 2026: real photo / full name / bio (server stfGet real)
 function stfCopy_(x) { return JSON.parse(JSON.stringify(x)); }
 function stfSecEd_(s) { return !!(STF_.edit && s && STF_.esec === s.id); } // Nov 30, 2026: only the section being edited shows its edit form
 function stfDirty_() { return STF_.edit && JSON.stringify(STF_.w) !== JSON.stringify(STF_.d); }
@@ -26323,7 +26394,8 @@ function stfSecHtml_(s, i, D) {
 function stfGrip_(p, s) { return '<button type="button" class="stf-grip" data-sdrag="' + escapeHtml_(p.id) + '" aria-label="' + escapeHtml_(L_('Drag to reorder ', 'Arrastra para mover ') + p.name) + '" title="' + escapeHtml_(L_('Drag to reorder', 'Arrastra para mover')) + '">⠿</button>'; }
 function stfItHtml_(p, s, n, len) {
   var E = escapeHtml_, L = L_, a = ' data-id="' + E(p.id) + '" data-sec="' + E(s.id) + '"';
-  if (!stfSecEd_(s)) { var cd = palStaffCard_(p); if (typeof engStaffHtml_ === 'function') cd = cd.replace(/<\/div>$/, engStaffHtml_(p) + '</div>'); // Dec 2, 2026: English level (p_english, admin preview)
+  if (!stfSecEd_(s)) { // Dec 16, 2026 (user): same card as the Owner's Page in every view - real photo, full name, bio (stfReal_) + English level (p_english)
+    var en = typeof engStaffHtml_ === 'function' ? engStaffHtml_(p) : '', cd = typeof ownCard_ === 'function' ? ownCard_(stfReal_(p), en) : palStaffCard_(p).replace(/<\/div>$/, en + '</div>');
     return '<div class="stf-it"' + a + '>' + cd + (stfCan_() ? stfGrip_(p, s) : '') + '</div>'; }
   if (s.pal) {
     var u = palStaffPic_(p, 120);
@@ -26399,7 +26471,7 @@ function stfFetch_(bg) {
     STF_.loading = false;
     if (!r || !r.ok) { fail(); return; }
     if (key !== stfTok_()) return;
-    STF_.d = r.data; STF_.can = !!r.edit; STF_.pal = r.pal || []; STF_.err = ''; STF_.at = Date.now(); STF_.key = key;
+    STF_.d = r.data; STF_.can = !!r.edit; STF_.pal = r.pal || []; STF_.real = r.real || {}; STF_.err = ''; STF_.at = Date.now(); STF_.key = key;
     if (STF_.open && !STF_.edit) stfRender_();
     if (typeof dkDescSoon_ === 'function') dkDescSoon_();
   }).withFailureHandler(fail).stfGet(stfTok_(), NB.dev);
@@ -26435,7 +26507,7 @@ function stfClick_(e) {
   var a = b.getAttribute('data-a'), v = b.getAttribute('data-v'), dir = Number(b.getAttribute('data-d')) || 0, L = L_, w = STF_.w;
   switch (a) {
     case 'engSet': if (typeof engStaffSet_ === 'function') engStaffSet_(v, Number(b.getAttribute('data-d')) || 0); return;
-    case 'bio': var bp = stfFindP_(v); if (bp) { var bs = stfSecOf_(bp.sec) || (STF_.pal.indexOf(bp) >= 0 ? { en: 'La Palapa', es: 'La Palapa' } : null); palBioShow_(bp, '— ' + (bs ? stfNm_(bs) + ' · ' : '') + 'Paraiso II'); } return;
+    case 'bio': var bp = stfFindP_(v); if (bp) { var bs = stfSecOf_(bp.sec) || (STF_.pal.indexOf(bp) >= 0 ? { en: 'La Palapa', es: 'La Palapa' } : null); palBioShow_(stfReal_(bp), '— ' + (bs ? stfNm_(bs) + ' · ' : '') + 'Paraiso II'); } return;
     case 'edit': if (!stfCan_() || STF_.edit) return; STF_.w = stfCopy_(STF_.d); STF_.edit = true; STF_.esec = v; break;
     case 'palEdit': stfClose_(); if (!STF_.open && typeof palOpen_ === 'function') palOpen_(); return; // La Palapa staff are edited on the La Palapa page
     case 'cancel': if (stfDirty_() && !confirm(L('Drop your changes?', '¿Descartar tus cambios?'))) return; STF_.edit = false; STF_.w = null; STF_.esec = ''; break;
@@ -26623,7 +26695,7 @@ function ownFind_(id) {
 }
 function ownSecOf_(p) { if (OWN_.pal.indexOf(p) >= 0) return { en: 'La Palapa', es: 'La Palapa', pal: true }; var s = (OWN_.d.sections || []).filter(function (x) { return x.id === p.sec; })[0]; return s || null; }
 // The person as owners see them: full name, real photo, owner bio (Stellar Staff name/picture until those are added).
-function ownP_(p) { var r = OWN_.real[p.id] || {}, o = {}; for (var k in p) o[k] = p[k]; o.name = r.full || p.name; o.photo = r.photo || p.photo; if (r.thumb) o.pic = 'data:image/jpeg;base64,' + r.thumb; o.bioEn = r.bioEn || ''; o.bioEs = r.bioEs || ''; return o; }
+function ownP_(p, real) { var r = (real || OWN_.real)[p.id] || {}, o = {}; for (var k in p) o[k] = p[k]; o.name = r.full || p.name; o.photo = r.photo || p.photo; if (r.thumb) o.pic = 'data:image/jpeg;base64,' + r.thumb; o.bioEn = r.bioEn || ''; o.bioEs = r.bioEs || ''; return o; }
 function ownLive_(l) { return (l || []).filter(function (p) { return !p.arch; }); } // Dec 8, 2026: archived staff (p.arch = date) are kept but never shown
 function ownCount_() { var d = OWN_.d; return d ? ownLive_(d.people).length + (d.sections.some(function (s) { return s.pal; }) ? ownLive_(OWN_.pal).length : 0) : 0; }
 function ownSides_(ov) {
@@ -26662,7 +26734,7 @@ function ownSecsHtml_() {
   D.sections.forEach(function (s) {
     var list = ownList_(s);
     h += '<section class="stf-sec"><div class="stf-sh" style="--sc:' + (STF_SC_[s.id] || '#7c3aed') + '"><span>' + (STF_IC_[s.id] || '⭐') + '</span><span>' + E(stfNm_(s)) + '</span><span class="n">' + list.length + '</span></div>' +
-      '<div class="pal-staff' + (s.pal ? ' pal' : '') + '">' + (list.length ? list.map(function (p) { return ownCard_(ownP_(p)); }).join('') : '<div class="stf-empty">' + L('Coming soon', 'Próximamente') + '</div>') + '</div></section>';
+      '<div class="pal-staff' + (s.pal ? ' pal' : '') + '">' + (list.length ? list.map(function (p) { return ownCard_(ownP_(p), engStaffOwn_(p)); }).join('') : '<div class="stf-empty">' + L('Coming soon', 'Próximamente') + '</div>') + '</div></section>';
   });
   return h;
 }
@@ -26681,10 +26753,12 @@ function ownHubHtml_() {
   }), 'art g3') + '<p class="own-hubnote">' + L('More owner sections coming soon.', 'Pronto más secciones para propietarios.') + '</p></div>';
 }
 // Everything visible for owners: real photo, full name, nickname, job and the whole bio right on the card.
-function ownCard_(q) {
+// extra = more HTML at the bottom of the card (Dec 16, 2026: English rating, p_english).
+function ownCard_(q, extra) {
   var c = palStaffCard_(q).replace(/<div class="pal-bal"[\s\S]*$/, '</div>'), bio = typeof palBioTxt_ === 'function' ? palBioTxt_(q) : '';
-  return c.slice(0, -6) + (bio ? '<p class="own-bio">' + escapeHtml_(bio) + '</p>' : '<p class="own-bio none">' + L_('Bio coming soon', 'Biografía próximamente') + '</p>') + '</div>';
+  return c.slice(0, -6) + (bio ? '<p class="own-bio">' + escapeHtml_(bio) + '</p>' : '<p class="own-bio none">' + L_('Bio coming soon', 'Biografía próximamente') + '</p>') + (extra || '') + '</div>';
 }
+function engStaffOwn_(p) { return typeof engStaffHtml_ === 'function' ? engStaffHtml_(p, (OWN_.d && OWN_.d.eng) || {}, true) : ''; } // Dec 16, 2026: English rating, read-only
 function ownView_(v) {
   if (v === OWN_.view) return;
   OWN_.view = v;
@@ -34468,7 +34542,7 @@ function ossNoteShow_() {
  * Hooks (typeof-guarded) in p_drivers: drvTopHtml_/drvWayHtml_/drvBadge_/drvOpen_ (under construction), drvRowHtml_ (tally),
  *   drvWayHtml_ + drvListHtml_ (neighbors' drivers as full rows, guest preview), drvHtml_ (views pcard/gcard + admin "Preview as a guest"),
  *   drvCardHtml_ (engMyCardHtml_), drvEditHtml_ (vote bubbles, shared + personal notes), drvFetch_/drvTake_ (guest answer).
- * Hooks in p_staff: stfItHtml_ (engStaffHtml_ under each card), stfClick_ (eng / engSet).
+ * Hooks in p_staff: stfItHtml_ (engStaffHtml_ under each card), stfClick_ (eng / engSet); p_own_page ownSecsHtml_ (Owner's Page + Office, read-only).
  * ----------------------------------------------------------------------------- */
 var ENG_ = { open: '', n: 0, busy: false };
 var ENG_LIVE_ = true; // Dec 6, 2026 (user): released to everyone
@@ -34528,13 +34602,16 @@ function engTog_(key) {
   if (typeof DRV_ !== 'undefined' && DRV_.open) { DRV_.keepY = true; drvRender_(); }
   if (typeof drvRefreshGa_ === 'function') drvRefreshGa_();
   if (typeof STF_ !== 'undefined' && STF_.open && typeof stfRender_ === 'function') stfRender_();
+  if (typeof OWN_ !== 'undefined' && OWN_.open && OWN_.view === 'staff' && typeof ownRender_ === 'function') ownRender_(); // Dec 16, 2026: Owner's Page staff
+  if (typeof OFC_ !== 'undefined' && OFC_.open && OFC_.view === 'staff' && typeof ofcRender_ === 'function') ofcRender_(); // Office Stellar Staff!
 }
 
 /* ---------- staff (Stellar Staff + La Palapa section): one level, admins set it from the balloon ---------- */
-function engStaffHtml_(p) {
+// Dec 16, 2026: also on the Owner's Page + Office Stellar Staff! (eng = OWN_.d.eng, ro = no admin set buttons there - set them on Stellar Staff!)
+function engStaffHtml_(p, eng, ro) {
   if (!engBeta_() || !p) return '';
-  var lvl = (STF_.d && STF_.d.eng && STF_.d.eng[p.id]) || 0, key = 's' + p.id, set = '';
-  if (typeof stfCan_ === 'function' && stfCan_()) {
+  var m = eng || (STF_.d && STF_.d.eng) || {}, lvl = m[p.id] || 0, key = 's' + p.id, set = '';
+  if (!ro && typeof stfCan_ === 'function' && stfCan_()) {
     set = '<div class="set">' + [1, 2, 3, 0].map(function (n) {
       return '<button type="button" data-a="engSet" data-v="' + escapeHtml_(p.id) + '" data-d="' + n + '"' + (n === lvl ? ' class="on"' : '') + '>' + escapeHtml_(n ? engLv_(n) : L_('Clear', 'Quitar')) + '</button>'; }).join('') + '</div>';
   }
