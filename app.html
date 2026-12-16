@@ -2265,7 +2265,8 @@ function nbRenderPanel_() {
 var whoLine = '<p class="nb-note"><span>Unit</span> <b data-nt="1">' + escapeHtml_(famCode ? 'Family' : String(nbSI_.unit).replace(/!+$/, '')) + '</b>' +
     (nbSI_.family ? '' : ' · <b data-nt="1">' + escapeHtml_(nbSI_.id) + '</b>') + '</p>';
   var h = '<div class="nb-card" role="dialog" aria-modal="true">';
-  if (m === 'devcode' || m === 'devices' || m === 'codein') h += nbDevPanel_(m, close, whoLine); // p_nb_devices (Nov 30, 2026)
+  if (m === 'pwtip' && typeof nbPwTipHtml_ === 'function') h += nbPwTipHtml_(close, whoLine); // p_nb_pwtip (Dec 16, 2026)
+  else if (m === 'devcode' || m === 'devices' || m === 'codein') h += nbDevPanel_(m, close, whoLine); // p_nb_devices (Nov 30, 2026)
   else if (m === 'sughelp') {
     h += '<h3><span>Suggestions/Help</span>' + close + '</h3>' +
       '<p class="nb-note">What would you like to send?</p>' +
@@ -2803,6 +2804,7 @@ function nbTrySelf_(unit, id, fallback) { // device used this account before -> 
     nbBusy_(false);
     if (r && r.ok) { nbSI_ = { kind: r.kind === 'guest' ? 'guest' : 'owner', unit: r.unit, id: r.userId, family: false, reset: true }; nbGo_('create'); return; }
     if (r && (r.error === 'ACCOUNT_OFF' || r.error === 'UNIT_PENDING')) { if (r.unit) nbSI_.unit = r.unit; if (r.userId) nbSI_.id = r.userId; nbErr_(r); return; }
+    if (r && r.other && r.other.length && typeof nbPwTip_ === 'function') { nbPwTip_(r, fallback); return; } // Dec 16: still signed in elsewhere
     fallback();
   }, function () { nbBusy_(false); fallback(); });
 }
@@ -3414,6 +3416,51 @@ function nbDevOut_(btn) {
 }
 </script>
 <script>
+
+/* Dec 16, 2026 FORGOT PASSWORD - "STILL SIGNED IN SOMEWHERE ELSE?" (server acct_pwhint.gs via nbSelfReset .other)
+ * When self-reset can't run on this device but the account is still signed in on another device, show those
+ * devices + how to get a 6-digit code there (or open the dashboard in that other browser) before any help
+ * request goes to admin. Panel mode 'pwtip' (drawn from nbRenderPanel_ in p_nb_signin). */
+var NBPT_ = { list: [], fb: null };
+function nbPwTip_(r, fallback) {
+  NBPT_.list = r.other || []; NBPT_.fb = fallback;
+  if (r.unit) nbSI_.unit = r.unit;
+  if (r.userId) nbSI_.id = r.userId;
+  nbGo_('pwtip');
+}
+function nbPwTipName_(n) {
+  var s = String(n || '');
+  var os = (s.split('·')[1] || '').trim();
+  if (/^computer/i.test(s)) return os ? L_(os + ' computer', 'Computadora ' + os) : L_('Computer', 'Computadora');
+  if (/^phone/i.test(s)) return os || L_('Phone', 'Teléfono');
+  if (/^tablet/i.test(s)) return os || L_('Tablet', 'Tableta');
+  return s || L_('Another device', 'Otro dispositivo');
+}
+function nbPwTipHtml_(close, whoLine) {
+  var pc = false;
+  var rows = NBPT_.list.map(function (d) {
+    var isPc = /^computer/i.test(d.name || '');
+    if (isPc) pc = true;
+    return '<div class="nbpt-dev"><span class="i">' + (isPc ? '💻' : '📱') + '</span><span><b data-nt="1">' + escapeHtml_(nbPwTipName_(d.name)) + '</b>' +
+      (d.seen ? '<br><span data-nt="1">' + escapeHtml_(L_('Last used ', 'Último uso ') + d.seen) + '</span>' : '') + '</span></div>';
+  }).join('');
+  return '<style>.nbpt-good{font-weight:700;color:var(--text-main);margin:10px 0 6px}' +
+    '.nbpt-dev{display:flex;gap:10px;align-items:center;padding:10px 12px;margin:6px 0;border-radius:12px;background:rgba(56,189,248,.14);border:1px solid rgba(56,189,248,.45);color:var(--text-main)}' +
+    '.nbpt-dev .i{font-size:1.5em}.nbpt-tip{padding:10px 12px;margin:10px 0;border-radius:12px;background:rgba(250,204,21,.16);border:1px solid rgba(250,204,21,.55);color:var(--text-main);font-weight:600}' +
+    '.nbpt-steps{color:var(--text-main);font-weight:600;padding-left:1.3em;margin:8px 0}.nbpt-steps li{margin:6px 0}</style>' +
+    '<h3><span data-nt="1">' + escapeHtml_(L_('🔑 Forgot password', '🔑 Olvidé mi contraseña')) + '</span>' + close + '</h3>' + whoLine +
+    '<p class="nbpt-good" data-nt="1">' + escapeHtml_(L_('Good news - you are still signed in here:', 'Buenas noticias: aún tienes sesión abierta aquí:')) + '</p>' + rows +
+    (pc ? '<div class="nbpt-tip" data-nt="1">💡 ' + escapeHtml_(L_('On a computer, this may be a different browser on this same computer (Firefox, Chrome, Edge, Safari). Open Mi Paraiso in that browser - you will already be signed in.',
+      'En una computadora, puede ser otro navegador en esta misma computadora (Firefox, Chrome, Edge, Safari). Abre Mi Paraiso en ese navegador: ya tendrás la sesión abierta.')) + '</div>' : '') +
+    '<p class="nbpt-good" data-nt="1">' + escapeHtml_(L_('To sign in on this device without a password:', 'Para entrar en este dispositivo sin contraseña:')) + '</p>' +
+    '<ol class="nbpt-steps" data-nt="1">' +
+    '<li>' + escapeHtml_(L_('On that device, open Mi Paraiso and tap your unit number (on a phone: Me, then your account).', 'En ese dispositivo, abre Mi Paraiso y toca tu número de unidad (en el teléfono: Yo y luego tu cuenta).')) + '</li>' +
+    '<li>' + escapeHtml_(L_('Tap 📲 Sign in another device to get a 6-digit code.', 'Toca 📲 Entrar en otro dispositivo para obtener un código de 6 dígitos.')) + '</li>' +
+    '<li>' + escapeHtml_(L_('Come back here, tap I have a code and type it.', 'Regresa aquí, toca Tengo un código y escríbelo.')) + '</li></ol>' +
+    '<button class="btn nb-go" type="button" data-nt="1" onclick="nbGo_(\'codein\')">' + escapeHtml_(L_('📲 I have a code', '📲 Tengo un código')) + '</button>' +
+    '<button class="btn" type="button" data-nt="1" style="width:100%;margin-top:8px" onclick="nbPwTipHelp_()">' + escapeHtml_(L_('🛟 No other device - send a help request', '🛟 No tengo otro dispositivo: enviar solicitud de ayuda')) + '</button>';
+}
+function nbPwTipHelp_() { var f = NBPT_.fb; NBPT_.fb = null; if (typeof f === 'function') f(); else nbOpenHelp_(); }
 
 </script>
 <!-- p_nb_rename sits mid-script (after p_nb_devices): close it, add ours, reopen -->
@@ -16374,7 +16421,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '907', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '908', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -17427,12 +17474,14 @@ El botón ☀️ Clima del encabezado oculta o muestra el panel, y una línea pe
       s: ['Devices you\'ve used are remembered; sign out anytime. The sign-in screen has a 👁 show-password eye.', 'Los dispositivos que usaste se recuerdan; cierra sesión cuando quieras. El inicio de sesión tiene un 👁 para ver la contraseña.'],
       d: [`Forgot password?
 • On a device that has signed in before, it goes straight to Create a new password. No waiting, everything kept.
-• From another device, you send a request; once it's cleared, that device asks for your new password by itself.
+• On a new device while you're still signed in somewhere else (your phone, or another browser on the same computer), the app shows where and lets you sign in with a 6-digit code from there. No waiting.
+• With no other device, you send a request; once it's cleared, that device asks for your new password by itself.
 
 A turned-off account can ask to be turned back on; the owner or admin confirms it's you.`,
           `¿Olvidaste tu contraseña?
 • En un dispositivo donde ya iniciaste sesión, va directo a Crear una nueva contraseña. Sin esperar, se conserva todo.
-• Desde otro dispositivo, mandas una solicitud; al aprobarse, ese dispositivo te pide la nueva contraseña solo.
+• En un dispositivo nuevo, si aún tienes sesión en otro lado (tu teléfono u otro navegador en la misma computadora), la app te dice dónde y te deja entrar con un código de 6 dígitos de ahí. Sin esperar.
+• Sin otro dispositivo, mandas una solicitud; al aprobarse, ese dispositivo te pide la nueva contraseña solo.
 
 Una cuenta apagada puede pedir que la enciendan; el dueño o el admin confirma que eres tú.`] },
     { i: '📲', t: ['Sign in another device with a code', 'Entra en otro dispositivo con un código'], lk: 'in', go: 'devcode',
