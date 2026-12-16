@@ -16501,7 +16501,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '915', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '916', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -21767,6 +21767,7 @@ APP_SCR.tv = {
 @media(min-width:900px){.st-dv{grid-template-columns:repeat(3,minmax(0,1fr))}}
 /* guide page */
 .ftv{max-width:880px;margin:0 auto;color:var(--ap-tx)}
+body:not([data-theme="dark"]) .ftv{--ap-tx:#12305A} /* light mode: clearly-blue dark text, never near-black (user rule) */
 .ftv-hero{border-radius:22px;padding:18px 16px;background:#16344A;color:#fff}
 .ftv-hero h3{margin:0;font-size:26px;color:#fff;line-height:1.15}.ftv-hero p{margin:6px 0 0;font-size:15px;font-weight:700;color:#fff}
 .ftv-nav{display:flex;flex-direction:column;gap:4px;background:#16344A;border-radius:16px;padding:8px;margin:12px 0}
