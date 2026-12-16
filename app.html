@@ -8801,20 +8801,34 @@ function wxTideDay_() {
   new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mazatlan', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false })
     .formatToParts(new Date()).forEach(function (x) { p[x.type] = x.value; });
   var day = p.year + '-' + p.month + '-' + p.day, nowMin = (Number(p.hour) % 24) * 60 + Number(p.minute), out = [], nextSet = false;
-  for (var k = 1; k < m.sl.length - 1; k++) {
-    var a = m.sl[k - 1], b = m.sl[k], c = m.sl[k + 1];
-    if (a === null || b === null || c === null || String(m.t[k]).slice(0, 10) !== day) continue;
-    var hi = b >= a && b > c, lo = b <= a && b < c;
-    if (!hi && !lo) continue;
+  // Dec 16, 2026 fix: a turn must be the highest/lowest point for 2 hours on each side, highs and lows must alternate,
+  // and tiny wiggles (under 8 cm) are dropped - the backup source (Stormglass) gave four "LOW"s in one day.
+  var sl = m.sl, cand = [];
+  for (var k = 2; k < sl.length - 2; k++) {
+    var a = sl[k - 1], b = sl[k], c = sl[k + 1], a2 = sl[k - 2], c2 = sl[k + 2];
+    if (a === null || b === null || c === null || a2 === null || c2 === null) continue;
+    var hi = b >= a && b > c && b >= a2 && b > c2, lo = b <= a && b < c && b <= a2 && b < c2;
+    if (hi || lo) cand.push({ k: k, hi: hi, v: b });
+  }
+  var turns = [];
+  cand.forEach(function (x) {
+    var p = turns[turns.length - 1];
+    if (p && p.hi === x.hi) { if (x.hi ? x.v > p.v : x.v < p.v) turns[turns.length - 1] = x; return; }
+    if (p && Math.abs(x.v - p.v) < 0.08) { turns.pop(); return; } // wiggle: drop both
+    turns.push(x);
+  });
+  turns.forEach(function (x) {
+    var k = x.k; if (String(m.t[k]).slice(0, 10) !== day) return;
+    var a = sl[k - 1], b = sl[k], c = sl[k + 1];
     var den = a - 2 * b + c, off = den ? Math.max(-0.5, Math.min(0.5, 0.5 * (a - c) / den)) : 0;
     var mins = Math.round((Number(String(m.t[k]).slice(11, 13)) + off) * 60);
     var hh = Math.floor(mins / 60) % 24, mm = mins % 60;
     var clock = ((hh % 12) || 12) + ':' + (mm < 10 ? '0' : '') + mm + ' ' + (hh < 12 ? 'AM' : 'PM');
-    var e = { hi: hi, clock: clock, min: mins }; // Dec 16, 2026: m = height at the turn (meters, tide-chart datum - p_tide_beach)
-    if (den && typeof TB_MLLW_ !== 'undefined') e.m = b - (c - a) * (c - a) / (8 * den) + TB_MLLW_;
+    var e = { hi: x.hi, clock: clock, min: mins }; // m = height at the turn (meters, tide-chart datum - p_tide_beach)
+    if (typeof TB_MLLW_ !== 'undefined') e.m = (den ? b - (c - a) * (c - a) / (8 * den) : b) + TB_MLLW_;
     if (!nextSet && mins > nowMin) { e.next = true; nextSet = true; }
     out.push(e);
-  }
+  });
   return out.slice(0, 4);
 }
 function wxFt_(m) { return (m * 3.281).toFixed(1); }
@@ -8969,9 +8983,11 @@ var TB_MLLW_ = 0.55, TB_COVER_ = 1.0, TB_DAY_ = [7, 19]; // daytime window for t
 var TB_CHART_ = 'https://www.tide-forecast.com/locations/Mazatlan-Sinaloa-Mexico/tides/latest';
 function tbM_() { return typeof distUnit_ === 'function' && distUnit_() === 'km'; } // km people get meters, miles people get feet
 function tbH_(m) { // "2.7 ft" / "0.83 m"
-  if (m === null || m === undefined || isNaN(m)) return '';
+  if (m === null || m === undefined || isNaN(m) || !tbOk_()) return '';
   return tbM_() ? m.toFixed(2) + ' m' : (m * 3.281).toFixed(1) + ' ft';
 }
+// Dec 16, 2026: trust check - today's water must swing at least 25 cm, or the numbers are left out (the backup source sometimes sends a flat line).
+function tbOk_() { var p = tbToday_(); if (p.length < 12) return false; var v = p.map(function (x) { return x.m; }); return Math.max.apply(null, v) - Math.min.apply(null, v) >= 0.25; }
 function tbClock_(mins) { mins = Math.round(mins / 5) * 5; var hh = Math.floor(mins / 60) % 24, mm = mins % 60; return ((hh % 12) || 12) + ':' + (mm < 10 ? '0' : '') + mm + ' ' + (hh < 12 ? 'AM' : 'PM'); }
 // Today's hourly tide (MLLW meters) as [{min, m}] for the Mazatlán day.
 function tbToday_() {
@@ -9001,7 +9017,7 @@ function tbCovered_(pts) {
 }
 // "🏖️ Beach at Paraiso II today" card. cls = the host's card class.
 function tbBeachHtml_(cls) {
-  var pts = tbToday_(); if (pts.length < 12) return '';
+  var pts = tbToday_(); if (pts.length < 12 || !tbOk_()) return '';
   var cov = tbCovered_(pts), days = TB_DAY_[1] * 60 - TB_DAY_[0] * 60, tot = cov.reduce(function (s, r) { return s + r.b - r.a; }, 0), L = L_, E = escapeHtml_;
   var lows = (typeof wxTideDay_ === 'function' ? wxTideDay_() : []).filter(function (x) { return !x.hi && x.min >= TB_DAY_[0] * 60 && x.min <= TB_DAY_[1] * 60; });
   var best = lows.length ? lows.reduce(function (a, b) { return (b.m !== undefined && (a.m === undefined || b.m < a.m)) ? b : a; }) : null;
@@ -9015,9 +9031,9 @@ function tbBeachHtml_(cls) {
   var b = null; try { b = typeof wxMar_ === 'function' ? wxMar_() : null; } catch (e) {}
   if (b && b.lvl !== 'green' && cov.length) txt += ' ' + L('Bigger waves today can wash up farther.', 'Hoy las olas más grandes pueden subir más.');
   return '<div class="' + (cls || 'ap-card') + ' tb-beach" data-nt="1" style="display:block;text-align:left;border-left:5px solid ' + col + '">' +
-    '<b style="display:block;font-size:1.02em;color:var(--text-main)">🏖️ ' + E(L('Beach at Paraiso II today: ', 'Playa en Paraiso II hoy: ')) + '<span style="color:' + col + '">' + E(lab) + '</span></b>' +
-    '<span style="display:block;font-weight:600;margin-top:3px;color:var(--text-main)">' + E(txt) + '</span>' +
-    '<span style="display:block;font-size:.88em;font-weight:700;margin-top:4px;color:var(--text-main)">' + E(L('Estimated from the tide forecast. ', 'Estimado del pronóstico de mareas. ')) +
+    '<b style="display:block;font-size:1.02em">🏖️ ' + E(L('Beach at Paraiso II today: ', 'Playa en Paraiso II hoy: ')) + '<span style="color:' + col + '">' + E(lab) + '</span></b>' +
+    '<span style="display:block;font-weight:600;margin-top:3px">' + E(txt) + '</span>' +
+    '<span style="display:block;font-size:.88em;font-weight:700;margin-top:4px">' + E(L('Estimated from the tide forecast. ', 'Estimado del pronóstico de mareas. ')) +
     '<a href="' + TB_CHART_ + '" target="_blank" rel="noopener" style="color:var(--ap-ac,#0369a1);font-weight:800">' + E(L('Mazatlán tide chart ↗', 'Tabla de mareas de Mazatlán ↗')) + '</a></span></div>';
 }
 
@@ -16485,7 +16501,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '909', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '910', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -19305,7 +19321,7 @@ body.app-on.ap-tmini #apToday{display:none}
 .ap-tides{margin:8px 0 0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center}
 .ap-tides div b{display:block;font-size:11px;font-weight:800;color:var(--ap-mu)}.ap-tides div span{font-weight:800;font-size:14px}
 .ap-tides .nx b{color:var(--ap-ac)}
-.ap-tides div em,.wx-tides em{display:block;font-style:normal;font-weight:800;font-size:12.5px;color:var(--text-main)} /* Dec 16, 2026: tide height */
+.ap-tides div em,.wx-tides em{display:block;font-style:normal;font-weight:800;font-size:13px;color:inherit} /* Dec 16, 2026: tide height (inherits the card's text color) */
 .ap-card.tb-beach{margin-top:8px;font-size:14px;line-height:1.4}
 .ap-moon{margin:8px 0 0;font-size:13px}
 .ap-two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px;padding:14px 0 0} /* Nov 27, 2026: wider Weather card */
@@ -19506,12 +19522,15 @@ function aphInfoHtml_(dk) { // Sunrise | Sunset | Tide (tap: today's highs/lows)
     (dk ? '<div class="sun"><span class="k"><span class="ic">🌄</span> ' + escapeHtml_(L_('Sunrise', 'Amanecer')) + '</span><span class="v">' + escapeHtml_(sr || '—') + '</span></div>' : '') +
     '<div class="sun"><span class="k"><span class="ic">🌅</span> ' + escapeHtml_(L_('Sunset', 'Atardecer')) + '</span><span class="v">' + escapeHtml_(ss || '—') + '</span></div>' +
     (t ? '<button type="button" class="tide" aria-expanded="' + APH_.tide + '" onclick="APH_.tide=!APH_.tide;APH_.moon=false;APH_.cr=false;appHomeRender_()"><span class="k">' + APH_WAVE_ + escapeHtml_(t.rising ? L_('Rising', 'Subiendo') : L_('Falling', 'Bajando')) + '</span>' +
-      (t.ev ? '<span class="v">' + escapeHtml_((t.ev.hi ? L_('High', 'Pleamar') : L_('Low', 'Bajamar')) + ' ' + wxClock_(t.ev.t)) + '</span>' : '') + '</button>'
+      (t.ev ? '<span class="v">' + escapeHtml_((t.ev.hi ? L_('High', 'Pleamar') : L_('Low', 'Bajamar')) + ' ' + wxClock_(t.ev.t) + aphTideH_()) + '</span>' : '') + '</button>'
       : '<div class="tide"><span class="k">' + APH_WAVE_ + escapeHtml_(L_('Tide', 'Marea')) + '</span><span class="v">—</span></div>') +
     (moon[0] ? '<button type="button" class="moon" aria-expanded="' + APH_.moon + '" onclick="APH_.moon=!APH_.moon;APH_.tide=false;APH_.cr=false;appHomeRender_()"><span class="k">' + escapeHtml_(moon[0]) + '</span>' +
       (moon[1] ? '<span class="v">' + escapeHtml_(moon[1]) + '</span>' : '') + '</button>' : '<div class="moon"><span class="k">🌙</span><span class="v">—</span></div>') +
     '</div>';
   return dk ? out.replace(/ (AM|PM)\b/g, '&nbsp;$1') : out; // computer strip: a time never splits from its AM/PM
+}
+function aphTideH_() { // Dec 16, 2026: height of the next high/low right on the Tide item, e.g. "Low 7:00 PM · 0.9 ft"
+  try { var n = (typeof wxTideDay_ === 'function' ? wxTideDay_() : []).filter(function (x) { return x.next; })[0]; var h = n && typeof tbH_ === 'function' ? tbH_(n.m) : ''; return h ? ' · ' + h : ''; } catch (e) { return ''; }
 }
 function aphTideHtml_() {
   if (APH_.cr && typeof crTomHtml_ === 'function') { var ct = crTomHtml_('ap-card'); if (ct) return ct; } // tomorrow's cruise ships (p_cruise)
@@ -23365,7 +23384,7 @@ function nwQIn_(inp) {
 .wx-tides div{background:var(--ap-bg);border-radius:12px;padding:8px 4px}
 .wx-tides b{display:block;font-size:11px;font-weight:800;color:var(--ap-mu)}.wx-tides span{font-size:14px;font-weight:800}
 .wx-tides .nx b{color:var(--ap-ac)}
-.wx-tides em{display:block;font-style:normal;font-weight:800;font-size:12.5px;color:var(--text-main)} /* Dec 16, 2026: tide height */
+.wx-tides em{display:block;font-style:normal;font-weight:800;font-size:13px;color:inherit} /* Dec 16, 2026: tide height (inherits the card's text color) */
 .wx-tbb{margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--ap-bg);font-size:14px;line-height:1.4}
 .wx-rip{margin-top:10px;width:100%;text-align:left;background:none;border:0;padding:0;color:var(--ap-ac);font-weight:800;font-size:14px;cursor:pointer;font-family:inherit}
 .wx-ripb{font-size:14px;font-weight:600;line-height:1.45;margin-top:6px}
