@@ -2533,52 +2533,7 @@ function nbSuggestCount_() {
   var t = document.getElementById('nbSuggestText'), c = document.getElementById('nbSuggestCount');
   if (t && c) c.textContent = t.value.length + ' / 1000';
 }
-var NB_SUG_BUSY_ = false;
-// Nov 28, 2026: one tap sends - the button says "Sending…" right away and can't be tapped twice; it says "✓ Sent" when done.
-function nbSugBtn_(state) {
-  var b = document.querySelector('#nbOverlay .nb-go'), es = NB.lang === 'es';
-  if (!b) return;
-  b.textContent = state === 'busy' ? (es ? 'Enviando…' : 'Sending…') : state === 'sent' ? (es ? '✓ Enviada' : '✓ Sent') : (es ? 'Enviar sugerencia' : 'Send suggestion');
-  b.setAttribute('data-nt', '1');
-  if (state === 'sent') setTimeout(function () { if (!NB_SUG_BUSY_) nbSugBtn_(''); }, 4000);
-}
-function nbDoSuggest_() {
-  if (NB_SUG_BUSY_) return;
-  var es = NB.lang === 'es';
-  var text = nbVal_('nbSuggestText');
-  if (text.length < 3) { nbMsg_(es ? 'Escriba su sugerencia primero.' : 'Please write your suggestion first.'); return; }
-  NB_SUG_BUSY_ = true;
-  nbBusy_(true); nbSugBtn_('busy');
-  nbMsg_(es ? 'Enviando su sugerencia…' : 'Sending your suggestion…', 'ok');
-  nbRun_('nbSuggest', [NB.token || '', NB.role ? '' : (NB.gunit || ''), text, NB.lang, NB.dev], function (r) {
-    NB_SUG_BUSY_ = false;
-    nbBusy_(false); nbSugBtn_(r && r.ok ? 'sent' : '');
-    var es2 = NB.lang === 'es';
-    if (r && r.ok && r.std) { nbMsg_((NB.lang === 'es') ? 'Vista estándar: no se envió nada.' : 'Standard view: nothing was sent.', 'ok'); return; }
-    if (r && r.ok) {
-      var t = document.getElementById('nbSuggestText'); if (t) t.value = '';
-      nbSuggestCount_();
-      var more = r.left > 0
-        ? (es2 ? 'Puede enviar ' + r.left + ' más en las próximas 24 horas.' : 'You can send ' + r.left + ' more in the next 24 hours.')
-        : (es2 ? 'Ese fue su último por ahora (límite: ' + r.limit + ' cada 24 horas).' : 'That was your last one for now (limit: ' + r.limit + ' every 24 hours).');
-      nbMsg_((es2 ? '¡Gracias! Su sugerencia fue enviada al dueño.' : 'Thanks! Your suggestion was sent to the owner.') + '\n' + more, 'ok');
-      return;
-    }
-    if (r && r.error === 'LIMIT') {
-      nbMsg_(es2
-        ? 'Límite alcanzado: puede enviar hasta ' + r.limit + ' sugerencias cada 24 horas.\nPodrá enviar otra a partir del ' + r.nextEs + ' (hora de Mazatlán).\nSu texto sigue aquí para que lo pueda enviar después.'
-        : 'Limit reached: you can send up to ' + r.limit + ' suggestions every 24 hours.\nYou can send another starting ' + r.nextEn + ' (Mazatlán time).\nYour text is still here so you can send it then.');
-      return;
-    }
-    if (r && r.error === 'SIGNIN') { nbMsg_(es2 ? 'Inicie sesión para enviar sugerencias.' : 'Please sign in to send suggestions.'); return; }
-    if (r && r.error === 'EMPTY') { nbMsg_(es2 ? 'Escriba su sugerencia primero.' : 'Please write your suggestion first.'); return; }
-    if (r && r.error !== 'PAUSED') nbMsg_(es2 ? 'No se pudo enviar. Intente de nuevo en un momento.' : 'Could not send. Please try again in a moment.');
-  }, function (r) {
-    NB_SUG_BUSY_ = false;
-    nbBusy_(false); nbSugBtn_('');
-    if (!r || r.error !== 'PAUSED') nbMsg_(NB.lang === 'es' ? 'No se pudo enviar. Intente de nuevo en un momento.' : 'Could not send. Please try again in a moment.');
-  });
-}
+// Sending a suggestion (instant send + background queue): p_nb_sugq (Dec 16, 2026).
 
 /* ---------------- test mode (Family only, test unit 7777!) ----------------
  * The Family account can act as test unit 7777! to try every neighbor feature.
@@ -2882,6 +2837,85 @@ function nbReenCheck_() { // called from nbPendCheck_: answer to a turn-back-on 
 }
 setTimeout(nbPendCheck_, 2500);          // first open after approval
 setInterval(nbPendCheck_, 120000);       // still in the app: check every 2 minutes (only while a request or password help is waiting)
+
+/* ---------------- Suggestions: instant send + background queue (Dec 16, 2026) ----------------
+ * Send suggestion answers at once: the suggestion is saved on this device (localStorage mzSugQ), the box clears and it says
+ * "sent". The phone then delivers it in the background (nbSuggest in neighbors_admin.gs, with its own id so a retry is never
+ * saved twice) and keeps retrying - after a failure, when the phone comes back online, and on the next app open - until it lands.
+ * Over the daily limit: told right away (this device's own count), or held until the server's next allowed time. */
+var NB_SUGQ_KEY_ = 'mzSugQ', NB_SUGQ_LOG_ = 'mzSugSent', NB_SUGQ_RUN_ = false, NB_SUGQ_T_ = null, NB_SUGQ_TRY_ = 0;
+function nbSugQGet_(k) { try { return JSON.parse(localStorage.getItem(k) || '[]') || []; } catch (e) { return []; } }
+function nbSugQPut_(k, a) { try { if (a.length) localStorage.setItem(k, JSON.stringify(a)); else localStorage.removeItem(k); } catch (e) {} }
+function nbSugQWho_() { return NB.token ? 'u:' + (NB.unit || '') + ':' + (NB.name || '') : 'g:' + (NB.gunit || ''); }
+function nbSugQRecent_() { // this device's sends by the same person in the last 24 hours
+  var who = nbSugQWho_(), now = Date.now();
+  return nbSugQGet_(NB_SUGQ_LOG_).filter(function (x) { return x.who === who && x.at > now - 86400000; });
+}
+function nbSugBtn_(state) {
+  var b = document.querySelector('#nbOverlay .nb-go');
+  if (!b) return;
+  b.textContent = state === 'sent' ? L_('✓ Sent', '✓ Enviada') : L_('Send suggestion', 'Enviar sugerencia');
+  b.setAttribute('data-nt', '1');
+  if (state === 'sent') setTimeout(function () { nbSugBtn_(''); }, 4000);
+}
+function nbDoSuggest_() {
+  var text = nbVal_('nbSuggestText');
+  if (text.length < 3) { nbMsg_(L_('Please write your suggestion first.', 'Escriba su sugerencia primero.')); return; }
+  var limit = 5, mine = nbSugQRecent_();
+  if (mine.length >= limit) {
+    var next = mine.map(function (x) { return x.at; }).sort(function (a, b) { return a - b; })[mine.length - limit] + 86400000;
+    var when = new Date(next).toLocaleString(NB.lang === 'es' ? 'es-MX' : 'en-US', { timeZone: 'America/Mazatlan', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    nbMsg_(L_('Limit reached: you can send up to ' + limit + ' suggestions every 24 hours.\nYou can send another starting ' + when + ' (Mazatlán time).\nYour text is still here so you can send it then.',
+      'Límite alcanzado: puede enviar hasta ' + limit + ' sugerencias cada 24 horas.\nPodrá enviar otra a partir del ' + when + ' (hora de Mazatlán).\nSu texto sigue aquí para que lo pueda enviar después.'));
+    return;
+  }
+  var now = Date.now(), id = now.toString(36) + Math.random().toString(36).slice(2, 8);
+  var q = nbSugQGet_(NB_SUGQ_KEY_);
+  q.push({ id: id, args: [NB.token || '', NB.role ? '' : (NB.gunit || ''), text, NB.lang, NB.dev], wait: 0 });
+  nbSugQPut_(NB_SUGQ_KEY_, q);
+  var log = nbSugQGet_(NB_SUGQ_LOG_).filter(function (x) { return x.at > now - 86400000; });
+  log.push({ who: nbSugQWho_(), at: now });
+  nbSugQPut_(NB_SUGQ_LOG_, log);
+  var t = document.getElementById('nbSuggestText'); if (t) t.value = '';
+  nbSuggestCount_(); nbSugBtn_('sent');
+  var left = limit - mine.length - 1;
+  nbMsg_(L_('Thanks! Your suggestion was sent to the owner.', '¡Gracias! Su sugerencia fue enviada al dueño.') + '\n' +
+    (left > 0 ? L_('You can send ' + left + ' more in the next 24 hours.', 'Puede enviar ' + left + ' más en las próximas 24 horas.')
+      : L_('That was your last one for now (limit: ' + limit + ' every 24 hours).', 'Ese fue su último por ahora (límite: ' + limit + ' cada 24 horas).')), 'ok');
+  NB_SUGQ_TRY_ = 0;
+  nbSugQFlush_();
+}
+// Delivers the waiting suggestions one at a time; a failed try waits 20 s, 1 min, 3 min, then 5 min between tries.
+function nbSugQFlush_() {
+  clearTimeout(NB_SUGQ_T_);
+  if (NB_SUGQ_RUN_) return;
+  var now = Date.now(), q = nbSugQGet_(NB_SUGQ_KEY_), item = q.filter(function (x) { return !x.wait || x.wait <= now; })[0];
+  if (!item) { if (q.length) NB_SUGQ_T_ = setTimeout(nbSugQFlush_, Math.max(60000, Math.min.apply(null, q.map(function (x) { return x.wait; })) - now)); return; }
+  NB_SUGQ_RUN_ = true;
+  function done(drop, wait) {
+    NB_SUGQ_RUN_ = false;
+    var q2 = nbSugQGet_(NB_SUGQ_KEY_).filter(function (x) {
+      if (x.id !== item.id) return true;
+      if (wait) x.wait = wait;
+      return !drop;
+    });
+    nbSugQPut_(NB_SUGQ_KEY_, q2);
+    if (drop || wait) { NB_SUGQ_TRY_ = 0; nbSugQFlush_(); return; }
+    NB_SUGQ_TRY_++;
+    NB_SUGQ_T_ = setTimeout(nbSugQFlush_, [20000, 60000, 180000][NB_SUGQ_TRY_ - 1] || 300000);
+  }
+  nbRun_('nbSuggest', item.args.concat([item.id]), function (r) {
+    if (r && r.ok) return done(true);
+    if (r && r.error === 'LIMIT' && r.next) return done(false, Number(r.next) + 60000); // held until the server allows it
+    if (r && (r.error === 'EMPTY' || r.error === 'SIGNIN')) return done(true);   // can never be sent (signed out / empty)
+    done(false);
+  }, function (r) {
+    if (r && r.error === 'PAUSED' && r.until) return done(false, Number(r.until) + 60000);
+    done(false);
+  });
+}
+setTimeout(nbSugQFlush_, 6000); // anything left from last time goes out after the first screen is up
+window.addEventListener('online', function () { NB_SUGQ_TRY_ = 0; nbSugQFlush_(); });
 
 /* ---------------- places: reviews, favorites, ATM view ---------------- */
 function nbKeyOf_(item) {
@@ -16340,7 +16374,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '901', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '902', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -17442,7 +17476,7 @@ Un código sirve 10 minutos y en un solo dispositivo.`] },
           '• Avisos: en la app, los mensajes sin leer siempre se cuentan. En Chat ⚙ eliges avisos del teléfono y horas de silencio; Silenciar detiene los avisos de un chat. Los anuncios del admin aparecen como una tarjeta arriba de tu lista de chats.'] },
     { i: '💡', t: ['Help & Suggestions', 'Ayuda y sugerencias'], lk: 'in', go: 'sughelp',
       s: ['Send an idea or ask for help right from the dashboard; the admin gets it right away.', 'Manda una idea o pide ayuda desde el tablero; el admin la recibe al momento.'],
-      d: ['The button says Sending… right away, then ✓ Sent. On phones the box sits at the top so the keyboard never covers it. Ideas also show (without your name) on the owners\' Website Suggestions board, and an update card appears on your dashboard each time the admin updates yours.', 'El botón dice Enviando… al instante y luego ✓ Enviado. En el teléfono el cuadro queda arriba para que el teclado no lo tape. Las ideas también aparecen (sin tu nombre) en el tablero Sugerencias del sitio de los propietarios, y una tarjeta de novedad aparece en tu panel cada vez que el administrador actualiza la tuya.'] }
+      d: ['Send is instant: it says ✓ Sent right away, and your phone delivers it in the background, retrying on its own if the connection drops. On phones the box sits at the top so the keyboard never covers it. Ideas also show (without your name) on the owners\' Website Suggestions board, and an update card appears on your dashboard each time the admin updates yours.', 'El envío es instantáneo: dice ✓ Enviada al momento y tu teléfono la entrega en segundo plano, reintentando solo si se cae la conexión. En el teléfono el cuadro queda arriba para que el teclado no lo tape. Las ideas también aparecen (sin tu nombre) en el tablero Sugerencias del sitio de los propietarios, y una tarjeta de novedad aparece en tu panel cada vez que el administrador actualiza la tuya.'] }
   ] },
   { i: '⚙️', c: '#34495e', en: 'Settings & help', es: 'Ajustes y ayuda', items: [
     { i: '🌐', t: ['English or Español', 'English o Español'], go: 'cfg',
