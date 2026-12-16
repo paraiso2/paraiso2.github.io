@@ -931,7 +931,7 @@ var TKBG_ = [
   ['hs', '#appScr[data-scr="dkHs"]', 1100, '#a5f3fc,#bae6fd,#fef08a', '#155e75,#0c4a6e,#713f12', '💡💧🔥📶🚰🔌'],
   ['ct', '#appScr[data-scr="contractors"],#appScr[data-scr="ct"],#appScr[data-scr="ctAdd"]', 1100,
     '#fdba74,#fde68a,#bae6fd', '#7c2d12,#713f12,#0c4a6e', '🔧🔨🪜🎨🧹❄️'],
-  ['tv', '#appScr[data-scr="tv"]', 1100, '#c4b5fd,#f0abfc,#a5f3fc', '#3b0764,#701a75,#164e63', '📺📱📶🍿📡🎮'],
+  ['tv', '#appScr[data-scr="tv"],#appScr[data-scr="ftv"]', 1100, '#c4b5fd,#f0abfc,#a5f3fc', '#3b0764,#701a75,#164e63', '📺📱📶🍿📡🎮'],
   ['help', '#appScr[data-scr="dkReq"],#appScr[data-scr="dkSug"],#appScr[data-scr="requests"]', 1100,
     '#bae6fd,#c7d2fe,#fde68a', '#0c4a6e,#312e81,#713f12', '💬💡📬🙋🤝🌴'],
   ['wx', '#appScr[data-scr="weather"],#appScr[data-scr="wxClassic"]', 1100, '#7dd3fc,#bae6fd,#fde68a', '#0c4a6e,#1e3a8a,#713f12', '☀️🌤️🌈🌊🌧️🌅'],
@@ -16501,7 +16501,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '914', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '915', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -17367,10 +17367,12 @@ El número del botón Cruceros cuenta solo los barcos que no han salido, así qu
       s: ['How to stay connected here: cell service, WhatsApp, home internet, US/Canada streaming and bank codes.', 'Cómo estar conectado aquí: servicio celular, WhatsApp, internet en casa, streaming de EE. UU./Canadá y códigos del banco.'],
       d: [`• Quick start: what to do for a short visit, a few months, or living here
 • Cell service: Mexican eSIM, your US/Canada plan, or keeping your home number on Wi-Fi
-• WhatsApp, home internet providers, a VPN guide device by device, and how to keep getting bank codes`,
+• WhatsApp, home internet providers and how to keep getting bank codes
+• US/Canada streaming: NordVPN + which devices work here, a neighbor's tip, and a Fire TV setup guide (what to buy, every step, what to do if an app is blocked)`,
           `• Inicio rápido: qué hacer para una visita corta, unos meses o si vives aquí
 • Servicio celular: eSIM mexicana, tu plan de EE. UU./Canadá o tu número en Wi-Fi
-• WhatsApp, proveedores de internet en casa, guía de VPN por dispositivo y cómo seguir recibiendo códigos del banco`] },
+• WhatsApp, proveedores de internet en casa y cómo seguir recibiendo códigos del banco
+• Streaming de EE. UU./Canadá: NordVPN + qué dispositivos funcionan aquí, el consejo de un vecino y una guía del Fire TV (qué comprar, cada paso y qué hacer si una app está bloqueada)`] },
     { i: '📝', t: ['Lists', 'Listas'], lk: 'own', go: 'lists',
       s: ['Your own shopping, meds and to-do lists, from 📝 Lists at the top (owners, co-owners and Office).', 'Tus listas de compras, medicinas y pendientes, desde 📝 Listas arriba (propietarios, copropietarios y Oficina).'],
       d: [`It opens on the last list you used. Lists live in groups:
@@ -17836,7 +17838,7 @@ var USG_SECS = [
   ['tipping', '#tipOv,#tipBtnD,#tipBtnM,.tip-wrap-m'], ['bus', '#busOv,#busBtnD,#busBtnM,.bus-wrap-m'], ['cruise', '#crOv,#crUp,#crBtnD,#crBtnM,#crHz,#crTomPop,.ap-t[data-k="cruise"]'], ['fun', '#funOv,#funBtnD,#funBtnM,.ap-t[data-k="fun"]'], ['sky', '#skyOv,#skyBtnD,#skyBtnM,.ap-t[data-k="sky"]'], ['ga', '#gaOv,#gaBtnD,#gaBtnM,.ap-t[data-k="ga"]'], ['drivers', '#drvOv'], ['board', '#bdOv'], ['flights', '#fltOv'], ['sugg', '#ossOv'], ['vote', '#vfmOv'], ['ride', '#rsOv'], ['forum', '#fmOv'],
   ['acctGuide', '#agOv'], ['ownerServices', '#svcOv,.ap-t[data-k="svc"]'], ['ownerGuide', '#ogOv'], ['office', '#ofcOv,.ap-t[data-k="office"]'], ['favorites', '#nfOv,#nfBtn'], ['configure', '#cfgOv,#cfgBtn'], ['chat', '#chatOv,#chatBtn'],
   ['contractors', '#appScr[data-scr="contractors"],#appScr[data-scr="ct"],#appScr[data-scr="ctAdd"],#appScr[data-scr="ctEdit"]'], ['addPlace', '#appScr[data-scr="placeAdd"]'],
-  ['guides', '#appScr[data-scr="stone"],#appScr[data-scr="tv"]'], ['appPlaces', '#appScr[data-scr="places"],#appScr[data-scr="place"]'],
+  ['guides', '#appScr[data-scr="stone"],#appScr[data-scr="tv"],#appScr[data-scr="ftv"]'], ['appPlaces', '#appScr[data-scr="places"],#appScr[data-scr="place"]'],
   ['appEvents', '#appScr[data-scr="events"],#appScr[data-scr="evd"],#appScr[data-scr="evAdd"],#appScr[data-scr="evList"]'], ['appNews', '#appScr[data-scr="news"],#appScr[data-scr="newsClassic"]'], ['appWeather', '#appScr[data-scr="weather"],#appScr[data-scr="wxClassic"]'],
   ['appContacts', '#appScr[data-scr="contacts"]'], ['appFav', '#appScr[data-scr="fav"]'], ['appHome', '#appHome,#appTop,#appTabs'],
   ['features', '#ftOv,#ftLinks'], ['eventQa', '#qaOv,#qaBar'], ['safety', '#tickerBar'], ['signIn', '#nbHdr']
@@ -21651,18 +21653,13 @@ APP_SCR.stone = {
 .cn-card p{margin:10px 0 0}
 .cn-prov{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .cn-prov a{border-radius:14px;padding:10px;text-decoration:none;color:#fff;font-size:12.5px;line-height:1.35;font-weight:600}.cn-prov a b{display:block;font-size:15px}
-.cn-st{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--ap-line)}.cn-st:last-of-type{border-bottom:0}
-.cn-n{width:32px;height:32px;border-radius:16px;color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;flex:0 0 auto}
-.cn-st b{color:var(--ap-tx)}.cn-st p{margin:2px 0 0;color:var(--ap-tx);font-size:14px}
-.cn-dv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.cn-dv div{border-radius:12px;padding:9px;font-size:13px;font-weight:800}
-.cn-ok{background:#14532D;color:#DCFCE7}
-@media(min-width:900px){.cn-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cn-grid .cn-op{margin:0;display:flex;flex-direction:column}.cn-grid .cn-lk{margin-top:auto;padding-top:10px}.cn-prov{grid-template-columns:repeat(4,minmax(0,1fr))}.cn-dv{grid-template-columns:repeat(4,minmax(0,1fr))}}.cn-rt{background:#7C2D12;color:#FFEDD5}
+@media(min-width:900px){.cn-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.cn-grid .cn-op{margin:0;display:flex;flex-direction:column}.cn-grid .cn-lk{margin-top:auto;padding-top:10px}.cn-prov{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .cn-note{display:flex;gap:10px;background:var(--ap-card);border:2px solid #F2C14A;border-radius:16px;padding:12px;font-size:13.5px;line-height:1.45;color:var(--ap-tx);font-weight:600;margin-top:14px}
 </style>
 <script>
 /* ============ Phone, TV & Internet (Dec 6, 2026) ============
  * APP_SCR.tv (key kept as 'tv' so tiles, Take me there, background and usage keep working). Static, bilingual, no server reads.
- * Sections: Quick start, Cell service, WhatsApp, Home internet, Streaming & VPN, Bank codes. Chips jump to each section. */
+ * Sections: Quick start, Cell service, WhatsApp, Home internet, Streaming & VPN (card = stCardHtml_ in p_app_stream, Dec 16, 2026), Bank codes. Chips jump to each section. */
 function cnGo_(k) { var el = document.getElementById('cnS_' + k); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 function cnSec_(k, ico, en, es) { return '<div class="cn-sec" id="cnS_' + k + '"><span>' + ico + '</span><h2>' + escapeHtml_(L_(en, es)) + '</h2></div>'; }
 function cnLi_(items) { return items.map(function (x) { return '<li>' + escapeHtml_(L_(x[0], x[1])) + '</li>'; }).join(''); }
@@ -21683,7 +21680,6 @@ APP_SCR.tv = {
     var chip = function (k, en, es) { return '<button type="button" onclick="cnGo_(\'' + k + '\')">' + escapeHtml_(L_(en, es)) + '</button>'; };
     var stay = function (bg, t, d) { return '<div style="background:' + bg + '"><b>' + escapeHtml_(L_(t[0], t[1])) + '</b>' + escapeHtml_(L_(d[0], d[1])) + '</div>'; };
     var prov = function (bg, href, n, en, es) { return '<a href="' + href + '" target="_blank" rel="noopener" style="background:' + bg + '"><b>' + n + '</b>' + escapeHtml_(L_(en, es)) + '</a>'; };
-    var step = function (n, bg, t, p) { return '<div class="cn-st"><span class="cn-n" style="background:' + bg + '">' + n + '</span><div><b>' + escapeHtml_(L_(t[0], t[1])) + '</b><p>' + escapeHtml_(L_(p[0], p[1])) + '</p></div></div>'; };
     body.innerHTML =
       '<div class="cn-hero"><h3>📶 ' + escapeHtml_(L_('Stay connected in Paradise', 'Conectado en el Paraíso')) + '</h3><p>' +
         escapeHtml_(L_('Everything you need to stay connected at Paraiso II', 'Todo lo que necesitas para estar conectado en Paraiso II')) + '</p></div>' +
@@ -21731,16 +21727,7 @@ APP_SCR.tv = {
           'Las paredes de concreto bloquean el Wi-Fi. Un sistema mesh o un segundo punto de acceso arregla los cuartos del fondo. Conecta TVs y consolas con cable cuando puedas.')) + '</p></div>' +
 
       cnSec_('stream', '📺', 'US/Canada streaming & VPN', 'Streaming de EE. UU./Canadá y VPN') +
-      '<div class="cn-card">' +
-        '<p style="margin:0 0 4px">' + escapeHtml_(L_('Streaming apps check where your connection is. Here it looks Mexican, so a VPN routes you through a US or Canada server.',
-          'Las apps de streaming revisan dónde está tu conexión. Aquí se ve mexicana, así que una VPN te conecta por un servidor de EE. UU. o Canadá.')) + '</p>' +
-        step(1, '#7C3AED', ['Pick a VPN', 'Elige una VPN'], ['Lots of US and Canada servers, 30-day trial.', 'Muchos servidores en EE. UU. y Canadá, 30 días de prueba.']) +
-        step(2, '#DB2777', ['Install it', 'Instálala'], ['Connect to a home server, then open your app.', 'Conéctate a un servidor de casa y abre tu app.']) +
-        step(3, '#0891B2', ['TV can\'t run VPN apps?', '¿Tu TV no acepta apps de VPN?'], ['Use a small travel router running the VPN.', 'Usa un pequeño router de viaje con la VPN.']) +
-        '<div class="cn-dv"><div class="cn-ok">✅ Fire TV · Google TV</div><div class="cn-ok">✅ ' + escapeHtml_(L_('Phones · laptops', 'Teléfonos · laptops')) + '</div>' +
-        '<div class="cn-ok">✅ Apple TV (' + escapeHtml_(L_('newer', 'nuevos')) + ')</div><div class="cn-rt">🔌 Roku · smart TV: ' + escapeHtml_(L_('router', 'router')) + '</div></div>' +
-        '<p>💡 ' + escapeHtml_(L_('YouTube TV is the hardest. If a service blocks you, switch servers. You\'ll still need a US/Canadian card to subscribe.',
-          'YouTube TV es el más difícil. Si un servicio te bloquea, cambia de servidor. Aún necesitas una tarjeta de EE. UU./Canadá para suscribirte.')) + '</p></div>' +
+      (typeof stCardHtml_ === 'function' ? stCardHtml_() : '') + // Dec 16, 2026: streaming card + Fire TV guide live in p_app_stream
 
       cnSec_('bank', '🔐', 'Keep bank codes coming', 'Que te sigan llegando los códigos del banco') +
       cnOp_('#1D4ED8', '', null, null, [
@@ -21752,6 +21739,186 @@ APP_SCR.tv = {
         'Los planes y la cobertura cambian. Consulta con tu compañía o proveedor los detalles actuales.')) + '</span></div>' +
       '<button type="button" class="ap-wide" style="margin-top:14px" onclick="' + (typeof NB !== 'undefined' && NB.role ? "nbOpenPanel_('sughelp')" : 'nbOpenPanel_()') + '">💬 ' +
         escapeHtml_(L_('Tips from neighbors · what works for you?', 'Consejos de vecinos · ¿qué te funciona?')) + '</button>';
+  }
+};
+</script>
+
+<style>
+/* ============ US/Canada streaming card + Fire TV setup guide (Dec 16, 2026, approved mockup "Streaming card" + "Fire TV setup guide") ============ */
+.st-card{background:#16344A;border:1px solid #2A5470;border-radius:22px;padding:16px;color:#fff;font-size:15px;line-height:1.5}
+.st-card p{margin:0 0 6px;color:#fff}
+.st-card a{color:#7DE3F0;font-weight:800}
+.st-step{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid #2A5470}.st-step:last-child{border-bottom:0}
+.st-n{flex:0 0 auto;width:34px;height:34px;border-radius:17px;color:#fff;font-weight:800;font-size:16px;display:flex;align-items:center;justify-content:center}
+.st-step b.st-t{display:block;font-size:16px;color:#fff}.st-step div{color:#fff}
+.st-dv{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0}
+.st-dv>*{border-radius:14px;padding:10px 12px;display:flex;flex-direction:column;gap:2px;text-decoration:none;font-size:13px;font-weight:700;line-height:1.35}
+.st-dv b{font-size:14.5px;font-weight:800}
+.st-g{background:#1B6B3A;color:#fff !important}.st-y{background:#F2C94C;color:#12305A !important}.st-r{background:#B4441A;color:#fff !important}
+.st-q{background:#12305A;border:2px solid #7DE3F0;border-radius:14px;padding:12px 14px;margin:10px 0;color:#fff}
+.st-q b{color:#7DE3F0}.st-q p{margin:6px 0 0;color:#fff}.st-q small{display:block;margin-top:6px;color:#B8F3FA;font-weight:700}
+.st-no{background:#3A1420;border:2px solid #F07A7A;border-radius:14px;padding:12px 14px;margin:10px 0;color:#fff}.st-no>b:first-child{color:#FFB3B3}
+.st-btns{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.st-go{background:#7DE3F0;color:#12305A;border:0;border-radius:999px;padding:11px 18px;min-height:44px;font:inherit;font-weight:800;font-size:15px;cursor:pointer;text-align:left}
+.st-adv-b{background:transparent;border:2px solid #7DE3F0;color:#fff;border-radius:999px;padding:9px 16px;min-height:44px;font:inherit;font-weight:800;font-size:14.5px;cursor:pointer}
+.st-adv{display:none;background:#0F2738;border:1px dashed #7DE3F0;border-radius:14px;padding:12px 14px;margin:0 0 10px;color:#fff}.st-adv.on{display:block}
+.st-adv h4{margin:0 0 6px;font-size:17px;color:#fff}.st-adv p{margin:6px 0 0}
+.st-good b{color:#F2C94C}
+@media(min-width:900px){.st-dv{grid-template-columns:repeat(3,minmax(0,1fr))}}
+/* guide page */
+.ftv{max-width:880px;margin:0 auto;color:var(--ap-tx)}
+.ftv-hero{border-radius:22px;padding:18px 16px;background:#16344A;color:#fff}
+.ftv-hero h3{margin:0;font-size:26px;color:#fff;line-height:1.15}.ftv-hero p{margin:6px 0 0;font-size:15px;font-weight:700;color:#fff}
+.ftv-nav{display:flex;flex-direction:column;gap:4px;background:#16344A;border-radius:16px;padding:8px;margin:12px 0}
+.ftv-nav button{background:transparent;border:0;color:#7DE3F0;text-align:left;font:inherit;font-weight:800;font-size:15.5px;padding:10px;min-height:44px;cursor:pointer;border-radius:10px}
+.ftv-sec{scroll-margin-top:72px;margin:18px 0 0}
+.ftv-sec h2{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:22px;color:var(--ap-tx)}
+.ftv-sec h2 span{flex:0 0 auto;width:34px;height:34px;border-radius:17px;color:#fff;font-size:17px;display:flex;align-items:center;justify-content:center}
+.ftv-sec ol,.ftv-sec ul{margin:0;padding-left:22px;font-size:15.5px;line-height:1.5;color:var(--ap-tx)}.ftv-sec li{margin:0 0 8px}
+.ftv-prods{display:grid;gap:12px}
+.ftv-prod{background:#16344A;border:2px solid #3FBF6E;border-radius:18px;overflow:hidden;color:#fff;display:flex;flex-direction:column}
+.ftv-prod img{display:block;width:100%;height:230px;object-fit:contain;background:#fff;padding:10px;box-sizing:border-box}
+.ftv-prod .pb{padding:12px 14px;display:flex;flex-direction:column;gap:7px;font-size:14.5px;line-height:1.45;flex:1}
+.ftv-prod h4{margin:0;font-size:17px;color:#fff}
+.ftv-look{background:#0F2738;border-radius:10px;padding:8px 10px}.ftv-look b:first-child{color:#7DE3F0}
+.ftv-prod a.buy{margin-top:auto;display:block;text-decoration:none;background:#3FBF6E;color:#12305A;font-weight:800;font-size:15px;border-radius:12px;padding:12px;text-align:center}
+.ftv-prod a.pr{color:#7DE3F0;font-weight:800}
+.ftv-need{background:#16344A;border-radius:16px;padding:12px 14px;color:#fff;font-size:14.5px;line-height:1.5;margin-top:10px}
+.ftv-need h4{margin:0 0 6px;font-size:16px;color:#fff}.ftv-need div{margin:3px 0}.ftv-need a{color:#7DE3F0;font-weight:800}
+.ftv-shot{margin:10px 0 0}.ftv-shot img{display:block;width:100%;max-width:560px;border-radius:12px;border:2px solid #2A5470}
+.ftv-shot small{display:block;margin-top:4px;font-size:12.5px;font-weight:700;color:var(--ap-tx)}
+.ftv-top{display:flex;justify-content:flex-end;margin-top:6px}
+.ftv-top button{background:transparent;border:2px solid var(--ap-ac);color:var(--ap-ac);border-radius:999px;padding:8px 14px;min-height:44px;font:inherit;font-weight:800;font-size:14px;cursor:pointer}
+@media(min-width:900px){.ftv-prods{grid-template-columns:1fr 1fr}.ftv-shots{display:grid;grid-template-columns:1fr 1fr;gap:12px}}
+</style>
+<script>
+/* ============ US/Canada streaming card + Fire TV setup guide (Dec 16, 2026) ============
+ * stCardHtml_() = the "US/Canada streaming & VPN" card on Phone, TV & Internet (p_app_connect calls it).
+ * APP_SCR.ftv = the Fire TV setup guide (full screen; Back goes to the TV page; computers get Back to Dashboard).
+ * Static, bilingual, no server reads. Pictures: site/ftv/ -> paraiso2.github.io/ftv/ (product photos from Best Buy,
+ * TV screens from NordVPN's own Fire TV help article). Prices checked Dec 16, 2026 (ST_PRICE_ - update with the date).
+ * The neighbor quote is 502A's words exactly (Website Suggestions, Dec 16, 2026); no name or unit is shown. */
+var ST_IMG_ = 'https://paraiso2.github.io/ftv/';
+var ST_PRICE_ = { day: ['Dec 16, 2026', '16 dic 2026'], stick: '$49.99', cube: '$99.99', nord: '$2.99',
+  stickUrl: 'https://www.bestbuy.com/site/searchpage.jsp?st=fire+tv+stick+4k+max+2nd+gen', cubeUrl: 'https://www.bestbuy.com/site/searchpage.jsp?st=fire+tv+cube+3rd+gen' };
+var ST_AMZ_ = { stick: 'https://www.amazon.com/dp/B0BP9SNVH9', cube: 'https://www.amazon.com/dp/B09BZZ3MM7' };
+var ST_NORD_ = 'https://nordvpn.com/pricing/';
+function stE_(en, es) { return escapeHtml_(L_(en, es)); }
+function stA_(href, txt) { return '<a href="' + href + '" target="_blank" rel="noopener">' + txt + ' ↗</a>'; }
+function stDontBuy_() {
+  return '<div class="st-no"><b>' + stE_('Don\'t buy:', 'No compres:') + '</b> ' +
+    stE_('any Fire TV Stick that doesn\'t say 4K Max, including the new Fire TV Stick 4K (2026), 4K Select and HD. They run Amazon\'s newer Vega system.',
+      'ningún Fire TV Stick que no diga 4K Max, incluidos el nuevo Fire TV Stick 4K (2026), el 4K Select y el HD. Usan el sistema Vega, el más nuevo de Amazon.') + '</div>';
+}
+function stCardHtml_() {
+  var step = function (n, bg, t, body) { return '<div class="st-step"><span class="st-n" style="background:' + bg + '">' + n + '</span><div><b class="st-t">' + t + '</b>' + body + '</div></div>'; };
+  var chip = function (cls, href, t, d) {
+    return href ? '<a class="' + cls + '" href="' + href + '" target="_blank" rel="noopener"><b>' + t + '</b>' + d + '</a>' : '<div class="' + cls + '"><b>' + t + '</b>' + d + '</div>';
+  };
+  return '<div class="st-card">' +
+    '<p>' + stE_('Streaming apps check where your connection is. Here it looks Mexican, so a VPN routes you through a US or Canada server.',
+      'Las apps de streaming revisan dónde está tu conexión. Aquí se ve mexicana, así que una VPN te conecta por un servidor de EE. UU. o Canadá.') + '</p>' +
+    step(1, '#7C3AED', stE_('Get NordVPN (Basic plan)', 'Consigue NordVPN (plan Basic)'),
+      stE_('Basic is all streaming needs: lots of US and Canada servers, 10 devices, 30-day money-back guarantee. Optional: a dedicated IP add-on, only if a service keeps blocking you.',
+        'Basic es todo lo que necesitas para streaming: muchos servidores en EE. UU. y Canadá, 10 dispositivos y 30 días de garantía de devolución. Opcional: una IP dedicada, solo si un servicio te sigue bloqueando.') +
+      ' ' + stA_(ST_NORD_, stE_('See NordVPN plans and prices', 'Ver planes y precios de NordVPN'))) +
+    step(2, '#DB2777', stE_('Connect', 'Conéctate'),
+      stE_('Connect to a US or Canada server, turn on "connect on startup", then open your app.', 'Conéctate a un servidor de EE. UU. o Canadá, activa "conectar al iniciar" y abre tu app.')) +
+    step(3, '#0891B2', stE_('TV can\'t run the VPN app?', '¿Tu TV no acepta la app de VPN?'),
+      stE_('Plug in a Fire TV Stick 4K Max or Fire TV Cube. It runs NordVPN.', 'Conecta un Fire TV Stick 4K Max o un Fire TV Cube. Ahí sí funciona NordVPN.')) +
+    '<div class="st-dv">' +
+      chip('st-g', ST_AMZ_.stick, '✓ Fire TV Stick 4K Max (2nd Gen)', stE_('Best pick · opens Amazon ↗', 'La mejor opción · abre Amazon ↗')) +
+      chip('st-g', ST_AMZ_.cube, '✓ Fire TV Cube (3rd Gen)', stE_('Wired option · opens Amazon ↗', 'Opción con cable · abre Amazon ↗')) +
+      chip('st-g', '', '✓ ' + stE_('Phones · laptops', 'Teléfonos · laptops'), stE_('NordVPN app', 'App de NordVPN')) +
+      chip('st-y', '', '! Apple TV · Google TV', stE_('Have VPN apps, but didn\'t work well here', 'Tienen apps de VPN, pero no funcionaron bien aquí')) +
+      chip('st-r', '', '✕ Roku · ' + stE_('most smart TVs', 'la mayoría de smart TVs'), stE_('No VPN app: add a Fire TV', 'Sin app de VPN: agrega un Fire TV')) +
+    '</div>' +
+    '<div class="st-q"><b>' + stE_('From a neighbor here:', 'De un vecino de aquí:') + '</b>' + L_(
+      '<p>"To stream US and Canadian content in Mexico, I\'ve tried Smart TVs, Apple TVs, Rokus, Amazon Firesticks &amp; Google TV and many VPNs.</p>' +
+      '<p>None of them work properly except Amazon Firestick 4K paired with Nord VPN.</p>' +
+      '<p>With this pairing, every app works normally as if your in US/Canada including YouTube TV."</p>',
+      '<p>"Para ver contenido de EE. UU. y Canadá en México, he probado Smart TVs, Apple TVs, Rokus, Amazon Firesticks y Google TV, y muchas VPN.</p>' +
+      '<p>Ninguno funciona bien excepto el Amazon Firestick 4K junto con Nord VPN.</p>' +
+      '<p>Con esta combinación, todas las apps funcionan normal, como si estuvieras en EE. UU./Canadá, incluido YouTube TV."</p><small>(Traducido del inglés)</small>') + '</div>' +
+    stDontBuy_() +
+    '<div class="st-btns"><button type="button" class="st-go" onclick="ftvOpen_()">📺 ' + stE_('Open the Fire TV setup guide: what to buy and every step', 'Abrir la guía del Fire TV: qué comprar y cada paso') + ' →</button>' +
+      '<button type="button" class="st-adv-b" id="stAdvB" onclick="stAdv_()">' + stE_('Show other workarounds (advanced)', 'Mostrar otras soluciones (avanzado)') + '</button></div>' +
+    '<div class="st-adv" id="stAdv"><h4>' + stE_('Other workarounds (advanced)', 'Otras soluciones (avanzado)') + '</h4>' +
+      '<p><b>' + stE_('Travel router running the VPN:', 'Router de viaje con la VPN:') + '</b> ' + stE_('everything plugged into it goes through the US. Takes setup and upkeep.', 'todo lo que conectes a él pasa por EE. UU. Requiere configuración y mantenimiento.') + '</p>' +
+      '<p><b>' + stE_('NordVPN Smart DNS:', 'Smart DNS de NordVPN:') + '</b> ' + stE_('for older Apple TVs and some smart TVs. Works with fewer services than the app.', 'para Apple TV más viejos y algunas smart TVs. Funciona con menos servicios que la app.') + '</p></div>' +
+    '<div class="st-good"><b>' + stE_('Good to know:', 'Bueno saber:') + '</b> ' +
+      stE_('YouTube TV is the pickiest, but works on Fire TV with NordVPN. If a service blocks you, switch servers. You\'ll still need a US or Canadian card to subscribe.',
+        'YouTube TV es el más exigente, pero funciona en Fire TV con NordVPN. Si un servicio te bloquea, cambia de servidor. Aún necesitas una tarjeta de EE. UU. o Canadá para suscribirte.') + '</div>' +
+  '</div>';
+}
+function stAdv_() {
+  var a = document.getElementById('stAdv'), b = document.getElementById('stAdvB'); if (!a || !b) return;
+  var on = a.classList.toggle('on');
+  b.textContent = on ? L_('Hide other workarounds (advanced)', 'Ocultar otras soluciones (avanzado)') : L_('Show other workarounds (advanced)', 'Mostrar otras soluciones (avanzado)');
+}
+/* ---------- the Fire TV setup guide ---------- */
+var FTV_SECS_ = [['buy', '#7C3AED', 'What to buy', 'Qué comprar'], ['setup', '#DB2777', 'Set up the Fire TV', 'Configura el Fire TV'],
+  ['vpn', '#0891B2', 'Install NordVPN', 'Instala NordVPN'], ['apps', '#15803D', 'Add your streaming apps', 'Agrega tus apps de streaming'], ['fix', '#B45309', 'If something\'s blocked', 'Si algo está bloqueado']];
+function ftvOpen_() { appOpen_('ftv'); } // the card's guide button (also the safety check's open test)
+function ftvGo_(k) { var el = document.getElementById('ftvS_' + k); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
+function ftvTop_() { var ov = document.getElementById('appScr'); if (ov) ov.scrollTo({ top: 0, behavior: 'smooth' }); }
+function ftvSec_(i, body) {
+  var s = FTV_SECS_[i];
+  return '<div class="ftv-sec" id="ftvS_' + s[0] + '"><h2><span style="background:' + s[1] + '">' + (i + 1) + '</span>' + stE_(s[2], s[3]) + '</h2>' + body +
+    '<div class="ftv-top"><button type="button" onclick="ftvTop_()">↑ ' + stE_('Back to top', 'Volver arriba') + '</button></div></div>';
+}
+function ftvLi_(tag, items) { return '<' + tag + '>' + items.map(function (x) { return '<li>' + L_(x[0], x[1]) + '</li>'; }).join('') + '</' + tag + '>'; }
+function ftvShot_(f, en, es) { return '<div class="ftv-shot"><img src="' + ST_IMG_ + f + '" alt="' + stE_(en, es) + '" loading="lazy"><small>' + stE_(en, es) + ' · ' + stE_('screen from NordVPN', 'pantalla de NordVPN') + '</small></div>'; }
+function ftvProd_(k, img, name, best, look, extra) {
+  var p = ST_PRICE_;
+  return '<div class="ftv-prod"><img src="' + ST_IMG_ + img + '" alt="' + escapeHtml_(name) + '" loading="lazy"><div class="pb"><h4>' + escapeHtml_(name) + '</h4>' +
+    '<div>' + best + '</div><div class="ftv-look"><b>' + stE_('Look for:', 'Busca:') + '</b> ' + look + '</div>' +
+    '<div>' + stE_('Price today', 'Precio hoy') + ': ' + stA_(p[k + 'Url'], p[k] + ' ' + stE_('at Best Buy', 'en Best Buy')) + ' <span>(' + stE_(p.day[0], p.day[1]) + ')</span>' + (extra || '') + '</div>' +
+    '<a class="buy" href="' + ST_AMZ_[k] + '" target="_blank" rel="noopener">' + stE_('Buy ', 'Comprar ') + escapeHtml_(name.replace(/ \(.*/, '')) + stE_(' on Amazon', ' en Amazon') + ' ↗</a></div></div>';
+}
+APP_SCR.ftv = {
+  t: ['Fire TV setup guide', 'Guía del Fire TV'],
+  build: function (body) {
+    var b = function (s) { return '<b>' + s + '</b>'; };
+    body.innerHTML = '<div class="ftv">' +
+      '<div class="ftv-hero"><h3>📺 ' + stE_('Fire TV setup guide', 'Guía para configurar el Fire TV') + '</h3><p>' +
+        stE_('Watch your US and Canadian streaming apps on any TV in Mazatlán. About 20 minutes once you have the parts.',
+          'Ve tus apps de streaming de EE. UU. y Canadá en cualquier TV en Mazatlán. Unos 20 minutos cuando ya tienes todo.') + '</p></div>' +
+      '<div class="ftv-nav">' + FTV_SECS_.map(function (s, i) { return '<button type="button" onclick="ftvGo_(\'' + s[0] + '\')">' + (i + 1) + ' · ' + stE_(s[2], s[3]) + '</button>'; }).join('') + '</div>' +
+
+      ftvSec_(0, '<p style="margin:0 0 10px;font-size:15.5px">' + L_('Pick <b>one</b> per TV. Check that the box says exactly this name.', 'Elige <b>uno</b> por TV. Revisa que la caja diga exactamente este nombre.') + '</p>' +
+        '<div class="ftv-prods">' +
+        ftvProd_('stick', 'stick.jpg', 'Fire TV Stick 4K Max (2nd Gen)', L_('<b>Best for most TVs.</b> Plugs into the back of the TV, nothing to see. Remote included.', '<b>Lo mejor para la mayoría de las TVs.</b> Se conecta atrás de la TV y no se ve. Incluye control.'),
+          L_('model ' + b('K3R6AT') + ' (on the stick) · Amazon item ' + b('B0BP9SNVH9') + ' · box barcode (UPC) ' + b('840268907969'), 'modelo ' + b('K3R6AT') + ' (en el stick) · artículo de Amazon ' + b('B0BP9SNVH9') + ' · código de barras (UPC) ' + b('840268907969'))) +
+        ftvProd_('cube', 'cube.jpg', 'Fire TV Cube (3rd Gen)', L_('<b>Best near the router.</b> Has a cable (Ethernet) port, so Wi-Fi drops don\'t matter. Faster, sits on a shelf. Remote included.', '<b>Lo mejor cerca del router.</b> Tiene puerto de cable (Ethernet), así que no le afectan las caídas del Wi-Fi. Más rápido, va en un estante. Incluye control.'),
+          L_('model ' + b('GA5Z9L') + ' (on the Cube) · Amazon item ' + b('B09BZZ3MM7') + ' · box barcode (UPC) ' + b('840080510361'), 'modelo ' + b('GA5Z9L') + ' (en el Cube) · artículo de Amazon ' + b('B09BZZ3MM7') + ' · código de barras (UPC) ' + b('840080510361')),
+          '<br>🔌 ' + stE_('Also get an Ethernet cable.', 'Compra también un cable Ethernet.')) +
+        '</div>' + stDontBuy_() +
+        '<div class="ftv-need"><h4>' + stE_('You\'ll also need', 'También necesitas') + '</h4>' +
+          '<div>☐ ' + L_('A <b>NordVPN Basic</b> plan (covers 10 devices): ', 'Un plan <b>NordVPN Basic</b> (cubre 10 dispositivos): ') + stA_(ST_NORD_, stE_(ST_PRICE_.nord + '/month on the 2-year plan', ST_PRICE_.nord + ' al mes con el plan de 2 años')) + ' (' + stE_(ST_PRICE_.day[0], ST_PRICE_.day[1]) + ')</div>' +
+          '<div style="padding-left:22px">' + L_('Optional: a <b>dedicated IP</b> add-on (added at checkout), only if a service keeps blocking you (see step 5).', 'Opcional: una <b>IP dedicada</b> (se agrega al pagar), solo si un servicio te sigue bloqueando (ve el paso 5).') + '</div>' +
+          '<div>☐ ' + L_('A <b>US Amazon account</b> (your usual amazon.com sign-in)', 'Una <b>cuenta de Amazon de EE. UU.</b> (la que usas en amazon.com)') + '</div>' +
+          '<div>☐ ' + L_('A <b>US or Canadian card</b> for streaming subscriptions', 'Una <b>tarjeta de EE. UU. o Canadá</b> para las suscripciones') + '</div></div>') +
+
+      ftvSec_(1, ftvLi_('ol', [['Plug it into the TV and power. Cube: also plug in the Ethernet cable.', 'Conéctalo a la TV y a la corriente. Cube: conecta también el cable Ethernet.'],
+        ['Follow the screens to join Wi-Fi (Stick) or let it find the cable (Cube).', 'Sigue las pantallas para conectarte al Wi-Fi (Stick) o deja que encuentre el cable (Cube).'],
+        ['Sign in with your <b>US Amazon account</b>, so the app store shows US apps.', 'Inicia sesión con tu <b>cuenta de Amazon de EE. UU.</b>, para que la tienda muestre las apps de EE. UU.']])) +
+
+      ftvSec_(2, ftvLi_('ol', [['On the Fire TV home screen, choose <b>Find</b>, search <b>NordVPN</b>, then <b>Get</b>.', 'En la pantalla de inicio del Fire TV, elige <b>Buscar</b>, busca <b>NordVPN</b> y luego <b>Obtener</b>.'],
+        ['Open it and sign in: it shows a code to type at nordaccount.com/remote on your phone or computer.', 'Ábrela e inicia sesión: muestra un código para escribir en nordaccount.com/remote desde tu teléfono o computadora.'],
+        ['Turn on <b>connect on startup</b> (Settings › Auto-connect), so the TV is never off the VPN.', 'Activa <b>conectar al iniciar</b> (Configuración › Auto-connect), para que la TV nunca quede sin VPN.'],
+        ['Connect to a <b>United States</b> server (or Canada, for Canadian apps).', 'Conéctate a un servidor de <b>Estados Unidos</b> (o Canadá, para apps canadienses).']]) +
+        '<div class="ftv-shots">' + ftvShot_('tv_signin.jpg', 'Sign in with the code', 'Inicia sesión con el código') + ftvShot_('tv_autoconnect.jpg', 'Auto-connect turned on', 'Auto-connect activado') +
+        ftvShot_('tv_countries.jpg', 'Pick United States (or Canada)', 'Elige Estados Unidos (o Canadá)') + '</div>') +
+
+      ftvSec_(3, ftvLi_('ol', [['With NordVPN connected, get your apps from <b>Find</b> (Netflix, STARZ, Prime Video…).', 'Con NordVPN conectado, baja tus apps desde <b>Buscar</b> (Netflix, STARZ, Prime Video…).'],
+        ['Sign in and play something. If it plays, you\'re done.', 'Inicia sesión y pon algo. Si se reproduce, ya terminaste.']])) +
+
+      ftvSec_(4, ftvLi_('ul', [['<b>Switch servers</b> in NordVPN and try again.', '<b>Cambia de servidor</b> en NordVPN e intenta otra vez.'],
+        ['<b>Restart the Fire TV</b> with NordVPN set to connect on startup.', '<b>Reinicia el Fire TV</b> con NordVPN configurado para conectarse al iniciar.'],
+        ['Still blocked? Add the optional <b>dedicated IP</b> in your NordVPN account. Pick a US city for US apps, or Canada for Canadian apps.', '¿Sigue bloqueado? Agrega la <b>IP dedicada</b> opcional en tu cuenta de NordVPN. Elige una ciudad de EE. UU. para apps de EE. UU., o Canadá para apps canadienses.'],
+        ['<b>YouTube TV</b> is the pickiest. It works on Fire TV with NordVPN, but may ask to check your home area now and then.', '<b>YouTube TV</b> es el más exigente. Funciona en Fire TV con NordVPN, pero de vez en cuando puede pedir que confirmes tu zona.']])) +
+      '</div>';
   }
 };
 </script>
