@@ -16501,7 +16501,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '913', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '914', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -32360,13 +32360,16 @@ function ossPost_() {
   ossSync_(); var w = OSS_.w; if (!w || OSS_.busy) return;
   if (String(w.title || '').trim().length < 3) { OSS_.msg = ossErr_({ error: 'BASICS' }); OSS_.err = true; ossRender_(true); return; }
   OSS_.busy = true; ossRender_();
-  nbRun_('ossSave', [ossTok_(), NB.dev, { kind: OSS_.kind, lang: ossLg_(), title: w.title, details: w.details, forUser: OSS_.admin ? (w.forUser || '') : '' }], function (r) {
+  var args = [ossTok_(), NB.dev, { kind: OSS_.kind, lang: ossLg_(), title: w.title, details: w.details, forUser: OSS_.admin ? (w.forUser || '') : '' }], tries = 0;
+  // Dec 16, 2026: "busy" = nothing was saved (the save waited behind a background job) - try once more by itself before telling the person
+  (function send() { nbRun_('ossSave', args, function (r) {
+    if (r && !r.ok && r.error === 'BUSY' && !tries++) { setTimeout(send, 3000); return; }
     OSS_.busy = false;
     if (!r || !r.ok) { OSS_.msg = ossErr_(r); OSS_.err = true; ossRender_(true); return; }
-    ossTake_(r); OSS_.w = null; OSS_.view = 'list'; OSS_.tab = 'open'; OSS_.sort = 'new';
+    if (r.items) ossTake_(r); else ossFetch_(false, true); OSS_.w = null; OSS_.view = 'list'; OSS_.tab = 'open'; OSS_.sort = 'new';
     OSS_.msg = L_('Thank you! Your idea is posted 💡', '¡Gracias! Tu idea está publicada 💡'); OSS_.err = false; ossRender_(true);
     clearTimeout(OSS_.mt); OSS_.mt = setTimeout(function () { OSS_.msg = ''; if (OSS_.open && OSS_.view === 'list') ossRender_(); }, 6000);
-  }, function (r) { OSS_.busy = false; OSS_.msg = ossErr_(r); OSS_.err = true; ossRender_(); });
+  }, function (r) { OSS_.busy = false; OSS_.msg = ossErr_(r); OSS_.err = true; ossRender_(); }); })();
 }
 function ossHeart_(id) {
   var x = (OSS_.items || []).filter(function (q) { return q.id === id; })[0]; if (!x) return;
