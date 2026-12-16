@@ -2145,6 +2145,10 @@ acct = (NB.test
 '<button type="button" class="dark-toggle nb-mode-btn' + (NB.test ? ' nb-test-on' : '') + '" aria-pressed="' + (!!NB.test) +
 '" title="' + escapeHtml_(L_('Test mode: a throwaway test unit with owner features; everything in it is wiped when you turn it off', 'Modo prueba: una unidad de prueba desechable con funciones de propietario; todo se borra al apagarlo')) + '" onclick="nbSetMode_(NB.test ? \'standard\' : \'test\')">' + escapeHtml_('\u{1F9EA} ' + (NB.test ? L_('Test mode: ON', 'Modo prueba: SÍ') : L_('Test mode: off', 'Modo prueba: no'))) + '</button>' +
 (typeof vaBtnHtml_ === 'function' ? vaBtnHtml_() : ''); // 👁 View as: signed out / guest / owner / Office (p_nb_viewas) // Dec 3, 2026: was "Standard"/"Test" (easy to mix up with the Standard view)
+  } else if (NB.role === 'neighbor' && NB.va === 'all') {
+    // View as > Demo (Dec 16, 2026): Demo borrows the Office unit behind the scenes; the button says Demo, not "Unit OFFICE"
+    acct = '<button type="button" class="dark-toggle" data-nt="1" onclick="nbOpenPanel_()" title="' + escapeHtml_(L_('Demo: opens the Your account panel an owner sees. Anything saved in Demo is wiped when you leave it.', 'Demo: abre el panel Tu cuenta que ve un propietario. Todo lo guardado en Demo se borra al salir.')) + '">' +
+      escapeHtml_('\u{1F3AC} ' + L_('Demo · Your account', 'Demo · Tu cuenta')) + '</button>';
   } else if (NB.role === 'neighbor') {
     var wait = Number(NB.unitWaiting) || 0; // sign-ups this owner can approve
     acct = '<button type="button" class="dark-toggle" onclick="nbOpenPanel_()">' + escapeHtml_('\u{1F3E0} Unit ' + nbShowUnit_(NB.unit) + ' · ' + NB.name) +
@@ -2275,8 +2279,14 @@ var whoLine = '<p class="nb-note"><span>Unit</span> <b data-nt="1">' + escapeHtm
       '<textarea id="nbSuggestText" class="nb-suggest-text" maxlength="1000" rows="5" oninput="nbSuggestCount_()"></textarea>' +
       '<div class="evsub nb-suggest-count" id="nbSuggestCount" data-nt="1">0 / 1000</div>' +
       '<button class="btn nb-go" type="button" onclick="nbDoSuggest_()">Send suggestion</button>' + nbLink_("nbGo_('sughelp')", 'Back');
+  } else if (m === 'account' && NB.va === 'all') {
+    // View as > Demo (Dec 16, 2026): no "Unit OFFICE" - say what Demo is
+    h += '<h3><span>' + escapeHtml_(L_('Your account', 'Tu cuenta')) + '</span>' + close + '</h3>' +
+      '<p class="nb-note" data-nt="1"><b>\u{1F3AC} ' + escapeHtml_(L_('Demo view', 'Vista demo')) + '</b></p>' +
+      '<p class="nb-note" data-nt="1">' + escapeHtml_(L_('This is where an owner sees their unit and user ID, signs in other devices, changes their user ID and approves their co-owner and guests.', 'Aquí un propietario ve su unidad y su ID de usuario, entra en otros dispositivos, cambia su ID y aprueba a su copropietario e invitados.')) + '</p>' +
+      '<p class="nb-note" data-nt="1">' + escapeHtml_(L_('Those account tools are off in Demo. Demo shows everything owners, guests and the Office can see, and anything saved in Demo is wiped when you leave it.', 'Esas herramientas están apagadas en Demo. Demo muestra todo lo que ven propietarios, invitados y la oficina, y todo lo guardado se borra al salir.')) + '</p>';
   } else if (m === 'account') {
-    h += '<h3><span>Your account</span>' + close + '</h3>' +
+    h +='<h3><span>Your account</span>' + close + '</h3>' +
       '<p class="nb-note"><span>Unit</span> <b data-nt="1">' + escapeHtml_(NB.unit) + '</b> · <b data-nt="1">' + escapeHtml_(NB.name) + '</b>' +
       (NB.kind === 'guest' ? ' · <span>Guest</span>' : '') + '</p>' +
       '<p class="nb-note">Signed in on this device.</p>' +
@@ -16330,7 +16340,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '900', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '901', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
