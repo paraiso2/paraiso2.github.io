@@ -16501,7 +16501,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '912', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '913', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -26669,6 +26669,7 @@ window.addEventListener('load', stfBoot_);
 #ownOv .ap-t[data-k="own-staff-es"] .ap-tx{width:100%;background:rgba(22,48,107,.92);color:#fff3d6;padding:6px 4px}
 /* picture tiles (guide, market, staff): no min-height, so aspect-ratio can't push a tile wider than its column (phones, Dec 3, 2026) */
 #ownOv .ap-t[data-k^="own-guide"],#ownOv .ap-t[data-k^="own-board"],#ownOv .ap-t[data-k^="own-staff"]{min-height:0;min-width:0;width:100%}
+.own-testbar{margin:16px 0 8px;padding:10px 12px;border-radius:12px;text-align:center;font-weight:800;font-size:1.15rem;letter-spacing:.12em;color:#1e3a8a;background:repeating-linear-gradient(135deg,#fde047 0 14px,#facc15 14px 28px);border:2px solid #1e3a8a}
 .own-hubnote{text-align:center;font-weight:700;font-size:.95rem;color:#1e40af;margin:8px 0 0}
 [data-theme="dark"] .own-hubnote{color:#bfdbfe}
 .own-up{display:inline-flex;align-items:center;gap:6px;margin:0 0 8px}
@@ -26761,15 +26762,20 @@ function ownSecsHtml_() {
 var OWN_TILES_ = [
   { k: 'staff', art: 'staff', img: 'https://paraiso2.github.io/own/staff.jpg?v=1', ico: '⭐', en: 'Stellar Staff!', es: '¡Personal estelar!', js: "ownView_('staff')" } // Dec 3, 2026: user's picture site/own/staff.jpg (800x447)
 ];
+var OWN_TEST_ = ['prop', 'vote', 'forum']; // Dec 16, 2026: shown last under the TESTING banner (remove a key to move it back up)
 function ownHubHtml_() {
   var L = L_;
   // Tile order (user, Dec 5, 2026): Owner's Guide, Owner's Market, Paradise Flight Tracker (was Paradise Arrivals), Suggestions, Property Suggestions, Vote for Me (Dec 6), Your Pets in Paradise (Dec 7), Stellar Staff! last;
   // any tile not listed follows in the order added.
   var ord = ['guide', 'board', 'flights', 'ride', 'sugg', 'prop', 'vote', 'forum', 'pets', 'staff'], pos = function (t) { var i = ord.indexOf(t.k); return i < 0 ? ord.length + OWN_TILES_.indexOf(t) : i; };
   var tiles = OWN_TILES_.filter(function (t) { return !t.show || t.show(); }).sort(function (a, b) { return pos(a) - pos(b); });
-  return '<div class="own-hub">' + appGridHtml_(tiles.map(function (t) {
+  var grid = function (list) { return appGridHtml_(list.map(function (t) {
     return { k: 'own-' + t.k + (t.img && typeof NB !== 'undefined' && NB.lang === 'es' ? '-es' : ''), lk: 'own', ico: t.ico, label: L(t.en, t.es), n: typeof t.n === 'function' ? t.n() : (t.n || ''), color: t.img ? "url('" + t.img + "') center top/cover no-repeat #1e3a8a" : (typeof aphArt_ === 'function' ? aphArt_(t.art) : '#7c3aed'), js: t.js };
-  }), 'art g3') + '<p class="own-hubnote">' + L('More owner sections coming soon.', 'Pronto más secciones para propietarios.') + '</p></div>';
+  }), 'art g3'); };
+  // Dec 16, 2026 (user): tiles still being tested go to the bottom, under a TESTING banner (OWN_TEST_). Empty list = no banner.
+  var main = tiles.filter(function (t) { return OWN_TEST_.indexOf(t.k) < 0; }), test = tiles.filter(function (t) { return OWN_TEST_.indexOf(t.k) >= 0; });
+  return '<div class="own-hub">' + grid(main) + (test.length ? '<div class="own-testbar">🧪 ' + L('TESTING', 'EN PRUEBA') + ' 🧪</div>' + grid(test) : '') +
+    '<p class="own-hubnote">' + L('More owner sections coming soon.', 'Pronto más secciones para propietarios.') + '</p></div>';
 }
 // Everything visible for owners: real photo, full name, nickname, job and the whole bio right on the card.
 // extra = more HTML at the bottom of the card (Dec 16, 2026: English rating, p_english).
@@ -27957,6 +27963,7 @@ function ofgHtml_() {
       [L('Change them in <b>⚙️ Configure</b>: <b>Español / English</b> and <b>Text size</b>.', 'Cámbialos en <b>⚙️ Configurar</b>: <b>Español / English</b> y <b>Tamaño de letra</b>.'),
        L('What the Office types (notes, menus) is shown to each person in their own language.', 'Lo que escribe la Oficina (notas, menús) se muestra a cada persona en su propio idioma.')], '']
   ];
+  if (typeof BIO_ON_ !== 'undefined' && !BIO_ON_) secs = secs.filter(function (x) { return x[0] !== 'bio'; }); // Dec 16, 2026: lock off for now
   var h = tkBackHtml_('ofgClose_()', 'ofgBack', typeof ofcUpOpt_ === 'function' ? ofcUpOpt_('ofgClose_()') : null) +
     '<div class="gd-hero"><div class="cr">📘</div><h2>' + L('Office Guide', 'Guía de la Oficina') + '</h2><div class="sb">' + L('How to use the Office page', 'Cómo usar la página de la Oficina') + '</div></div>' +
     '<div class="gd-chips">' + secs.map(function (s) { return '<button type="button" class="gd-chip" data-jump="ofg-' + s[0] + '">' + s[1] + ' ' + gdE_(s[2]) + '</button>'; }).join('') + '</div>';
@@ -27994,11 +28001,13 @@ function ofgHtml_() {
 </style>
 <script>
 var BIO_LIVE_ = true; // Dec 13, 2026: live - required for admin, owners, co-owners and Office (server BIO_OPEN). false = admin only.
+var BIO_ON_ = false; // Dec 16, 2026 (user): lock turned OFF for now for everyone (admin too) - no prompt, Configure group + guide sections hidden. true = back on as before.
 var BIO_ = { ok: false, okKey: '', next: null, what: 'own', pop: false, busy: false, err: '', pw: false, pwShow: false, sup: null, msg: '', adm: null, admBusy: false };
 
 function bioKey_() { return (typeof NB === 'undefined') ? '' : String(NB.unit || '') + '|' + String(NB.name || ''); }
 // Who may use it: admin (also in Standard view); once live, anyone who can open the Owner's Page or the Office. Never View as / test mode.
 function bioAvail_() {
+  if (!BIO_ON_) return false;
   if (typeof NB === 'undefined' || !NB.token || NB.test || NB.preview) return false;
   if (NB.va) return NB.va === 'own' || NB.va === 'ofc'; // admin View as Owner / Office: test it the way they'll see it (its own lock, key 103A|Owner / OFFICE|Office)
   if (NB.role === 'admin' || NB.std) return true;
@@ -29618,6 +29627,7 @@ function ogHtml_() {
        L('<b>Reset layout to default</b> puts everything back the way it started.', '<b>Restablecer diseño</b> deja todo como estaba al principio.')],
       [['cfg', 'Open Configure', 'Abrir Configurar']]]
   ];
+  if (typeof BIO_ON_ !== 'undefined' && !BIO_ON_) secs = secs.filter(function (x) { return x[0] !== 'bio'; }); // Dec 16, 2026: lock off for now
   var h = tkBackHtml_('ogClose_()', 'ogBack', typeof ownUpOpt_ === 'function' ? ownUpOpt_('ogClose_()') : null) +
     '<div class="gd-hero"><div class="cr">📖</div><h2>' + L('Owner\'s Guide', 'Guía para propietarios') + '</h2><div class="sb">' +
     L('What owners can do, and how each decision is made', 'Lo que pueden hacer los propietarios y cómo se decide cada cosa') + (typeof akHtml_ === 'function' ? ' ' + akHtml_('own') : '') + '</div></div>' +
