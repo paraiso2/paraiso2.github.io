@@ -1782,6 +1782,11 @@ function dmCleanupIfNeeded_() {
 #vpOv .vp-home{position:absolute;left:50%;transform:translateX(-50%);border-radius:50%;border:3px solid #4b5563;background:#111318}
 #vpOv .vp-spk{position:absolute;left:50%;transform:translateX(-50%);height:6px;border-radius:3px;background:#2a2d33}
 #vpOv .vp-note{text-align:center;font-size:calc(13px * var(--mz-tz));font-weight:700;padding:0 12px 10px;color:#fde68a}
+/* Dec 15, 2026: inside the phone (vp=1 copy) hide the computer's scrollbars - phones draw none, and a computer scrollbar
+   took ~15px of width per scrolling area (two showed at once on full-screen pages: the page behind + the open page),
+   so the preview was narrower than the real phone. Scrolling still works (wheel, drag, touch). */
+html.vp-in,html.vp-in *{scrollbar-width:none}
+html.vp-in ::-webkit-scrollbar{display:none;width:0;height:0}
 </style>
 <script>
 /* ======================= Admin 📱 Phone preview (Dec 5, 2026) =======================
@@ -1803,6 +1808,7 @@ var VP_DEV_ = {
 // Bezel per look: [side, top, bottom, outer radius, screen radius]
 var VP_LOOK_ = { home: [18, 74, 74, 50, 4], island: [12, 12, 12, 58, 47], pixel: [10, 10, 10, 42, 32], sam: [8, 8, 8, 26, 20] };
 function vpIn_() { return /[?&]vp=1/.test(location.search); } // this page is the copy inside the phone
+try { if (vpIn_()) document.documentElement.classList.add('vp-in'); } catch (e) {} // phone-like: no computer scrollbars (CSS above)
 function vpOk_() { return !vpIn_() && typeof vaOk_ === 'function' && vaOk_() && !NB.va && !(typeof M_ACC_MQ !== 'undefined' && M_ACC_MQ && M_ACC_MQ.matches); }
 function vpDev_(k) { return VP_DEV_[k] || (VP_.seen && VP_.seen[k]) || VP_DEV_['new']; }
 function vpSrc_() {
@@ -16346,7 +16352,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '894', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '895', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
