@@ -16330,7 +16330,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '898', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '899', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -26819,7 +26819,7 @@ function ownEdSave_() {
 </script>
 
 <!-- OFFICE AREA / Office page hub (ofc_ family, Dec 8, 2026). Admin + Office accounts only; Office sees a Coming soon banner for now (user).
-     Tiles OFC_TILES_: Office Guide (p_ofc_guide), Stellar Staff! (real photos + editing + archived staff), La Palapa (palOpen_, already editable by admin + Office), Lists (flOpen_), Staff Schedule (p_ofc_sched).
+     Tiles OFC_TILES_: Office Guide (p_ofc_guide), Website Suggestions (Office-only board, added by p_own_sugg), Stellar Staff! (real photos + editing + archived staff), La Palapa (palOpen_, already editable by admin + Office), Lists (flOpen_), Staff Schedule (p_ofc_sched).
      Staff data = the Owner's Page data (OWN_ / ownGet in own_staff.gs, KEEP device copy); restore = ofcRestore (ofc_staff.gs). -->
 <style>
 #ofcOv{padding:0;background:var(--bg-color);z-index:199} /* one below the pages it opens (Lists is preloaded earlier in the page, so it must sit on top by z-index) */
@@ -26904,7 +26904,7 @@ function ofcHtml_() {
   if (OFC_.view !== 'staff') {
     return tkBackHtml_('ofcClose_()', 'ofcBack') + ofcHeroHtml_(L('Tools for the Paraiso II Office', 'Herramientas para la Oficina de Paraiso II')) + ofcSoonHtml_() + msg +
       appGridHtml_(OFC_TILES_.map(function (t) {
-        return { k: 'ofc-' + t.k, ico: t.ico, label: L(t.en, t.es), n: t.n ? L(t.n[0], t.n[1]) : '', color: t.pic ? ofcPic_(t.pic) : (t.color || (typeof aphArt_ === 'function' ? aphArt_(t.art) : '#0f766e')), js: t.js };
+        return { k: 'ofc-' + t.k, ico: t.ico, label: L(t.en, t.es), n: typeof t.n === 'function' ? t.n() : t.n ? L(t.n[0], t.n[1]) : '', color: t.pic ? ofcPic_(t.pic) : (t.color || (typeof aphArt_ === 'function' ? aphArt_(t.art) : '#0f766e')), js: t.js };
       }), 'art g3').replace(/class="ap-t col"( style="[^"]*\/office\/)/g, 'class="ap-t col ofc-pic"$1'); // postcard-picture tiles (Dec 12; Staff Schedule postcard Dec 13)
   }
   var h = tkBackHtml_('ofcClose_()', 'ofcBack', { left: { js: "ofcView_('hub')", ico: '🗂️', en: 'Office', es: 'Oficina' } }) + ofcSoonHtml_() +
@@ -27704,6 +27704,13 @@ function ofgHtml_() {
        L('<b>Phone:</b> the <b>🗂️ Office</b> tile on Home.', '<b>Teléfono:</b> el mosaico <b>🗂️ Oficina</b> en Inicio.'),
        L('The <b>teal lock</b> on a button means it is just for the Office. Owners, guests and visitors never see what is inside.', 'El <b>candado verde azulado</b> en un botón significa que es solo para la Oficina. Propietarios, invitados y visitantes nunca ven lo que hay dentro.'),
        L('Pages opened from here have a small <b>🗂️ Office</b> button next to the blue bar at the top to come back.', 'Las páginas que abres desde aquí tienen un pequeño botón <b>🗂️ Oficina</b> junto a la barra azul de arriba para regresar.')], ''],
+    ['sugg', '💡', L('Website Suggestions', 'Sugerencias para el sitio web'),
+      L('Ideas and problems with the website, just for the Office. <b>Only Office staff and the admin see this board</b> - owners have their own and never see the Office\'s.', 'Ideas y problemas del sitio web, solo para la Oficina. <b>Solo el personal de la Oficina y el administrador ven este tablero</b>: los propietarios tienen el suyo y nunca ven el de la Oficina.'),
+      [],
+      [L('<b>＋ New suggestion:</b> give it a short title and tell us more. If a similar idea is already posted, it shows so you can heart it instead.', '<b>＋ Nueva sugerencia:</b> ponle un título corto y cuéntanos más. Si ya hay una idea parecida, aparece para que le des corazón.'),
+       L('Tap <b>♡</b> to support an idea, and open one to comment. Other Office staff never see who wrote an idea or a comment; only the admin does.', 'Toca <b>♡</b> para apoyar una idea y ábrela para comentar. El resto del personal no ve quién escribió una idea o un comentario; solo el administrador.'),
+       L('Tabs show <b>New</b>, <b>In progress</b>, <b>On hold</b> and <b>History</b> (finished or rejected, with the reason).', 'Las pestañas muestran <b>Nuevas</b>, <b>En proceso</b>, <b>En espera</b> e <b>Historial</b> (terminadas o rechazadas, con el motivo).'),
+       L('When the admin updates your idea, a card on the dashboard tells you.', 'Cuando el administrador actualiza tu idea, una tarjeta en el tablero te avisa.')], 'sugg'],
     ['staff', '⭐', L('Stellar Staff!', '¡Personal estelar!'),
       L('The Paraiso II staff with their <b>real photos, full names and bios</b>, grouped by section. The Office keeps it up to date.', 'El personal de Paraiso II con sus <b>fotos reales, nombres completos y biografías</b>, por sección. La Oficina lo mantiene al día.'),
       [gdPic_('f_staff.jpg', L('Stellar Staff! with real names and Edit buttons', 'Personal estelar con nombres reales y botones Editar'))],
@@ -29054,7 +29061,7 @@ function gdClick_(e) {
 function gdGo_(k) { // Take me there: close the guides (and the Owner's page under them), then go
   if (String(k).indexOf('ofc:') === 0) { // Office Guide (p_ofc_guide): close it and open that part of the Office page
     var v = k.slice(4); if (typeof ofgClose_ === 'function') ofgClose_();
-    setTimeout(function () { if (typeof OFC_ !== 'undefined' && !OFC_.open && typeof ofcOpen_ === 'function') ofcOpen_(); if (v === 'palapa') ofcGo_('palOpen_'); else if (v === 'lists') ofcGo_('flOpen_'); else ofcView_(v); }, 0);
+    setTimeout(function () { if (typeof OFC_ !== 'undefined' && !OFC_.open && typeof ofcOpen_ === 'function') ofcOpen_(); if (v === 'palapa') ofcGo_('palOpen_'); else if (v === 'sugg') { if (typeof ossTile_ === 'function') ossTile_('ofc'); } else if (v === 'lists') ofcGo_('flOpen_'); else ofcView_(v); }, 0);
     return;
   }
   agClose_(); ogClose_();
@@ -31877,7 +31884,7 @@ textarea.oss-in{resize:vertical;line-height:1.45}
  * ossListHtml_ (hero, New button, tabs Open / In Progress / Completed (+ Not accepted for admin), sort, cards),
  * ossOneHtml_ (one suggestion: hearts, admin box, comments + comment box), ossNewHtml_ (new suggestion form + similar ideas).
  * Owners never see who wrote anything ("An owner" / "You"); admin (not Standard view) sees unit · user · name (own_sugg.gs sends it). */
-var OSS_IMG_ = { own: 'https://paraiso2.github.io/own/sugg', prop: 'https://paraiso2.github.io/own/prop' }; // site/own/*.jpg (user's pictures, Dec 5, 2026)
+var OSS_IMG_ = { own: 'https://paraiso2.github.io/own/sugg', prop: 'https://paraiso2.github.io/own/prop', ofc: 'https://paraiso2.github.io/own/sugg' }; // ofc = Office board (Dec 16, 2026) uses the Website Suggestions picture // site/own/*.jpg (user's pictures, Dec 5, 2026)
 function ossE_(t) { return escapeHtml_(String(t == null ? '' : t)); }
 function ossLg_() { return typeof NB !== 'undefined' && NB.lang === 'es' ? 'es' : 'en'; }
 function ossTx_(t) { var l = ossLg_(), o = (t && t[l]) || {}, x = (t && t[l === 'es' ? 'en' : 'es']) || {}; return { title: o.title || x.title || '', details: o.details || x.details || '' }; }
@@ -31893,7 +31900,11 @@ function ossLive_(x) { return x.st === 'open' || x.st === 'hold' || x.st === 'pr
 function ossWhyTx_(x) { return x.why ? (x.why[ossLg_()] || x.why.en || x.why.es || '') : ''; }
 function ossRelH_(x) { return x.rel ? '<span class="oss-rel">🚀 ' + L_('Release', 'Versión') + ' ' + ossE_(x.rel) + '</span>' : ''; }
 function ossRuH_(x) { return x.ru ? '<span class="oss-ru">🔔 ' + L_('Updated', 'Actualizada') + '</span>' : ''; }
-function ossName_() { return OSS_.kind === 'prop' ? L_('Property Suggestions', 'Sugerencias para la propiedad') : L_('Website Suggestions', 'Sugerencias para el sitio web'); }
+function ossKindNm_(k) { return k === 'prop' ? L_('Property Suggestions', 'Sugerencias para la propiedad') : k === 'ofc' ? L_('Office Website Suggestions', 'Sugerencias de la Oficina para el sitio web') : L_('Website Suggestions', 'Sugerencias para el sitio web'); }
+function ossName_() { return ossKindNm_(OSS_.kind); }
+function ossOfcB_() { return OSS_.kind === 'ofc'; } // Office board: "Office staff" wording, teal Office lock
+function ossLk_() { return typeof akHtml_ === 'function' ? akHtml_(ossOfcB_() ? 'ofc' : 'own') : '🔒'; }
+function ossAnonNm_() { return ossOfcB_() ? L_('Office staff', 'Personal de la Oficina') : L_('An owner', 'Un propietario'); }
 function ossHero_() {
   return '<div class="oss-hero"><img src="' + OSS_IMG_[OSS_.kind] + '.jpg?v=2" alt="' + ossE_(ossName_()) + '">' +
     (ossLg_() === 'es' ? '<div class="es">' + ossE_(ossName_()) + '</div>' : '') +
@@ -31920,7 +31931,7 @@ function ossHeartBtn_(x, big) {
 function ossListHtml_(m) {
   var L = L_, cnt = function (t) { return ossByTab_(t).length; };
   var tabs = [['open', L('New', 'Nuevas')], ['prog', L('In progress', 'En proceso')], ['hold', L('On hold', 'En espera')], ['hist', L('History', 'Historial')]];
-  var h = ossHero_() + m + '<div class="oss-top"><h2>' + ossE_(ossName_()) + (typeof akHtml_ === 'function' ? ' ' + akHtml_('own') : '') + '</h2>' +
+  var h = ossHero_() + m + '<div class="oss-top"><h2>' + ossE_(ossName_()) + ' ' + ossLk_() + '</h2>' +
     '<span style="display:flex;gap:8px;flex-wrap:wrap">' + (OSS_.admin && typeof ossMgrOpen_ === 'function' ? '<button type="button" class="oss-b blue" data-a="mgr">🛠 ' + L('Manage', 'Administrar') + '</button>' : '') +
     '<button type="button" class="oss-b go" data-a="new">＋ ' + L('New suggestion', 'Nueva sugerencia') + '</button></span></div>' +
     '<div class="oss-tabs" role="tablist">' + tabs.map(function (t) {
@@ -31958,23 +31969,23 @@ function ossOneHtml_(m) {
   var t = ossTx_(x.t), open = ossLive_(x), note = ossNoteTx_(x.note), why = ossWhyTx_(x);
   var h = '<button type="button" class="oss-b sm" data-a="list" style="margin:8px 0 10px">‹ ' + ossE_(ossName_()) + '</button>' + m +
     '<div class="oss-one"><div class="oss-row"><span class="oss-st ' + x.st + '">' + ossStNm_(x.st) + '</span><span>' + L('Asked', 'Pedida') + ' ' + ossDy_(x.posted) +
-    (x.st === 'done' || x.st === 'no' ? ' · ' + ossStNm_(x.st) + ' ' + ossDy_(x.closed) : '') + ' · ' + (x.mine ? L('by you', 'por ti') : L('by a neighbor', 'por un vecino')) + '</span>' + ossWhoH_(x) + '</div>' +
+    (x.st === 'done' || x.st === 'no' ? ' · ' + ossStNm_(x.st) + ' ' + ossDy_(x.closed) : '') + ' · ' + (x.mine ? L('by you', 'por ti') : ossOfcB_() ? L('by Office staff', 'por personal de la Oficina') : L('by a neighbor', 'por un vecino')) + '</span>' + ossWhoH_(x) + '</div>' +
     '<h3>' + ossE_(t.title) + '</h3>' + (t.details ? '<p>' + ossE_(t.details) + '</p>' : '') +
     (x.st === 'no' && why ? '<div class="oss-why">' + L('Rejected - reason: ', 'Rechazada - motivo: ') + ossE_(why) + '</div>' : '') +
     (x.st === 'done' && x.rel ? '<div class="oss-row">' + ossRelH_(x) + '</div>' : '') +
     (note ? '<div class="oss-note"><span>🛠️</span><span>' + L('Update: ', 'Novedad: ') + ossE_(note) + '</span></div>' : '') +
-    ossHeartBtn_(x, true) + (x.st === 'done' ? '<div class="oss-row">♥ ' + x.hearts + ' ' + L('owners supported this', 'propietarios la apoyaron') + '</div>' : '') +
+    ossHeartBtn_(x, true) + (x.st === 'done' ? '<div class="oss-row">♥ ' + x.hearts + ' ' + (ossOfcB_() ? L('people supported this', 'personas la apoyaron') : L('owners supported this', 'propietarios la apoyaron')) + '</div>' : '') +
     (OSS_.admin && typeof ossMgrCardActs_ === 'function' ? '<div class="oss-adm">' + ossMgrCardActs_(x) + '</div>' : '') + '</div>';
   var cm = x.cm || [];
   h += '<div class="oss-h3"><h4>' + L('Comments', 'Comentarios') + ' (' + cm.length + ')</h4><span style="font-size:.85rem;font-weight:700">' + L('Newest first', 'Lo más nuevo primero') + '</span></div>';
   if (open) h += '<div class="oss-add"><label for="ossCmt" style="position:absolute;left:-9999px">' + L('Add a comment', 'Agrega un comentario') + '</label>' +
-    '<textarea id="ossCmt" class="oss-in" rows="2" maxlength="1000" placeholder="' + ossE_(L('Add a comment (shown as "An owner")', 'Agrega un comentario (se muestra como "Un propietario")')) + '"></textarea>' +
+    '<textarea id="ossCmt" class="oss-in" rows="2" maxlength="1000" placeholder="' + ossE_(L('Add a comment (shown as "', 'Agrega un comentario (se muestra como "') + ossAnonNm_() + '")') + '"></textarea>' +
     '<button type="button" class="oss-b go" data-a="cmt"' + (OSS_.busy ? ' disabled' : '') + '>' + L('Post', 'Publicar') + '</button></div><div style="height:10px"></div>';
   else h += '<div class="oss-shut">' + L('Comments are closed for this suggestion.', 'Los comentarios están cerrados para esta sugerencia.') + '</div><div style="height:10px"></div>';
   if (!cm.length && open) h += '<div class="oss-empty" style="font-size:.95rem">' + L('No comments yet.', 'Aún no hay comentarios.') + '</div>';
   cm.forEach(function (c) {
     var ct = c.t[ossLg_()] || c.t.en || c.t.es || '';
-    h += '<div class="oss-cm' + (c.mine ? ' me' : '') + '"><div class="tp"><span style="color:' + (c.mine ? '#9a3412' : '#1d4ed8') + '">' + (c.mine ? L('You', 'Tú') : L('An owner', 'Un propietario')) +
+    h += '<div class="oss-cm' + (c.mine ? ' me' : '') + '"><div class="tp"><span style="color:' + (c.mine ? '#9a3412' : '#1d4ed8') + '">' + (c.mine ? L('You', 'Tú') : ossAnonNm_()) +
       (OSS_.admin && c.unit ? ' · ' + ossE_(c.unit + ' · ' + c.user + (c.who && c.who !== c.user ? ' (' + c.who + ')' : '')) : '') + '</span><span>' + ossDy_(c.at) +
       (OSS_.admin ? ' <button type="button" class="oss-b sm" data-a="delc" data-v="' + c.id + '" style="min-height:28px;padding:2px 8px">' + L('Remove', 'Quitar') + '</button>' : '') + '</span></div>' +
       '<div class="tx">' + ossE_(ct) + '</div></div>';
@@ -31986,13 +31997,13 @@ function ossNewHtml_(m) {
   var L = L_, w = OSS_.w || {};
   return '<button type="button" class="oss-b sm" data-a="list" style="margin:8px 0 10px">‹ ' + ossE_(ossName_()) + '</button>' + m +
     '<div class="oss-new"><img src="' + OSS_IMG_[OSS_.kind] + '.jpg?v=2" alt=""><div class="oss-pan">' +
-    '<h3>' + L('Share your idea', 'Comparte tu idea') + '</h3><p class="tip">' + L('Other owners will see your idea, but never your name or unit.', 'Otros propietarios verán tu idea, pero nunca tu nombre ni tu unidad.') + '</p>' +
+    '<h3>' + L('Share your idea', 'Comparte tu idea') + '</h3><p class="tip">' + (ossOfcB_() ? L('Other Office staff will see your idea, but never your name. Owners never see the Office board.', 'El resto del personal de la Oficina verá tu idea, pero nunca tu nombre. Los propietarios nunca ven el tablero de la Oficina.') : L('Other owners will see your idea, but never your name or unit.', 'Otros propietarios verán tu idea, pero nunca tu nombre ni tu unidad.')) + '</p>' +
     (OSS_.admin && typeof ossmWhoSel_ === 'function' ? '<label for="ossFor">' + L('For (someone told you another way?)', 'Para (¿te lo dijeron de otra forma?)') + '</label>' + ossmWhoSel_('ossFor', w.forUser || '', L('Me (admin)', 'Yo (admin)')) +
       '<p class="tip" style="margin:-2px 0 4px">' + L('Pick the person and it becomes theirs: they get an update card now and every time it changes.', 'Elige a la persona y será suya: recibe una tarjeta de novedad ahora y cada vez que cambie.') + '</p>' : '') +
     '<label for="ossT">' + L('Title', 'Título') + '</label><input id="ossT" class="oss-in" maxlength="120" value="' + ossE_(w.title || '') + '" placeholder="' + ossE_(L('A short name for your idea', 'Un nombre corto para tu idea')) + '">' +
     '<div id="ossSim">' + ossSimHtml_(w.title) + '</div>' +
     '<label for="ossD">' + L('Tell us more', 'Cuéntanos más') + '</label><textarea id="ossD" class="oss-in" rows="5" maxlength="2000">' + ossE_(w.details || '') + '</textarea>' +
-    '<div class="oss-anon">' + (typeof akHtml_ === 'function' ? akHtml_('own') : '🔒') + ' ' + L('Posted anonymously · only admins see who wrote it', 'Se publica en forma anónima · solo los administradores ven quién la escribió') + '</div>' +
+    '<div class="oss-anon">' + ossLk_() + ' ' + L('Posted anonymously · only admins see who wrote it', 'Se publica en forma anónima · solo los administradores ven quién la escribió') + '</div>' +
     '<button type="button" class="oss-b go" data-a="post" style="justify-content:center;font-size:1.1rem"' + (OSS_.busy ? ' disabled' : '') + '>' + (OSS_.busy ? L('Posting…', 'Publicando…') : L('Post suggestion', 'Publicar sugerencia')) + '</button>' +
     '</div></div>';
 }
@@ -32019,11 +32030,19 @@ function ossSimHtml_(q) {
  *   tiles (tap = short note). Features list: not yet (only at general release, user rule).
  * Views (OSS_.view): list (tabs) -> one (a suggestion + comments) | new (form). Phone Back = one step (ossBack_); Back to Dashboard closes.
  * Server: own_sugg.gs - ossGet (KEEP read: device copy first, then a version check), ossSave, ossHeart, ossComment, ossAdminSet.
- * Background load: ossSoon_ from page load + nbAfterAuth_ (p_nb_signin). Language: p_tipping watcher -> ossLang_. */
+ * Background load: ossSoon_ from page load + nbAfterAuth_ (p_nb_signin). Language: p_tipping watcher -> ossLang_.
+ * OFFICE BOARD (Dec 16, 2026): kind 'ofc' = Office Website Suggestions, a tile on the Office page (OFC_TILES_). Office accounts see only
+ *   that board (the server sends only 'ofc' items); its pages get the 🗂️ Office button and close back to the Office page. */
 var OSS_LIVE_ = true; // Dec 5, 2026: open to every owner
+var OSS_OFC_LIVE_ = true; // Dec 16, 2026: Office board open to the Office (mirror of OSS_OFC_OPEN in own_sugg.gs)
 var OSS_ = { open: false, kind: 'own', view: 'list', tab: 'open', sort: 'hearts', items: null, admin: false, live: false, sel: '', w: null, busy: false, msg: '', err: false, at: 0, key: '', loading: false, pend: 0 };
 function ossTok_() { return (typeof NB !== 'undefined' && NB.token) || ''; }
-function ossOk_() { return typeof ownOk_ === 'function' && ownOk_() && (OSS_LIVE_ || NB.role === 'admin' || !!NB.std); }
+function ossOfcMe_() { return typeof NB !== 'undefined' && NB.unit === 'OFFICE' && NB.role !== 'admin' && !NB.std; } // an Office account
+function ossOk_() {
+  if (ossOfcMe_()) return typeof ofcOk_ === 'function' && ofcOk_() && OSS_OFC_LIVE_;
+  return typeof ownOk_ === 'function' && ownOk_() && (OSS_LIVE_ || NB.role === 'admin' || !!NB.std);
+}
+function ossKind_(k) { return ossOfcMe_() ? 'ofc' : k === 'prop' || k === 'ofc' ? k : 'own'; }
 
 /* ---------- tiles on the Owner's Page (owners see them with "Coming soon" during the preview) ---------- */
 if (typeof OWN_TILES_ !== 'undefined') {
@@ -32036,6 +32055,9 @@ if (typeof OWN_TILES_ !== 'undefined') {
   OWN_TILES_.push({ k: 'sugg', img: OSS_IMG_.own + '-tile.jpg?v=2', ico: '💡', en: 'Website Suggestions', es: 'Sugerencias para el sitio web', js: "ossTile_('own')", n: ossTileN_('own') });
   OWN_TILES_.push({ k: 'prop', img: OSS_IMG_.prop + '-tile.jpg?v=1', ico: '🏝️', en: 'Property Suggestions', es: 'Sugerencias para la propiedad', js: "ossTile_('prop')", n: ossTileN_('prop') });
 }
+if (typeof OFC_TILES_ !== 'undefined' && typeof ossTileN_ === 'function') // Dec 16, 2026: Office Website Suggestions tile, right after the Office Guide
+  OFC_TILES_.splice(1, 0, { k: 'sugg', pic: 'sugg_btn.jpg', ico: '💡', en: 'Website Suggestions', es: 'Sugerencias para el sitio web', js: "ossTile_('ofc')",
+    n: function () { return (ossTileN_('ofc')() || L_('Ideas for the website', 'Ideas para el sitio web')); } });
 function ossTile_(k) {
   if (ossOk_()) { ossOpen_(k); return; }
   var t = k === 'prop' ? L_('Property Suggestions are coming soon!', '¡Las Sugerencias para la propiedad llegan pronto!') : L_('Website Suggestions are coming soon!', '¡Las Sugerencias para el sitio web llegan pronto!');
@@ -32045,7 +32067,7 @@ function ossTile_(k) {
 /* ---------- open / close / views ---------- */
 function ossOpen_(k) {
   if (OSS_.open || !ossOk_()) return;
-  OSS_.open = true; OSS_.kind = k === 'prop' ? 'prop' : 'own'; OSS_.view = 'list'; OSS_.tab = 'open'; OSS_.msg = ''; OSS_.w = null;
+  OSS_.open = true; OSS_.kind = ossKind_(k); OSS_.view = 'list'; OSS_.tab = 'open'; OSS_.msg = ''; OSS_.w = null;
   if (typeof appFonts_ === 'function') appFonts_();
   if (typeof dkFonts_ === 'function') dkFonts_();
   if (typeof tkBgCss_ === 'function') tkBgCss_();
@@ -32062,7 +32084,9 @@ function ossClose_() {
   if (!OSS_.open) return;
   OSS_.open = false; OSS_.view = 'list'; OSS_.w = null; tkBackDone_('oss');
   var ov = document.getElementById('ossOv'); if (ov) ov.remove();
-  if (typeof ownUnlock_ === 'function' && typeof OWN_ !== 'undefined' && OWN_.open) { ownUnlock_(); if (OWN_.view === 'hub') ownRender_(); } else document.body.classList.remove('tip-lock');
+  if (typeof ownUnlock_ === 'function' && typeof OWN_ !== 'undefined' && OWN_.open) { ownUnlock_(); if (OWN_.view === 'hub') ownRender_(); }
+  else if (typeof OFC_ !== 'undefined' && OFC_.open) { if (OFC_.view === 'hub' && typeof ofcRender_ === 'function') ofcRender_(); } // back to the Office page (tile counts)
+  else document.body.classList.remove('tip-lock');
 }
 function ossDirty_() { var w = OSS_.w; return !!(OSS_.view === 'new' && w && (String(w.title || '').trim() || String(w.details || '').trim())); }
 function ossOwnPg_() { ossSync_(); if (ossDirty_() && !confirm(L_('Leave without posting?', '¿Salir sin publicar?'))) return; ossClose_(); }
@@ -32081,7 +32105,8 @@ function ossRender_(top) {
   else if (OSS_.view === 'new') body = ossNewHtml_(m);
   else if (OSS_.view === 'one') body = ossOneHtml_(m);
   else body = ossListHtml_(m);
-  ov.innerHTML = tkBackHtml_('ossClose_()', 'ossBackBar', typeof ownUpOpt_ === 'function' ? ownUpOpt_('ossOwnPg_()') : null) + '<div class="oss-col">' + body + '</div>';
+  var up = OSS_.kind === 'ofc' ? (typeof ofcUpOpt_ === 'function' ? ofcUpOpt_('ossOwnPg_()') : null) : (typeof ownUpOpt_ === 'function' ? ownUpOpt_('ossOwnPg_()') : null);
+  ov.innerHTML = tkBackHtml_('ossClose_()', 'ossBackBar', up) + '<div class="oss-col">' + body + '</div>';
   ov.scrollTop = top ? 0 : y;
 }
 function ossFlash_(t, err) { OSS_.msg = t; OSS_.err = !!err; ossRender_(); clearTimeout(OSS_.mt); OSS_.mt = setTimeout(function () { OSS_.msg = ''; if (OSS_.open && OSS_.view !== 'new') ossRender_(); }, 6000); }
@@ -32178,6 +32203,7 @@ function ossFetch_(bg, force) {
     ossTake_(r);
     if (OSS_.open && OSS_.view !== 'new') ossRender_();
     if (typeof ownRender_ === 'function' && typeof OWN_ !== 'undefined' && OWN_.open && OWN_.view === 'hub' && !OSS_.open) ownRender_(); // tile counts
+    if (typeof ofcRender_ === 'function' && typeof OFC_ !== 'undefined' && OFC_.open && OFC_.view === 'hub' && !OSS_.open) ofcRender_(); // Office tile count
   }).withFailureHandler(fail).ossGet(key, NB.dev);
 }
 function ossSoon_(ms) {
@@ -34087,8 +34113,8 @@ function ossMgrCardActs_(x) {
     (x.st !== 'open' ? '<button type="button" data-a="m-st" data-v="open" data-id="' + id + '">↺ ' + L('Back to New', 'Volver a Nueva') + '</button>' : '') + '</div>';
   var e = OSM_.ed;
   if (e && e.id === x.id) {
-    var lb = { why: L('Why is this rejected? (required - owners see it)', '¿Por qué se rechaza? (obligatorio - los propietarios lo ven)'),
-      rel: L('Release (version) that finished it', 'Versión que la terminó'), note: L('Update line owners see (optional)', 'Línea de novedad para propietarios (opcional)') }[e.m];
+    var lb = { why: L('Why is this rejected? (required - everyone on the board sees it)', '¿Por qué se rechaza? (obligatorio - todos en el tablero lo ven)'),
+      rel: L('Release (version) that finished it', 'Versión que la terminó'), note: L('Update line everyone on the board sees (optional)', 'Línea de novedad que todos en el tablero ven (opcional)') }[e.m];
     var ph = { why: L('Already done in another feature', 'Ya se hizo en otra función'), rel: '712', note: L('Being built now', 'Se está construyendo') }[e.m];
     if (e.m === 'who') return h + '<div class="ossm-ed"><label for="ossmWho">' + ossE_(L('Who asked? They get the update cards.', '¿Quién la pidió? Recibe las tarjetas de novedad.')) + '</label>' +
       ossmWhoSel_('ossmWho', x.user) + '<div class="bt"><button type="button" class="sv" data-a="m-save">' + L('Save', 'Guardar') + '</button><button type="button" class="cx" data-a="m-cx">' + L('Cancel', 'Cancelar') + '</button></div></div>';
@@ -34107,7 +34133,7 @@ function ossMgrBody_() {
   var kc = function (k, t) { var n = ossmCnt_(k, 'open'); return '<button type="button" class="' + (OSM_.kind === k ? 'on' : '') + '" data-a="m-kind" data-v="' + k + '">' + t + (n ? ' · ' + n + ' ' + L('new', 'nuevas') : '') + '</button>'; };
   var fc = function (f, t) { return '<button type="button" class="' + f + (OSM_.f === f ? ' on' : '') + '" data-a="m-f" data-v="' + f + '">' + t + ' · ' + ossmCnt_(OSM_.kind, f) + '</button>'; };
   var h = '<div class="ossm"><div class="ossm-hd"><h2>💡 ' + L('Manage suggestions', 'Administrar sugerencias') + '</h2><div class="ossm-ch ossm-k" style="margin:0">' +
-    kc('own', L('Website', 'Sitio web')) + kc('prop', L('Property', 'Propiedad')) + '</div></div>' +
+    kc('own', L('Website', 'Sitio web')) + kc('prop', L('Property', 'Propiedad')) + kc('ofc', '🗂️ ' + L('Office', 'Oficina')) + '</div></div>' +
     '<div class="ossm-ch ossm-f">' + fc('open', L('New', 'Nuevas')) + fc('prog', L('In progress', 'En proceso')) + fc('hold', L('On hold', 'En espera')) + fc('hist', '📜 ' + L('History', 'Historial')) + '</div>';
   var l = ossmL_().sort(function (a, b) { return OSM_.f === 'hist' ? (b.closed || b.upd) - (a.closed || a.upd) : b.posted - a.posted; });
   if (!l.length) h += '<div class="ossm-empty">' + ({ open: L('No new suggestions. 🌴', 'No hay sugerencias nuevas. 🌴'), prog: L('Nothing in progress.', 'Nada en proceso.'), hold: L('Nothing on hold.', 'Nada en espera.'), hist: L('No history yet.', 'Aún no hay historial.') })[OSM_.f] + '</div>';
@@ -34221,13 +34247,13 @@ function ossAct_(id, op) {
  * Back button) returns to that board, on the same tab (user rule, Dec 5, 2026). */
 function ossMgrOpen_(k, from) {
   if (document.getElementById('ossmOv')) return;
-  OSM_.kind = k === 'prop' ? 'prop' : 'own'; OSM_.ed = null; OSM_.from = from || null;
+  OSM_.kind = k === 'prop' || k === 'ofc' ? k : 'own'; OSM_.ed = null; OSM_.from = from || null;
   if (typeof tkBgCss_ === 'function') tkBgCss_();
   var ov = document.createElement('div'); ov.id = 'ossmOv'; ov.className = 'tip-ov tk-cover'; ov.setAttribute('data-nt', '1');
   var bar;
   if (from) {
     if (typeof tkBackCss_ === 'function') tkBackCss_();
-    var nm = from.kind === 'prop' ? L_('Property Suggestions', 'Sugerencias para la propiedad') : L_('Website Suggestions', 'Sugerencias para el sitio web');
+    var nm = ossKindNm_(from.kind);
     bar = '<button type="button" class="tk-back" id="ossmBackBar" data-nt="1" onclick="ossMgrBack_()" aria-label="' + ossE_(L_('Back to ', 'Volver a ') + nm) + '">' +
       '<span class="tk-palm">\u{1F334}&nbsp; </span><span class="tk-ar">←</span> ' + ossE_(L_('Back to ', 'Volver a ') + nm) + '<span class="tk-palm"> &nbsp;\u{1F334}</span></button>';
   } else bar = tkBackHtml_('ossMgrClose_()', 'ossmBackBar');
@@ -34287,7 +34313,7 @@ function ossNoteShow_() {
   var el = document.createElement('div'); el.id = 'osnCard'; el.setAttribute('data-nt', '1'); el.setAttribute('role', 'status');
   el.innerHTML = '<div class="hd"><span>💡 ' + (x.fol ? L_('Update on an idea you voted for', 'Novedad sobre una idea por la que votaste') : L_('Update on your suggestion', 'Novedad sobre tu sugerencia')) + '</span>' + (OSN_.list.length > 1 ? '<span>1 / ' + OSN_.list.length + '</span>' : '') + '</div>' +
     '<div class="tt">' + ossE_(t.title || '') + '</div><span class="oss-st ' + ossE_(x.st) + '">' + ossE_(ossStNm_(x.st)) + '</span>' + ln +
-    '<div class="bt">' + (OSN_.board ? '<button type="button" class="go" data-k="go">' + L_('Open', 'Abrir') + '</button>' : '') +
+    '<div class="bt">' + (OSN_.board && x.b !== 0 ? '<button type="button" class="go" data-k="go">' + L_('Open', 'Abrir') + '</button>' : '') +
     '<button type="button" class="ok" data-k="ok">' + L_('Got it', 'Entendido') + '</button></div>';
   el.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-k]'); if (!b) return;
