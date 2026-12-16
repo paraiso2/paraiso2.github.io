@@ -16330,7 +16330,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '897', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '898', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -18228,7 +18228,7 @@ function rnmAdminHtml_(d) {
   });
   if (typeof nbRenHistHtml_ === 'function') h += nbRenHistHtml_(d); // 🕘 user ID changes (p_nb_rename, Dec 6, 2026)
   if (typeof rnmBoardHtml_ === 'function') h += rnmBoardHtml_(d, us); // 🏛️ Board members from TownSq (p_rnm_board, Dec 14, 2026)
-  if (typeof rnmBoardOrderHtml_ === 'function') h += rnmBoardOrderHtml_(d); // 🪜 Board by rank (p_rnm_board, Dec 15, 2026)
+  if (typeof rnmBoardOrderHtml_ === 'function') h += rnmBoardOrderHtml_(d); // 🏅 Board by rank (p_rnm_board, Dec 15, 2026)
   if (typeof rnmUnitsHtml_ === 'function') h += rnmUnitsHtml_(d, us); // 🏢 Units: sizes + TownSq names (p_rnm_units, Dec 4, 2026)
   h += '<div class="rnm-paste"><p style="margin:10px 0 0"><strong>' + escapeHtml_(L_('Paste a list', 'Pegar una lista')) + '</strong></p>' +
     '<p class="evsub" data-nt="1">' + escapeHtml_(L_('One per line, like: 303B Gow = Maria Lopez', 'Uno por línea, así: 303B Gow = María López')) + '</p>' +
@@ -18369,7 +18369,7 @@ function rnmUnitsHtml_(d, us) {
      Board members with titles from the 2026 board minutes (AGM Feb 25 + board meeting Nov 18) and TownSq, their unit, how TownSq names
      that unit when different, and the unit's dashboard accounts shown like the 🏢 Units table (rnuAccHtml_ in p_rnm_units).
      Also: who left the board in 2026 and which seats are up at the next AGM.
-     Dec 15, 2026: separate 🪜 Board by rank section (rnmBoardOrderHtml_): President, VP, Secretary, Treasurer, Members at Large,
+     Dec 15, 2026: separate 🏅 Board by rank section (rnmBoardOrderHtml_): President, VP, Secretary, Treasurer, Members at Large,
      board members, with open seats (b.vacant) shown in their place. -->
 <style>
 .rnb-row{padding:7px 0;border-bottom:1px solid var(--border-color);color:#1e3a8a}
@@ -18406,7 +18406,7 @@ function rnmBoardHtml_(d, us) {
   }
   return '<details class="rnm-grp"' + (RNM_.bo ? ' open' : '') + ' ontoggle="RNM_.bo=this.open"><summary data-nt="1">🏛️ <strong>' + escapeHtml_(L_('Board', 'Mesa directiva')) + '</strong> (' + b.list.filter(function (m) { return !m.shared; }).length + ')</summary>' + h + '</details>';
 }
-// 🪜 Board by rank (separate section): highest office first; open seats shown where they belong
+// 🏅 Board by rank (separate section): highest office first; open seats shown where they belong
 var RNB_RANK = { 'President': 1, 'Vice President': 2, 'Secretary': 3, 'Treasurer': 4, 'Member at Large': 5, 'Board member': 6 };
 function rnmBoardOrderHtml_(d) {
   var b = d && d.unitInfo && d.unitInfo.board; if (!b || !b.list || !b.list.length) return '';
@@ -18422,7 +18422,7 @@ function rnmBoardOrderHtml_(d) {
     h += '<div class="rnb-row" data-nt="1"><span class="nm">' + n + '. <span class="ttl">' + escapeHtml_(t || '') + '</span></span> · <strong>' + escapeHtml_(m.n) + '</strong>' +
       (m.u ? ' · ' + escapeHtml_(L_('Unit ', 'Unidad ') + m.u) : '') + '</div>';
   });
-  return '<details class="rnm-grp"' + (RNM_.br ? ' open' : '') + ' ontoggle="RNM_.br=this.open"><summary data-nt="1">🪜 <strong>' + escapeHtml_(L_('Board by rank', 'Mesa directiva por cargo')) + '</strong></summary>' + h + '</details>';
+  return '<details class="rnm-grp"' + (RNM_.br ? ' open' : '') + ' ontoggle="RNM_.br=this.open"><summary data-nt="1">🏅 <strong>' + escapeHtml_(L_('Board by rank', 'Mesa directiva por cargo')) + '</strong></summary>' + h + '</details>';
 }
 </script>
 
