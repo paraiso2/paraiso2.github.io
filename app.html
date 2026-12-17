@@ -9069,8 +9069,8 @@ function wxMoonSpot_(lay, W, H, hz, sc, zone) {
 }
 // Pale moon for daytime skies, showing the real phase (the dark side is see-through).
 function wxDrawMoonPale_(x, sx, sy, r) {
-  var f = wxMoonFrac_();
-  if (Math.abs(f - 0.5) < 0.485) {
+  var f = wxMoonFrac_(), pic = typeof wxMoonPhoto_ === 'function' && wxMoonPhoto_(x, sx, sy, r, 0.7); // Dec 16: real moon picture (p_bg_moon)
+  if (!pic && Math.abs(f - 0.5) < 0.485) {
     var s = Math.ceil(r * 2 + 6), cv = document.createElement('canvas'); cv.width = s; cv.height = s;
     var y = cv.getContext('2d'), cx = s / 2, k = Math.cos(2 * Math.PI * f), wax = f < 0.5;
     y.fillStyle = '#f4f6ff'; y.beginPath(); y.arc(cx, cx, r, 0, 6.283); y.fill();
@@ -9141,6 +9141,42 @@ function wxMoonFrac_(ms) { // 0 = new, 0.5 = full (ms: another time, used by the
   var d = ((ms || Date.now()) - Date.UTC(2000, 0, 6, 18, 14)) / 86400000;
   var f = (d % 29.530589) / 29.530589; return f < 0 ? f + 1 : f;
 }
+/* Dec 16, 2026 - the drawn page background (p_scene_drawing) uses the REAL moon from the user's moon-phase
+ * pictures (paraiso2.github.io/home/night-1..7.jpg, the same ones the weather photo uses) instead of a drawn disk.
+ * WXPM_[k] = moon center x, y and radius in each 900-px picture (measured from the pictures).
+ * wxMoonPhoto_(x, sx, sy, r, alpha): draws the moon for the current phase at sx,sy with radius r and returns true;
+ * returns false (caller keeps the old drawing) for new moon or while the picture is still loading -
+ * when it finishes loading the background is rebuilt once. Used by the night moon and the pale daytime moon. */
+var WXPM_ = [null, [795, 413, 23], [777, 413, 42], [777, 413, 42], [780, 413, 41], [780, 412, 41], [779, 414, 41], [778, 415, 40]];
+var WXPM_IMG_ = {};
+function wxMoonK_() { try { return Math.round(wxMoonFrac_() * 8) % 8; } catch (e) { return 0; } }
+function wxMoonPic_(k) {
+  var o = WXPM_IMG_[k];
+  if (!o) {
+    o = WXPM_IMG_[k] = { img: new Image(), ok: false };
+    o.img.onload = function () { o.ok = true; WXB_.layKey = ''; try { if (WXB_.lay) wxBgBuild_(); } catch (e) {} };
+    o.img.src = 'https://paraiso2.github.io/home/night-' + k + '.jpg?v=2';
+  }
+  return o.ok ? o.img : null;
+}
+function wxMoonPhoto_(x, sx, sy, r, alpha) {
+  var k = wxMoonK_(), m = WXPM_[k]; if (!m) return false;
+  var im = wxMoonPic_(k); if (!im) return false;
+  try {
+    var sc = im.naturalWidth / 900, mx = m[0] * sc, my = m[1] * sc, mr = m[2] * sc, h = mr * 1.45; // crop: moon + a little sky
+    var d = Math.ceil(r * 2.9) + 2, cv = document.createElement('canvas'); cv.width = d; cv.height = d;
+    var y = cv.getContext('2d'), c = d / 2, s = r / mr;
+    y.drawImage(im, mx - h, my - h, h * 2, h * 2, c - h * s, c - h * s, h * 2 * s, h * 2 * s);
+    // soft round edge so the picture's sky blends into the drawn sky
+    var g = y.createRadialGradient(c, c, r * 1.02, c, c, h * s);
+    g.addColorStop(0, 'rgba(0,0,0,1)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    y.globalCompositeOperation = 'destination-in'; y.fillStyle = g; y.fillRect(0, 0, d, d);
+    x.save(); x.globalAlpha = alpha == null ? 1 : alpha; x.globalCompositeOperation = 'lighten';
+    x.drawImage(cv, sx - c, sy - c); x.restore();
+    return true;
+  } catch (e) { return false; }
+}
+
 // Palm colors: mix two hex colors (t = 0..1), returns hex.
 function wxMix_(c1, c2, t) {
   var a = parseInt(c1.slice(1), 16), b = parseInt(c2.slice(1), 16), o = 0;
@@ -9287,11 +9323,12 @@ function wxBgBuild_() {
     g = x.createRadialGradient(sx, sy, 0, sx, sy, r * 6);
     g.addColorStop(0, 'rgba(220,230,255,.35)'); g.addColorStop(1, 'rgba(220,230,255,0)');
     x.fillStyle = g; x.fillRect(sx - r * 6, sy - r * 6, r * 12, r * 12);
-    x.fillStyle = '#eef2ff'; x.beginPath(); x.arc(sx, sy, r, 0, 6.283); x.fill();
+    var pic = typeof wxMoonPhoto_ === 'function' && wxMoonPhoto_(x, sx, sy, r, 1); // Dec 16, 2026: real moon from the moon-phase pictures (p_bg_moon)
+    if (!pic) x.fillStyle = '#eef2ff', x.beginPath(), x.arc(sx, sy, r, 0, 6.283), x.fill();
     // Real moon phase: shade the dark side up to the curved terminator (lit on the right while waxing, left while waning).
     var f = wxMoonFrac_(), c = Math.cos(2 * Math.PI * f);
-    if (Math.abs(f - 0.5) >= 0.485) { x.save(); x.fillStyle = P.sky[1]; x.globalAlpha = 0.93; x.beginPath(); x.arc(sx, sy, r + 1, 0, 6.283); x.fill(); x.restore(); } // new moon: dark disk
-    if (Math.abs(f - 0.5) < 0.485) {
+    if (!pic && Math.abs(f - 0.5) >= 0.485) { x.save(); x.fillStyle = P.sky[1]; x.globalAlpha = 0.93; x.beginPath(); x.arc(sx, sy, r + 1, 0, 6.283); x.fill(); x.restore(); } // new moon: dark disk
+    if (!pic && Math.abs(f - 0.5) < 0.485) {
       var wax = f < 0.5;
       x.save(); x.beginPath(); x.arc(sx, sy, r + 0.5, 0, 6.283); x.clip();
       x.fillStyle = P.sky[1]; x.globalAlpha = 0.93; x.beginPath();
@@ -16501,7 +16538,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '916', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '917', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
