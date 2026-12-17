@@ -16591,7 +16591,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '927', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '928', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16674,6 +16674,10 @@ body.nb-admin #verTag{display:block}
     var box = document.getElementById('titleBox');
     if (box) new MutationObserver(place).observe(box, { childList: true });
   }
+  // Dec 17, 2026 (user): EVERYONE sees the version this phone is running, right of "Mi Paraiso MAZATLÁN" in the phone header
+  // (p_app_shell appBrandVer_), shown as the very last thing like the admin stamp - so the user can tell whether someone's
+  // phone has picked up an expected change yet. Nothing is asked from the server: the number is stamped into the page.
+  if (pageVer) whenAllLoaded(function () { window.VER_PAGE_ = pageVer; if (typeof appTopRender_ === 'function') appTopRender_(); });
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { watch(); load(); });
   else { watch(); load(); }
   // Admin may sign in after the page loads.
@@ -18899,6 +18903,7 @@ body.app-on #appTop{display:grid}
 #appTop .ap-brand{grid-area:brand;display:flex;align-items:baseline;flex-wrap:wrap;column-gap:14px;line-height:1;background:none;border:0;padding:0;text-align:left;cursor:pointer;justify-self:start}
 #appTop .ap-brand b{font-family:'Baloo 2',sans-serif;font-weight:800;font-size:26px;color:var(--ap-tx);white-space:nowrap}
 #appTop .ap-brand span{font-size:14px;font-weight:800;letter-spacing:4.5px;color:var(--ap-or)}
+#appTop .ap-brand span.ap-vno{font-size:12px;font-weight:800;letter-spacing:0;color:var(--ap-tx);opacity:.9} /* Dec 17, 2026: version for everyone */
 #appTop .ap-l2{grid-area:lists;justify-self:start}#appTop .ap-l3{grid-area:bell;justify-self:start;display:flex;gap:8px;align-items:center}
 #appTop.ap-tight .ap-circ{width:36px;height:36px}#appTop.ap-tight .ap-l3{gap:6px}#appTop.ap-tight .ap-q{font-size:21px}#appTop.ap-tight .ap-circ svg{width:19px;height:19px}
 #appTop.ap-tight2 .ap-circ{width:30px;height:40px;background:none}#appTop.ap-tight2 .ap-l3{gap:4px}#appTop.ap-tight2 .ap-q{font-size:26px}#appTop.ap-tight2 .ap-circ svg{width:24px;height:24px} /* tightest: no circles, full-size bell and ? */
@@ -19085,7 +19090,7 @@ function appTopRender_() {
   var badge = document.getElementById('chatBadge'), n = badge && badge.style.display !== 'none' ? badge.textContent : '';
   var adm = typeof NB !== 'undefined' && !NB.test && !NB.va && (NB.std || NB.role === 'admin'); // not in View as > Demo
   // Dec 1, 2026 layout (see CSS above). ✨ Features lives in the Me tab; language is asked at first sign-in and set in ⚙️ Configure.
-  t.innerHTML = '<button type="button" class="ap-brand" onclick="appTab_(\'home\')" aria-label="Mi Paraiso home"><b>Mi Paraiso</b><span>MAZATLÁN</span></button>' +
+  t.innerHTML = '<button type="button" class="ap-brand" onclick="appTab_(\'home\')" aria-label="Mi Paraiso home"><b>Mi Paraiso</b><span>MAZATLÁN</span>' + appBrandVer_() + '</button>' +
     '<div class="ap-l2">' + (typeof flLinkHtml_ === 'function' ? flLinkHtml_().replace('class="ft-link"', 'class="ft-link fl-big"') : '') + '</div>' + // 📝 Lists (p_lists)
     '<div class="ap-l3">' + (chat ? '<button type="button" class="ap-circ" id="apBell" onclick="chatOpen_()" aria-label="' + escapeHtml_(L_('Chat and notifications', 'Chat y avisos')) + '">' +
       appIco_('bell', 22) + (n ? '<span class="ap-dot">' + escapeHtml_(n) + '</span>' : '') + '</button>' : '') +
@@ -19133,6 +19138,7 @@ function appWelPut_(t) {
 }
 // Admin view only (Dec 1, 2026; was also Standard view): deployed version right above the greeting; tap shows its change description (Nov 22, 2026)
 function appVerOn_() { return typeof VER_INFO_ !== 'undefined' && VER_INFO_ && NB.role === 'admin' && !NB.std && !NB.test; } // Dec 1, 2026: Admin view only (not Standard view / drgnlvrs)
+function appBrandVer_() { return window.VER_PAGE_ ? '<span class="ap-vno">v' + escapeHtml_(String(window.VER_PAGE_)) + '</span>' : ''; } // p_version (everyone)
 function appVerHtml_() {
   if (!appVerOn_()) return '';
   return '<button type="button" class="ap-ver" aria-expanded="' + !!APP_.verOpen + '" onclick="APP_.verOpen=!APP_.verOpen;appTopRender_()">' +
