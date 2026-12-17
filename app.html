@@ -12997,7 +12997,7 @@ function cfgCss_() {
   '\nbody.cfg-tip-calc #tipOv .tp-two>*:not(.tp-calc){display:none !important}' +
   '\nbody.cfg-tip-calc #tipOv .tp-two{display:block !important}' +
   '\n.container,.tip-ov>*,#appLf>*,.nf-card,.nb-overlay>*,.rate-hist-card,#bdCpL>.sh{zoom:var(--mz-tz,1)}' +
-  '\n.ft-ov>*,.cfg-ov>*,.ch-ov>*,.fly-ov>*,.np-ov>*,.cr-ov>*,.appi-ov>*,.pal-pop>*,#qaOv>*,#evhAbOv>*,#palBioOv>*,#palPickOv>*,.flt-pop>*,.vfm-tr-ov>*,.nbr-ov>*,.bio-ov>*,.nb-paused,#vaBar,#osnCard,#mpOffBar{zoom:var(--mz-tz,1)}' + // Dec 1, 2026: every pop-up follows text size too (Features, Configure, Chat, flyers, Cruise, install, Q&A, Palapa)
+  '\n.ft-ov>*,.cfg-ov>*,.ch-ov>*,.fly-ov>*,.np-ov>*,.cr-ov>*,.appi-ov>*,.pal-pop>*,#qaOv>*,#evhAbOv>*,#palBioOv>*,.flt-pop>*,.vfm-tr-ov>*,.nbr-ov>*,.bio-ov>*,.nb-paused,#vaBar,#osnCard,#mpOffBar{zoom:var(--mz-tz,1)}' + // Dec 1, 2026: every pop-up follows text size too (Features, Configure, Chat, flyers, Cruise, install, Q&A, Palapa)
   '\nbody .ch-box{height:min(calc(88vh / var(--mz-tz,1)),820px)}body .appi-box{max-height:calc(92vh / var(--mz-tz,1));box-sizing:border-box}body .np-box{max-height:calc(85vh / var(--mz-tz,1))}body .cr-ov .cr-sh{max-height:calc(86vh / var(--mz-tz,1))}body.app-on #nbOverlay .nb-card{max-height:calc(94vh / var(--mz-tz,1))}' + // zoomed boxes: screen-height limits divided by the text size so they still fit the screen
   '\n#hlpPop{font-size:calc(14px * var(--mz-tz,1));width:min(calc(280px * var(--mz-tz,1)),92vw)}' + // help balloons: bigger text, same placement // Nov 22, 2026: every full-screen panel (app screens, Bus, Getting Around, Cruise, Fun) + app Places, not just Tipping
   '\n.cfg-empty{display:none !important}' +
@@ -16591,7 +16591,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '931', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '932', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -25896,7 +25896,6 @@ function palClick_(e) {
     case 'bio': palBioOpen_(v); return;
     case 'trBio': palBioTr_(v, b.getAttribute('data-to')); return;
     case 'noPhoto': palFind_(w.staff, v).photo = ''; break;
-    case 'pick': palPickOpen_(palFind_(w.staff, v), palRender_); return;
     case 'photo': palPhotoPick_(b.getAttribute('data-cam') === '1', function (id) { var p = palFind_(PAL_.w.staff, v); if (p) p.photo = id; }); return;
     case 'banner': palPhotoPick_(false, function (id) { PAL_.w.page = PAL_.w.page || {}; PAL_.w.page.banner = id; }, 'banner'); return;
     case 'scan': if (palDirty_()) { palFlash_(L('Save or cancel your changes before scanning.', 'Guarda o cancela tus cambios antes de escanear.'), true); return; } PAL_.scan = { step: 'pick' }; break;
@@ -26057,188 +26056,21 @@ window.addEventListener('load', palBoot_);
 </script>
 
 <script>
-/* ============ La Palapa staff bios + stand-in pictures (Nov 29, 2026) ============
+/* ============ La Palapa staff bios + pictures (Nov 29, 2026) ============
  * Staff cards on the Staff tab (palStaffHtml_ in p_palapa) use these helpers:
- *   palStaffPic_(p, w)  picture url: the person's photo, else a stand-in job picture (p.stock, or guessed from the job), else '' (🌴)
- *   palPicBtnsHtml_(p)  Edit: Take / Photo / Select buttons; palPickOpen_(p, done) = the Select picture picker
+ *   palStaffPic_(p, w)  picture url: the person's photo, else '' (🌴)
+ *   palPicBtnsHtml_(p)  Edit: Take / Photo buttons
  *   palBioOpen_(id)     tap/click a picture -> the bio "postcard" pop-up #palBioOv (✕ / tap outside / Back closes it)
  *   palBioTr_(id, to)   Edit: fill the other language's bio (server palTr -> nbTranslate_, shared daily translation budget)
  * Hover (computers with a mouse): a speech balloon with the start of the bio, pure CSS (.pal-pp:hover .pal-bal).
- * Stand-in pictures (v2, Nov 29, 2026): 14 resort jobs x 6 figures (woman/man, 3 looks) drawn by palFigSvg_ - no hosting or Drive needed.
- *   Edit shows Take / Photo / Select (palPicBtnsHtml_); Select = picture picker palPickOpen_; p.fig '' = automatic (palFigOf_). Used by p_staff too. */
-/* ---------- stand-in pictures, drawn here (Nov 29, 2026 v2): job x figure ----------
- * PAL_STOCK_ = the jobs (key, English, Spanish, words that pick it from the job title - checked in this order).
- * Figure p.fig: 'w1'..'w3' = woman, 'm1'..'m3' = man (looks: hair style + skin tone); '' = picked from the Spanish job / name ending
- * (-a woman, -o man) with a look from the name. Mexican skin tones and dark hair. Built once per job+figure and cached (PAL_STOCK_URL_). */
-var PAL_STOCK_ = [
-  ['pooltech', 'Pool Tech', 'Técnico(a) de alberca', /pool ?(tech|clean|maint|guy|man|care)|limpi\w* de alberca|alberquer|piscin/i],
-  ['poolserver', 'Pool & Beach Server', 'Mesero(a) de alberca y playa', /pool|beach|alberca|playa/i],
-  ['security', 'Security', 'Seguridad', /secur|guard|vigil|segur|watch|portero|caseta/i],
-  ['gardener', 'Landscaper / Gardener', 'Jardinero(a)', /garden|landscap|jard[ií]n|grounds/i],
-  ['housekeeping', 'Housekeeping', 'Limpieza / Camarista', /housekeep|maid|clean|limpie|camarist|recamar|ama de llaves|intendencia/i],
-  ['maintenance', 'Maintenance', 'Mantenimiento', /maint|handy|mantenim|repair|electric|plumb|t[eé]cnic|plomer/i],
-  ['bartender', 'Bartender', 'Cantinero(a)', /bar ?tend|cantiner|barman|mixol|bar$/i],
-  ['server', 'Server', 'Mesero(a)', /server|waiter|waitress|meser/i],
-  ['chef', 'Chef', 'Chef', /chef|jef[ea] de cocina/i],
-  ['cook', 'Cook', 'Cocinero(a)', /cook|cocin|grill|parrill|kitchen/i],
-  ['manager', 'Manager', 'Gerente', /manag|gerent|encargad|supervis|administrador/i],
-  ['office', 'Office / Front Desk', 'Oficina / Recepción', /office|oficin|front ?desk|recep|secretar|concierge|conserj|asistent|assist|admin/i],
-  ['host', 'Host', 'Anfitrión(a)', /host|anfitri/i],
-  ['busser', 'Busser', 'Ayudante', /bus|ayudant|dish|lavaloza|garrot|runner/i]
-];
-var PAL_FIGS_ = [['w1', 'Woman — look 1', 'Mujer — estilo 1'], ['w2', 'Woman — look 2', 'Mujer — estilo 2'], ['w3', 'Woman — look 3', 'Mujer — estilo 3'],
-  ['m1', 'Man — look 1', 'Hombre — estilo 1'], ['m2', 'Man — look 2', 'Hombre — estilo 2'], ['m3', 'Man — look 3', 'Hombre — estilo 3']];
-// job -> sky top, sky bottom, sea, shirt, shirt detail
-var PAL_JOB_LOOK_ = {
-  bartender: ['#0ea5e9', '#7dd3fc', '#0369a1', '#1e3a8a', '#dc2626'], server: ['#38bdf8', '#bae6fd', '#0284c7', '#f8fafc', '#0f766e'],
-  chef: ['#f97316', '#fed7aa', '#0e7490', '#ffffff', '#dc2626'], cook: ['#fb923c', '#fde68a', '#0891b2', '#ea580c', '#ffffff'],
-  host: ['#a855f7', '#f5d0fe', '#0ea5e9', '#7c3aed', '#fde047'], manager: ['#2563eb', '#93c5fd', '#1d4ed8', '#1d4ed8', '#ffffff'],
-  busser: ['#14b8a6', '#99f6e4', '#0f766e', '#0d9488', '#ffffff'], poolserver: ['#06b6d4', '#a5f3fc', '#0891b2', '#22d3ee', '#ffffff'],
-  office: ['#ec4899', '#fbcfe8', '#0284c7', '#be185d', '#ffffff'], security: ['#1e40af', '#93c5fd', '#1e3a8a', '#1e3a8a', '#fbbf24'],
-  gardener: ['#22c55e', '#bbf7d0', '#0e7490', '#15803d', '#a3e635'], pooltech: ['#0ea5e9', '#cffafe', '#0369a1', '#0891b2', '#ffffff'],
-  maintenance: ['#f59e0b', '#fde68a', '#0e7490', '#475569', '#f97316'], housekeeping: ['#8b5cf6', '#ddd6fe', '#0ea5e9', '#a78bfa', '#ffffff']
-};
-var PAL_SKIN_ = ['#c68a5c', '#a8693f', '#8d5a3b'], PAL_HAIR_ = ['#1a120c', '#3b2314', '#2a1a10'];
-var PAL_STOCK_URL_ = {};
-function palStockOk_(k) { return !!PAL_JOB_LOOK_[k]; }
-function palFigOf_(p) {
-  if (/^[wm][1-3]$/.test(p.fig || '')) return p.fig;
-  var es = String(p.roleEs || '').trim().split(/\s+/)[0] || '', nm = String(p.name || '').trim().split(/\s+/)[0] || '', h = 0;
-  for (var i = 0; i < nm.length; i++) h = (h * 31 + nm.charCodeAt(i)) % 997;
-  var g = /a$/i.test(es) ? 'w' : (/o$/i.test(es) ? 'm' : (/a$/i.test(nm) ? 'w' : 'm'));
-  return g + (h % 3 + 1);
-}
-function palStockUrl_(k, fig) {
-  if (!palStockOk_(k)) return '';
-  fig = /^[wm][1-3]$/.test(fig || '') ? fig : 'w1';
-  var c = k + '|' + fig;
-  return PAL_STOCK_URL_[c] || (PAL_STOCK_URL_[c] = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(palFigSvg_(k, fig)).replace(/'/g, '%27'));
-}
-function palFigSvg_(job, fig) {
-  var J = PAL_JOB_LOOK_[job], w = fig.charAt(0) === 'w', n = Number(fig.charAt(1)) - 1, sk = PAL_SKIN_[n], hr = PAL_HAIR_[(n + (w ? 0 : 1)) % 3];
-  var shirt = J[3], det = J[4], o = [];
-  var P = function (d, f, x) { o.push("<path d='" + d + "' fill='" + f + "'" + (x || '') + "/>"); };
-  var C = function (cx, cy, r, f, x) { o.push("<circle cx='" + cx + "' cy='" + cy + "' r='" + r + "' fill='" + f + "'" + (x || '') + "/>"); };
-  var hat = { chef: 1, cook: 1, security: 1, gardener: 1, pooltech: 1, maintenance: 1 }[job];
-  o.push("<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 400' width='400' height='400'><defs><linearGradient id='s' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='" + J[0] + "'/><stop offset='1' stop-color='" + J[1] + "'/></linearGradient><clipPath id='c'><rect width='400' height='400' rx='40'/></clipPath></defs><g clip-path='url(#c)'>");
-  o.push("<rect width='400' height='400' fill='url(#s)'/>"); C(300, 215, 46, '#fef08a', " opacity='0.9'");
-  o.push("<rect y='225' width='400' height='70' fill='" + J[2] + "'/><path d='M0 238 Q50 232 100 238 T200 238 T300 238 T400 238' stroke='#fff' stroke-opacity='.35' stroke-width='3' fill='none'/><path d='M0 262 Q50 256 100 262 T200 262 T300 262 T400 262' stroke='#fff' stroke-opacity='.25' stroke-width='3' fill='none'/><rect y='285' width='400' height='115' fill='#f3d9a4'/>");
-  o.push("<g transform='translate(46,300)'><path d='M0 0 C4 -60 10 -110 22 -170' stroke='#5b3a1e' stroke-width='9' fill='none' stroke-linecap='round'/><g fill='#1f7a4d'><path d='M22 -170 C-10 -185 -40 -175 -58 -150 C-30 -165 -5 -165 22 -170Z'/><path d='M22 -170 C50 -190 85 -182 100 -158 C70 -172 45 -170 22 -170Z'/><path d='M22 -170 C5 -200 -25 -210 -45 -205 C-15 -195 5 -185 22 -170Z'/><path d='M22 -170 C40 -205 70 -215 90 -208 C62 -198 40 -188 22 -170Z'/><path d='M22 -170 C10 -150 0 -125 -2 -100 C10 -125 18 -148 22 -170Z'/></g></g>");
-  // long hair behind (women look 1 + 3)
-  if (w && n !== 1) P(n === 2 ? 'M134 205 C120 120 165 118 200 118 C235 118 280 120 266 205 C276 240 282 280 268 318 C240 330 160 330 132 318 C118 280 124 240 134 205Z' : 'M136 205 C128 125 168 120 200 120 C232 120 272 125 264 205 L272 312 C245 324 155 324 128 312Z', hr);
-  // body
-  P(w ? 'M92 400 C97 326 140 305 200 305 C260 305 303 326 308 400Z' : 'M78 400 C84 320 130 300 200 300 C270 300 316 320 322 400Z', shirt);
-  o.push("<rect x='182' y='255' width='36' height='55' rx='14' fill='" + sk + "'/>");
-  // outfit details
-  var V = function (f) { P('M170 304 L200 330 L230 304 L238 312 L200 345 L162 312Z', f); };
-  if (job === 'bartender') { V('#ffffff'); P('M186 322 L200 330 L214 322 L214 338 L200 330 L186 338Z', det); }
-  else if (job === 'server' || job === 'busser' || job === 'poolserver' || job === 'pooltech') { V(det === '#ffffff' ? '#ffffff' : det); }
-  else if (job === 'chef') { V('#e5e7eb'); [345, 372].forEach(function (y) { C(182, y, 5, '#94a3b8'); C(218, y, 5, '#94a3b8'); }); P('M150 304 L250 304 L240 316 L160 316Z', det); }
-  else if (job === 'cook') { P('M150 330 L250 330 L262 400 L138 400Z', det); }
-  else if (job === 'host') { V(det); }
-  else if (job === 'manager') { V('#ffffff'); o.push("<rect x='146' y='340' width='34' height='14' rx='3' fill='#fde047'/>"); }
-  else if (job === 'office') { P('M200 330 L176 304 L188 304 L200 318 L212 304 L224 304Z', det); P('M200 330 L176 304 L150 312 L176 400 L200 400Z', '#9d174d'); P('M200 330 L224 304 L250 312 L224 400 L200 400Z', '#9d174d'); o.push("<rect x='136' y='346' width='30' height='12' rx='3' fill='#ffffff'/>"); }
-  else if (job === 'security') { V('#1e40af'); P('M140 338 L162 334 L166 356 L151 366 L136 356Z', det); o.push("<rect x='232' y='338' width='26' height='18' rx='3' fill='#1e40af'/>"); }
-  else if (job === 'gardener') { P('M150 304 C170 315 230 315 250 304 L246 320 C230 328 170 328 154 320Z', det); }
-  else if (job === 'maintenance') { o.push("<rect x='138' y='372' width='124' height='14' fill='#78350f'/><rect x='150' y='374' width='12' height='26' fill='#a16207'/>"); V('#64748b'); }
-  else if (job === 'housekeeping') { V('#ffffff'); P('M156 345 L244 345 L250 400 L150 400Z', '#ffffff'); }
-  // head + ears
-  o.push("<ellipse cx='200' cy='200' rx='" + (w ? 55 : 58) + "' ry='66' fill='" + sk + "'/><ellipse cx='" + (w ? 145 : 142) + "' cy='205' rx='9' ry='14' fill='" + sk + "'/><ellipse cx='" + (w ? 255 : 258) + "' cy='205' rx='9' ry='14' fill='" + sk + "'/>");
-  if (w) { C(146, 222, 5, '#fbbf24'); C(254, 222, 5, '#fbbf24'); }
-  // hair on top (hats replace it)
-  if (!hat) {
-    if (w) {
-      P('M142 196 C134 140 170 126 200 126 C236 126 268 142 258 196 C250 166 226 150 196 152 C176 154 152 168 142 196Z', hr);
-      if (n === 1) { C(200, 120, 24, hr); P('M140 196 C132 140 168 128 200 128 C232 128 268 140 260 196 C252 170 230 156 200 156 C172 156 148 170 140 196Z', hr); }
-      if (n === 2) [[140, 180], [262, 180], [150, 150], [250, 150]].forEach(function (q) { C(q[0], q[1], 16, hr); });
-    } else if (n === 2) [[150, 170], [170, 145], [200, 135], [230, 145], [250, 170], [145, 192], [255, 192]].forEach(function (q) { C(q[0], q[1], 19, hr); });
-    else P('M142 186 C138 138 170 128 200 128 C232 128 264 138 258 186 C250 162 226 154 200 154 C174 154 152 160 142 186Z', hr);
-  } else {
-    if (!w) { P('M143 160 L156 160 L154 188 C148 184 144 176 143 160Z', hr); P('M257 160 L244 160 L246 188 C252 184 256 176 257 160Z', hr); } // sideburns under the hat
-    if (job === 'chef') { P('M148 162 L148 124 C126 114 134 74 166 82 C172 56 228 56 234 82 C266 74 274 114 252 124 L252 162Z', '#ffffff'); o.push("<rect x='146' y='150' width='108' height='16' rx='4' fill='#e5e7eb'/>"); }
-    else if (job === 'cook') { P('M142 174 C140 124 260 124 258 174Z', det); o.push("<rect x='140' y='164' width='120' height='12' rx='5' fill='#dc2626'/>"); C(262, 170, 8, '#dc2626'); }
-    else if (job === 'security' || job === 'pooltech') { var cc = job === 'security' ? '#1e3a8a' : '#0e7490'; P('M140 172 C140 118 260 118 260 172Z', cc); P('M200 168 L284 168 Q290 180 274 182 L200 180Z', cc); if (job === 'security') { C(200, 146, 9, '#fbbf24'); } else o.push("<rect x='186' y='140' width='28' height='10' rx='3' fill='#ffffff'/>"); }
-    else if (job === 'gardener') { o.push("<ellipse cx='200' cy='162' rx='98' ry='18' fill='#e7c873'/>"); P('M152 162 C152 110 248 110 248 162Z', '#eab308'); o.push("<rect x='152' y='146' width='96' height='10' fill='#15803d'/>"); }
-    else if (job === 'maintenance') { P('M140 172 C140 108 260 108 260 172Z', '#facc15'); o.push("<rect x='130' y='164' width='140' height='12' rx='5' fill='#eab308'/><rect x='194' y='110' width='12' height='56' rx='4' fill='#fde047'/>"); }
-  }
-  // face
-  C(180, 200, 6, '#3b2314'); C(220, 200, 6, '#3b2314');
-  if (w) o.push("<path d='M170 192 l-6 -5 M230 192 l6 -5' stroke='#3b2314' stroke-width='3' stroke-linecap='round'/>");
-  C(168, 225, 9, '#f87171', " opacity='.35'"); C(232, 225, 9, '#f87171', " opacity='.35'");
-  if (!w && n === 1) P('M176 226 C186 218 214 218 224 226 C214 230 186 230 176 226Z', hr);
-  o.push("<path d='M180 232 Q200 250 220 232' stroke='" + (w ? '#be123c' : '#9a3412') + "' stroke-width='5' fill='none' stroke-linecap='round'/>");
-  // office headset
-  if (job === 'office') o.push("<path d='M142 200 C140 140 260 140 258 200' stroke='#334155' stroke-width='6' fill='none'/><rect x='134' y='192' width='14' height='26' rx='6' fill='#334155'/><path d='M140 216 Q150 240 176 240' stroke='#334155' stroke-width='4' fill='none'/>");
-  // arm + prop
-  var arm = function () { o.push("<path d='M262 400 L262 375 Q265 390 268 356' stroke='" + shirt + "' stroke-width='28' fill='none' stroke-linecap='round'/>"); C(268, 350, 15, sk); };
-  var G = function (s) { o.push("<g transform='translate(298,335)'>" + s + '</g>'); };
-  var tray = "<ellipse cx='0' cy='0' rx='52' ry='9' fill='#94a3b8'/>";
-  if (job === 'bartender') { G("<path d='M-22 -60 L22 -60 L0 -28Z' fill='#fef08a' stroke='#fff' stroke-width='3'/><rect x='-2' y='-30' width='4' height='26' fill='#fff'/><rect x='-14' y='-6' width='28' height='5' rx='2' fill='#fff'/><circle cx='12' cy='-58' r='6' fill='#84cc16'/>"); }
-  else if (job === 'server') { G(tray + "<rect x='-34' y='-34' width='18' height='32' rx='3' fill='#fbbf24' opacity='.9'/><rect x='-6' y='-40' width='18' height='38' rx='3' fill='#f87171' opacity='.9'/><rect x='20' y='-30' width='16' height='28' rx='3' fill='#a3e635' opacity='.9'/>"); }
-  else if (job === 'poolserver') { G(tray + "<circle cx='-10' cy='-22' r='20' fill='#92400e'/><path d='M-10 -40 L4 -66' stroke='#ec4899' stroke-width='4'/><path d='M14 -14 L30 -40 L40 -14Z' fill='#fde047'/>"); }
-  else if (job === 'chef') { G("<path d='M-4 10 L-4 -40' stroke='#94a3b8' stroke-width='6' stroke-linecap='round'/><path d='M-12 -40 L-12 -64 M-4 -40 L-4 -66 M4 -40 L4 -64' stroke='#94a3b8' stroke-width='4' stroke-linecap='round'/>"); }
-  else if (job === 'cook') { G("<rect x='-6' y='-10' width='8' height='30' rx='3' fill='#78350f'/><rect x='-18' y='-46' width='32' height='36' rx='4' fill='#94a3b8'/>"); }
-  else if (job === 'host') { G("<rect x='-30' y='-56' width='56' height='76' rx='5' fill='#7c2d12'/><rect x='-24' y='-48' width='44' height='8' rx='2' fill='#fde047'/>"); }
-  else if (job === 'manager' || job === 'office') { G("<g transform='rotate(10)'><rect x='-34' y='-50' width='68' height='90' rx='6' fill='" + (job === 'office' ? '#be185d' : '#a16207') + "'/><rect x='-28' y='-40' width='56' height='74' fill='#ffffff'/><rect x='-14' y='-58' width='28' height='14' rx='4' fill='#64748b'/><path d='M-18 -20 l6 6 l10 -12 M-18 0 l6 6 l10 -12' stroke='#16a34a' stroke-width='4' fill='none'/><path d='M4 -16 L20 -16 M4 4 L20 4' stroke='#1e3a8a' stroke-width='3'/></g>"); }
-  else if (job === 'busser') { G("<rect x='-46' y='-30' width='92' height='34' rx='6' fill='#64748b'/><ellipse cx='-14' cy='-30' rx='18' ry='5' fill='#fff'/><ellipse cx='16' cy='-32' rx='16' ry='5' fill='#fff'/>"); }
-  else if (job === 'security') { G("<rect x='-16' y='-64' width='30' height='58' rx='6' fill='#1f2937'/><rect x='-10' y='-56' width='18' height='14' rx='2' fill='#93c5fd'/><rect x='4' y='-86' width='6' height='24' rx='2' fill='#1f2937'/>"); }
-  else if (job === 'gardener') { G("<path d='M-10 0 L22 -60 M10 0 L-12 -60' stroke='#64748b' stroke-width='7' stroke-linecap='round'/><circle cx='-10' cy='4' r='9' fill='none' stroke='#dc2626' stroke-width='5'/><circle cx='10' cy='4' r='9' fill='none' stroke='#dc2626' stroke-width='5'/><path d='M30 -10 C50 -40 70 -40 72 -20 C60 -30 46 -22 30 -10Z' fill='#16a34a'/>"); }
-  else if (job === 'pooltech') { o.push("<path d='M268 380 L330 120' stroke='#cbd5e1' stroke-width='7' stroke-linecap='round'/><ellipse cx='336' cy='100' rx='26' ry='16' fill='none' stroke='#0e7490' stroke-width='5'/><path d='M314 100 L358 100 M320 90 L352 112 M320 112 L352 90' stroke='#67e8f9' stroke-width='2'/>"); }
-  else if (job === 'maintenance') { G("<g transform='rotate(-30)'><rect x='-6' y='-70' width='12' height='70' rx='4' fill='#94a3b8'/><path d='M-20 -86 C-20 -100 20 -100 20 -86 L8 -74 L-8 -74Z' fill='#94a3b8'/><rect x='-6' y='-96' width='12' height='16' fill='" + J[1] + "'/></g>"); }
-  else if (job === 'housekeeping') { G("<rect x='-36' y='-20' width='72' height='18' rx='6' fill='#f0abfc'/><rect x='-36' y='-40' width='72' height='18' rx='6' fill='#ffffff'/><rect x='-36' y='-60' width='72' height='18' rx='6' fill='#a5f3fc'/>"); }
-  arm();
-  o.push('</g></svg>');
-  return o.join('');
-}
-// p.stock: '' = guess from the job title, 'none' = no stand-in (🌴), else one of PAL_STOCK_ keys.
-function palStockKey_(p) {
-  if (p.stock === 'none') return '';
-  if (p.stock && palStockOk_(p.stock)) return p.stock;
-  var job = (p.roleEn || '') + ' ' + (p.roleEs || '');
-  for (var i = 0; i < PAL_STOCK_.length; i++) if (PAL_STOCK_[i][3].test(job)) return PAL_STOCK_[i][0];
-  return 'server'; // everyone gets a friendly stand-in until a real photo is added
-}
-function palStaffPic_(p, w) { if (p.pic) return p.pic; return p.photo ? palDrive_(p.photo, w || 400) : palStockUrl_(palStockKey_(p), palFigOf_(p)); }
-// Edit: the three picture buttons under the staff picture (La Palapa + Stellar Staff!). data-a photo/pick handled by each page's click delegate.
+ * R2 (Dec 17, 2026): the drawn stand-in pictures + Select picker are retired to archive/staff_avatars.html (GitHub only). Used by p_staff too. */
+function palStaffPic_(p, w) { if (p.pic) return p.pic; return p.photo ? palDrive_(p.photo, w || 400) : ''; } // no photo = '' (callers show 🌴; R2, Dec 17, 2026)
+// Edit: the two picture buttons under the staff picture (La Palapa + Stellar Staff!). data-a photo/pick handled by each page's click delegate.
 function palPicBtnsHtml_(p) {
   var E = escapeHtml_, L = L_, v = E(p.id);
   return '<div class="pal-pbtns"><button type="button" class="pal-b" data-a="photo" data-v="' + v + '" data-cam="1">📷 ' + L('Take', 'Tomar') + '</button>' +
-    '<button type="button" class="pal-b" data-a="photo" data-v="' + v + '">🖼️ ' + L('Photo', 'Foto') + '</button>' +
-    '<button type="button" class="pal-b" data-a="pick" data-v="' + v + '">🎨 ' + L('Select', 'Elegir') + '</button></div>';
+    '<button type="button" class="pal-b" data-a="photo" data-v="' + v + '">🖼️ ' + L('Photo', 'Foto') + '</button></div>';
 }
-/* Select: pop-up #palPickOv with every drawn picture (14 jobs x 6 figures) + Automatic + None. Picking one sets p.stock + p.fig and
- * clears a real photo (the drawing replaces it); Automatic = '' + '' (job from the job title, figure from the Spanish job / name).
- * done() = the page's redraw. Saved with the page's Save button like any other edit. */
-function palPickOpen_(p, done) {
-  if (!p) return;
-  palPickClose_();
-  var E = escapeHtml_, L = L_, es = palDL_() === 'es', auto = !p.stock && !p.fig && !p.photo;
-  var th = function (k, f, on) { return '<button type="button" class="pk' + (on ? ' on' : '') + '" data-pk="' + k + '|' + f + '" title="' + E(L('Use this picture', 'Usar esta imagen')) + '"><img alt="" src="' + palStockUrl_(k, f) + '"></button>'; };
-  var h = '<div class="pal-pkbx" role="dialog" aria-modal="true" aria-label="' + E(L('Choose a picture', 'Elige una imagen')) + '"><div class="hd"><b>🎨 ' + L('Choose a picture for ', 'Elige una imagen para ') + E(p.name || L('this person', 'esta persona')) + '</b>' +
-    '<button type="button" class="x" data-pkx="1" aria-label="' + L('Close', 'Cerrar') + '">✕</button></div>' +
-    '<div class="top"><button type="button" class="pal-b' + (auto ? ' solid' : '') + '" data-pk="auto">✨ ' + L('Automatic (from the job)', 'Automática (según el puesto)') + '</button>' +
-    '<button type="button" class="pal-b' + (p.stock === 'none' ? ' solid' : '') + '" data-pk="none">🌴 ' + L('No picture (palm tree)', 'Sin imagen (palmera)') + '</button></div>' +
-    (p.photo ? '<p class="nt">' + L('Picking a drawing replaces this person\'s photo.', 'Elegir un dibujo reemplaza la foto de esta persona.') + '</p>' : '') +
-    '<div class="fh"><span></span>' + PAL_FIGS_.map(function (f) { return '<span>' + E(es ? f[2] : f[1]).replace(' — ', '<br>') + '</span>'; }).join('') + '</div>';
-  PAL_STOCK_.forEach(function (j) {
-    h += '<div class="rw"><span class="jb">' + E(es ? j[2] : j[1]) + '</span>' + PAL_FIGS_.map(function (f) { return th(j[0], f[0], !p.photo && p.stock === j[0] && p.fig === f[0]); }).join('') + '</div>';
-  });
-  var ov = document.createElement('div'); ov.id = 'palPickOv'; ov.setAttribute('data-nt', '1'); ov.innerHTML = h + '</div>';
-  ov.addEventListener('click', function (e) {
-    if (e.target === ov || (e.target.closest && e.target.closest('[data-pkx]'))) { palPickClose_(); return; }
-    var b = e.target.closest && e.target.closest('[data-pk]'); if (!b) return;
-    var v = b.getAttribute('data-pk');
-    if (v === 'auto') { p.stock = ''; p.fig = ''; }
-    else if (v === 'none') { p.stock = 'none'; p.fig = ''; p.photo = ''; }
-    else { v = v.split('|'); p.stock = v[0]; p.fig = v[1]; p.photo = ''; }
-    palPickClose_(); if (done) done();
-  });
-  document.body.appendChild(ov);
-  tkBackOpen_('palPick', palPickClose_);
-  var cur = ov.querySelector('.pk.on'); if (cur && cur.scrollIntoView) cur.scrollIntoView({ block: 'center' });
-}
-function palPickClose_() { tkBackDone_('palPick'); var o = document.getElementById('palPickOv'); if (o) o.remove(); }
-document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && document.getElementById('palPickOv')) { e.stopPropagation(); palPickClose_(); } }, true);
 function palBioTxt_(p) { var es = palDL_() === 'es'; return es ? (p.bioEs || p.bioEn || '') : (p.bioEn || p.bioEs || ''); }
 function palRoleTxt_(p) { return palDL_() === 'es' ? (p.roleEs || p.roleEn || '') : (p.roleEn || p.roleEs || ''); }
 // One staff card (view mode): picture (button), name, nickname, job; hover balloon when there's a bio.
@@ -26310,23 +26142,6 @@ function palBioTr_(id, to) {
 /* Edit: Take / Photo / Select buttons + the Select picture picker */
 .pal-pbtns{display:flex;flex-direction:column;gap:5px;align-items:stretch}
 .pal-pbtns .pal-b{padding:7px 8px;font-size:.88rem}
-#palPickOv{position:fixed;inset:0;z-index:100006;background:rgba(8,15,35,.78);display:flex;align-items:flex-start;justify-content:center;padding:18px 10px;box-sizing:border-box;overflow:auto}
-#palPickOv .pal-pkbx{width:min(640px,100%);background:var(--card-bg);color:var(--text-main);border:3px solid #f59e0b;border-radius:16px;padding:12px;box-sizing:border-box}
-#palPickOv .hd{display:flex;align-items:center;gap:8px;margin-bottom:8px}
-#palPickOv .hd b{flex:1;font-size:1.1rem}
-#palPickOv .x{width:40px;height:40px;border-radius:50%;border:0;background:#0284c7;color:#fff;font-size:1.2rem;font-weight:800;cursor:pointer;font-family:inherit}
-#palPickOv .top{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
-#palPickOv .nt{margin:4px 0 8px;font-weight:700;color:#b45309}
-[data-theme="dark"] #palPickOv .nt{color:#fcd34d}
-#palPickOv .fh,#palPickOv .rw{display:grid;grid-template-columns:minmax(0,1.3fr) repeat(6,minmax(0,1fr));gap:5px;align-items:center}
-#palPickOv .fh{position:sticky;top:-12px;background:var(--card-bg);padding:6px 0;font-size:.76rem;font-weight:800;text-align:center;line-height:1.15;z-index:1}
-#palPickOv .rw{padding:4px 0;border-top:1px solid var(--border-color)}
-#palPickOv .jb{font-weight:800;font-size:.88rem;line-height:1.2}
-#palPickOv .pk{padding:0;border:3px solid transparent;border-radius:50%;background:none;cursor:pointer;aspect-ratio:1}
-#palPickOv .pk img{width:100%;height:100%;border-radius:50%;display:block}
-#palPickOv .pk:hover,#palPickOv .pk:focus-visible{border-color:#38bdf8}
-#palPickOv .pk.on{border-color:#f59e0b;box-shadow:0 0 0 3px #f59e0b}
-@media(max-width:480px){#palPickOv .fh,#palPickOv .rw{grid-template-columns:repeat(6,minmax(0,1fr))}#palPickOv .jb{grid-column:1/-1}#palPickOv .fh span:first-child{display:none}}
 /* bio postcard pop-up */
 #palBioOv{position:fixed;inset:0;z-index:100005;background:rgba(8,15,35,.78);display:flex;align-items:center;justify-content:center;padding:28px 18px;box-sizing:border-box;overflow:auto}
 #palBioOv .pal-pc{position:relative;width:min(380px,100%);transform:rotate(-2deg);background:#fef3c7;color:#1e3a8a;border-radius:18px;border:6px dashed #b45309;
@@ -26618,7 +26433,7 @@ function palFlyClick_(e) {
  * SECTIONS: Office, Palapa, Security, Grounds by default; admin can add/rename/move/remove (Edit). The Palapa section (pal: true) shows the
  *   La Palapa staff live (r.pal) - details edited on the La Palapa page; this page keeps only their order.
  * ORDER: admin drags ⠿ on any card (also outside Edit - saves by itself); non-Palapa people can be dropped into another section.
- * Cards reuse palStaffCard_ / palStaffPic_ / palPicBtnsHtml_ + palPickOpen_ / palBioShow_ (p_palapa_staff); photos + bio translation reuse palPhoto / palTr.
+ * Cards reuse palStaffCard_ / palStaffPic_ / palPicBtnsHtml_ / palBioShow_ (p_palapa_staff); photos + bio translation reuse palPhoto / palTr.
  * Background load (user rule): stfSoon_ from page load + nbAfterAuth_ (p_nb_signin). Language: p_tipping watcher -> stfLang_. */
 var STF_ = { open: false, d: null, pal: [], w: null, edit: false, esec: '', at: 0, key: '', loading: false, err: '', msg: '', busy: false, drag: null };
 var STF_SC_ = { office: '#1d4ed8', palapa: '#0f766e', security: '#b91c1c', grounds: '#15803d' };
@@ -26831,7 +26646,6 @@ function stfClick_(e) {
       var ids = stfList_(ms, w).map(function (x) { return x.id; }), k = ids.indexOf(v) + dir; if (k < 0 || k >= ids.length) return;
       stfPlace_(w, v, ms.id, dir > 0 ? ids[k + 1] || null : ids[k]); break;
     case 'noPhoto': stfFindP_(v).photo = ''; break;
-    case 'pick': palPickOpen_(stfFindP_(v), stfRender_); return;
     case 'photo': stfPhoto_(v, b.getAttribute('data-cam') === '1'); return;
     case 'trBio': stfTr_(v, b.getAttribute('data-to')); return;
     default: return;
