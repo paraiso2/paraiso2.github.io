@@ -16591,7 +16591,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '920', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '921', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16633,6 +16633,7 @@ body.nb-admin #verTag{display:block}
       google.script.run.withSuccessHandler(function (r) {
         if (!r || !r.ok || !r.log || !r.log.length) return;
         info = r.log[0]; newer = 0;
+        window.VER_LIVE_ = +info.v || 0; // Dec 17, 2026: newest LIVE version, right away (pre-fills the Release box when a suggestion is marked Completed)
         if (pageVer) { // show the version this device is really running, and say so if a newer one is already live
           var mine = null;
           for (var i = 0; i < r.log.length; i++) if (+r.log[i].v === pageVer) mine = r.log[i];
@@ -34694,7 +34695,7 @@ function ossMgrClick_(b, e) {
   else if (a === 'm-open' && x) { ossMgrClose_(); ossOpen_(x.kind); OSS_.sel = x.id; OSS_.view = 'one'; ossRender_(true); }
 }
 function ossmEdit_(x, m) {
-  var pre = m === 'why' ? ossWhyTx_(x) : m === 'note' ? ossNoteTx_(x.note) : (x.rel || String((window.VER_INFO_ || {}).v || ''));
+  var pre = m === 'why' ? ossWhyTx_(x) : m === 'note' ? ossNoteTx_(x.note) : (x.rel || String(window.VER_LIVE_ || (window.VER_INFO_ || {}).v || '')) /* Dec 17, 2026: newest live version, even before the version stamp shows */;
   OSM_.ed = { id: x.id, m: m }; OSM_.v = pre; OSM_.err = ''; OSM_.focus = true; ossRepaintAll_();
 }
 // INSTANT: screen first, save in the background
