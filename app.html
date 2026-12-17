@@ -16538,7 +16538,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '917', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '918', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -25525,7 +25525,7 @@ function palStaffHtml_() {
   var ph = function (p) { var u = palStaffPic_(p, 400); return '<div class="ph"' + (u ? ' style="background-image:url(\'' + u + '\')"' : '') + '>' + (u ? '' : '🌴') + '</div>'; };
   if (!PAL_.edit) {
     if (!live.length) return h + '<div class="pal-note big">' + L('Coming soon', 'Próximamente') + '</div>';
-    return h + '<div class="pal-sub">' + L('Tap a picture to meet them!', '¡Toca una foto para conocerlos!') + '</div><div class="pal-staff">' + live.map(palStaffCard_).join('') + '</div><div class="pal-bar" style="justify-content:center">' +
+    return h + '<div class="pal-sub">' + L('Tap a picture to meet them!', '¡Toca una foto para conocerlos!') + '</div><div class="pal-staff">' + live.map(function (p) { return palStaffCard_(palReal_(p)); }).join('') + '</div><div class="pal-bar" style="justify-content:center">' +
       (PAL_.can && typeof ownEdOpen_ === 'function' ? '<button type="button" class="pal-b solid" data-a="ownEd">👑 ' + L('Owner\'s page: real photos, names & bios', 'Página de propietarios: fotos reales, nombres y biografías') + '</button>' : '') +
       (typeof tipOpen_ === 'function' ? '<button type="button" class="pal-b" data-a="tips">' + L('How much to tip? See the Tipping Guide', '¿Cuánto dar de propina? Ve la Guía de propinas') + '</button>' : '') + '</div>';
   }
@@ -25692,7 +25692,7 @@ function palFetch_(bg) {
       fail(); return;
     }
     if (key !== NB.token) return;                       // signed out/in meanwhile
-    PAL_.d = r.data; PAL_.can = !!r.edit; PAL_.scanOk = !!r.scan; PAL_.err = ''; PAL_.at = Date.now(); PAL_.key = key;
+    PAL_.d = r.data; PAL_.real = r.real || {}; PAL_.can = !!r.edit; PAL_.scanOk = !!r.scan; PAL_.err = ''; PAL_.at = Date.now(); PAL_.key = key;
     if (bg) palWarm_();
     palSyncBtns_(); try { if (typeof gnTick_ === 'function') gnTick_(true); } catch (e) {} // NEW pill + Paradise ticker item (palTickerItem_)
     if (PAL_.open && !PAL_.edit) { palPickTab_(); palRender_(); }
@@ -26178,7 +26178,13 @@ function palStaffCard_(p) {
       '<em>' + L('Click the picture for the full card', 'Haz clic en la foto para ver la tarjeta') + '</em></div>' : '') + '</div>';
 }
 /* ---------- the bio postcard ---------- */
-function palBioOpen_(id) { var p = palFind_(palD_().staff, id); if (p) palBioShow_(p, '— La Palapa · Paraiso II'); }
+function palBioOpen_(id) { var p = palFind_(palD_().staff, id); if (p) palBioShow_(PAL_.edit ? p : palReal_(p), '— La Palapa · Paraiso II'); }
+/* Dec 16, 2026 (user): the Staff tab shows the same real photo + full name as Stellar Staff! (server palGet real = OwnerStaff);
+ * a La Palapa bio is kept when the real one is blank. Edit mode keeps the La Palapa record itself. */
+function palReal_(p) {
+  var r = (PAL_.real || {})[p.id]; if (!r || typeof ownP_ !== 'function') return p;
+  var o = ownP_(p, PAL_.real); o.bioEn = r.bioEn || p.bioEn || ''; o.bioEs = r.bioEs || p.bioEs || ''; return o;
+}
 // Shared with the Stellar Staff! page (p_staff): p = any staff person, sig = the signature line at the bottom.
 function palBioShow_(p, sig) {
   palBioClose_();
