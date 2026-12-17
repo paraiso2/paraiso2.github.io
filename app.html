@@ -19,6 +19,11 @@
   // LIVE = reads that stay fresh on purpose (admin alerts, live conversations, one-off history pop-ups). Every read the page
   // makes must be in SAVED, KEEP or LIVE - the safety check stops a deploy with a new read that isn't sorted.
   var LIVE = { ossNotices: 1, getTickerSummary: 1, nbAdminData: 1, nbFlyerHistory: 1, nbReenableStatus: 1, palLog: 1, qaGet: 1, qaModData: 1, usgLog: 1, bioGet: 1, bioAdminList: 1 }; // bio*: lock on/off must be current (admin can turn one off)
+  /* ONE CALL FOR THE BACKGROUND SECTIONS (Dec 17, 2026, cleanup B2): the Owner / Office / staff reads in BATCH that start within
+     a moment of each other (they all start together after sign-in and on page load) go to the server as ONE "what changed" call
+     (gsr.gs gsrBatch_ - same list as GSR_BATCH_ there); each still gets its own answer ({same} or a new copy). A lone one goes alone. */
+  var BATCH = { ownGet: 1, stfGet: 1, palGet: 1, drvGet: 1, svcGet: 1, bdGet: 1, bdThumbs: 1, fltGet: 1, ossGet: 1, vfmGet: 1, rsGet: 1, fmGet: 1, ofcSchedGet: 1 };
+  var BQ = [], BT = 0, BT0 = 0;
   var DC = 'mp-data', dcOk = typeof caches !== 'undefined' && !!caches.open, dcReady = Promise.resolve();
   try { // another person signed in on this device: their kept copies go away
     var tk = localStorage.getItem('mzToken') || '';
@@ -75,6 +80,24 @@
   function post(body) {
     return send(body, 25000).then(function (o) { if (o && o.ok) return o; throw new Error((o && o.error) || 'Server error'); });
   }
+  function keepAsk(fn, args, have) { // a KEEP read's version check: alone, or waiting a moment to ride in one batched call
+    if (!BATCH[fn]) return post({ gsr: 1, fn: fn, args: args, keep: 1, have: have });
+    return new Promise(function (ok, bad) {
+      BQ.push({ fn: fn, args: args, have: have, ok: ok, bad: bad });
+      if (!BT0) BT0 = Date.now();
+      clearTimeout(BT); BT = setTimeout(bFlush, Math.max(0, Math.min(400, 2500 - (Date.now() - BT0))));
+    });
+  }
+  function bFlush() {
+    var q = BQ; BQ = []; BT = 0; BT0 = 0;
+    if (q.length === 1) { var x = q[0]; post({ gsr: 1, fn: x.fn, args: x.args, keep: 1, have: x.have }).then(x.ok, x.bad); return; }
+    var row = ['batch:' + q.map(function (x) { return x.fn; }).join(','), Math.round(performance.now()), 0], t0 = Date.now(); LOG.push(row);
+    send({ gsr: 1, batch: q.map(function (x) { return { fn: x.fn, args: x.args, have: x.have }; }) }, 60000).then(function (o) {
+      row[2] = Date.now() - t0;
+      if (!o || !o.ok || !Array.isArray(o.b)) throw new Error((o && o.error) || 'Server error');
+      q.forEach(function (x, i) { var a = o.b[i]; if (a && a.ok) x.ok(a); else x.bad(new Error((a && a.error) || 'Server error')); });
+    }).catch(function (e) { q.forEach(function (x) { x.bad(e); }); });
+  }
   function call(fn, args, ms) {
     var t0 = Date.now(), row = [fn, Math.round(performance.now()), 0]; LOG.push(row);
     return send({ gsr: 1, fn: fn, args: args }, ms)
@@ -98,7 +121,7 @@
           var shown = false;
           dcGet(key).then(function (c) {
             if (c && ok) setTimeout(function () { if (!fresh) { shown = true; ok(c.r, user); } }, 0);
-            return post({ gsr: 1, fn: k, args: args, keep: 1, have: c ? c.h : '' }).then(function (o) {
+            return keepAsk(k, args, c ? c.h : '').then(function (o) {
               fresh = true; row[2] = Date.now() - t0; row.push(o.same ? 'same' : 'new');
               if (o.same) { if (c && !shown && ok) ok(c.r, user); return; } // the copy on this device is current
               if (o.h) dcPut(key, o.h, o.r);
@@ -2706,18 +2729,19 @@ function nbAfterAuth_() {
     nbLoadReviews_();
   nbLoadAdmin_();
   try { if (typeof evAccessLoad_ === 'function') evAccessLoad_(true); } catch (e) {}
-  if (typeof palSoon_ === 'function') palSoon_(3500); // La Palapa: load in the background after sign-in (p_palapa)
-  if (typeof stfSoon_ === 'function') stfSoon_(4500); // Stellar Staff! (admin): same (p_staff)
-  if (typeof drvSoon_ === 'function') drvSoon_(6000); // My drivers (owners): same, loads in the background (p_drivers)
+  // Dec 17, 2026 (cleanup B2): the Owner / Office / staff sections below all start at 5 s so they go out as ONE batched call (gh_shim BATCH)
+  if (typeof palSoon_ === 'function') palSoon_(5000); // La Palapa: load in the background after sign-in (p_palapa)
+  if (typeof stfSoon_ === 'function') stfSoon_(5000); // Stellar Staff! (admin): same (p_staff)
+  if (typeof drvSoon_ === 'function') drvSoon_(5000); // My drivers (owners): same, loads in the background (p_drivers)
   if (typeof ownSoon_ === 'function') ownSoon_(5000); // Owner's page (owners/admin; Office for the La Palapa editor): same (p_own_page)
-  if (typeof fltSoon_ === 'function') fltSoon_(8000); // Flight Tracker (admin preview): same (p_flt)
-  if (typeof svcSoon_ === 'function') svcSoon_(7500); // Owner Services: owners also get the perks (p_own_svc)
-  if (typeof bdSoon_ === 'function') bdSoon_(7000); // Owner's Market (admin preview): same (p_own_market)
-  if (typeof vfmSoon_ === 'function') vfmSoon_(9000); // Vote for Me (p_vfm)
-  if (typeof rsSoon_ === 'function') rsSoon_(9500); // Ride Share (p_own_ride)
-  if (typeof fmSoon_ === 'function') fmSoon_(10000); // Owner's Forum (p_own_forum)
+  if (typeof fltSoon_ === 'function') fltSoon_(5000); // Flight Tracker (admin preview): same (p_flt)
+  if (typeof svcSoon_ === 'function') svcSoon_(5000); // Owner Services: owners also get the perks (p_own_svc)
+  if (typeof bdSoon_ === 'function') bdSoon_(5000); // Owner's Market (admin preview): same (p_own_market)
+  if (typeof vfmSoon_ === 'function') vfmSoon_(5000); // Vote for Me (p_vfm)
+  if (typeof rsSoon_ === 'function') rsSoon_(5000); // Ride Share (p_own_ride)
+  if (typeof fmSoon_ === 'function') fmSoon_(5000); // Owner's Forum (p_own_forum)
   if (typeof bioSoon_ === 'function') bioSoon_(12000); // face/fingerprint lock: drop this device's lock if admin turned it off (p_bio_lock)
-  if (typeof ossSoon_ === 'function') ossSoon_(8500); // Suggestions + Property Suggestions (admin preview): same (p_own_sugg)
+  if (typeof ossSoon_ === 'function') ossSoon_(5000); // Suggestions + Property Suggestions (admin preview): same (p_own_sugg)
   if (typeof ffxSoon_ === 'function') ffxSoon_(20000); // admin: one-time clean-up of old event pictures, in the background (p_flyer_fix)
   if (typeof flSoon_ === 'function') flSoon_(3000); // Lists: load in the background after sign-in / sign-out (p_lists)
 }
@@ -16591,7 +16615,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '936', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '937', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -26048,7 +26072,7 @@ function palInit_(tries) {
 function palBoot_() {
   if (window.__palBooted) return; window.__palBooted = true;
   setTimeout(function () { palInit_(0); }, 300); // after Fun Places adds its buttons
-  palSoon_(6000); // already signed in from an earlier visit: load in the background
+  palSoon_(9000); // already signed in from an earlier visit: load in the background; same moment as the other background sections: one batched "what changed" call (gh_shim BATCH, Dec 17, 2026)
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && PAL_.open && !document.getElementById('palPop') && !(typeof TIP_ !== 'undefined' && TIP_.open)) palClose_(); }, true);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', palBoot_); else palBoot_();
@@ -26731,7 +26755,7 @@ function stfDragStart_(e) {
 }
 function stfBoot_() {
   if (window.__stfBooted) return; window.__stfBooted = true;
-  stfSoon_(7000); // already signed in from an earlier visit: load in the background
+  stfSoon_(9000); // already signed in from an earlier visit: load in the background; same moment as the other background sections: one batched "what changed" call (gh_shim BATCH, Dec 17, 2026)
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && STF_.open && !document.getElementById('palBioOv')) stfClose_(); }, true);
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', stfBoot_); else stfBoot_();
@@ -26968,7 +26992,7 @@ function ownLang_() { ownRender_(); ownEdRender_(); } // from the Tipping Guide'
 
 function ownBoot_() {
   if (window.__ownBooted) return; window.__ownBooted = true;
-  ownSoon_(8000); // already signed in from an earlier visit: load in the background
+  ownSoon_(9000); // already signed in from an earlier visit: load in the background; same moment as the other background sections: one batched "what changed" call (gh_shim BATCH, Dec 17, 2026)
   document.addEventListener('keydown', function (e) {
     if (e.key !== 'Escape' || document.getElementById('palBioOv')) return;
     if (OWN_.ed) ownEdClose_(); else if (OWN_.open) ownClose_();
@@ -30970,7 +30994,7 @@ function bdBoot_() {
   if (window.__bdBooted) return; window.__bdBooted = true;
   var qs = location.search; try { if (window.top !== window && window.top.location.search) qs = window.top.location.search; } catch (e) {}
   try { BD_.deep = String(new URLSearchParams(qs).get('board') || '').replace(/[^A-Za-z0-9_\-]/g, '').slice(0, 40); } catch (e) {}
-  bdSoon_(BD_.deep ? 2500 : 10000); // opened from a watch-list alert: load sooner and open that ad
+  bdSoon_(BD_.deep ? 2500 : 9000); // opened from a watch-list alert: load sooner and open that ad
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bdBoot_); else bdBoot_();
 </script>
@@ -31295,7 +31319,7 @@ function svcDel_(id) {
     svcTake_(r); SVC_.stack = []; SVC_.view = 'list'; SVC_.msg = L_('Listing removed.', 'Anuncio eliminado.'); SVC_.err = false; svcRender_(true);
   });
 }
-(function () { var go = function () { svcSoon_(12000); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); })(); // public list: after the first screen (S5)
+(function () { var go = function () { svcSoon_(9000); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); })(); // public list: after the first screen (S5)
 </script>
 
 <!-- FLIGHT TRACKER (flt_ family, Dec 4, 2026; ADMIN PREVIEW). Pieces, in page order: p_flt_style (look) -> p_flt_views (cards, add form,
@@ -32512,7 +32536,7 @@ function ossSoon_(ms) {
 }
 function ossBoot_() {
   if (window.__ossBooted) return; window.__ossBooted = true;
-  ossSoon_(9500);
+  ossSoon_(9000); // same moment as the other background sections: one batched "what changed" call (gh_shim BATCH, Dec 17, 2026)
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', ossBoot_); else ossBoot_();
 </script>
@@ -32986,7 +33010,7 @@ function vfmSoon_(ms) {
   if (VFM_.key && VFM_.key !== vfmTok_()) { VFM_.ideas = null; VFM_.key = ''; }
   clearTimeout(VFM_.st); VFM_.st = setTimeout(function () { vfmFetch_(true); }, ms || 3000);
 }
-function vfmBoot_() { if (window.__vfmBooted) return; window.__vfmBooted = true; vfmSoon_(10000); } // page load when already signed in
+function vfmBoot_() { if (window.__vfmBooted) return; window.__vfmBooted = true; vfmSoon_(9000); } // page load when already signed in; same moment as the other background sections: one batched "what changed" call (gh_shim BATCH, Dec 17, 2026)
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', vfmBoot_); else vfmBoot_();
 </script>
 
@@ -33274,7 +33298,7 @@ function rsSoon_(ms) {
   if (RS_.key && RS_.key !== rsTok_()) { RS_.rides = null; RS_.key = ''; }
   clearTimeout(RS_.st); RS_.st = setTimeout(function () { rsFetch_(true); }, ms || 3000);
 }
-function rsBoot_() { if (window.__rsBooted) return; window.__rsBooted = true; rsSoon_(11000); } // page load when already signed in
+function rsBoot_() { if (window.__rsBooted) return; window.__rsBooted = true; rsSoon_(9000); } // page load when already signed in; same moment as the other background sections: one batched "what changed" call (gh_shim BATCH, Dec 17, 2026)
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', rsBoot_); else rsBoot_();
 </script>
 
@@ -34041,7 +34065,7 @@ function fmSoon_(ms) {
   if (FM_.key && FM_.key !== fmTok_()) { FM_.topics = null; FM_.key = ''; }
   clearTimeout(FM_.st); FM_.st = setTimeout(function () { fmFetch_(true); }, ms || 3000);
 }
-function fmBoot_() { if (window.__fmBooted) return; window.__fmBooted = true; fmSoon_(11500); } // page load when already signed in
+function fmBoot_() { if (window.__fmBooted) return; window.__fmBooted = true; fmSoon_(9000); } // page load when already signed in; same moment as the other background sections: one batched "what changed" call (gh_shim BATCH, Dec 17, 2026)
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', fmBoot_); else fmBoot_();
 </script>
 
