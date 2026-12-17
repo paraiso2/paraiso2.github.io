@@ -16591,7 +16591,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '926', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '927', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -34786,6 +34786,11 @@ function ossNoteLoad_() {
     if (again.length) ossNoteSeen_(again, 0);
   }).withFailureHandler(function () {}).ossNotices(key, NB.dev);
 }
+function ossNoteMark_(x) { // seen on this device (osnGone: id -> update time) + on the server, once per card
+  try { var g = ossNoteGone_(), ks = Object.keys(g); if (g[x.id] === String(x.upd || '')) return; if (ks.length > 40) delete g[ks[0]];
+    g[x.id] = String(x.upd || ''); localStorage.setItem('osnGone', JSON.stringify(g)); } catch (e) {}
+  ossNoteSeen_([x.id], 0);
+}
 function ossNoteGone_() { try { return JSON.parse(localStorage.getItem('osnGone') || '{}') || {}; } catch (e) { return {}; } }
 function ossNoteSeen_(ids, n) {
   nbRun_('ossSeen', [NB.token, NB.dev, ids], function (r) { if ((!r || !r.ok) && n < 2) setTimeout(function () { ossNoteSeen_(ids, n + 1); }, 4000); },
@@ -34800,19 +34805,28 @@ function ossNoteShow_() {
   if (x.st === 'no' && tx(x.why)) ln += '<div class="ln">' + L_('Reason: ', 'Motivo: ') + ossE_(tx(x.why)) + '</div>';
   if (x.st === 'done' && x.rel) ln += '<div class="ln">🚀 ' + L_('Released in version ', 'Publicada en la versión ') + ossE_(x.rel) + '</div>';
   if (tx(x.note)) ln += '<div class="ln">🛠️ ' + ossE_(tx(x.note)) + '</div>';
+  // Dec 17, 2026 (a neighbor's iPhone: the card stayed on top and taps didn't close it): the card counts as seen the moment it
+  // shows - on this device and on the server - so restarting the app never brings it back, and any tap on it (touch or click) or
+  // anywhere else closes it.
+  ossNoteMark_(x);
   var el = document.createElement('div'); el.id = 'osnCard'; el.setAttribute('data-nt', '1'); el.setAttribute('role', 'status');
   el.innerHTML = '<div class="hd"><span>💡 ' + (x.fol ? L_('Update on an idea you voted for', 'Novedad sobre una idea por la que votaste') : L_('Update on your suggestion', 'Novedad sobre tu sugerencia')) + '</span>' + (OSN_.list.length > 1 ? '<span>1 / ' + OSN_.list.length + '</span>' : '') + '</div>' +
     '<div class="tt">' + ossE_(t.title || '') + '</div><span class="oss-st ' + ossE_(x.st) + '">' + ossE_(ossStNm_(x.st)) + '</span>' + ln +
     '<div class="bt">' + (OSN_.board && x.b !== 0 ? '<button type="button" class="go" data-k="go">' + L_('Open', 'Abrir') + '</button>' : '') +
     '<button type="button" class="ok" data-k="ok">' + L_('Got it', 'Entendido') + '</button></div>';
-  el.addEventListener('click', function (e) {
-    var b = e.target.closest && e.target.closest('[data-k]'); if (!b) return;
-    var id = x.id; ossNoteDrop_(id);
-    try { var g = ossNoteGone_(), ks = Object.keys(g); if (ks.length > 40) delete g[ks[0]]; g[id] = String(x.upd || ''); localStorage.setItem('osnGone', JSON.stringify(g)); } catch (e2) {}
-    var it = (OSS_.items || []).filter(function (q) { return q.id === id; })[0]; if (it) it.ru = 0;
-    ossNoteSeen_([id], 0);
-    if (b.getAttribute('data-k') === 'go' && typeof ossOpen_ === 'function') { ossOpen_(x.kind); OSS_.sel = id; OSS_.view = 'one'; if (OSS_.open) ossRender_(true); }
-  });
+  var done = false;
+  var act = function (e) {
+    if (done) return; done = true; document.removeEventListener('pointerdown', away, true);
+    var b = e && e.target && e.target.closest ? e.target.closest('[data-k]') : null, id = x.id;
+    if (e && e.type === 'touchend' && b) e.preventDefault(); // no second (click) event after the touch
+    ossNoteDrop_(id);
+    var it = (typeof OSS_ !== 'undefined' && OSS_.items || []).filter(function (q) { return q.id === id; })[0]; if (it) it.ru = 0;
+    if (b && b.getAttribute('data-k') === 'go' && typeof ossOpen_ === 'function') { ossOpen_(x.kind); OSS_.sel = id; OSS_.view = 'one'; if (OSS_.open) ossRender_(true); }
+  };
+  var away = function (e) { if (!el.contains(e.target)) act(null); };
+  el.addEventListener('click', act);
+  el.addEventListener('touchend', act);
+  setTimeout(function () { if (!done) document.addEventListener('pointerdown', away, true); }, 600);
   document.body.appendChild(el);
 }
 </script>
