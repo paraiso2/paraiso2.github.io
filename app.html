@@ -16591,7 +16591,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '934', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '935', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -26063,7 +26063,7 @@ window.addEventListener('load', palBoot_);
  *   palBioOpen_(id)     tap/click a picture -> the bio "postcard" pop-up #palBioOv (✕ / tap outside / Back closes it)
  *   palBioTr_(id, to)   Edit: fill the other language's bio (server palTr -> nbTranslate_, shared daily translation budget)
  * Hover (computers with a mouse): a speech balloon with the start of the bio, pure CSS (.pal-pp:hover .pal-bal).
- * R2 (Dec 17, 2026): the drawn stand-in pictures + Select picker are retired to archive/staff_avatars.html (GitHub only). Used by p_staff too. */
+ * R2 (Dec 17, 2026): the drawn stand-in pictures + Select picker are retired to the archive repo drgnlvrs/paraiso-archive (staff_avatars.html). Used by p_staff too. */
 function palStaffPic_(p, w) { if (p.pic) return p.pic; return p.photo ? palDrive_(p.photo, w || 400) : ''; } // no photo = '' (callers show 🌴; R2, Dec 17, 2026)
 // Edit: the two picture buttons under the staff picture (La Palapa + Stellar Staff!). data-a photo/pick handled by each page's click delegate.
 function palPicBtnsHtml_(p) {
