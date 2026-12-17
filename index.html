@@ -28,14 +28,6 @@ html, body { margin: 0; padding: 0; height: 100%; background: #0f172a; overflow:
    Top clears the iPhone clock bar; bottom goes to the very edge (the dashboard's tab bar handles the home bar). */
 #mpBox { position: fixed; top: env(safe-area-inset-top, 0px); bottom: 0; left: env(safe-area-inset-left, 0px); right: env(safe-area-inset-right, 0px); }
 #mpBox iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: 0; display: block; }
-/* "No connection" screen (same look as offline.html), shown over the dashboard when the connection drops */
-#mpOff { display: none; position: fixed; inset: 0; z-index: 9; background: linear-gradient(180deg,#1e293b,#0f172a); color: #e2e8f0;
-  font: 16px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif; text-align: center; padding: 40px 24px; box-sizing: border-box; }
-#mpOff.on { display: flex; flex-direction: column; align-items: center; justify-content: center; }
-#mpOff img { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 6px 18px rgba(0,0,0,.4); margin-bottom: 18px; }
-#mpOff h1 { font-size: 1.35rem; margin: 0 0 6px; }
-#mpOff p { margin: 0 0 4px; color: #94a3b8; max-width: 340px; }
-#mpOff button { margin-top: 18px; padding: 11px 26px; border: 0; border-radius: 24px; background: linear-gradient(90deg,#ff9a3c,#ff5e62); color: #fff; font: 700 1rem system-ui,sans-serif; cursor: pointer; }
 </style>
 </head>
 <body>
@@ -45,17 +37,10 @@ src="app.html"
 title="Mi Paraiso"
 allow="geolocation; clipboard-write; fullscreen; publickey-credentials-get; publickey-credentials-create"
 referrerpolicy="no-referrer"></iframe></div>
-<div id="mpOff" role="alert">
-  <img src="icon-192.png" alt="">
-  <h1>No connection · Sin conexión</h1>
-  <p>Mi Paraiso needs the internet. It will reload by itself when you're back online.</p>
-  <p>Mi Paraiso necesita internet. Se recargará solo cuando vuelvas a tener conexión.</p>
-  <button type="button" onclick="location.reload()">Try again · Reintentar</button>
-</div>
 <script>
 /* Neighbor chat helpers (Nov 2026): push notifications, unread count in the tab title, and
    opening a chat from a notification. The dashboard inside the frame asks for these.
-   App (Nov 20, 2026): service worker (offline screen + always-latest), "Get the app" install
+   App (Nov 20, 2026): service worker (offline use + always-latest), "Get the app" install
    button support (Android/computer one-tap install, iPhone how-to), and telling the dashboard
    when it is running as the installed app (so it hides the button). */
 (function () {
@@ -122,12 +107,8 @@ referrerpolicy="no-referrer"></iframe></div>
     } else { if (!standalone()) mark(false); send({ mp: 'install-help', ios: ios() }); appInfo(); } // no one-tap install: show the how-to
   }
 
-  /* ---- app: "No connection" screen ---- */
-  var off = document.getElementById('mpOff');
-  function showOff(on) { off.className = on ? 'on' : ''; }
-  if (navigator.onLine === false) showOff(true);
-  window.addEventListener('offline', function () { showOff(true); });
-  window.addEventListener('online', function () { if (off.className) location.reload(); });
+  /* Dec 17, 2026: no more "No connection" cover - with no connection the dashboard opens from this device's saved copy
+     and shows its own Offline banner (p_offline), then updates itself when the connection is back. */
 
   window.addEventListener('message', function (e) {
     var d = e.data;

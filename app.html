@@ -28,17 +28,57 @@
   function dcGet(key) { return dcOk ? dcReady.then(function () { return caches.open(DC); }).then(function (c) { return c.match(key); }).then(function (r) { return r ? r.json() : null; }).catch(function () { return null; }) : Promise.resolve(null); }
   function dcPut(key, h, r) { if (dcOk && h) dcReady.then(function () { return caches.open(DC); }).then(function (c) { return c.put(key, new Response(JSON.stringify({ h: h, t: Date.now(), r: r }))); }).catch(function () {}); }
   var LOG = window.__gsrLog = []; // [fn, start ms, took ms] - for timing checks
-  function post(body) {
-    return fetch(EXEC, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) })
-      .then(function (r) { return r.json(); })
-      .then(function (o) { if (o && o.ok) return o; throw new Error((o && o.error) || 'Server error'); });
+  /* OFFLINE (Dec 17, 2026 - a neighbor's request: Mexico's connection is finicky). window.mpNet_ = { off, lastOk }:
+     off = no connection right now (the phone says so, or a server call couldn't get through); lastOk = when this device last
+     heard from the dashboard (the Offline banner in p_offline shows it). With no connection: reads answer from this device's
+     saved copies (KEEP any age, SAVED any age instead of an error) and are asked again by themselves when the connection is
+     back; anything else (saving, sending, posting) stops at once with a "needs a connection" note. 'mp-net' event on changes. */
+  var NET = window.mpNet_ = { off: navigator.onLine === false, lastOk: 0, again: {}, tap: 0, probe: 0 };
+  try { NET.lastOk = +localStorage.getItem('mpLastOk') || 0; } catch (e) {}
+  function netFire() { try { window.dispatchEvent(new CustomEvent('mp-net')); } catch (e) {} }
+  function netOk(probe) { // probe: only this site answered (the saved-info time moves only when the dashboard itself answers)
+    if (!probe) { NET.lastOk = Date.now(); try { localStorage.setItem('mpLastOk', String(NET.lastOk)); } catch (e) {} }
+    if (!NET.off) return;
+    NET.off = false; clearInterval(NET.probe); NET.probe = 0; netFire();
+    var a = NET.again; NET.again = {}; // reads that couldn't get through: asked again now (safe - S6)
+    Object.keys(a).forEach(function (k, i) { setTimeout(a[k], 150 * i); });
   }
-  function call(fn, args) {
+  function netDown() {
+    if (NET.off) return; NET.off = true; netFire();
+    clearInterval(NET.probe); // while offline: a tiny check of this site every 20 s (never Google) to notice the connection is back
+    NET.probe = setInterval(netProbe, 20000);
+  }
+  function netProbe() { fetch('version.txt?p=' + Date.now(), { cache: 'no-store' }).then(function (r) { if (r.ok) netOk(1); }).catch(function () {}); }
+  function netErr(e) { // couldn't reach the server at all (no signal, timed out, or a Wi-Fi sign-in page answered instead)
+    return !!e && (e.name === 'TypeError' || e.name === 'AbortError' || e.name === 'SyntaxError');
+  }
+  function netMsg() {
+    var es = (function () { try { return NB.lang === 'es'; } catch (e) { return false; } })();
+    return es ? 'Necesita conexión: inténtalo de nuevo cuando vuelvas a tener conexión.' : "Needs a connection - try again when you're back online.";
+  }
+  function netNote() { // only when the person just tapped something (background calls stay quiet)
+    if (Date.now() - NET.tap > 2500 || Date.now() - (NET.noted || 0) < 4000) return;
+    NET.noted = Date.now();
+    try { if (typeof appiToast_ === 'function') appiToast_('📴 ' + netMsg()); } catch (e) {}
+  }
+  window.addEventListener('offline', netDown);
+  window.addEventListener('online', function () { setTimeout(netProbe, 500); });
+  try { document.addEventListener('pointerdown', function () { NET.tap = Date.now(); }, true);
+    document.addEventListener('keydown', function () { NET.tap = Date.now(); }, true); } catch (e) {}
+  if (NET.off) setTimeout(function () { NET.off = false; netDown(); }, 0);
+  function send(body, ms) { // reads give up after ms (a weak signal can hang for minutes) - their saved copy is already showing
+    var ac = ms && typeof AbortController !== 'undefined' ? new AbortController() : null, t = ac ? setTimeout(function () { ac.abort(); }, ms) : 0;
+    return fetch(EXEC, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body), signal: ac ? ac.signal : undefined })
+      .then(function (r) { clearTimeout(t); return r.json(); }, function (e) { clearTimeout(t); throw e; })
+      .then(function (o) { netOk(); return o; }, function (e) { if (netErr(e)) netDown(); throw e; });
+  }
+  function post(body) {
+    return send(body, 25000).then(function (o) { if (o && o.ok) return o; throw new Error((o && o.error) || 'Server error'); });
+  }
+  function call(fn, args, ms) {
     var t0 = Date.now(), row = [fn, Math.round(performance.now()), 0]; LOG.push(row);
-    return fetch(EXEC, { method: 'POST', redirect: 'follow', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ gsr: 1, fn: fn, args: args }) })
-      .then(function (r) { row[2] = Date.now() - t0; return r.json(); })
-      .then(function (o) { if (o && o.ok) return o.r; throw new Error((o && o.error) || 'Server error'); });
+    return send({ gsr: 1, fn: fn, args: args }, ms)
+      .then(function (o) { row[2] = Date.now() - t0; if (o && o.ok) return o.r; throw new Error((o && o.error) || 'Server error'); });
   }
   function runner(ok, bad, user) {
     return new Proxy({}, { get: function (t, k) {
@@ -48,6 +88,11 @@
       if (typeof k !== 'string' || k === 'then') return undefined;
       return function () {
         var args = Array.prototype.slice.call(arguments), hrs = !args.length && SAVED[k], fresh = false;
+        var self = this, again = function () { runner(ok, bad, user)[k].apply(self, args); }, aKey = k + JSON.stringify(args);
+        if (!KEEP[k] && !SAVED[k] && !LIVE[k] && navigator.onLine === false) { // saving/sending with no connection: stop now, say why
+          netDown(); netNote(); if (bad) { var oe = new Error(netMsg()); setTimeout(function () { bad(oe, user); }, 0); }
+          return;
+        }
         if (KEEP[k] && dcOk) { // device copy first, then a version check
           var key = dcKey(k, args), row = [k, Math.round(performance.now()), 0], t0 = Date.now(); LOG.push(row);
           var shown = false;
@@ -59,17 +104,25 @@
               if (o.h) dcPut(key, o.h, o.r);
               if (ok) setTimeout(function () { ok(o.r, user); }, 0);
             });
-          }).catch(function (e) { if (bad && !shown) setTimeout(function () { bad(e, user); }, 0); }); // copy already showing: keep it
+          }).catch(function (e) {
+            if (netErr(e)) NET.again[aKey] = again; // asked again when the connection is back
+            if (bad && !shown) setTimeout(function () { bad(e, user); }, 0); }); // copy already showing: keep it
           return;
         }
         // Instant start: show the copy saved on this device (if recent enough) right away; the fresh answer replaces it.
         if (hrs && ok) { try { var c = JSON.parse(localStorage.getItem('gsrc_' + k) || 'null');
-          if (c && Date.now() - c.t < hrs * 3600000) setTimeout(function () { if (!fresh) ok(c.r, user); }, 0); } catch (e) {} }
-        call(k, args).then(function (r) {
+          if (c && Date.now() - c.t < hrs * 3600000) { fresh = 0; setTimeout(function () { if (!fresh) ok(c.r, user); }, 0); } } catch (e) {} }
+        call(k, args, (SAVED[k] || LIVE[k]) ? 25000 : 0).then(function (r) {
           fresh = true;
           if (hrs) { try { var j = JSON.stringify({ t: Date.now(), r: r }); if (j.length < 1500000) localStorage.setItem('gsrc_' + k, j); } catch (e) {} }
           if (ok) setTimeout(function () { ok(r, user); }, 0); },
-          function (e) { if (bad) setTimeout(function () { bad(e, user); }, 0); });
+          function (e) {
+            if (netErr(e) && (SAVED[k] || LIVE[k])) NET.again[aKey] = again; // reads: asked again when the connection is back
+            if (netErr(e) && hrs && ok && fresh !== 0) { // (fresh === 0: the recent copy is already showing) // no connection: this device's last copy, however old (the Offline banner says when)
+              try { var c2 = JSON.parse(localStorage.getItem('gsrc_' + k) || 'null'); if (c2) { setTimeout(function () { ok(c2.r, user); }, 0); return; } } catch (x) {}
+            }
+            if (netErr(e) && !SAVED[k] && !LIVE[k]) { netNote(); e = new Error(netMsg()); }
+            if (bad) setTimeout(function () { bad(e, user); }, 0); });
       };
     } });
   }
@@ -12944,7 +12997,7 @@ function cfgCss_() {
   '\nbody.cfg-tip-calc #tipOv .tp-two>*:not(.tp-calc){display:none !important}' +
   '\nbody.cfg-tip-calc #tipOv .tp-two{display:block !important}' +
   '\n.container,.tip-ov>*,#appLf>*,.nf-card,.nb-overlay>*,.rate-hist-card,#bdCpL>.sh{zoom:var(--mz-tz,1)}' +
-  '\n.ft-ov>*,.cfg-ov>*,.ch-ov>*,.fly-ov>*,.np-ov>*,.cr-ov>*,.appi-ov>*,.pal-pop>*,#qaOv>*,#evhAbOv>*,#palBioOv>*,#palPickOv>*,.flt-pop>*,.vfm-tr-ov>*,.nbr-ov>*,.bio-ov>*,.nb-paused,#vaBar,#osnCard{zoom:var(--mz-tz,1)}' + // Dec 1, 2026: every pop-up follows text size too (Features, Configure, Chat, flyers, Cruise, install, Q&A, Palapa)
+  '\n.ft-ov>*,.cfg-ov>*,.ch-ov>*,.fly-ov>*,.np-ov>*,.cr-ov>*,.appi-ov>*,.pal-pop>*,#qaOv>*,#evhAbOv>*,#palBioOv>*,#palPickOv>*,.flt-pop>*,.vfm-tr-ov>*,.nbr-ov>*,.bio-ov>*,.nb-paused,#vaBar,#osnCard,#mpOffBar{zoom:var(--mz-tz,1)}' + // Dec 1, 2026: every pop-up follows text size too (Features, Configure, Chat, flyers, Cruise, install, Q&A, Palapa)
   '\nbody .ch-box{height:min(calc(88vh / var(--mz-tz,1)),820px)}body .appi-box{max-height:calc(92vh / var(--mz-tz,1));box-sizing:border-box}body .np-box{max-height:calc(85vh / var(--mz-tz,1))}body .cr-ov .cr-sh{max-height:calc(86vh / var(--mz-tz,1))}body.app-on #nbOverlay .nb-card{max-height:calc(94vh / var(--mz-tz,1))}' + // zoomed boxes: screen-height limits divided by the text size so they still fit the screen
   '\n#hlpPop{font-size:calc(14px * var(--mz-tz,1));width:min(calc(280px * var(--mz-tz,1)),92vw)}' + // help balloons: bigger text, same placement // Nov 22, 2026: every full-screen panel (app screens, Bus, Getting Around, Cruise, Fun) + app Places, not just Tipping
   '\n.cfg-empty{display:none !important}' +
@@ -16538,7 +16591,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '919', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '920', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -17531,8 +17584,24 @@ Toca un evento para ver su página: imagen, fecha y hora, lugar con Cómo llegar
       s: ['Every screen and pop-up opens in the same app style: app colors, rounded cards, big buttons.', 'Cada pantalla y ventana abre con el mismo estilo de app: colores, tarjetas redondeadas, botones grandes.'] },
     { i: '📲', t: ['Get the app', 'Obtén la app'], go: 'install',
       s: ['Install Mi Paraiso on any phone or computer. Free, no app store.', 'Instala Mi Paraiso en cualquier teléfono o computadora. Gratis, sin tienda de apps.'],
-      d: ['One tap on Android and computers, a short picture how-to on iPhone. It works just like the link, always opens the newest version and shows a "No connection" screen when offline. Where it\'s already installed, the button reads "✓ App installed" and tells you where to open it.',
-          'Un toque en Android y computadoras, una guía corta con imágenes en iPhone. Funciona igual que el enlace, siempre abre la versión más nueva y muestra "Sin conexión" cuando no hay internet. Donde ya está instalada, el botón dice "✓ App instalada" y te dice dónde abrirla.'] }
+      d: ['One tap on Android and computers, a short picture how-to on iPhone. It works just like the link, always opens the newest version and still opens with no connection (see Works offline). Where it\'s already installed, the button reads "✓ App installed" and tells you where to open it.',
+          'Un toque en Android y computadoras, una guía corta con imágenes en iPhone. Funciona igual que el enlace, siempre abre la versión más nueva y también abre sin conexión (ver Funciona sin conexión). Donde ya está instalada, el botón dice "✓ App instalada" y te dice dónde abrirla.'] },
+    { i: '📴', t: ['Works offline', 'Funciona sin conexión'],
+      s: ['No signal? The app still opens with everything your phone saved: emergency contacts, bus routes and fares, menus, events and more.', '¿Sin señal? La app abre igual con todo lo que tu teléfono guardó: contactos de emergencia, rutas y tarifas de camión, menús, eventos y más.'],
+      d: [`Your phone keeps a copy of the dashboard and of each section you can see, so with no connection it opens on that saved copy.
+
+• An amber "Offline" note at the bottom shows when the info was last updated.
+• Saving, sending and posting need a connection - you'll see a short note if you try.
+• When the connection comes back it says "Back online" and updates by itself.
+
+Open the app once with a connection (and once after signing in) so your phone has everything saved.`,
+          `Tu teléfono guarda una copia del tablero y de cada sección que puedes ver, así que sin conexión abre con esa copia guardada.
+
+• Una nota ámbar de "Sin conexión" abajo muestra cuándo se actualizó la información.
+• Guardar, enviar y publicar necesitan conexión: verás una nota corta si lo intentas.
+• Cuando vuelve la conexión dice "Conectado de nuevo" y se actualiza solo.
+
+Abre la app una vez con conexión (y una vez después de iniciar sesión) para que tu teléfono tenga todo guardado.`] }
   ] },
   { i: '🖥️', c: '#7f8c8d', en: 'Computer & every screen', es: 'Computadora y todas las pantallas', items: [
     { i: '💌', t: ['Computer postcards layout', 'Postales en la computadora'],
@@ -36751,6 +36820,58 @@ function lvFeatures_() {
   g.items.push(['⚡', 'Live updates', 'While the dashboard is open, new safety alerts, news, events, weather and exchange rates show up the moment they come in - only the section that changed refreshes, nothing reloads.',
     'Actualización en vivo', 'Con el tablero abierto, las alertas, noticias, eventos, clima y tipo de cambio nuevos aparecen en cuanto llegan - solo se actualiza la sección que cambió, nada se recarga.']);
 }
+</script>
+
+<style>
+/* Offline banner (Dec 17, 2026) - see the script below. Amber with dark-blue bold text (easy to read in light and dark mode). */
+#mpOffBar{position:fixed;left:0;right:0;margin:0 auto;width:max-content;max-width:calc(100vw - 24px);box-sizing:border-box;bottom:14px;z-index:9996;
+  display:none;padding:7px 14px;border-radius:18px;background:#fbbf24;color:#1e3a8a;font:700 .9rem/1.25 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;
+  text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.35);pointer-events:none}
+#mpOffBar.on{display:block}
+#mpOffBar.back{background:#15803d;color:#fff}
+</style>
+<div id="mpOffBar" role="status" aria-live="polite"></div>
+<script>
+/* ============ OFFLINE BANNER (Dec 17, 2026) ============
+ * A neighbor asked: Mexico's connection is finicky - the app should still work with no signal. The app frame, page and
+ * pictures are saved on the device by the app worker (site/firebase-messaging-sw.js) and every section's data by
+ * deploy/gh_shim.js (window.mpNet_ = { off, lastOk }, 'mp-net' event). This piece only shows the banner:
+ *   offline  -> amber "Offline · info saved <when>" just above the phone's bottom bar (bottom of the screen on computers)
+ *   back     -> green "Back online · updating" for 4 s (gh_shim asks the reads that missed again by itself)
+ * Never blocks taps (pointer-events none). Follows Text size (zoom list in cfgCss_, p_configure). */
+var OFB_ = { t: 0, was: false };
+function ofbWhen_(ms) {
+  if (!ms) return '';
+  var d = new Date(ms), now = new Date(), es = typeof NB !== 'undefined' && NB.lang === 'es', loc = es ? 'es-MX' : 'en-US';
+  var tm = d.toLocaleTimeString(loc, { hour: 'numeric', minute: '2-digit' });
+  return d.toDateString() === now.toDateString() ? tm : d.toLocaleDateString(loc, { month: 'short', day: 'numeric' }) + ', ' + tm;
+}
+function ofbPlace_() {
+  var b = document.getElementById('mpOffBar'), tabs = document.getElementById('appTabs'), h = 0;
+  if (!b) return;
+  if (tabs && tabs.offsetHeight && getComputedStyle(tabs).display !== 'none') h = tabs.offsetHeight;
+  b.style.bottom = (h ? h + 8 : 14) + 'px';
+}
+function ofbShow_() {
+  var b = document.getElementById('mpOffBar'), n = window.mpNet_;
+  if (!b || !n) return;
+  clearTimeout(OFB_.t);
+  if (n.off) {
+    var w = ofbWhen_(n.lastOk);
+    b.textContent = '📴 ' + (w ? L_('Offline · info saved ' + w, 'Sin conexión · información guardada ' + w)
+                               : L_('Offline · showing saved info', 'Sin conexión · mostrando información guardada'));
+    b.className = 'on'; OFB_.was = true; ofbPlace_();
+  } else if (OFB_.was) {
+    OFB_.was = false;
+    b.textContent = '✅ ' + L_('Back online · updating', 'Conectado de nuevo · actualizando');
+    b.className = 'on back'; ofbPlace_();
+    OFB_.t = setTimeout(function () { b.className = ''; }, 4000);
+  } else b.className = '';
+}
+window.addEventListener('mp-net', ofbShow_);
+window.addEventListener('resize', function () { if (OFB_.was) ofbPlace_(); });
+document.addEventListener('visibilitychange', function () { if (!document.hidden && OFB_.was) ofbShow_(); });
+setTimeout(ofbShow_, 0); // opened with no connection
 </script>
 
 </body>

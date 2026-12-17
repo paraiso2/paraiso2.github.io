@@ -1,6 +1,9 @@
 /* Mi Paraiso app worker (one worker for the whole site, scope ./):
    1) App (Nov 20, 2026): always the latest version (pages are fetched fresh from the internet every time;
-      the saved copies are used only when there is no connection) and the "No connection" screen.
+      the saved copies are used only when there is no connection).
+      Dec 17, 2026 OFFLINE: the app frame (index.html = ./) and the site's pictures are saved too, so with no connection the
+      app opens on the saved dashboard + this device's saved data (gh_shim.js) with an Offline banner (p_offline).
+      offline.html is only for a phone that has never opened the app before.
    2) Push notifications (neighbor chat). The Firebase settings come in the registration address (?c=...),
       sent by the dashboard, so nothing is hard-coded here. Without ?c= no push is set up. */
 var MP_CACHE = 'mp-app-v3'; // Dec 4, 2026: v3 clears saved pages that got stuck on an old version (see mpPage_)
@@ -20,17 +23,28 @@ function mpPage_(c, key, v) {
   });
 }
 var MP_KEEP = ['offline.html', 'icon-192.png', 'manifest.webmanifest'];
+var MP_FILES = 'mp-files'; // Dec 17, 2026: the site's pictures/data files, saved as they're used (newest copy wins) for offline use
+var MP_HOME = new URL('./', self.location.href).href; // the app frame (index.html)
+// a download that gives up after ms (a weak Mexican cell signal can hang for a long time) - then the saved copy is used
+function mpFetchT_(req, ms, opt) {
+  return new Promise(function (ok, bad) {
+    var t = setTimeout(function () { bad(new Error('slow')); }, ms);
+    fetch(req, opt).then(function (r) { clearTimeout(t); ok(r); }, function (e) { clearTimeout(t); bad(e); });
+  });
+}
 
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(MP_CACHE).then(function (c) {
       // Dec 1, 2026: save the dashboard page during the FIRST visit, so the second open is already instant
       var page = mpVerNow().then(function (v) { return mpPage_(c, new URL('app.html', self.location.href).href, v); }).catch(function () {});
-      return Promise.all([page, c.addAll(MP_KEEP.map(function (u) { return new Request(u, { cache: 'reload' }); }))]); })
+      var home = fetch(MP_HOME, { cache: 'reload' }).then(function (r) { if (r && r.ok) return c.put(MP_HOME, r); }).catch(function () {});
+      return Promise.all([page, home, c.addAll(MP_KEEP.map(function (u) { return new Request(u, { cache: 'reload' }); }))]); })
     .catch(function () {}).then(function () { return self.skipWaiting(); }));
 });
 self.addEventListener('activate', function (e) {
   e.waitUntil(caches.keys().then(function (ks) {
-    return Promise.all(ks.filter(function (k) { return k !== MP_CACHE; }).map(function (k) { return caches.delete(k); }));
+    // only older app caches (mp-app-*) go; this device's saved data (mp-data) and pictures (mp-files) stay (Dec 17, 2026)
+    return Promise.all(ks.filter(function (k) { return /^mp-app-/.test(k) && k !== MP_CACHE; }).map(function (k) { return caches.delete(k); }));
   }).then(function () { return self.clients.claim(); }));
 });
 self.addEventListener('fetch', function (e) {
@@ -58,17 +72,29 @@ self.addEventListener('fetch', function (e) {
     return;
   }
   if (r.mode === 'navigate') {
-    e.respondWith(fetch(r, { cache: 'no-cache' }).catch(function () {
-      return caches.match('offline.html', { ignoreSearch: true });
+    // Dec 17, 2026: the app frame (./ or index.html) is saved each time it downloads; no connection or a very slow one -> the saved frame
+    var u = r.url.split(/[?#]/)[0], home = u === MP_HOME || u === MP_HOME + 'index.html';
+    e.respondWith(mpFetchT_(r, home ? 4000 : 15000, { cache: 'no-cache' }).then(function (res) {
+      if (home && res && res.ok) { var copy = res.clone(); caches.open(MP_CACHE).then(function (c) { c.put(MP_HOME, copy); }); }
+      return res;
+    }).catch(function () {
+      return (home ? caches.open(MP_CACHE).then(function (c) { return c.match(MP_HOME); }) : Promise.resolve(null)).then(function (hit) {
+        return hit || caches.match('offline.html', { ignoreSearch: true });
+      });
     }));
     return;
   }
+  if (/\/version\.txt$/.test(r.url.split(/[?#]/)[0])) return; // always asked fresh (it decides when a new page downloads)
+  // Dec 17, 2026: every other site file (pictures, emoji list, guide pages...) - fresh from the internet, a copy kept for offline
+  var keep = MP_KEEP.some(function (k) { return r.url.indexOf(k) !== -1; });
   e.respondWith(fetch(r).then(function (res) {
-    if (res && res.ok && MP_KEEP.some(function (k) { return r.url.indexOf(k) !== -1; })) {
-      var copy = res.clone(); caches.open(MP_CACHE).then(function (c) { c.put(r, copy); });
+    if (res && res.status === 200 && res.type === 'basic') {
+      var copy = res.clone(); caches.open(keep ? MP_CACHE : MP_FILES).then(function (c) { return c.put(r, copy); }).catch(function () {});
     }
     return res;
-  }).catch(function () { return caches.match(r, { ignoreSearch: true }); }));
+  }).catch(function () {
+    return caches.match(r, { ignoreSearch: true }).then(function (hit) { return hit || Response.error(); });
+  }));
 });
 
 try {
