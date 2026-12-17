@@ -16591,7 +16591,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '922', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '923', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -34778,8 +34778,18 @@ function ossNoteLoad_() {
   var key = NB.token;
   google.script.run.withSuccessHandler(function (r) {
     if (!r || !r.ok || key !== NB.token) return;
-    OSN_.list = r.list || []; OSN_.board = r.board; ossNoteShow_();
+    // Dec 17, 2026 (a neighbor: "Got it" didn't stick, even after restarting the app): a notice dismissed on this device stays
+    // dismissed here (same id + same update time), and the server clear (ossSeen) is sent again until it goes through.
+    var gone = ossNoteGone_(), again = [];
+    OSN_.list = (r.list || []).filter(function (x) { if (gone[x.id] && gone[x.id] === String(x.upd || '')) { again.push(x.id); return false; } return true; });
+    OSN_.board = r.board; ossNoteShow_();
+    if (again.length) ossNoteSeen_(again, 0);
   }).withFailureHandler(function () {}).ossNotices(key, NB.dev);
+}
+function ossNoteGone_() { try { return JSON.parse(localStorage.getItem('osnGone') || '{}') || {}; } catch (e) { return {}; } }
+function ossNoteSeen_(ids, n) {
+  nbRun_('ossSeen', [NB.token, NB.dev, ids], function (r) { if ((!r || !r.ok) && n < 2) setTimeout(function () { ossNoteSeen_(ids, n + 1); }, 4000); },
+    function () { if (n < 2) setTimeout(function () { ossNoteSeen_(ids, n + 1); }, 4000); });
 }
 function ossNoteDrop_(id) { OSN_.list = OSN_.list.filter(function (x) { return x.id !== id; }); ossNoteShow_(); }
 function ossNoteShow_() {
@@ -34798,8 +34808,9 @@ function ossNoteShow_() {
   el.addEventListener('click', function (e) {
     var b = e.target.closest && e.target.closest('[data-k]'); if (!b) return;
     var id = x.id; ossNoteDrop_(id);
+    try { var g = ossNoteGone_(), ks = Object.keys(g); if (ks.length > 40) delete g[ks[0]]; g[id] = String(x.upd || ''); localStorage.setItem('osnGone', JSON.stringify(g)); } catch (e2) {}
     var it = (OSS_.items || []).filter(function (q) { return q.id === id; })[0]; if (it) it.ru = 0;
-    nbRun_('ossSeen', [NB.token, NB.dev, [id]], function () {}, function () {});
+    ossNoteSeen_([id], 0);
     if (b.getAttribute('data-k') === 'go' && typeof ossOpen_ === 'function') { ossOpen_(x.kind); OSS_.sel = id; OSS_.view = 'one'; if (OSS_.open) ossRender_(true); }
   });
   document.body.appendChild(el);
