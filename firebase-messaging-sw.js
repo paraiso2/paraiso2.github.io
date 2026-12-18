@@ -85,6 +85,23 @@ self.addEventListener('fetch', function (e) {
     return;
   }
   if (/\/version\.txt$/.test(r.url.split(/[?#]/)[0])) return; // always asked fresh (it decides when a new page downloads)
+  // Dec 17, 2026 (code packs): pk/<pack>.<hash>.js never changes under the same name - the saved copy is used, the internet only once
+  if (/\/pk\/[\w.]+\.js$/.test(r.url.split(/[?#]/)[0])) {
+    e.respondWith(caches.open(MP_FILES).then(function (c) {
+      return c.match(r, { ignoreSearch: true }).then(function (hit) {
+        return hit || fetch(r).then(function (res) {
+          if (res && res.status === 200) {
+            var pre = r.url.split(/[?#]/)[0].replace(/\.[0-9a-f]+\.js$/, '.'); // same pack, older copies -> removed
+            c.put(r, res.clone()).then(function () { return c.keys(); }).then(function (ks) {
+              ks.forEach(function (k) { var u = k.url.split(/[?#]/)[0]; if (u.indexOf(pre) === 0 && u !== r.url.split(/[?#]/)[0]) c.delete(k); });
+            }).catch(function () {});
+          }
+          return res;
+        });
+      });
+    }));
+    return;
+  }
   // Dec 17, 2026: every other site file (pictures, emoji list, guide pages...) - fresh from the internet, a copy kept for offline
   var keep = MP_KEEP.some(function (k) { return r.url.indexOf(k) !== -1; });
   e.respondWith(fetch(r).then(function (res) {

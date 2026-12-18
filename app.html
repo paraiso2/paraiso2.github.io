@@ -159,7 +159,7 @@
     } }
   } };
 })();
-</script>
+</script><script>window.PK_FILES={"admin": "pk/admin.dcbe98f473.js"};</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mazatlán Dashboard</title>
@@ -1447,6 +1447,96 @@ function tapBusyStart_() { // called by nbRun_: returns a "done" function, or nu
 }
 </script>
 
+<style>
+/* Dec 15, 2026 (moved from p_nb_vaphone, Dec 17): inside the admin phone preview copy (?vp=1) no computer scrollbars - phones draw none */
+html.vp-in,html.vp-in *{scrollbar-width:none}
+html.vp-in ::-webkit-scrollbar{display:none;width:0;height:0}
+</style>
+<script>
+/* ===== CODE PACKS loader (cleanup Phase C, Dec 17, 2026) =====
+ * On paraiso2.github.io some code is no longer in the page itself: deploy/packs.py takes the pieces listed in PACKS out of app.html
+ * and writes them to pk/<pack>.<hash>.js. window.PK_FILES (written into the page at build time) says where each pack is.
+ * pkLoad_(name, cb) downloads a pack once - always AFTER the first screen (speed rule S5) - puts its styles, markup and scripts
+ * back exactly as they were in the page, then runs cb. No PK_FILES (the Google-hosted page, local checks) = everything is already
+ * in the page, so cb runs at once. pkKick_() decides which packs this device needs (called after the first screen and from
+ * nbRenderHeader_ whenever the sign-in changes).
+ * The rest of the page must only call a pack's functions behind  typeof fn === 'function'  (deploy/pack_check.js enforces it).
+ * Packs: admin = admin tools (admin, Standard view, View as, Demo, admin test mode, and the phone-preview copy ?vp=1). */
+var PK_ = { st: {}, cbs: {}, tries: {} };
+// Dec 15, 2026 (moved here from p_nb_vaphone, admin pack): the phone-preview copy hides computer scrollbars from its first paint.
+try { if (/[?&]vp=1/.test(location.search)) document.documentElement.classList.add('vp-in'); } catch (e) {}
+function pkSplit_() { return typeof PK_FILES !== 'undefined' && PK_FILES && typeof PK_FILES === 'object'; }
+function pkHave_(n) { return !pkSplit_() || !PK_FILES[n] || PK_.st[n] === 2; }
+function pkLoad_(n, cb) {
+  if (pkHave_(n)) { if (typeof cb === 'function') try { cb(); } catch (e) {} return; }
+  if (typeof cb === 'function') (PK_.cbs[n] = PK_.cbs[n] || []).push(cb);
+  if (PK_.st[n]) return; // already on its way
+  PK_.st[n] = 1;
+  pkAfterFirst_(function () { pkGet_(n); });
+}
+// After the first screen: page fully loaded, then a short breath for the tickers/weather/Home to draw.
+function pkAfterFirst_(fn) {
+  var go = function () { setTimeout(fn, 400); };
+  if (document.readyState === 'complete') go(); else window.addEventListener('load', go);
+}
+function pkGet_(n) {
+  var s = document.createElement('script');
+  s.src = PK_FILES[n]; s.async = true;
+  s.onerror = function () {
+    s.remove(); PK_.tries[n] = (PK_.tries[n] || 0) + 1;
+    if (PK_.tries[n] < 3) setTimeout(function () { pkGet_(n); }, 4000 * PK_.tries[n]);
+    else PK_.st[n] = 0; // give up for now; the next pkLoad_/pkKick_ tries again
+  };
+  document.head.appendChild(s);
+}
+// Called by the pack file itself: parts = [[kind, text], ...] in page order (css / html / js).
+function pkPut_(n, parts) {
+  if (PK_.st[n] === 2) return;
+  // A piece that waits for the page's load / DOMContentLoaded would wait forever now - run those right away instead.
+  var da = document.addEventListener, wa = window.addEventListener;
+  var now = function (orig, tgt) {
+    return function (type, fn, opt) {
+      if ((type === 'load' || type === 'DOMContentLoaded') && typeof fn === 'function') { setTimeout(function () { try { fn.call(tgt, new Event(type)); } catch (e) { console.error(e); } }, 0); return; }
+      return orig.call(this, type, fn, opt);
+    };
+  };
+  document.addEventListener = now(da, document); window.addEventListener = now(wa, window);
+  try {
+    parts.forEach(function (p) {
+      if (p[0] === 'css') { var st = document.createElement('style'); st.setAttribute('data-pk', n); st.textContent = p[1]; document.head.appendChild(st); }
+      else if (p[0] === 'html') document.body.insertAdjacentHTML('beforeend', p[1]);
+      else { var sc = document.createElement('script'); sc.setAttribute('data-pk', n); sc.text = p[1]; document.body.appendChild(sc); }
+    });
+  } finally { document.addEventListener = da; window.addEventListener = wa; }
+  PK_.st[n] = 2;
+  try { if (typeof PK_AFTER_[n] === 'function') PK_AFTER_[n](); } catch (e) { console.error(e); }
+  var l = PK_.cbs[n] || []; PK_.cbs[n] = [];
+  l.forEach(function (cb) { try { cb(); } catch (e) { console.error(e); } });
+}
+// Which packs this device needs right now.
+function pkWantAdmin_() {
+  if (/[?&]vp=1/.test(location.search)) return true; // admin's phone preview copy
+  if (typeof NB === 'undefined') return false;
+  return NB.role === 'admin' || !!NB.std || !!NB.va || !!NB.stdSaved || !!(NB.saved && NB.saved.role === 'admin');
+}
+function pkKick_() {
+  if (!pkSplit_()) return;
+  if (pkWantAdmin_()) pkLoad_('admin');
+}
+// After a pack arrives: redraw what was drawn before it was here.
+var PK_AFTER_ = {
+  admin: function () {
+    try { if (typeof nbRenderHeader_ === 'function') nbRenderHeader_(); } catch (e) {} // 👁 View as button
+    try { if (typeof dmCleanupIfNeeded_ === 'function') dmCleanupIfNeeded_(); } catch (e) {} // Demo leftovers (p_nb_vademo)
+    try { if (NB.va && typeof vaBar_ === 'function') vaBar_(); } catch (e) {} // View as purple bar
+    try { if (typeof appTopRender_ === 'function') appTopRender_(); } catch (e) {}
+    try { var tp = APP_.stack[APP_.stack.length - 1]; if (tp && tp.id === 'me' && typeof appRender_ === 'function') appRender_(); } catch (e) {}
+    try { if (typeof DK_ !== 'undefined' && DK_.on && typeof dkAdm_ === 'function' && dkAdm_() && typeof cwLoad_ === 'function' && typeof CW_ !== 'undefined' && !CW_.d && !CW_.busy) cwLoad_(); } catch (e) {}
+  }
+};
+pkAfterFirst_(pkKick_);
+</script>
+
 <script>
 /* ============ Phone numbers on computers (Dec 6, 2026) ============
  * A computer has no dialer, so a tel: link made Windows ask "Open Pick an app?" with no explanation. On computers
@@ -1655,372 +1745,8 @@ document.addEventListener('mouseout', function (e) { if (e.target && e.target.cl
 window.addEventListener('scroll', akHide_, true);
 </script>
 
-<style>
-/* ===== ADMIN "VIEW AS" (Dec 5, 2026) - see the script below ===== */
-/* Dec 14, 2026: bar moved to the BOTTOM - at the top it covered the Back to Dashboard / Owner's Page buttons of full-screen pages */
-#vaBar{position:fixed;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);left:50%;transform:translateX(-50%);z-index:2147483000;display:flex;align-items:center;gap:6px;
-  background:#6a1b9a;color:#fff;border:2px solid #ffd54f;border-radius:999px;padding:4px 5px 4px 12px;box-shadow:0 4px 16px rgba(0,0,0,.45);font-weight:700;font-size:.95rem;white-space:nowrap;max-width:calc(100vw - 16px);box-sizing:border-box}
-#vaBar .va-who{background:none;border:0;color:#fff;font:inherit;font-weight:800;cursor:pointer;padding:2px 2px;overflow:hidden;text-overflow:ellipsis}
-#vaBar .va-back{background:#fff;color:#1e3a8a;border:0;border-radius:999px;padding:6px 12px;font-weight:800;font-size:.9rem;cursor:pointer}
-body.va-on{padding-bottom:60px!important}
-body.app-on #vaBar{bottom:calc(var(--mp-sab, env(safe-area-inset-bottom,0px)) + 74px)} /* above the phone tab bar */
-#vaOv{z-index:2147483001}
-#vaOv .va-h{margin:0 0 4px;font-size:1.15rem;color:var(--text-main)}
-#vaOv .va-note{margin:0 0 12px;font-size:.92rem;font-weight:600;color:var(--text-main)}
-#vaOv .va-opt{display:flex;align-items:center;gap:10px;width:100%;text-align:left;margin:0 0 8px;padding:10px 12px;border-radius:10px;border:2px solid var(--border-color);background:var(--card-bg);color:var(--text-main);font:inherit;cursor:pointer}
-#vaOv .va-opt b{display:block;font-size:1.02rem}
-#vaOv .va-opt span.va-d{display:block;font-size:.88rem;font-weight:600;opacity:.95}
-#vaOv .va-opt .va-i{font-size:1.5rem;line-height:1}
-#vaOv .va-opt.va-on{border-color:#6a1b9a;box-shadow:0 0 0 2px #6a1b9a inset}
-#vaOv .va-admin{background:#1e3a8a;color:#fff;border-color:#1e3a8a}
-#vaOv .va-x{margin-top:4px;width:100%}
-.dark-toggle.va-btn{font-weight:700}
-</style>
-<script>
-/* ======================= Admin "View as" (Dec 5, 2026) =======================
- * Admin only: see the dashboard exactly as a Signed-out visitor, a Guest, an Owner or Office staff sees it - or Demo
- * (Dec 14, 2026: everything non-admin, released or not, saves wiped after; p_nb_vademo + demo_view.gs) -
- * without signing out. The admin device key is kept in memory (VA_.saved); views use the admin key plus a
- * suffix the server turns into that kind of person (nbSession_ in neighbors.gs: .vgst / .vown / .vofc -> s.va).
- * Signed out = no key at all (NB.preview). Looking only: nothing is saved on this device (nbSet_ skips while
- * NB.va), account settings never change (nbEditPrefs_ -> VIEW), chat stays off, usage isn't counted.
- * Way back: the purple bar's "Back to Admin" button; a refresh / reopening the app also comes back as admin
- * (this browser's saved settings are put back from the mzStdSnap copy by nbStdRestoreStore_ in nbInit_).
- * Not the same as the older Standard view (tap the unit number): that one saves for real and still shows
- * admin-preview features. Hooks: nbSet_/nbForget_/nbRenderHeader_ (p_nb_core), Me tab (p_app_me), ap-adm row (p_app_shell).
- * ========================================================================== */
-var VA_ = { saved: null };
-var VA_MODES_ = [
-  { k: 'all', i: '\u{1F3AC}', t: ['Demo: everything non-admin', 'Demo: todo menos admin'], s: ['Demo (everything)', 'Demo (todo)'], d: ['Owner, guest and Office features, released or not - fully working, wiped when you leave', 'Funciones de propietario, invitado y oficina, publicadas o no; todo funciona y se borra al salir'] },
-  { k: 'out', i: '\u{1F6AA}', t: ['Signed out', 'Sin sesión'], d: ['A visitor who has not signed in', 'Un visitante que no ha iniciado sesión'] },
-  { k: 'gst', i: '\u{1F9F3}', t: ['Guest', 'Invitado'], d: ['A guest of unit 103A', 'Un invitado de la unidad 103A'] },
-  { k: 'own', i: '\u{1F3E0}', t: ['Owner', 'Propietario'], d: ['A regular owner (unit 103A), no admin extras', 'Un propietario normal (unidad 103A), sin extras de admin'] },
-  { k: 'ofc', i: '\u{1F3E2}', t: ['Office', 'Oficina'], d: ['Condo office staff, like Klau', 'Personal de la oficina, como Klau'] }
-];
-function vaMode_(k) { for (var i = 0; i < VA_MODES_.length; i++) if (VA_MODES_[i].k === k) return VA_MODES_[i]; return null; }
-// Admin (not in Test mode) or already in a view.
-function vaOk_() { return typeof NB !== 'undefined' && (!!NB.va || (NB.role === 'admin' && !!NB.token && !NB.test && !NB.local) || (!!NB.std && !NB.test)); }
-// The "👁 View as" button (computer header + phone admin row/Me tab).
-function vaBtnHtml_(cls) {
-  if (!vaOk_() || NB.va) return '';
-  return '<button type="button" class="' + (cls || 'dark-toggle va-btn') + '" onclick="vaMenu_()" title="' +
-    escapeHtml_(L_('See the dashboard as a signed-out visitor, a guest, an owner or Office staff', 'Ver el panel como visitante sin sesión, invitado, propietario u oficina')) + '">\u{1F441}️ ' +
-    escapeHtml_(L_('View as', 'Ver como')) + '</button>';
-}
-function vaClose_() { var o = document.getElementById('vaOv'); if (o) o.remove(); }
-function vaMenu_() {
-  if (!vaOk_()) return;
-  vaClose_();
-  var cur = NB.va || '', h = '<div class="nb-card" role="dialog" aria-modal="true"><h3 class="va-h">\u{1F441}️ ' + escapeHtml_(L_('View the dashboard as…', 'Ver el panel como…')) + '</h3>' +
-    '<p class="va-note">' + escapeHtml_(L_('For looking only (Demo works fully, then wipes what you added) - make real changes from your admin view. Chat is off while viewing.', 'Solo para mirar (Demo funciona por completo y luego borra lo que agregaste); haz cambios reales desde tu vista de admin. El chat se apaga mientras miras.')) + '</p>';
-  VA_MODES_.forEach(function (m) {
-    h += '<button type="button" class="va-opt' + (cur === m.k ? ' va-on' : '') + '" onclick="vaSet_(\'' + m.k + '\')"><span class="va-i">' + m.i + '</span><span><b>' +
-      escapeHtml_(L_(m.t[0], m.t[1])) + (cur === m.k ? ' ✓' : '') + '</b><span class="va-d">' + escapeHtml_(L_(m.d[0], m.d[1])) + '</span></span></button>';
-  });
-  if (!cur && typeof vpOk_ === 'function' && vpOk_()) h += '<button type="button" class="va-opt" onclick="vpOpen_()"><span class="va-i">\u{1F4F1}</span><span><b>' + escapeHtml_(L_('Phone', 'Teléfono')) + '</b><span class="va-d">' +
-    escapeHtml_(L_('See it on an old or new iPhone, a Pixel or a Samsung, and switch between them', 'Míralo en un iPhone antiguo o nuevo, un Pixel o un Samsung, y cambia entre ellos')) + '</span></span></button>';
-  if (cur) h += '<button type="button" class="va-opt va-admin" onclick="vaSet_(\'\')"><span class="va-i">\u{1F6E1}️</span><span><b>' + escapeHtml_(L_('Back to my admin view', 'Volver a mi vista de admin')) + '</b></span></button>';
-  h += '<button type="button" class="btn va-x" onclick="vaClose_()">' + escapeHtml_(L_('Close', 'Cerrar')) + '</button></div>';
-  var o = document.createElement('div');
-  o.id = 'vaOv'; o.className = 'nb-overlay';
-  o.innerHTML = h;
-  o.addEventListener('click', function (e) { if (e.target === o) vaClose_(); });
-  document.body.appendChild(o);
-}
-// Settings a viewer keeps from the admin's (look, language, text size) - layouts start as anyone else's would.
-function vaLook_(p) {
-  var out = {}, keep = ['theme', 'lang', 'units', 'textsize'];
-  p = p || {};
-  keep.forEach(function (k) { if (p.hasOwnProperty(k)) out[k] = JSON.parse(JSON.stringify(p[k])); });
-  return out;
-}
-// k: 'out' | 'gst' | 'own' | 'ofc', or '' = back to admin.
-function vaSet_(k) {
-  k = k || '';
-  vaClose_();
-  if (k === (NB.va || '')) return;
-  if (!NB.va) { // leaving the admin view: remember it (memory only) and this browser's saved settings
-    if (NB.std) nbToggleStd_(); // from Standard view, step back to admin first
-    if (NB.role !== 'admin' || !NB.token || NB.test) return;
-    VA_.saved = { token: NB.token, role: NB.role, unit: NB.unit, name: NB.name, kind: NB.kind, primary: NB.primary,
-      prefs: JSON.parse(JSON.stringify(NB.prefs || {})) };
-    try {
-      var snap = {};
-      for (var i = 0; i < localStorage.length; i++) { var key = localStorage.key(i); snap[key] = localStorage.getItem(key); }
-      sessionStorage.setItem('mzStdSnap', JSON.stringify(snap));
-    } catch (e) {}
-  }
-  var s = VA_.saved;
-  if (!s) return;
-  if (typeof dmSwitch_ === 'function') dmSwitch_(NB.va || '', k); // Demo (p_nb_vademo): wipe its saves when leaving, mark when starting
-  NB.std = k === 'all'; // Demo = Standard-view session, so every preview/owner gate opens (server: demo_view.gs)
-  if (typeof nbClosePanel_ === 'function') nbClosePanel_();
-  NB.reviews = {}; NB.unitWaiting = 0; NB.rank = '';
-  if (!k) { // back to admin, exactly as before
-    NB.va = ''; NB.preview = false;
-    NB.token = s.token; NB.role = s.role; NB.unit = s.unit; NB.name = s.name; NB.kind = s.kind; NB.primary = s.primary; NB.prefs = s.prefs;
-    VA_.saved = null;
-    if (typeof nbStdRestoreStore_ === 'function') nbStdRestoreStore_(null);
-  } else {
-    NB.va = k;
-    if (k === 'out') { NB.preview = true; NB.token = ''; NB.role = ''; NB.unit = ''; NB.name = ''; NB.kind = ''; NB.prefs = {}; }
-    else {
-      NB.preview = false;
-      NB.token = s.token + (k === 'gst' ? '.vgst' : k === 'own' ? '.vown' : k === 'all' ? '.vall' : '.vofc');
-      NB.role = 'neighbor'; NB.name = k === 'gst' ? 'Guest' : k === 'own' ? 'Owner' : k === 'all' ? 'Demo' : 'Office'; // shown like a user ID (Welcome, …)
-      NB.unit = k === 'ofc' || k === 'all' ? 'OFFICE' : '103A'; // Demo sits on unit Office so Office tools open too
-      NB.kind = k === 'gst' ? 'guest' : 'owner';
-      NB.prefs = vaLook_(s.prefs);
-    }
-  }
-  vaBar_();
-  nbSave_(); // body classes + header (nothing is written to the device while NB.va is set)
-  try { nbApplyAccountLook_(NB.prefs); } catch (e) {}
-  nbAfterAuth_();
-  try { window.scrollTo(0, 0); } catch (e) {}
-}
-// The purple bar on top while viewing: who you're seeing as (tap to switch) + Back to Admin.
-function vaBar_() {
-  var b = document.getElementById('vaBar');
-  document.body.classList.toggle('va-on', !!NB.va);
-  document.body.classList.toggle('va-demo', NB.va === 'all'); // Demo: no 'Admin preview' tags (p_nb_vademo)
-  if (!NB.va) { if (b) b.remove(); return; }
-  var m = vaMode_(NB.va);
-  if (!b) { b = document.createElement('div'); b.id = 'vaBar'; b.setAttribute('data-nt', '1'); b.setAttribute('role', 'status'); document.body.appendChild(b); }
-  b.innerHTML = '<button type="button" class="va-who" onclick="vaMenu_()" title="' + escapeHtml_(L_('Switch to another view', 'Cambiar a otra vista')) + '">\u{1F441}️ ' +
-    escapeHtml_(L_('Viewing as', 'Viendo como') + ': ' + (m ? (m.s ? L_(m.s[0], m.s[1]) : L_(m.t[0], m.t[1])) : '')) + ' ▾</button>' +
-    '<button type="button" class="va-back" onclick="vaSet_(\'\')">\u{1F6E1}️ ' + escapeHtml_(L_('Back to Admin', 'Volver a Admin')) + '</button>';
-}
-</script>
 
-<style>
-/* Demo looks fully released: hide every 'Admin preview' tag/note (house class .pv; Fun Places .fn-prev; Forum .fm-prev) and the
-   forum's 🧪 TEST tags on sample topics (.fm-tag.test). New preview notes: use class pv so Demo hides them too. */
-body.va-demo .pv,body.va-demo .fn-prev,body.va-demo .fm-prev,body.va-demo .fm-tag.test{display:none!important}
-</style>
-<script>
-/* ===== ADMIN VIEW AS > DEMO (Dec 14, 2026) - client; server = demo_view.gs =====
- * 🎬 Demo: everything non-admin (first choice in 👁️ View as, p_nb_viewas): owner + guest + Office features, released or
- * in admin preview, fully working, no admin tools. NB.std = true + NB.unit 'OFFICE' + NB.va 'all', so every gate written the
- * house way opens by itself - new non-admin features show up here with no extra work. Saves go to the throwaway user UDEMO and
- * are wiped (dmWipe) when Demo starts and ends; a refresh during Demo leaves the mzDemoDirty mark, cleared on the next admin load.
- */
-function dmMark_(on) {
-  try {
-    if (on) localStorage.setItem('mzDemoDirty', '1'); else localStorage.removeItem('mzDemoDirty');
-    var snap = JSON.parse(sessionStorage.getItem('mzStdSnap') || 'null'); // keep the mark in View as's saved copy too
-    if (snap) { if (on) snap.mzDemoDirty = '1'; else delete snap.mzDemoDirty; sessionStorage.setItem('mzStdSnap', JSON.stringify(snap)); }
-  } catch (e) {}
-}
-function dmWipeNow_(token, keep) { // keep = Demo is starting: leave the mark on (it means "Demo saves may exist")
-  if (!token) return;
-  nbRun_('dmWipe', [token, NB.dev], function (r) { if (r && r.ok && !keep && NB.va !== 'all') dmMark_(false); });
-}
-// From vaSet_: from/to are View as keys ('' = admin).
-function dmSwitch_(from, to) {
-  var adm = VA_.saved && VA_.saved.token;
-  if (to === 'all' && from !== 'all') { dmMark_(true); dmWipeNow_(adm, true); } // start clean
-  else if (from === 'all' && to !== 'all') dmWipeNow_(adm);
-}
-// Admin load after a refresh / reopen that ended a Demo early.
-function dmCleanupIfNeeded_() {
-  if (NB.va || NB.test || NB.std || NB.role !== 'admin' || !NB.token) return;
-  var d = '';
-  try { d = localStorage.getItem('mzDemoDirty') || ''; } catch (e) {}
-  if (d) dmWipeNow_(NB.token);
-}
-</script>
 
-<style>
-/* ===== ADMIN 📱 PHONE PREVIEW (Dec 5, 2026) - see the script below ===== */
-#vpOv{position:fixed;inset:0;z-index:2147483002;display:flex;flex-direction:column;background:radial-gradient(circle at 50% 30%,#1e3a8a 0%,#0b1530 70%);color:#fff;font-family:inherit}
-#vpOv .vp-tb{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:8px;padding:10px 12px 6px;font-size:calc(15px * var(--mz-tz))}
-#vpOv .vp-h{font-weight:800;font-size:1.1em;margin-right:6px;white-space:nowrap}
-#vpOv .vp-c{border:2px solid #93c5fd;background:#1d4ed8;color:#fff;border-radius:999px;padding:6px 14px;font:inherit;font-weight:800;cursor:pointer;line-height:1.15;text-align:center}
-#vpOv .vp-c small{display:block;font-size:.78em;font-weight:700}
-#vpOv .vp-c.on{background:#ffd54f;border-color:#ffd54f;color:#1e3a8a}
-#vpOv .vp-c.x{background:#fff;border-color:#fff;color:#1e3a8a}
-#vpOv .vp-seen{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;padding:0 12px 6px;font-size:calc(13px * var(--mz-tz));font-weight:700}
-#vpOv .vp-seen .vp-c{padding:4px 10px;font-size:1em;background:#0f766e;border-color:#5eead4}
-#vpOv .vp-seen .vp-c.on{background:#ffd54f;border-color:#ffd54f;color:#1e3a8a}
-#vpOv .vp-stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:8px}
-#vpOv .vp-fit{position:relative}
-#vpOv .vp-dev{position:absolute;left:0;top:0;transform-origin:0 0;background:linear-gradient(145deg,#3b3f47,#15171b);box-shadow:0 0 0 2px #5b616b,0 24px 60px rgba(0,0,0,.6);box-sizing:content-box}
-#vpOv .vp-dev i.vp-k{position:absolute;background:#2a2d33;border-radius:3px}
-#vpOv .vp-scr{position:relative;overflow:hidden;background:#0b1530}
-#vpOv .vp-scr iframe{position:absolute;left:0;width:100%;border:0;display:block;background:#0b1530}
-#vpOv .vp-sb{position:absolute;left:0;right:0;top:0;display:flex;align-items:center;justify-content:space-between;color:#fff;font-weight:700;box-sizing:border-box;z-index:2;background:#0b1530}
-#vpOv .vp-sb svg{display:block}
-#vpOv .vp-isl{position:absolute;left:50%;transform:translateX(-50%);background:#000;border-radius:20px}
-#vpOv .vp-hole{position:absolute;left:50%;transform:translateX(-50%);background:#000;border-radius:50%;box-shadow:0 0 0 2px #1f2937}
-#vpOv .vp-hb{position:absolute;left:50%;transform:translateX(-50%);height:5px;border-radius:3px;background:#fff;opacity:.9;pointer-events:none;z-index:3}
-#vpOv .vp-nav{position:absolute;left:0;right:0;bottom:0;background:#0b1530;z-index:2}
-#vpOv .vp-home{position:absolute;left:50%;transform:translateX(-50%);border-radius:50%;border:3px solid #4b5563;background:#111318}
-#vpOv .vp-spk{position:absolute;left:50%;transform:translateX(-50%);height:6px;border-radius:3px;background:#2a2d33}
-#vpOv .vp-note{text-align:center;font-size:calc(13px * var(--mz-tz));font-weight:700;padding:0 12px 10px;color:#fde68a}
-/* Dec 15, 2026: inside the phone (vp=1 copy) hide the computer's scrollbars - phones draw none, and a computer scrollbar
-   took ~15px of width per scrolling area (two showed at once on full-screen pages: the page behind + the open page),
-   so the preview was narrower than the real phone. Scrolling still works (wheel, drag, touch). */
-html.vp-in,html.vp-in *{scrollbar-width:none}
-html.vp-in ::-webkit-scrollbar{display:none;width:0;height:0}
-</style>
-<script>
-/* ======================= Admin 📱 Phone preview (Dec 5, 2026) =======================
- * From 👁️ View as > 📱 Phone (computer, admin only): the dashboard opens inside a drawn phone at that phone's real screen size,
- * and the chips switch phones instantly - the page inside only changes size, so you stay on the same screen, scroll spot and pop-up.
- * The phone is a live copy of the dashboard (app.html?vp=1, same sign-in); use View as inside it to see a guest/owner on a phone.
- * iPhone edges copied like the real Mi Paraiso app: clock bar above the page (the site does the same) and the home-bar space sent
- * with the same 'app' message the site sends (p_app_install appiEdges_ -> --mp-sab). Android: status bar + gesture bar outside the page.
- * "Phones your people use" = vaPhones (usage_phones.gs) from the usage Screen column (iPhones + Androids), as extra chips.
- * Admin-only code is tiny and draws nothing until opened; the vp=1 copy never messages the real site (p_app_install, p_chat).
- * Phone sizes are CSS pixels (what the page lays out at), drawn smaller to fit the computer screen without changing the layout. */
-var VP_ = { on: false, k: 'new', seen: null, frame: null, tmr: [] };
-var VP_DEV_ = {
-  old: { t: ['Old iPhone', 'iPhone antiguo'], s: ['SE / 8', 'SE / 8'], os: 'ios', w: 375, h: 667, top: 20, bot: 0, look: 'home' },
-  'new': { t: ['New iPhone', 'iPhone nuevo'], s: ['15 / 16', '15 / 16'], os: 'ios', w: 393, h: 852, top: 59, bot: 34, look: 'island' },
-  pixel: { t: ['Pixel', 'Pixel'], s: ['Google', 'Google'], os: 'android', w: 412, h: 915, top: 28, bot: 16, look: 'pixel' },
-  sam: { t: ['Samsung', 'Samsung'], s: ['Galaxy', 'Galaxy'], os: 'android', w: 384, h: 832, top: 28, bot: 16, look: 'sam' }
-};
-// Bezel per look: [side, top, bottom, outer radius, screen radius]
-var VP_LOOK_ = { home: [18, 74, 74, 50, 4], island: [12, 12, 12, 58, 47], pixel: [10, 10, 10, 42, 32], sam: [8, 8, 8, 26, 20] };
-function vpIn_() { return /[?&]vp=1/.test(location.search); } // this page is the copy inside the phone
-try { if (vpIn_()) document.documentElement.classList.add('vp-in'); } catch (e) {} // phone-like: no computer scrollbars (CSS above)
-function vpOk_() { return !vpIn_() && typeof vaOk_ === 'function' && vaOk_() && !NB.va && !(typeof M_ACC_MQ !== 'undefined' && M_ACC_MQ && M_ACC_MQ.matches); }
-function vpDev_(k) { return VP_DEV_[k] || (VP_.seen && VP_.seen[k]) || VP_DEV_['new']; }
-function vpSrc_() {
-  try { if (/\.github\.io$/.test(location.hostname)) return new URL('app.html?vp=1', location.href).href; } catch (e) {}
-  return (typeof MP_SITE_ !== 'undefined' ? MP_SITE_ : 'https://paraiso2.github.io/') + 'app.html?vp=1';
-}
-function vpOpen_() {
-  if (VP_.on || !vpOk_()) return;
-  if (typeof vaClose_ === 'function') vaClose_();
-  VP_.on = true;
-  var o = document.createElement('div'); o.id = 'vpOv'; o.setAttribute('role', 'dialog'); o.setAttribute('aria-modal', 'true');
-  o.innerHTML = '<div class="vp-tb" id="vpTb"></div><div class="vp-seen" id="vpSeen"></div><div class="vp-stage" id="vpStage"><div class="vp-fit" id="vpFit"><div class="vp-dev" id="vpDev"></div></div></div><div class="vp-note" id="vpNote"></div>';
-  document.body.appendChild(o);
-  o.addEventListener('click', vpClick_);
-  window.addEventListener('resize', vpFit_);
-  if (typeof tkBackOpen_ === 'function') try { tkBackOpen_('vp', vpClose_); } catch (e) {}
-  vpTb_(); vpDraw_(true); vpSeenLoad_();
-}
-function vpClose_() {
-  if (!VP_.on) return;
-  VP_.on = false; VP_.frame = null; VP_.tmr.forEach(clearTimeout); VP_.tmr = [];
-  window.removeEventListener('resize', vpFit_);
-  if (typeof tkBackDone_ === 'function') try { tkBackDone_('vp'); } catch (e) {}
-  var o = document.getElementById('vpOv'); if (o) o.remove();
-}
-function vpClick_(e) {
-  var b = e.target.closest && e.target.closest('[data-vp]'); if (!b) return;
-  var k = b.getAttribute('data-vp');
-  if (k === 'x') { vpClose_(); return; }
-  if (k === VP_.k) return;
-  VP_.k = k; vpTb_(); vpDraw_(false);
-}
-function vpChip_(k, d) {
-  return '<button type="button" class="vp-c' + (VP_.k === k ? ' on' : '') + '" data-vp="' + k + '">' + escapeHtml_(L_(d.t[0], d.t[1])) + '<small>' + escapeHtml_(L_(d.s[0], d.s[1])) + '</small></button>';
-}
-function vpTb_() {
-  var tb = document.getElementById('vpTb'); if (!tb) return;
-  tb.innerHTML = '<span class="vp-h">📱 ' + escapeHtml_(L_('Phone preview', 'Vista de teléfono')) + '</span>' +
-    ['old', 'new', 'pixel', 'sam'].map(function (k) { return vpChip_(k, VP_DEV_[k]); }).join('') +
-    '<button type="button" class="vp-c x" data-vp="x">✕ ' + escapeHtml_(L_('Close', 'Cerrar')) + '</button>';
-  var sn = document.getElementById('vpSeen'); if (!sn) return;
-  var ks = VP_.seen ? Object.keys(VP_.seen) : [];
-  sn.innerHTML = ks.length ? '<span>' + escapeHtml_(L_('Phones your people use:', 'Teléfonos que usa tu gente:')) + '</span>' + ks.map(function (k) { return vpChip_(k, VP_.seen[k]); }).join('') : '';
-  var d = vpDev_(VP_.k), nt = document.getElementById('vpNote');
-  if (nt) nt.textContent = d.w + ' × ' + d.h + ' · ' + L_('Same sign-in as you. Use View as inside the phone to see a guest or owner.', 'Misma sesión que tú. Usa Ver como dentro del teléfono para ver a un invitado o propietario.');
-}
-// Drawn phone. The screen and its frame are made once (the dashboard loads once); switching phones only restyles them and
-// redraws the decoration around the frame - the frame is never moved, because moving an iframe reloads it.
-function vpDraw_(first) {
-  var dev = document.getElementById('vpDev'); if (!dev) return;
-  var d = vpDev_(VP_.k), L = VP_LOOK_[d.look] || VP_LOOK_.island;
-  if (first || !VP_.frame) {
-    dev.innerHTML = '<div id="vpKeys"></div><div class="vp-scr" id="vpScr"><div id="vpBars"></div></div>';
-    var fr = document.createElement('iframe'); fr.title = 'Phone preview'; fr.src = vpSrc_(); VP_.frame = fr;
-    fr.addEventListener('load', vpEdgesSoon_);
-    document.getElementById('vpScr').insertBefore(fr, document.getElementById('vpBars'));
-  }
-  dev.style.padding = L[1] + 'px ' + L[0] + 'px ' + L[2] + 'px';
-  dev.style.borderRadius = L[3] + 'px';
-  var scr = document.getElementById('vpScr');
-  scr.style.width = d.w + 'px'; scr.style.height = d.h + 'px'; scr.style.borderRadius = L[4] + 'px';
-  VP_.frame.style.top = d.top + 'px';
-  VP_.frame.style.height = (d.h - d.top - (d.os === 'android' ? d.bot : 0)) + 'px';
-  document.getElementById('vpKeys').innerHTML = vpKeys_(d, L);
-  document.getElementById('vpBars').innerHTML = vpBars_(d);
-  vpFit_();
-  if (!first) vpEdgesSoon_();
-}
-// Side buttons, and the old iPhone's speaker + round home button in the bezel.
-function vpKeys_(d, L) {
-  var W = d.w + 2 * L[0], H = d.h + L[1] + L[2], k = function (x, y, w, h) { return '<i class="vp-k" style="left:' + x + 'px;top:' + y + 'px;width:' + w + 'px;height:' + h + 'px"></i>'; };
-  var h = '';
-  if (d.os === 'ios') h += k(-4, H * 0.17, 4, 28) + k(-4, H * 0.25, 4, 52) + k(-4, H * 0.33, 4, 52) + k(W, H * 0.27, 4, 80);
-  else h += k(W, H * 0.22, 4, 56) + k(W, H * 0.34, 4, 96);
-  if (d.look === 'home') h += '<i class="vp-spk" style="top:' + (L[1] / 2 - 3) + 'px;width:52px"></i><i class="vp-home" style="bottom:' + (L[2] / 2 - 26) + 'px;width:46px;height:46px"></i>';
-  return h;
-}
-// Status bar (clock, island or camera hole, signal/wi-fi/battery) and the home bar or Android gesture bar.
-function vpBars_(d) {
-  var t = vpTime_(d.os), ios = d.os === 'ios', fs = ios ? (d.look === 'home' ? 12 : 16) : 13, pad = ios ? (d.look === 'home' ? 6 : 30) : 14;
-  var ico = '<span style="display:flex;gap:5px;align-items:center">' + vpSig_() + vpWifi_() + vpBat_(ios) + '</span>';
-  var h = '<div class="vp-sb" style="height:' + d.top + 'px;font-size:' + fs + 'px;padding:' + (d.look === 'island' ? '12px' : '0') + ' ' + pad + 'px 0">' +
-    '<span>' + t + '</span>' + ico + '</div>';
-  if (d.look === 'island') h += '<div class="vp-isl" style="top:11px;width:124px;height:36px;z-index:3"></div>';
-  if (!ios) h += '<div class="vp-hole" style="top:8px;width:12px;height:12px;z-index:3"></div>' +
-    '<div class="vp-nav" style="height:' + d.bot + 'px"></div><div class="vp-hb" style="bottom:6px;width:' + Math.round(d.w * 0.28) + 'px;height:4px"></div>';
-  else if (d.bot) h += '<div class="vp-hb" style="bottom:8px;width:' + Math.round(d.w * 0.35) + 'px"></div>';
-  return h;
-}
-function vpTime_(os) {
-  try {
-    var s = new Date().toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Mazatlan' });
-    return s.replace(/\s?[AP]M$/, ''); // phones show the clock without AM/PM
-  } catch (e) { return '9:41'; }
-}
-function vpSig_() { return '<svg width="17" height="11" viewBox="0 0 17 11" fill="#fff"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="3" height="11" rx="1"/></svg>'; }
-function vpWifi_() { return '<svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M1.5 4a9 9 0 0 1 12 0"/><path d="M4 6.6a5.4 5.4 0 0 1 7 0"/><circle cx="7.5" cy="9.3" r="1" fill="#fff" stroke="none"/></svg>'; }
-function vpBat_(ios) { return ios ? '<svg width="25" height="12" viewBox="0 0 25 12"><rect x=".5" y=".5" width="21" height="11" rx="3" fill="none" stroke="#fff" opacity=".6"/><rect x="2" y="2" width="16" height="8" rx="1.5" fill="#fff"/><rect x="23" y="4" width="1.6" height="4" rx=".8" fill="#fff" opacity=".6"/></svg>'
-  : '<svg width="9" height="14" viewBox="0 0 9 14"><rect x="2.5" y="0" width="4" height="2" fill="#fff"/><rect x="0" y="1.5" width="9" height="12.5" rx="1.5" fill="#fff"/></svg>'; }
-// Shrink the drawn phone to fit this computer screen (the page inside keeps the phone's real size).
-function vpFit_() {
-  var st = document.getElementById('vpStage'), fit = document.getElementById('vpFit'), dev = document.getElementById('vpDev');
-  if (!st || !fit || !dev) return;
-  var d = vpDev_(VP_.k), L = VP_LOOK_[d.look] || VP_LOOK_.island, W = d.w + 2 * L[0] + 8, H = d.h + L[1] + L[2] + 8;
-  var sc = Math.min(1, (st.clientWidth - 16) / W, (st.clientHeight - 16) / H); if (!(sc > 0)) sc = 1;
-  fit.style.width = Math.round(W * sc) + 'px'; fit.style.height = Math.round(H * sc) + 'px';
-  dev.style.transform = 'translate(' + 4 * sc + 'px,' + 4 * sc + 'px) scale(' + sc + ')';
-}
-// Tell the dashboard inside the phone its edges, exactly like the Mi Paraiso site does on a real phone. Sent a few times,
-// because the copy inside takes a moment to start listening.
-function vpEdgesSoon_() { VP_.tmr.forEach(clearTimeout); VP_.tmr = [0, 600, 2000, 4500].map(function (ms) { return setTimeout(vpEdges_, ms); }); }
-function vpEdges_() {
-  var f = VP_.frame; if (!VP_.on || !f || !f.contentWindow) return;
-  var d = vpDev_(VP_.k), ios = d.os === 'ios';
-  try {
-    f.contentWindow.postMessage({ mp: 'app', standalone: true, canPrompt: false, ios: ios, installed: false,
-      edges: { t: d.top, b: ios ? d.bot : 0, vh: d.h, sw: d.w, sh: d.h } }, '*');
-  } catch (e) {}
-}
-// Extra chips for the phone sizes people really use (admin read, kept on the device like other reads).
-function vpSeenLoad_() {
-  if (typeof nbRun_ !== 'function' || !NB.token) return;
-  try { nbRun_('vaPhones', [NB.token], function (r) {
-    if (!r || !r.ok || !r.list) return;
-    var seen = {}, known = function (e) { return ['old', 'new', 'pixel', 'sam'].some(function (k) { var d = VP_DEV_[k]; return d.os === e.os && d.w === e.w && d.h === e.h; }); };
-    r.list.forEach(function (e, i) {
-      if (known(e)) return;
-      var ios = e.os === 'ios', name = ios ? 'iPhone' : (e.models[0] || 'Android');
-      seen['u' + i] = { t: [name + ' ' + e.w + '×' + e.h, name + ' ' + e.w + '×' + e.h], s: [e.n + (e.n === 1 ? ' device' : ' devices'), e.n + (e.n === 1 ? ' equipo' : ' equipos')],
-        os: e.os, w: e.w, h: e.h, top: ios ? (e.t || (e.b ? 47 : 20)) : 28, bot: ios ? e.b : 16, look: ios ? (e.b ? 'island' : 'home') : 'pixel' };
-    });
-    VP_.seen = seen;
-    if (VP_.on) vpTb_();
-  }, function () {}); } catch (e) {}
-}
-</script>
 
 <style>
 /* ---------- Neighbor access + language (see neighbors.gs) ---------- */
@@ -2206,6 +1932,7 @@ function nbShowPaused_(res) {
  * No saved sign-in: "Sign in". Signed in: "Unit 103A · BobS" (no sign-out).
  * Family: a Standard / Test switch in that spot (Test = unit 7777!). */
 function nbRenderHeader_() {
+  if (typeof pkKick_ === 'function') pkKick_(); // Dec 17, 2026: sign-in changed -> fetch the code packs this device now needs (p_packs)
   var box = document.getElementById('nbHdr');
   if (!box) return;
   var acct;
@@ -2294,6 +2021,44 @@ function nbStdRestoreStore_(snap) {
     Object.keys(snap).forEach(function (k) { if (localStorage.getItem(k) !== snap[k]) localStorage.setItem(k, snap[k]); });
   } catch (e) {}
 }
+/* Dec 17, 2026 (code packs): nbArm_ + nbLoadAdmin_ moved here from p_nb_admin - nbArm_ is used all over (not only admin),
+   and nbLoadAdmin_ waits for the admin pack (p_packs) before drawing Neighbor access. */
+function nbArm_(btn, armedText) {
+  if (btn.getAttribute('data-arm') === '1') return true;
+  var orig = btn.textContent;
+  btn.setAttribute('data-arm', '1');
+  btn.textContent = armedText;
+  setTimeout(function () { if (btn.isConnected && btn.getAttribute('data-arm') === '1') { btn.removeAttribute('data-arm'); btn.textContent = orig; } }, 5000);
+  return false;
+}
+
+/* ---------------- Family: neighbor access card ---------------- */
+var nbAdminTimer_ = null;
+function nbLoadAdmin_() {
+  var card = document.getElementById('nbAdminCard');
+  if (NB.role !== 'admin') {
+    if (card) card.remove();
+    clearInterval(nbAdminTimer_); nbAdminTimer_ = null;
+    return;
+  }
+  // Dec 17, 2026 (code packs): the admin tools come in their own download (deploy/packs.py) - load it first, then come back here
+  if (typeof nbAdminDraw_ !== 'function') { if (typeof pkLoad_ === 'function') pkLoad_('admin', nbLoadAdmin_); return; }
+  if (!card) {
+    card = document.createElement('div');
+    card.className = 'card nb-admin-card';
+    card.id = 'nbAdminCard';
+    card.innerHTML = '<h2>\u{1F465} Neighbor access</h2><div class="info-list" id="nbAdminBody"><p style="color: var(--text-muted);">Loading...</p></div>';
+    var aside = document.querySelector('aside');
+    if (aside) aside.insertBefore(card, aside.firstChild);
+if (typeof mAccPlace_ === 'function') mAccPlace_(); // phones: card goes in the Neighbor Access tab
+  }
+  if (!nbAdminTimer_) nbAdminTimer_ = setInterval(function () { if (!(typeof lvLive_ === 'function' && lvLive_('admin'))) nbLoadAdmin_(); }, 10 * 60 * 1000); // skipped while live (p_live_push)
+  nbRun_('nbAdminData', [NB.token, NB.dev], function (d) {
+    if (d && d.error === 'SIGNIN') { nbForget_(); nbAfterAuth_(); return; }
+    nbRenderAdmin_(d);
+  }, function () { nbRenderAdmin_(null); });
+}
+
 function nbSetMode_(m) {
   if (m === 'test' && !NB.test && NB.role === 'admin') nbStartTest_();
   else if (m === 'standard' && NB.test) nbEndTest_();
@@ -3622,7 +3387,7 @@ function nbRenDone_(o, r) {
   } else if (o.mode === 'owner') {
     try { nbUnitLoad_(); } catch (e) {}
   } else {
-    try { // admin: move the real name to the new key at once, then reload Neighbor Access
+    if (typeof RNM_ !== 'undefined' && typeof rnmKey_ === 'function' && typeof rnmRedraw_ === 'function') try { // admin: move the real name to the new key at once, then reload Neighbor Access
       var ok = rnmKey_(o.unit, o.name), nk = rnmKey_(o.unit, r.name);
       if (RNM_.map[ok]) { RNM_.map[nk] = RNM_.map[ok]; delete RNM_.map[ok]; }
       (NB.lastAdmin && NB.lastAdmin.users || []).forEach(function (u) { if (u.id === o.id) u.name = r.name; });
@@ -3635,6 +3400,7 @@ function nbRenDone_(o, r) {
 }
 // Admin: 🕘 user ID history (inside Who's who).
 function nbRenHistHtml_(d) {
+  if (typeof RNM_ === 'undefined') return ''; // admin pack (Who's who) not here yet
   var l = (d && d.renames) || [];
   var h = '<details class="rnm-grp nbr-hist"' + (RNM_.hist ? ' open' : '') + ' ontoggle="RNM_.hist=this.open"><summary data-nt="1"><strong>🕘 ' + escapeHtml_(L_('User ID changes', 'Cambios de ID de usuario')) + '</strong> (' + l.length + ')</summary>';
   if (!l.length) h += '<p class="evsub" data-nt="1">' + escapeHtml_(L_('No user ID changes yet.', 'Aún no hay cambios de ID.')) + '</p>';
@@ -3647,374 +3413,6 @@ function nbRenHistHtml_(d) {
 </script>
 <script>
 
-/* Sign-ups waiting for approval with Approve / Reject (Dec 14, 2026: also on the computer Neighbor Access page, p_desk_counts). */
-function nbPendingHtml_(d) {
-  var h = '';
-  if (d.pending && d.pending.length) {
-    h += '<p style="margin-top:10px"><strong><span>Sign-ups waiting for approval</span></strong></p>';
-    d.pending.forEach(function (p) {
-      h += '<div class="nb-help"><strong><span>Unit</span> <span data-nt="1">' + escapeHtml_(p.unit) + '</span></strong>' +
-        (p.name ? ' · ' + (typeof rnmHtml_ === 'function' ? rnmHtml_(p.unit, p.name, p.name) : '<span data-nt="1">' + escapeHtml_(p.name) + '</span>') : '') +
-        (p.ms && typeof nbWhen_ === 'function' ? '<br><span class="evsub" data-nt="1">🕒 ' + escapeHtml_(nbWhen_(p.ms)) + '</span>' : '') +
-        '<br><span class="evsub">' + (p.rank === 'office' ? 'New Office account' + (p.job ? ' · job: ' + escapeHtml_(p.job) : '') : p.kind === 'guest' ? 'New guest account' : (p.rank === 'co' ? 'New co-owner account (second owner)' : 'New owner account')) + '</span><br>' +
-        '<button class="btn" type="button" data-user="' + escapeHtml_(p.id) + '" data-ok="1" onclick="nbAdminDecide_(this)">Approve</button> ' +
-        '<button class="btn" type="button" data-user="' + escapeHtml_(p.id) + '" data-ok="0" onclick="nbAdminDecide_(this)">Reject</button></div>';
-    });
-  }
-  return h;
-}
-/* ---------------- Family: neighbor access card ---------------- */
-var nbAdminTimer_ = null;
-function nbLoadAdmin_() {
-  var card = document.getElementById('nbAdminCard');
-  if (NB.role !== 'admin') {
-    if (card) card.remove();
-    clearInterval(nbAdminTimer_); nbAdminTimer_ = null;
-    return;
-  }
-  if (!card) {
-    card = document.createElement('div');
-    card.className = 'card nb-admin-card';
-    card.id = 'nbAdminCard';
-    card.innerHTML = '<h2>\u{1F465} Neighbor access</h2><div class="info-list" id="nbAdminBody"><p style="color: var(--text-muted);">Loading...</p></div>';
-    var aside = document.querySelector('aside');
-    if (aside) aside.insertBefore(card, aside.firstChild);
-if (typeof mAccPlace_ === 'function') mAccPlace_(); // phones: card goes in the Neighbor Access tab
-  }
-  if (!nbAdminTimer_) nbAdminTimer_ = setInterval(function () { if (!(typeof lvLive_ === 'function' && lvLive_('admin'))) nbLoadAdmin_(); }, 10 * 60 * 1000); // skipped while live (p_live_push)
-  nbRun_('nbAdminData', [NB.token, NB.dev], function (d) {
-    if (d && d.error === 'SIGNIN') { nbForget_(); nbAfterAuth_(); return; }
-    nbRenderAdmin_(d);
-  }, function () { nbRenderAdmin_(null); });
-}
-
-function nbRenderAdmin_(d) {
-  var b = document.getElementById('nbAdminBody');
-  if (!b) return;
-  if (!d || !d.ok) { b.innerHTML = '<p style="color: var(--text-muted);">Neighbor access info is unavailable right now.</p>'; return; }
-  NB.lastAdmin = d;
-  if (typeof rnmLoad_ === 'function') rnmLoad_(d); // admin-only real names (p_realnames)
-  var es = NB.lang === 'es';
-  var sg = d.suggestions || { open: [], closed: [], closedTotal: 0 };
-  if (sg.board && typeof OSS_ !== 'undefined' && OSS_.admin && OSS_.items) { // the board on this device may be newer (instant changes): an item it knows is acknowledged never counts as new
-    var ossSt = {}; OSS_.items.forEach(function (x) { ossSt[x.id] = x.st; });
-    sg.open = (sg.open || []).filter(function (x) { return !ossSt[x.id] || ossSt[x.id] === 'open'; });
-  }
-  sg.hold = sg.hold || []; sg.report = sg.report || [];
-  if (typeof sugCss_ === 'function') sugCss_();
-  var sysL = (d.help || []).filter(function (x) { return x.topic === 'system'; }); // System alerts = their own bucket (Nov 28, 2026)
-  var helpN = (d.help || []).length - sysL.length;
-  var title = document.querySelector('#nbAdminCard h2');
-  if (title) {
-    title.querySelectorAll('.nb-badge').forEach(function (x) { x.remove(); });
-    var addBadge = function (txt) { var bd = document.createElement('span'); bd.className = 'nb-badge'; bd.setAttribute('data-nt', '1'); bd.textContent = txt; title.appendChild(bd); };
-    if (sg.open.length) addBadge(sg.open.length + (es ? (sg.open.length === 1 ? ' sugerencia nueva' : ' sugerencias nuevas') : (sg.open.length === 1 ? ' new suggestion' : ' new suggestions')));
-    if (sg.hold.length) { addBadge(sg.hold.length + (es ? ' en espera' : ' on hold')); title.lastChild.classList.add('nb-badge-hold'); }
-    if (helpN) addBadge(helpN + (es ? (helpN === 1 ? ' solicitud de ayuda' : ' solicitudes de ayuda') : (helpN === 1 ? ' help request' : ' help requests')));
-var dcN = (d.decoys && d.decoys.recent) || 0;
-if (dcN) addBadge('⚠️ ' + dcN + (es ? (dcN === 1 ? ' acceso señuelo' : ' accesos señuelo') : (dcN === 1 ? ' decoy sign-in' : ' decoy sign-ins')));
-  }
-  var sugHtml_ = function (x, open) {
-    var shown = es ? x.es : x.en;
-    var who = (x.kind === 'Guest' ? (es ? 'Invitado de la unidad ' : 'Guest of unit ') : (es ? 'Unidad ' : 'Unit ')) + x.unit + (x.name ? ' · ' + (typeof rnmTxt_ === 'function' ? rnmTxt_(x.unit, x.name, x.name) : x.name) : '');
-    var langTxt = es ? (x.lang === 'Spanish' ? 'prefiere español' : 'prefiere inglés') : 'prefers ' + x.lang;
-    var s = '<div class="nb-help' + (open === 'hold' ? ' nb-sug-held' : '') + '" data-nt="1">' + (open === 'hold' ? '<span class="nb-tag nb-tag-hold">⏸ ' + (es ? 'En espera' : 'On hold') + '</span>' : '<span class="nb-tag nb-tag-s">' + (es ? 'Sugerencia' : 'Suggestion') + '</span>') + ' <strong>' + escapeHtml_(who) + '</strong> · <span class="evsub">' + escapeHtml_(langTxt) + '</span>' +
-      '<br><span class="evsub">' + escapeHtml_(x.date) + (open === true ? '' : ' · ' + escapeHtml_(sugStLbl_(x.status)) + (x.statusDate ? ' ' + escapeHtml_(x.statusDate) : '')) + '</span>' +
-      '<div class="nb-sug-text">' + escapeHtml_(shown) + '</div>';
-    if (x.original && x.original.trim() !== shown.trim()) s += '<details class="nb-sug-orig"><summary>' + (es ? 'Ver original' : 'Show original') + '</summary><div class="nb-sug-text">' + escapeHtml_(x.original) + '</div></details>';
-    if (open) {
-      s += (open === 'hold'
-          ? '<button class="btn" type="button" data-sug="' + escapeHtml_(x.id) + '" data-st="New" onclick="nbAdminSug_(this)">' + (es ? 'Reanudar' : 'Resume') + '</button>'
-          : '<button class="btn nb-btn-hold" type="button" data-sug="' + escapeHtml_(x.id) + '" data-st="On hold" onclick="nbAdminSug_(this)">⏸ ' + (es ? 'En espera' : 'On hold') + '</button>') +
-        '<button class="btn" type="button" data-sug="' + escapeHtml_(x.id) + '" data-st="Complete" onclick="nbAdminSug_(this)">' + (es ? 'Completada' : 'Complete') + '</button>' +
-        '<button class="btn" type="button" data-sug="' + escapeHtml_(x.id) + '" data-st="Not accepted" onclick="nbAdminSug_(this)">' + (es ? 'No aceptada' : 'Not accepted') + '</button>';
-    } else {
-      s += '<button class="btn" type="button" data-sug="' + escapeHtml_(x.id) + '" data-st="New" onclick="nbAdminSug_(this)">' + (es ? 'Volver a abrir' : 'Reopen') + '</button>';
-    }
-    return s + '</div>';
-  };
-  // System alerts first (their own bucket), then help requests (people waiting on you), then suggestions. Each is labeled.
-  var sysH = '';
-  var h = '<p><strong>Help requests</strong>' + (helpN ? ' <span class="nb-badge" data-nt="1">' + helpN + ' ' + (es ? 'abiertas' : 'open') + '</span>' : '') + '</p>';
-  if (!helpN) h += '<p class="evsub">No open help requests.</p>';
-  d.help.forEach(function (x) {
-    if (x.topic === 'system') {   // dashboard's own alert (quota.gs qtAlert_): no unit/phone/account buttons
-      sysH += '<div class="nb-help"><span class="nb-tag nb-tag-h">\u26A0\uFE0F ' + (es ? 'Alerta del sistema' : 'System alert') + '</span>' +
-        '<br><span class="evsub" data-nt="1">' + escapeHtml_(x.ms && typeof nbWhen_ === 'function' ? nbWhen_(x.ms) : x.date) + '</span>' +
-        '<div class="nb-sug-text" data-nt="1">' + escapeHtml_(x.note) + '</div>' +
-        '<button class="btn" type="button" data-help="' + escapeHtml_(x.id) + '" onclick="nbAdminClose_(this)">Done</button></div>';
-      return;
-    }
-    if (x.topic === 'notice') { // Nov 28, 2026: an owner approved/rejected/turned off someone (office_auth.gs nbOwnerNotice_)
-      h += '<div class="nb-help"><span class="nb-tag nb-tag-h">👀 Owner action</span> <strong><span>Unit</span> <span data-nt="1">' + escapeHtml_(x.unit) + '</span></strong>' +
-        '<br><span class="evsub" data-nt="1">' + escapeHtml_(x.ms && typeof nbWhen_ === 'function' ? nbWhen_(x.ms) : x.date) + '</span><div class="nb-sug-text" data-nt="1">' + escapeHtml_(x.note) + '</div>' +
-        '<button class="btn" type="button" data-help="' + escapeHtml_(x.id) + '" onclick="nbAdminClose_(this)">Got it</button></div>';
-      return;
-    }
-    if (x.topic === 'chatreport') { // Dec 5, 2026: "Report to Admin" on a chat message (chat_admin.gs nbChatReport; phone column = chat id)
-      h += '<div class="nb-help"><span class="nb-tag nb-tag-h">🚩 Chat report</span> <strong><span>Unit</span> <span data-nt="1">' + escapeHtml_(x.unit) + '</span></strong> · <span data-nt="1">' + escapeHtml_(x.name) + '</span>' +
-        '<br><span class="evsub" data-nt="1">' + escapeHtml_(x.ms && typeof nbWhen_ === 'function' ? nbWhen_(x.ms) : x.date) + '</span><div class="nb-sug-text" data-nt="1">' + escapeHtml_(x.note) + '</div>' +
-        (typeof chatOpen_ === 'function' ? '<button class="btn" type="button" onclick="chatOpen_(\'' + escapeHtml_(x.phone).replace(/'/g, '') + '\')">Open the chat</button>' : '') +
-        '<button class="btn" type="button" data-help="' + escapeHtml_(x.id) + '" onclick="nbAdminClose_(this)">Done</button></div>';
-      return;
-    }
-    if (x.topic === 'reenable') { // v535 turn-back-on request (p_nb_units nbReenDecide_)
-      h += '<div class="nb-help"><span class="nb-tag nb-tag-h">🔓 Turn account back on?</span> <strong><span>Unit</span> <span data-nt="1">' + escapeHtml_(x.unit) + '</span></strong> · <span data-nt="1">' + escapeHtml_(x.name) + '</span>' +
-        '<br><span class="evsub" data-nt="1">' + escapeHtml_(x.ms && typeof nbWhen_ === 'function' ? nbWhen_(x.ms) : x.date) + ' · ' + escapeHtml_(x.note) + '</span>' +
-        (x.phone ? ' · <a class="evlink" data-nt="1" href="tel:' + escapeHtml_(x.phone.replace(/[^\d+]/g, '')) + '">' + telIco_() + ' ' + escapeHtml_(telVerb_() + ' ' + x.phone) + '</a>' : '') +
-        '<br><span>Is this the same person?</span><br>' +
-        '<button class="btn" type="button" data-help="' + escapeHtml_(x.id) + '" data-same="1" onclick="nbReenDecide_(this, nbLoadAdmin_)">Same person - turn back on</button>' +
-        '<button class="btn" type="button" data-help="' + escapeHtml_(x.id) + '" data-same="0" onclick="nbReenDecide_(this, nbLoadAdmin_)">New person - needs a new user ID</button>' +
-        '<button class="btn" type="button" data-help="' + escapeHtml_(x.id) + '" onclick="nbAdminClose_(this)">Done</button></div>';
-      return;
-    }
-    var topic = x.topic === 'password' ? 'Help · Forgot password' : (x.topic === 'account' ? 'Help · Account issue' : 'Help');
-    h += '<div class="nb-help"><span class="nb-tag nb-tag-h">' + topic + '</span> <strong><span>Unit</span> <span data-nt="1">' + escapeHtml_(x.unit) + '</span></strong>' +
-      (x.name ? ' · ' + (typeof rnmHtml_ === 'function' ? rnmHtml_(x.unit, x.name, x.name) : '<span data-nt="1">' + escapeHtml_(x.name) + '</span>') : '') +
-      (x.name && !x.found ? ' <span class="evsub">(no account with this ID)</span>' : '') +
-      '<br><span class="evsub" data-nt="1">' + escapeHtml_(x.ms && typeof nbWhen_ === 'function' ? nbWhen_(x.ms) : x.date) + '</span> · <a class="evlink" data-nt="1" href="tel:' + escapeHtml_(x.phone.replace(/[^\d+]/g, '')) + '">' + telIco_() + ' ' + escapeHtml_(telVerb_() + ' ' + x.phone) + '</a>' +
-      (x.note ? '<div class="nb-sug-text" data-nt="1">' + escapeHtml_(x.note) + '</div>' : '<br>') +
-      (x.topic === 'password' && x.found && x.hasPw ? '<button class="btn" type="button" data-help="' + escapeHtml_(x.id) + '" onclick="nbAdminClear_(this)">Clear password</button>' : '') +
-      (x.topic === 'password' && x.found && !x.hasPw ? '<span class="evsub">Password already cleared.</span><br>' : '') +
-      (x.found || !x.name ? '<button class="btn" type="button" data-unit="' + escapeHtml_(x.unit) + '" data-help="' + escapeHtml_(x.id) + '" data-user="" onclick="nbAdminFree_(this)">Close this account</button>' : '') +
-      '<button class="btn" type="button" data-help="' + escapeHtml_(x.id) + '" onclick="nbAdminClose_(this)">Done</button></div>';
-  });
-  var helpH = h; h = '';
-  if (sg.board && typeof ossMgrHostHtml_ === 'function') h = ossMgrHostHtml_(); // Dec 5, 2026: Manage suggestions (p_own_sugg_mgr; boards in own_sugg.gs)
-  else {
-  h += '<p data-nt="1" style="margin-top:10px"><strong>' + (es ? 'Sugerencias' : 'Suggestions') + '</strong>' + (sg.open.length ? ' <span class="nb-badge">' + sg.open.length + ' ' + (es ? 'nuevas' : 'new') + '</span>' : '') + '</p>';
-  if (!sg.open.length) h += '<p class="evsub" data-nt="1">' + (es ? 'No hay sugerencias nuevas.' : 'No new suggestions.') + '</p>';
-  sg.open.forEach(function (x) { h += sugHtml_(x, true); });
-  // On hold (Dec 1, 2026): orange group, collapsed; counted but no chime / pop-to-top / red banner
-  if (sg.hold.length) {
-    h += '<details class="nb-sug-holdgrp"><summary data-nt="1">⏸ ' + (es ? 'En espera' : 'On hold') + ' <span class="nb-badge nb-badge-hold">' + sg.hold.length + '</span></summary>';
-    sg.hold.forEach(function (x) { h += sugHtml_(x, 'hold'); });
-    h += '</details>';
-  }
-  if (sg.closedTotal) {
-    h += '<details><summary data-nt="1">' + (es ? 'Sugerencias cerradas' : 'Closed suggestions') + ' (' + sg.closedTotal + ')</summary>';
-    sg.closed.forEach(function (x) { h += sugHtml_(x, false); });
-    if (sg.closedTotal > sg.closed.length) h += '<p class="evsub" data-nt="1">' + (es ? 'Las más antiguas están en la hoja Suggestions.' : 'Older ones are in the Suggestions tab of the sheet.') + '</p>';
-    h += '</details>';
-  }
-  if (sg.report.length && typeof sugReportHtml_ === 'function') h += sugReportHtml_(sg.report);
-  }
-  var sugH = h; h = '';
-  h += nbPendingHtml_(d); // Dec 14, 2026: shared with the computer Neighbor Access page (p_desk_counts)
-  // Requests (help, suggestions, sign-ups) above; neighbor access below. On phones they are two tabs.
-  if (typeof flyerReqHtml_ === 'function') h += flyerReqHtml_(d); // flyer scan requests + failed scans (p_flyer)
-  if (typeof nsReqHtml_ === 'function') h += nsReqHtml_(d); // news sources that keep failing (p_news_sources)
-  helpH += h; // sign-ups, flyer requests, failing news sources ride with Help
-  if (sysL.length) sysH = '<p data-nt="1"><strong>' + (es ? 'Alertas del sistema' : 'System alerts') + '</strong> <span class="nb-badge">' + sysL.length + '</span></p>' + sysH;
-  var reqH = sysH + helpH + sugH;
-  var bkt = { sys: { n: sysL.length, h: sysH, top: sysL[0] && sysL[0].note },
-    help: { n: helpN + (d.pending || []).length, h: helpH, top: (d.help || []).filter(function (x) { return x.topic !== 'system'; }).map(function (x) { return (x.unit ? (es ? 'Unidad ' : 'Unit ') + x.unit + ': ' : '') + (x.note || x.topic || ''); })[0] || ((d.pending || [])[0] ? (es ? 'Registro esperando: unidad ' : 'Sign-up waiting: unit ') + d.pending[0].unit : '') },
-    sug: { n: sg.open.length, hold: sg.hold.length, h: sugH, top: sg.open[0] && (es ? sg.open[0].es : sg.open[0].en) } };
-  // Dec 10, 2026: when the newest item in each bucket came in (shown on the bars + red banner)
-  var newest_ = function (l) { return (l || []).reduce(function (m, x) { return Math.max(m, +x.ms || 0); }, 0); };
-  bkt.sys.at = newest_(sysL);
-  bkt.help.at = Math.max(newest_((d.help || []).filter(function (x) { return x.topic !== 'system'; })), newest_(d.pending));
-  bkt.sug.at = newest_(sg.open);
-  if (typeof nbAlertAt_ === 'function') nbAlertAt_(Math.max(bkt.sys.at, bkt.help.at, bkt.sug.at));
-  if (typeof dkAdminData_ === 'function') dkAdminData_(bkt, d); // computer Admin HQ: Requests & Help / Suggestions / Who's Who pages + counts (p_desk)
-  h = (typeof evAccountsHtml_ === 'function') ? evAccountsHtml_(d) : '';
-  if (typeof usgBtnHtml_ === 'function') h += usgBtnHtml_(); // 📊 Usage panel (p_usage)
-  if (typeof flAdmBtnHtml_ === 'function') h += flAdmBtnHtml_(); // 📝 List Groups (p_lists, Nov 29, 2026)
-  if (typeof rnmAdminHtml_ === 'function') h += '<p style="margin:0 0 6px">' + rnmSwitchHtml_() + '</p>' + rnmAdminHtml_(d); // 👤 Names/IDs + 📇 Who\'s who (p_realnames)
-var dc = d.decoys || { total: 0, recent: 0, list: [] };
-h += '<details' + (dc.recent ? ' open' : '') + '><summary><span class="nb-tag nb-tag-d">⚠️</span><span>Decoy sign-ins</span> (' + dc.total + ')' +
-(dc.recent ? ' <span class="nb-badge" data-nt="1">' + dc.recent + ' ' + (es ? 'esta semana' : 'this week') + '</span>' : '') + '</summary>';
-if (!dc.total) h += '<p class="evsub">No decoy sign-ins.</p>';
-else h += '<p class="evsub">Someone used your admin unit with a user ID. They were given a plain 103A guest account (no admin features).</p>';
-dc.list.forEach(function (x) {
-h += '<div class="nb-row" data-nt="1">' + escapeHtml_(x.date) + ' · ID <strong>' + escapeHtml_(x.id) + '</strong>' +
-'<br><span class="evsub">' + escapeHtml_(x.info || 'Unknown device') + ' · ' + escapeHtml_(x.dev) + '</span></div>';
-});
-if (dc.total > dc.list.length) h += '<p class="evsub">Older ones are in the DecoyLog tab of the sheet.</p>';
-h += '</details>';
-if (typeof authLogHtml_ === 'function') h += authLogHtml_(d); // Sign-in problems (p_auth_log)
-h += nbCoAdminHtml_(d);
-h += '<details><summary><span>Accounts</span> (' + d.users.length + ')</summary>';
-  if (!d.users.length) h += '<p class="evsub">No neighbors have signed up yet.</p>';
-  else h += '<p class="evsub">Turning an account off keeps its data. Delete data removes its ratings, comments, favorites and settings for good.</p>';
-  d.users.forEach(function (u) {
-    var off = u.status === 'Off';
-    h += '<div class="nb-row"><strong><span>Unit</span> <span data-nt="1">' + escapeHtml_(u.unit) + '</span></strong> · ' + (typeof rnmHtml_ === 'function' ? rnmHtml_(u.unit, u.name, u.name) : '<span data-nt="1">' + escapeHtml_(u.name) + '</span>') +
-      ' <button type="button" class="btn" title="Real name" data-u="' + escapeHtml_(u.unit) + '" data-i="' + escapeHtml_(u.name) + '" onclick="rnmEdit_(this.dataset.u,this.dataset.i)">✏️</button>' +
-      (u.rank === 'office' ? ' · <span>Office</span>' + (u.job ? ' · <span data-nt="1">' + escapeHtml_(u.job) + '</span>' : '') : u.kind === 'guest' ? ' · <span>Guest</span>' : (u.rank === 'co' ? ' · <span>Co-owner</span>' : ' · <span>Original owner</span>')) +
-      (off ? ' · <span class="nb-tag nb-tag-d">Turned off</span>' : '') + (u.lang ? ' · <span data-nt="1">' + (es ? (u.lang === 'Spanish' ? 'español' : 'inglés') : u.lang) + '</span>' : '') +
-      '<br><span class="evsub"><span>Devices:</span> ' + u.devices + (u.lastSeen ? ' · <span>Last seen:</span> <span data-nt="1">' + escapeHtml_(u.lastSeen) + '</span>' : '') + '</span><br>' +
-      '<button class="btn" type="button" data-user="' + escapeHtml_(u.id) + '" data-on="' + (off ? '1' : '0') + '" onclick="nbAdminOnOff_(this)">' + (off ? 'Turn back on' : 'Turn off') + '</button> ' +
-      '<button class="btn" type="button" data-user="' + escapeHtml_(u.id) + '" onclick="nbAdminDelete_(this)">Delete data</button></div>';
-  });
-  h += '</details><details><summary><span>Reset log</span> (' + d.resets.length + ')</summary>';
-  if (!d.resets.length) h += '<p class="evsub">No resets yet.</p>';
-  d.resets.forEach(function (r) {
-    h += '<div class="nb-row" data-nt="1">' + escapeHtml_(r.date) + ' · Unit ' + escapeHtml_(r.unit) + (r.name ? ' · ' + escapeHtml_(r.name) : '') +
-      (r.phone ? ' · ' + escapeHtml_(r.phone) : '') + '<br><span class="evsub">' + escapeHtml_(r.action) + '</span></div>';
-  });
-  var gs = d.guests || [];
-  var gTotal = gs.reduce(function (s, u) { return s + u.total; }, 0);
-  h += '</details><details><summary><span>Guests</span> (' + gTotal + ')</summary>';
-  if (!gs.length) h += '<p class="evsub">No guests yet.</p>';
-  gs.forEach(function (u) {
-    h += '<div class="nb-row"><strong><span>Unit</span> <span data-nt="1">' + escapeHtml_(u.unit) + '</span></strong> · ' + u.total + ' <span>' + (u.total === 1 ? 'guest' : 'guests') + '</span>' +
-      '<br><span class="evsub" data-nt="1">' + u.active + ' active · ' + u.signedUp + ' signed up · ' + u.left + ' left' + (u.lastTxt ? ' · last used ' + escapeHtml_(u.lastTxt) : '') + '</span>';
-    u.list.forEach(function (x) {
-      h += '<div class="evsub" data-nt="1" style="padding-left:10px">Started ' + escapeHtml_(x.startedTxt) + ' · last used ' + escapeHtml_(x.lastTxt) + ' · ' + x.visits + (x.visits === 1 ? ' visit' : ' visits') + ' · ' + escapeHtml_(x.status) + '</div>';
-    });
-    h += '</div>';
-  });
-  h += '</details><p class="evsub" style="margin-top:10px"><span>Neighbor reviews saved:</span> ' + d.reviews + '</p>';
-  if (typeof evAdminPanelHtml_ === 'function') h += evAdminPanelHtml_(d);
-  if (typeof flyerUsageHtml_ === 'function') h += flyerUsageHtml_(d);
-  if (typeof nsAdminHtml_ === 'function') h += nsAdminHtml_(d); // added news sources (p_news_sources)
-if (typeof nbReqPin_ === 'function') nbReqPin_(d); // open help/suggestions -> Requests/Help moves under the tickers (p_nb_live)
-var rb = document.getElementById('nbReqBody');
-// Computers: under the tickers each bucket is one thin bar (count + newest item); click to open it (p_nb_live nbReqBarsHtml_)
-if (rb) { rb.innerHTML = (typeof nbReqBarsHtml_ === 'function' && rb.closest('#nbReqTop') && !(typeof mOn_ !== 'undefined' && mOn_)) ? nbReqBarsHtml_(bkt) : reqH; b.innerHTML = h; } else b.innerHTML = reqH + h;
-if (typeof ossMgrPaint_ === 'function') ossMgrPaint_(); // fill the Manage suggestions spots just drawn
-if (typeof mAccBadges_ === 'function') mAccBadges_(d, sysL.length + helpN + sg.open.length + ((d.pending || []).length) + ((typeof flyerReqCount_ === 'function') ? flyerReqCount_(d) : 0));
-}
-
-/* Suggestions On hold + Report (Dec 1, 2026). sugStLbl_ = status in the viewer's language.
- * sugReportHtml_ = collapsible report of every suggestion: counts, filter chips, and per item when it came in,
- * from whom, current status + when, and its full status history (History column, neighbors_admin.gs). */
-var SUGR_ = { f: 'all', open: false };
-var SUG_ST_ = { 'New': ['Nueva', '#2563eb'], 'On hold': ['En espera', '#c2410c'], 'Complete': ['Completada', '#15803d'], 'Not accepted': ['No aceptada', '#475569'] };
-function sugStLbl_(st) { var e = SUG_ST_[st]; return NB.lang === 'es' && e ? e[0] : st; }
-function sugCss_() {
-  if (document.getElementById('sugCss')) return;
-  var st = document.createElement('style'); st.id = 'sugCss';
-  st.textContent = '.nb-tag-hold{background:#c2410c;color:#fff;font-weight:800}.nb-badge-hold{background:#c2410c!important;color:#fff!important}' +
-    '.nb-sug-held{border-left:4px solid #ea580c}.nb-btn-hold{background:#c2410c!important;color:#fff!important;border-color:#c2410c!important;font-weight:800}' +
-    '.nb-sug-holdgrp>summary{color:#fb923c;font-weight:800;cursor:pointer;margin:8px 0 4px}body:not([data-theme="dark"]) .nb-sug-holdgrp>summary{color:#c2410c}' +
-    '.sugr>summary{font-weight:800;cursor:pointer;margin:10px 0 4px;color:#93c5fd}body:not([data-theme="dark"]) .sugr>summary{color:#1e3a8a}' +
-    '.sugr-ct{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}.sugr-ch{border:2px solid var(--sc);background:none;color:inherit;border-radius:999px;padding:3px 10px;font:inherit;font-weight:700;cursor:pointer}' +
-    '.sugr-ch.on{background:var(--sc);color:#fff}' +
-    '.sugr-it{border-top:1px solid rgba(148,163,184,.35);padding:7px 0}.sugr-st{display:inline-block;background:var(--sc);color:#fff;font-weight:800;border-radius:999px;padding:1px 9px;font-size:.85em}' +
-    '.sugr-who{font-weight:700}.sugr-tx{margin:3px 0}.sugr-meta{font-size:.9em;font-weight:600;color:#e2e8f0}body:not([data-theme="dark"]) .sugr-meta{color:#1e3a8a}';
-  document.head.appendChild(st);
-}
-function sugReportHtml_(rows) {
-  var es = NB.lang === 'es', cnt = { all: rows.length };
-  rows.forEach(function (x) { cnt[x.status] = (cnt[x.status] || 0) + 1; });
-  var h = '<details class="sugr"' + (SUGR_.open ? ' open' : '') + ' ontoggle="SUGR_.open=this.open"><summary data-nt="1">\u{1F4CA} ' + (es ? 'Informe de sugerencias' : 'Suggestions report') + ' (' + rows.length + ')</summary>';
-  h += '<div class="sugr-ct" data-nt="1">';
-  [['all', es ? 'Todas' : 'All', '#1d4ed8']].concat(Object.keys(SUG_ST_).map(function (k) { return [k, sugStLbl_(k), SUG_ST_[k][1]]; })).forEach(function (c) {
-    h += '<button type="button" class="sugr-ch' + (SUGR_.f === c[0] ? ' on' : '') + '" style="--sc:' + c[2] + '" onclick="sugRepF_(\'' + c[0] + '\')">' + escapeHtml_(c[1]) + ' ' + (cnt[c[0]] || 0) + '</button>';
-  });
-  h += '</div>';
-  rows.forEach(function (x) {
-    if (SUGR_.f !== 'all' && x.status !== SUGR_.f) return;
-    var who = (x.kind === 'Guest' ? (es ? 'Invitado de ' : 'Guest of ') : (es ? 'Unidad ' : 'Unit ')) + x.unit + (x.name ? ' · ' + (typeof rnmTxt_ === 'function' ? rnmTxt_(x.unit, x.name, x.name) : x.name) : '');
-    var c = (SUG_ST_[x.status] || ['', '#475569'])[1];
-    var hist = String(x.hist || '').split(' | ').filter(Boolean).map(function (p) {
-      return es ? p.replace(/^Reopened/, 'Reabierta').replace(/^On hold/, 'En espera').replace(/^Complete/, 'Completada').replace(/^Not accepted/, 'No aceptada') : p;
-    });
-    h += '<div class="sugr-it" data-nt="1"><span class="sugr-st" style="--sc:' + c + '">' + escapeHtml_(sugStLbl_(x.status)) + '</span> <span class="sugr-who">' + escapeHtml_(who) + '</span>' +
-      '<div class="sugr-tx">' + escapeHtml_(es ? x.es : x.en) + '</div>' +
-      '<div class="sugr-meta">' + escapeHtml_((es ? 'Enviada ' : 'Sent ') + x.date) +
-      (x.status !== 'New' && x.statusDate ? ' · ' + escapeHtml_(sugStLbl_(x.status) + ' ' + x.statusDate) : '') +
-      (x.status === 'New' || x.status === 'On hold' ? ' · ' + escapeHtml_(sugAge_(x.ms)) : '') + '</div>' +
-      (hist.length ? '<div class="sugr-meta">' + escapeHtml_((es ? 'Historial: ' : 'History: ') + hist.join(' → ')) + '</div>' : '') + '</div>';
-  });
-  if (SUGR_.f !== 'all' && !cnt[SUGR_.f]) h += '<p class="sugr-meta" data-nt="1">' + (es ? 'Nada en este estado.' : 'Nothing with this status.') + '</p>';
-  return h + '</details>';
-}
-function sugAge_(ms) {
-  if (!ms) return '';
-  var d = Math.floor((Date.now() - ms) / 86400000);
-  return L_(d < 1 ? 'waiting less than a day' : 'waiting ' + d + (d === 1 ? ' day' : ' days'), d < 1 ? 'esperando menos de un día' : 'esperando ' + d + (d === 1 ? ' día' : ' días'));
-}
-function sugRepF_(f) { SUGR_.f = f; SUGR_.open = true; if (NB.lastAdmin) nbRenderAdmin_(NB.lastAdmin); }
-
-// Two taps (no pop-up): the first tap arms the button for 5 seconds.
-function nbArm_(btn, armedText) {
-  if (btn.getAttribute('data-arm') === '1') return true;
-  var orig = btn.textContent;
-  btn.setAttribute('data-arm', '1');
-  btn.textContent = armedText;
-  setTimeout(function () { if (btn.isConnected && btn.getAttribute('data-arm') === '1') { btn.removeAttribute('data-arm'); btn.textContent = orig; } }, 5000);
-  return false;
-}
-function nbAdminFree_(btn) {
-  if (!nbArm_(btn, 'Tap again to close this account')) return;
-  btn.disabled = true;
-  nbRun_('nbAdminFreeUnit', [NB.token, btn.getAttribute('data-unit'), btn.getAttribute('data-help') || '', NB.dev, btn.getAttribute('data-user') || ''],
-    function () { nbLoadAdmin_(); }, function () { btn.disabled = false; });
-}
-// Forgot-password help: clears the password; that person's next sign-in asks for a new one.
-function nbAdminClear_(btn) {
-  if (!nbArm_(btn, 'Tap again to clear the password')) return;
-  btn.disabled = true;
-  nbRun_('nbAdminClearPassword', [NB.token, btn.getAttribute('data-help'), NB.dev], function () { nbLoadAdmin_(); }, function () { btn.disabled = false; });
-}
-function nbAdminDecide_(btn) {
-  btn.disabled = true;
-  nbRun_('nbAdminDecide', [NB.token, btn.getAttribute('data-user'), btn.getAttribute('data-ok') === '1', NB.dev],
-    function () { nbLoadAdmin_(); }, function () { btn.disabled = false; });
-}
-// Admin: turn an account off (data kept) or back on.
-function nbAdminOnOff_(btn) {
-  var on = btn.getAttribute('data-on') === '1';
-  if (!on && !nbArm_(btn, nbTx_('Tap again to turn off'))) return;
-  btn.disabled = true;
-  nbRun_('nbAdminSetStatus', [NB.token, btn.getAttribute('data-user'), on, NB.dev], function (r) {
-    if (r && !r.ok && r.error) alert(nbTx_(r.error));
-    nbLoadAdmin_();
-  }, function () { btn.disabled = false; });
-}
-// Admin only: delete a person's data for good (two taps).
-function nbAdminDelete_(btn) {
-  if (!nbArm_(btn, nbTx_('Tap again to delete this person’s data for good'))) return;
-  btn.disabled = true;
-  nbRun_('nbAdminDeleteData', [NB.token, btn.getAttribute('data-user'), NB.dev], function () { nbLoadAdmin_(); }, function () { btn.disabled = false; });
-}
-/* Co-admin (optional). The primary admin adds one (name + their own password, which must differ),
- * changes it, or turns it off/on. The co-admin sees this section but can't change it. */
-function nbCoAdminHtml_(d) {
-  var co = d.coAdmin || {}, me = d.me || {};
-  var h = '<details><summary><span>Co-admin</span>' + (co.exists ? ' (' + escapeHtml_(co.name) + (co.on ? '' : ' · off') + ')' : '') + '</summary>';
-  if (!me.primary) return h + '<p class="evsub">You are signed in as the co-admin' + (me.name ? ' (' + escapeHtml_(me.name) + ')' : '') + '. Only the primary admin can change this.</p></details>';
-  h += co.exists ? '<p class="evsub">Your co-admin signs in with 103A! and their own password. They are a full admin with their own settings and layout; they can’t remove you.</p>'
-    : '<p class="evsub">Optional. A co-admin is a full admin with their own password, settings and layout. They sign in with 103A! and their own password, which must be different from yours.</p>';
-  if (co.exists) h += '<button class="btn" type="button" data-on="' + (co.on ? '0' : '1') + '" onclick="nbCoAdminOnOff_(this)">' + (co.on ? 'Turn co-admin off' : 'Turn co-admin back on') + '</button>';
-  h += '<div class="nb-co-form"><label for="nbCoName">Co-admin name</label><input id="nbCoName" type="text" maxlength="30" value="' + escapeHtml_(co.name || '') + '">' +
-    '<label for="nbCoPw">' + (co.exists ? 'New co-admin password' : 'Co-admin password') + '</label><input id="nbCoPw" type="password" autocomplete="new-password" maxlength="30">' +
-    '<button class="btn" type="button" onclick="nbCoAdminSave_(this)">' + (co.exists ? 'Save co-admin' : 'Add co-admin') + '</button><div class="evsub" id="nbCoMsg" aria-live="polite"></div></div>';
-  return h + '</details>';
-}
-function nbCoAdminSave_(btn) {
-  var n = (document.getElementById('nbCoName') || {}).value || '', p = (document.getElementById('nbCoPw') || {}).value || '';
-  var msg = document.getElementById('nbCoMsg');
-  btn.disabled = true;
-  nbRun_('nbCoAdminSave', [NB.token, n, p, NB.dev], function (r) {
-    btn.disabled = false;
-    if (r && r.ok) nbLoadAdmin_();
-    else if (msg) msg.textContent = nbTx_((r && r.error) || 'Could not save.');
-  }, function () { btn.disabled = false; });
-}
-function nbCoAdminOnOff_(btn) {
-  var on = btn.getAttribute('data-on') === '1';
-  if (!on && !nbArm_(btn, nbTx_('Tap again to turn the co-admin off'))) return;
-  btn.disabled = true;
-  nbRun_('nbCoAdminSetOn', [NB.token, on, NB.dev], function () { nbLoadAdmin_(); }, function () { btn.disabled = false; });
-}
-// Nov 27, 2026: Done clears the item right away (count drops too); it comes back only if the save fails
-function nbAdminClose_(btn) {
-  btn.disabled = true;
-  var card = btn.closest ? btn.closest('.nb-help') : null, badge = null;
-  if (card) {
-    card.style.display = 'none';
-    var p = card.parentNode && card.parentNode.querySelector('p .nb-badge');
-    if (p) { badge = p; var n = parseInt(p.textContent, 10) - 1; if (n > 0) p.textContent = p.textContent.replace(/^\d+/, String(n)); else p.style.display = 'none'; }
-  }
-  nbRun_('nbAdminCloseHelp', [NB.token, btn.getAttribute('data-help'), NB.dev], function () { nbLoadAdmin_(); }, function () {
-    btn.disabled = false; if (card) card.style.display = ''; if (badge) badge.style.display = '';
-    if (typeof nbLoadAdmin_ === 'function') nbLoadAdmin_();
-  });
-}
 
 /* ---------------- English / Español ----------------
  * Free: translates the page's own words from the list below (no Google calls).
@@ -4580,12 +3978,12 @@ function nbLiveCheck_(d) {
   if (isNew.length) { isNew.forEach(function (id) { nbLive_.fresh[id] = 1; }); nbChime_(); }
   nbLiveMark_();
 }
+// Dec 17, 2026 (code packs): the drawing (nbAdminDraw_) is in the admin pack; this stays here so every caller can use it.
+function nbRenderAdmin_(d) {
+  if (typeof nbAdminDraw_ === 'function') nbAdminDraw_(d);
+  try { nbLiveCheck_(d); if (NB.role === 'admin') nbLiveStart_(); } catch (e) {}
+}
 (function () {
-  var orig = nbRenderAdmin_;
-  nbRenderAdmin_ = function (d) {
-    orig(d);
-    try { nbLiveCheck_(d); if (NB.role === 'admin') nbLiveStart_(); } catch (e) {}
-  };
   document.addEventListener('click', function (e) {
     if (e.target.closest && e.target.closest('#nbAdminCard, #nbReqTop, #nbReqCard') && Object.keys(nbLive_.fresh).length) {
       nbLive_.fresh = {};
@@ -10006,89 +9404,6 @@ function evDelTap_(btn) {
   }, function () { btn.disabled = false; });
 }
 
-/* ---------- Safety See all: admin distance override + notes (v523, Nov 26, 2026) ----------
- * Admin only: each story in the safety See all list (in the ticker or not) gets a "📏 Distance / Notes" button.
- * Distance (in the viewer's mi/km) replaces the automatic distance from the condo for EVERYONE (server: ticker_notes.gs,
- * applied in getSafetyAlerts). Blank = automatic. Notes are admin-only (nbTickerNotes) and show under the story.
- * Hooks: tickerPanelItem_ + tickerDistance_ (✏️ mark) + renderTickerPanelBase_ (tnHold_) in p_ticker_safety. */
-var TN_ = { all: {}, at: 0, busy: false, open: '', draft: {} };
-
-(function () {
-  var css = '.tn-row{margin-top:4px}' +
-    '.tn-note{margin-top:5px;padding:5px 8px;border-left:3px solid #4ea1f3;background:rgba(78,161,243,.14);border-radius:4px;font-size:.85rem;color:var(--text-main);white-space:pre-wrap}' +
-    '.tn-form{margin-top:6px;padding:8px;border:1px solid var(--border-color);border-radius:6px;display:flex;flex-direction:column;gap:6px}' +
-    '.tn-form label{font-size:.82rem;font-weight:700;color:var(--text-main)}' +
-    '.tn-form input,.tn-form textarea{padding:5px 8px;border:1px solid var(--border-color);border-radius:6px;background:transparent;color:var(--text-main);font:inherit;font-size:.9rem}' +
-    '.tn-form input{width:7em}.tn-form textarea{min-height:3.5em;resize:vertical}' +
-    '.tn-btns{display:flex;flex-wrap:wrap;gap:6px}.tn-btns .tc-btn{margin:0}' +
-    '.tn-save{background:#16a34a !important;border-color:#16a34a !important;color:#fff !important}' +
-    '.tn-msg{font-size:.82rem;font-weight:700}';
-  var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
-})();
-
-function tnAdmin_() { return typeof evIsAdmin_ === 'function' && evIsAdmin_(); }
-// Admin notes/distances: fetched when the list is drawn (at most every 2 min) and after each save.
-function tnLoad_() {
-  if (!tnAdmin_() || TN_.busy || Date.now() - TN_.at < 120000) return;
-  TN_.busy = true;
-  nbRun_('nbTickerNotes', [NB.token, NB.dev], function (r) {
-    TN_.busy = false; TN_.at = Date.now();
-    if (r && r.ok) { TN_.all = r.tn || {}; try { renderTickerPanel_(); } catch (e) {} }
-  }, function () { TN_.busy = false; TN_.at = Date.now(); });
-}
-// Keeps the list from redrawing under the admin while they type in the form.
-function tnHold_() {
-  if (!TN_.open) return false;
-  var a = document.activeElement;
-  return !!(a && a.closest && a.closest('.tn-form'));
-}
-function tnItemHtml_(i) {
-  if (!tnAdmin_() || !i || !i.id) return '';
-  tnLoad_();
-  var id = String(i.id), t = TN_.all[id] || {}, h = '';
-  if (t.n) h += '<div class="tn-note" data-nt="1">&#128221; ' + escapeHtml_(t.n) + '</div>';
-  if (TN_.open !== id) {
-    return h + '<div class="tn-row"><button type="button" class="tc-btn" data-nt="1" data-id="' + escapeHtml_(id) + '" onclick="tnOpen_(this)">&#128207; ' +
-      L_('Distance / Notes', 'Distancia / Notas') + '</button></div>';
-  }
-  var d = TN_.draft, u = distUnit_();
-  return h + '<div class="tn-form" data-nt="1">' +
-    '<label>' + L_('Distance from condo', 'Distancia del condominio') + ' (' + u + ') &mdash; ' + L_('blank = automatic', 'vacío = automática') + '</label>' +
-    '<input type="number" step="0.1" min="0" inputmode="decimal" value="' + escapeHtml_(d.dist) + '" oninput="TN_.draft.dist=this.value">' +
-    '<label>' + L_('Admin notes (only admins see these)', 'Notas de admin (solo las ven los admins)') + '</label>' +
-    '<textarea oninput="TN_.draft.note=this.value">' + escapeHtml_(d.note) + '</textarea>' +
-    '<div class="tn-btns"><button type="button" class="tc-btn tn-save" data-nt="1" onclick="tnSave_()">' + L_('Save', 'Guardar') + '</button>' +
-    '<button type="button" class="tc-btn" data-nt="1" onclick="tnClose_()">' + L_('Cancel', 'Cancelar') + '</button></div>' +
-    '<div class="tn-msg" id="tnMsg"></div></div>';
-}
-function tnOpen_(btn) {
-  var id = btn.getAttribute('data-id'), t = TN_.all[id] || {};
-  TN_.open = id;
-  TN_.draft = { dist: (t.m === null || t.m === undefined) ? '' : distNum_(t.m), note: t.n || '' };
-  renderTickerPanel_();
-}
-function tnClose_() { TN_.open = ''; TN_.draft = {}; renderTickerPanel_(); }
-function tnSave_() {
-  var id = TN_.open; if (!id) return;
-  var raw = String(TN_.draft.dist || '').trim().replace(',', '.'), miles = '';
-  if (raw !== '') {
-    var n = Number(raw);
-    if (isNaN(n) || n < 0) { var m = document.getElementById('tnMsg'); if (m) m.textContent = L_('Distance must be a number.', 'La distancia debe ser un número.'); return; }
-    miles = distUnit_() === 'km' ? n / 1.609344 : n;
-  }
-  var item = ((tickerLatest && tickerLatest.items) || []).filter(function (x) { return String(x.id) === id; })[0] || {};
-  var msg = document.getElementById('tnMsg'); if (msg) msg.textContent = L_('Saving…', 'Guardando…');
-  nbRun_('nbSetTickerNote', [NB.token, id, miles, TN_.draft.note || '', item.title || '', NB.dev], function (r) {
-    if (r && r.ok) {
-      TN_.all = r.tn || {}; TN_.at = Date.now(); TN_.open = ''; TN_.draft = {};
-      try { fetchBreakingNews(); } catch (e) {} // new distance shows in the ticker and list right away
-      renderTickerPanel_();
-      return;
-    }
-    if (r && r.error === 'SIGNIN') { nbSignInExpired_(); return; }
-    var m2 = document.getElementById('tnMsg'); if (m2) m2.textContent = nbTx_('Could not save.') + ' ' + ((r && r.error) || '');
-  }, function () { var m3 = document.getElementById('tnMsg'); if (m3) m3.textContent = nbTx_('Could not save.'); });
-}
 
 /* ---- event hearts ---- */
 function evFav_(id) {
@@ -15760,7 +15075,7 @@ function qaRender_() {
 function qaWhoH_(x, d) {
   var who = x.sys ? '⚙️ ' + L_('System', 'Sistema') : x.mine ? L_('You', 'Tú') : (d.admin && x.who) ? x.who : x.admin ? 'Admin' : L_('Neighbor', 'Vecino');
   var uw = (!x.sys && !x.mine && d.admin && x.who && x.who.indexOf('/') > 0 && typeof rnmHtml_ === 'function') ? x.who.split('/') : null; // unit/user -> 👤 real name (p_realnames)
-  return (uw ? rnmHtml_(uw[0], uw.slice(1).join('/'), x.who) : '<span>' + escapeHtml_(who) + '</span>') + (x.host ? '<span class="qa-host">' + L_('Event host', 'Anfitrión') + '</span>' : '');
+  return (uw && typeof rnmHtml_ === 'function' ? rnmHtml_(uw[0], uw.slice(1).join('/'), x.who) : '<span>' + escapeHtml_(who) + '</span>') + (x.host ? '<span class="qa-host">' + L_('Event host', 'Anfitrión') + '</span>' : '');
 }
 function qaWhen_(ms) {
   try { return new Date(ms).toLocaleString(qaLang_() === 'es' ? 'es-MX' : 'en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch (e) { return ''; }
@@ -16615,7 +15930,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '938', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '939', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -18444,316 +17759,9 @@ function usgRender_() {
 }
 </script>
 
-<!-- p_realnames: admin-only real names for accounts (Nov 27, 2026). Server: realnames.gs.
-     Names come with nbAdminData (rnmLoad_ from nbRenderAdmin_). rnmTxt_/rnmHtml_ = how every admin list shows a person
-     (Neighbor Access, Usage, Q&A, chat). One 👤 Names/IDs switch (rnmSwitchHtml_) saved to the admin account (prefs.rnView). -->
-<style>
-.rnm-sw{display:inline-flex;align-items:center;gap:6px;border:2px solid var(--primary);border-radius:999px;padding:4px 12px;background:transparent;color:var(--primary);font:inherit;font-weight:800;font-size:.9rem;cursor:pointer}
-.rnm-sw b{background:var(--primary);color:#fff;border-radius:999px;padding:1px 9px}
-[data-theme="dark"] .rnm-sw b{color:#0c2a4a}
-.rnm-n{border-bottom:1px dotted currentColor;cursor:help}
-.rnm-grp{margin:6px 0}.rnm-grp>summary{cursor:pointer;padding:6px 0;font-size:1rem}
-.rnm-row{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--border-color)}
-.rnm-row .w{flex:1;min-width:0}
-.rnm-row .nm{font-weight:800}
-.rnm-miss{color:#b45309;font-weight:700}
-[data-theme="dark"] .rnm-miss{color:#fcd34d}
-.rnm-pop{position:fixed;inset:0;z-index:400;background:rgba(15,23,42,.55);display:flex;align-items:center;justify-content:center;padding:16px}
-.rnm-pop>div{background:var(--card-bg);color:#1e3a8a;border:1px solid var(--border-color);border-radius:14px;padding:16px;width:100%;max-width:380px;box-sizing:border-box}
-[data-theme="dark"] .rnm-pop>div{color:var(--text-main)}
-.rnm-pop input,.rnm-paste textarea{width:100%;box-sizing:border-box;font:inherit;font-size:1rem;padding:8px;border-radius:8px;border:1px solid var(--border-color);background:var(--bg-color);color:inherit;margin:8px 0}
-.rnm-paste textarea{min-height:90px}
-.rnm-msg{font-weight:700;margin:4px 0}
-</style>
-<script>
-var RNM_ = { map: {}, view: '' };
-function rnmOn_() { return typeof NB !== 'undefined' && NB.role === 'admin' && !NB.std; }
-function rnmKey_(unit, id) { return String(unit || '').toUpperCase() + '|' + String(id || '').trim().toLowerCase(); }
-function rnmName_(unit, id) { return rnmOn_() ? (RNM_.map[rnmKey_(unit, id)] || '') : ''; }
-function rnmView_() { return RNM_.view || (NB.prefs && NB.prefs.rnView) || 'name'; }
-function rnmLoad_(d) { if (d && d.realNames) RNM_.map = d.realNames; }
 
-// Plain text (for places that escape it themselves): the real name in Names mode, otherwise what was there before.
-function rnmTxt_(unit, id, fallback) { var n = rnmName_(unit, id); return n && rnmView_() === 'name' ? n : fallback; }
-// HTML: same, plus a hover/tap tip showing the other one.
-function rnmHtml_(unit, id, fallback) {
-  var n = rnmName_(unit, id);
-  if (!n) return '<span data-nt="1">' + escapeHtml_(fallback) + '</span>';
-  var nm = rnmView_() === 'name';
-  var tip = nm ? L_('User ID: ', 'ID de usuario: ') + unit + ' · ' + id : L_('Real name: ', 'Nombre real: ') + n;
-  return '<span class="rnm-n" data-nt="1" tabindex="0" title="' + escapeHtml_(tip) + '" onclick="rnmTip_(this,event)">' + escapeHtml_(nm ? n : fallback) + '</span>';
-}
-function rnmTip_(el, e) { // phones have no hover: a tap swaps to the other one for a moment
-  if (!window.matchMedia || !window.matchMedia('(hover: none)').matches) return;
-  if (e) e.stopPropagation();
-  if (el._rn) return;
-  el._rn = el.textContent; el.textContent = el.title.replace(/^[^:]+:\s*/, '');
-  setTimeout(function () { el.textContent = el._rn; el._rn = ''; }, 2500);
-}
 
-function rnmSwitchHtml_() {
-  if (!rnmOn_()) return '';
-  var nm = rnmView_() === 'name';
-  return '<button type="button" class="rnm-sw" onclick="rnmToggle_()" title="' + escapeHtml_(L_('Admin only: show people by real name or by user ID', 'Solo admin: mostrar personas por nombre real o ID de usuario')) + '">👤 ' +
-    (nm ? '<b>' + escapeHtml_(L_('Names', 'Nombres')) + '</b> ' + escapeHtml_(L_('IDs', 'IDs')) : escapeHtml_(L_('Names', 'Nombres')) + ' <b>' + escapeHtml_(L_('IDs', 'IDs')) + '</b>') + '</button>';
-}
-function rnmToggle_() {
-  RNM_.view = rnmView_() === 'name' ? 'id' : 'name';
-  NB.prefs = NB.prefs || {}; NB.prefs.rnView = RNM_.view;
-  if (typeof nbSave_ === 'function') nbSave_();
-  nbRun_('nbSetNameView', [NB.token, RNM_.view, NB.dev], function () {});
-  rnmRedraw_();
-}
-function rnmRedraw_() {
-  try { if (NB.lastAdmin) nbRenderAdmin_(NB.lastAdmin); } catch (e) {}
-  try { if (typeof USG_ !== 'undefined' && USG_.admin && USG_.admin.open) usgRender_(); } catch (e) {}
-  try { if (document.getElementById('chatOv') && typeof chatRender_ === 'function') chatRender_(); } catch (e) {}
-  try { if (document.getElementById('qaOv') && typeof qaRender_ === 'function') qaRender_(); } catch (e) {}
-}
 
-// ---- Who's who (Neighbor Access): every account grouped by building (collapsible), sorted by unit/user; ✏️ edit; paste a list ----
-function rnmAdminHtml_(d) {
-  if (!rnmOn_()) return '';
-  var us = (d.users || []).filter(function (u) { return !u.merged; }), named = 0; // Dec 3, 2026 (user): merged-away accounts (e.g. 303B Gow -> Iforget) are not listed
-  us.forEach(function (u) { u._rn = RNM_.map[rnmKey_(u.unit, u.name)] || ''; if (u._rn) named++; });
-  // Nov 28, 2026: grouped by building (Tower A, Tower B, Office, other), each collapsible; sorted by unit, then user ID.
-  var grp = function (u) { return u.unit === 'OFFICE' ? 'o' : /A$/.test(u.unit) ? 'a' : /B$/.test(u.unit) ? 'b' : 'x'; };
-  us.sort(function (a, b) { return a.unit.localeCompare(b.unit, undefined, { numeric: true }) || a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }); });
-  RNM_.grp = RNM_.grp || {};
-  var h = '<details id="rnWho"' + (RNM_.open ? ' open' : '') + ' ontoggle="RNM_.open=this.open"><summary>📇 <span>Who\'s who</span> (' + named + ' / ' + us.length + ' ' + escapeHtml_(L_('named', 'con nombre')) + ')</summary>';
-  h += '<p class="evsub">' + escapeHtml_(L_('Real names are private to admins. Neighbors never see them.', 'Los nombres reales son privados para admin. Los vecinos nunca los ven.')) + '</p>';
-  [['a', L_('Tower A', 'Torre A')], ['b', L_('Tower B', 'Torre B')], ['o', L_('Office', 'Oficina')], ['x', L_('Other', 'Otros')]].forEach(function (g) {
-    var gu = us.filter(function (u) { return grp(u) === g[0]; });
-    if (!gu.length) return;
-    var gn = gu.filter(function (u) { return u._rn; }).length;
-    h += '<details class="rnm-grp"' + (RNM_.grp[g[0]] ? ' open' : '') + ' ontoggle="RNM_.grp[\'' + g[0] + '\']=this.open"><summary data-nt="1"><strong>' + escapeHtml_(g[1]) + '</strong> (' + gn + ' / ' + gu.length + ')</summary>';
-    gu.forEach(function (u) {
-      h += '<div class="rnm-row"><div class="w" data-nt="1"><strong>' + escapeHtml_(u.unit) + '</strong> · ' + escapeHtml_(u.name) + ' → ' +
-        (u._rn ? '<span class="nm">' + escapeHtml_(u._rn) + '</span>' : '<span class="rnm-miss">' + escapeHtml_(L_('no real name yet', 'sin nombre real')) + '</span>') +
-        (u.job ? '<br><span class="evsub">' + escapeHtml_(L_('Job function: ', 'Puesto: ') + u.job) + '</span>' : '') + '</div>' +
-        '<button type="button" class="btn" data-u="' + escapeHtml_(u.unit) + '" data-i="' + escapeHtml_(u.name) + '" onclick="rnmEdit_(this.dataset.u,this.dataset.i)" title="' + escapeHtml_(L_('Real name', 'Nombre real')) + '">✏️</button>' +
-        '<button type="button" class="btn" data-u="' + escapeHtml_(u.unit) + '" data-i="' + escapeHtml_(u.name) + '" data-id="' + escapeHtml_(u.id) + '" onclick="nbRenOpen_({ id: this.dataset.id, name: this.dataset.i, unit: this.dataset.u, mode: \'admin\' })" title="' + escapeHtml_(L_('Change user ID', 'Cambiar ID de usuario')) + '">🆔</button></div>';
-    });
-    h += '</details>';
-  });
-  if (typeof nbRenHistHtml_ === 'function') h += nbRenHistHtml_(d); // 🕘 user ID changes (p_nb_rename, Dec 6, 2026)
-  if (typeof rnmBoardHtml_ === 'function') h += rnmBoardHtml_(d, us); // 🏛️ Board members from TownSq (p_rnm_board, Dec 14, 2026)
-  if (typeof rnmBoardOrderHtml_ === 'function') h += rnmBoardOrderHtml_(d); // 🏅 Board by rank (p_rnm_board, Dec 15, 2026)
-  if (typeof rnmUnitsHtml_ === 'function') h += rnmUnitsHtml_(d, us); // 🏢 Units: sizes + TownSq names (p_rnm_units, Dec 4, 2026)
-  h += '<div class="rnm-paste"><p style="margin:10px 0 0"><strong>' + escapeHtml_(L_('Paste a list', 'Pegar una lista')) + '</strong></p>' +
-    '<p class="evsub" data-nt="1">' + escapeHtml_(L_('One per line, like: 303B Gow = Maria Lopez', 'Uno por línea, así: 303B Gow = María López')) + '</p>' +
-    '<textarea id="rnPasteBox" data-nt="1" placeholder="303B Gow = Maria Lopez"></textarea>' +
-    '<button type="button" class="btn" onclick="rnmPaste_(this)">' + escapeHtml_(L_('Save names', 'Guardar nombres')) + '</button>' +
-    '<div id="rnPasteMsg" class="rnm-msg" data-nt="1">' + (RNM_.msg || '') + '</div></div></details>';
-  return h;
-}
-function rnmPaste_(btn) {
-  var box = (btn && btn.parentNode && btn.parentNode.querySelector('textarea')) || document.getElementById('rnPasteBox'), t = box ? box.value : ''; // the box beside this button (computer Who's Who page has its own copy)
-  if (!t.trim()) return;
-  if (btn) btn.disabled = true;
-  nbRun_('nbRealNamesPaste', [NB.token, t], function (r) {
-    if (!r || !r.ok) { RNM_.msg = escapeHtml_(L_('Could not save. Try again.', 'No se pudo guardar. Intenta de nuevo.')); rnmRedraw_(); return; }
-    RNM_.map = r.realNames || RNM_.map;
-    RNM_.msg = '✅ ' + r.saved + ' ' + escapeHtml_(L_('saved', 'guardados')) +
-      (r.missed && r.missed.length ? '<br>' + escapeHtml_(L_('No matching account (check unit and user ID):', 'Sin cuenta que coincida (revisa unidad e ID):')) + '<br>' + r.missed.map(escapeHtml_).join('<br>') : '');
-    RNM_.open = true; rnmRedraw_();
-  }, function () { if (btn) btn.disabled = false; });
-}
-
-// ---- Edit one name (pop-up) ----
-function rnmEdit_(unit, id) {
-  rnmClose_();
-  var n = RNM_.map[rnmKey_(unit, id)] || '';
-  var ov = document.createElement('div'); ov.className = 'rnm-pop'; ov.id = 'rnPop';
-  ov.onclick = function (e) { if (e.target === ov) rnmClose_(); };
-  ov.innerHTML = '<div role="dialog" aria-modal="true"><strong data-nt="1">' + escapeHtml_(L_('Real name for ', 'Nombre real de ') + unit + ' · ' + id) + '</strong>' +
-    '<input id="rnInput" data-nt="1" maxlength="60" value="' + escapeHtml_(n) + '" placeholder="' + escapeHtml_(L_('Real name', 'Nombre real')) + '">' +
-    '<button type="button" class="btn" id="rnSave">' + escapeHtml_(L_('Save', 'Guardar')) + '</button> ' +
-    (n ? '<button type="button" class="btn" id="rnClear">' + escapeHtml_(L_('Clear', 'Borrar')) + '</button> ' : '') +
-    '<button type="button" class="btn" onclick="rnmClose_()">' + escapeHtml_(L_('Cancel', 'Cancelar')) + '</button></div>';
-  document.body.appendChild(ov);
-  var go = function (v) { // instant: show the name at once, tell the server in the background, put the old one back if that fails
-    var k = rnmKey_(unit, id), prev = RNM_.map[k]; v = String(v || '').trim().slice(0, 60);
-    if (v) RNM_.map[k] = v; else delete RNM_.map[k];
-    RNM_.open = true; rnmClose_(); rnmRedraw_();
-    var undo = function () { if (prev) RNM_.map[k] = prev; else delete RNM_.map[k]; rnmRedraw_(); };
-    nbRun_('nbRealNameSet', [NB.token, unit, id, v], function (r) { if (r && r.ok) { RNM_.map = r.realNames || RNM_.map; rnmRedraw_(); } else undo(); }, undo);
-  };
-  document.getElementById('rnSave').onclick = function () { go(document.getElementById('rnInput').value); };
-  var c = document.getElementById('rnClear'); if (c) c.onclick = function () { go(''); };
-  document.getElementById('rnInput').onkeydown = function (e) { if (e.key === 'Enter') go(this.value); if (e.key === 'Escape') rnmClose_(); };
-  setTimeout(function () { var i = document.getElementById('rnInput'); if (i) i.focus(); }, 50);
-}
-function rnmClose_() { var o = document.getElementById('rnPop'); if (o) o.remove(); }
-</script>
-
-<!-- p_rnm_units: 🏢 Units table inside 📇 Who's who (admin only, Dec 4, 2026). Server unit_info.gs (d.unitInfo from nbAdminData).
-     Every unit (Tower A, Tower B, the 6 cabañas CAB1-6): sizes (condo / terrace / balcony / total m²), share % of P2 and of its tower, 2026-27
-     insurance + refund (MXN), PH upper/lower note, names TownSq shows, the dashboard accounts
-     and their real names. ⚠️ = TownSq name and an owner's real name share no word (guests not compared). Computer: table; phones: one card per unit. -->
-<style>
-.rnu-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.rnu-tb .sub{display:block;font-weight:600;font-size:.85rem;white-space:normal}
-.rnu-tb td.t{min-width:9em}
-.rnu-tb{width:100%;border-collapse:collapse;font-size:.92rem;margin:4px 0 8px}
-.rnu-tb th{text-align:left;padding:6px 6px;border-bottom:2px solid var(--primary);color:var(--primary);font-weight:800;white-space:nowrap}
-.rnu-tb td{padding:6px 6px;border-bottom:1px solid var(--border-color);vertical-align:top;color:#1e3a8a}
-[data-theme="dark"] .rnu-tb td{color:var(--text-main)}
-.rnu-tb td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
-.rnu-tb td.u{font-weight:800;white-space:nowrap}
-.rnu-tb .acc{display:block}
-.rnu-tb .none{font-weight:700;opacity:.85}
-.rnu-warn{color:#b45309;font-weight:800}
-[data-theme="dark"] .rnu-warn{color:#fcd34d}
-.rnu-note{font-weight:700;margin:4px 0}
-@media (max-width:700px){ /* phones: no narrow columns - one compact card per unit */
-  .rnu-tb thead{display:none}
-  .rnu-tb,.rnu-tb tbody,.rnu-tb tr,.rnu-tb td{display:block;width:auto}
-  .rnu-tb tr{border-bottom:1px solid var(--border-color);padding:6px 0}
-  .rnu-tb td{border:0;padding:1px 0}
-  .rnu-tb td.n{display:inline-block;text-align:left;margin-right:10px}
-  .rnu-tb td.n:before,.rnu-tb td.t:before{content:attr(data-l) ": ";font-weight:800}
-  .rnu-tb td.u{font-size:1.02rem}
-}
-</style>
-<script>
-function rnuWords_(s) { return String(s || '').toLowerCase().replace(/\(.*?\)/g, ' ').split(/[^a-záéíóúñü]+/).filter(function (w) { return w.length > 2 && w !== 'and'; }); }
-// true when both sides have a name and they share no word (e.g. TownSq "Ray" vs dashboard "Raymond" counts as different on purpose)
-function rnuClash_(tsq, real) {
-  if (!tsq.length || !real.length) return false;
-  var a = {}; tsq.forEach(function (n) { rnuWords_(n).forEach(function (w) { a[w] = 1; }); });
-  return !real.some(function (n) { return rnuWords_(n).some(function (w) { return a[w]; }); });
-}
-function rnuGrp_(k) { return /^CAB/.test(k) ? 'C' : k.slice(-1); }
-function rnuLbl_(k) { return /^CAB/.test(k) ? L_('Cabaña ', 'Cabaña ') + k.slice(3) : k; }
-function rnuNum_(v, dec) { return v === undefined || v === null || v === '' ? '—' : Number(v).toLocaleString(undefined, { minimumFractionDigits: Math.min(dec, 2), maximumFractionDigits: dec }); }
-
-// a unit's dashboard accounts, one per line (user ID → real name, guests marked); also used by 🏛️ Board (p_rnm_board)
-function rnuAccHtml_(a) {
-  return a && a.length ? a.map(function (u) {
-    return '<span class="acc">' + escapeHtml_(u.name) + (u._rn ? ' → <strong>' + escapeHtml_(u._rn) + '</strong>' : '') + (u.kind === 'guest' ? ' (' + escapeHtml_(L_('guest', 'huésped')) + ')' : '') + '</span>';
-  }).join('') : '<span class="none">—</span>';
-}
-function rnmUnitsHtml_(d, us) {
-  var ui = d && d.unitInfo; if (!ui) return '';
-  var sz = ui.sizes || {}, tq = ui.tsq || {}, have = Object.keys(sz).length > 0, acc = {};
-  us.forEach(function (u) { (acc[u.unit] = acc[u.unit] || []).push(u); });
-  var units = (ui.units || []).slice();
-  Object.keys(acc).concat(Object.keys(tq), Object.keys(sz)).forEach(function (k) { if (units.indexOf(k) === -1) units.push(k); });
-  units = units.filter(function (k) { return /[AB]$/.test(k) || /^CAB\d$/.test(k); });
-  units.sort(function (a, b) { var pa = /^PH/.test(a), pb = /^PH/.test(b); return pa !== pb ? (pa ? 1 : -1) : a.localeCompare(b, undefined, { numeric: true }); }); // penthouses last, like the list
-  var clashes = 0;
-  RNM_.ug = RNM_.ug || {};
-  var cols = have ? [[L_('Condo m²', 'Depto m²'), 'c', 2], [L_('Terrace m²', 'Terraza m²'), 't', 2], [L_('Balcony m²', 'Balcón m²'), 'b', 2], [L_('Total m²', 'Total m²'), 'tot', 2], [L_('Share % (P2)', 'Indiviso % (P2)'), 'p', 6], [L_('Tower %', 'Torre %'), 'pt', 6],
-    [L_('Insurance 26-27 MXN', 'Seguro 26-27 MXN'), 'ins', 2], [L_('Refund MXN', 'Devolución MXN'), 'ref', 2]] : [];
-  var body = function (tower) {
-    var list = units.filter(function (k) { return rnuGrp_(k) === tower; });
-    if (!list.length) return '';
-    var h = '<div class="rnu-wrap"><table class="rnu-tb"><thead><tr><th>' + escapeHtml_(L_('Unit', 'Unidad')) + '</th>' +
-      cols.map(function (c) { return '<th>' + escapeHtml_(c[0]) + '</th>'; }).join('') +
-      '<th>' + escapeHtml_(L_('TownSq name', 'Nombre en TownSq')) + '</th><th>' + escapeHtml_(L_('Dashboard accounts', 'Cuentas del dashboard')) + '</th></tr></thead><tbody>';
-    list.forEach(function (k) {
-      var s = sz[k] || {}, t = tq[k] || [], a = acc[k] || [];
-      var real = a.filter(function (u) { return u.kind !== 'guest'; }).map(function (u) { return u._rn; }).filter(String); // TownSq lists owners, so guests aren't compared
-      var bad = rnuClash_(t, real); if (bad) clashes++;
-      h += '<tr><td class="u" data-nt="1">' + escapeHtml_(rnuLbl_(k)) + (bad ? ' <span class="rnu-warn" title="' + escapeHtml_(L_('TownSq name and real name do not match', 'El nombre de TownSq y el nombre real no coinciden')) + '">⚠️</span>' : '') +
-        (s.who ? '<span class="sub">' + escapeHtml_(L_('On the insurance list: ', 'En la lista de seguros: ') + s.who) + '</span>' : '') +
-        (s.note ? '<span class="sub">' + escapeHtml_(s.note) + '</span>' : '') + '</td>' +
-        cols.map(function (c) { return '<td class="n" data-nt="1" data-l="' + escapeHtml_(c[0]) + '">' + rnuNum_(s[c[1]], c[2]) + '</td>'; }).join('') +
-        '<td class="t" data-nt="1" data-l="TownSq">' + (t.length ? escapeHtml_(t.join(', ')) : '<span class="none">—</span>') + '</td>' +
-        '<td class="t" data-nt="1" data-l="' + escapeHtml_(L_('Dashboard', 'Dashboard')) + '">' + rnuAccHtml_(a) + '</td></tr>';
-    });
-    return h + '</tbody></table></div>';
-  };
-  var inner = [['A', L_('Tower A', 'Torre A')], ['B', L_('Tower B', 'Torre B')], ['C', L_('Cabañas', 'Cabañas')]].map(function (g) {
-    return '<details class="rnm-grp"' + (RNM_.ug[g[0]] ? ' open' : '') + ' ontoggle="RNM_.ug[\'' + g[0] + '\']=this.open"><summary data-nt="1"><strong>' + escapeHtml_(g[1]) + '</strong></summary>' + body(g[0]) + '</details>';
-  }).join('');
-  var note = (clashes ? '<p class="rnu-note rnu-warn" data-nt="1">⚠️ ' + clashes + ' ' + escapeHtml_(L_('unit(s) where the TownSq name and the real name don’t match', 'unidad(es) donde el nombre de TownSq y el nombre real no coinciden')) + '</p>' : '') +
-    (have ? '' : '<p class="rnu-note" data-nt="1">' + escapeHtml_(L_('Unit sizes coming soon.', 'Medidas de las unidades próximamente.')) + '</p>') +
-    '<p class="rnu-note" data-nt="1" style="font-weight:600">' + escapeHtml_(L_('Sources: ', 'Fuentes: ') + (ui.src ? [ui.src.sizes, ui.src.tsq].join(' · ') : 'TownSq')) + '</p>';
-  return '<details class="rnm-grp"' + (RNM_.uo ? ' open' : '') + ' ontoggle="RNM_.uo=this.open"><summary data-nt="1">🏢 <strong>' + escapeHtml_(L_('Units: sizes & TownSq names', 'Unidades: medidas y nombres de TownSq')) + '</strong>' + (clashes ? ' <span class="rnu-warn">⚠️ ' + clashes + '</span>' : '') + '</summary>' + note + inner + '</details>';
-}
-</script>
-
-<!-- p_rnm_board: 🏛️ Board section inside 📇 Who's who (admin only, Dec 14, 2026). Server unit_info.gs (d.unitInfo.board from nbAdminData).
-     Board members with titles from the 2026 board minutes (AGM Feb 25 + board meeting Nov 18) and TownSq, their unit, how TownSq names
-     that unit when different, and the unit's dashboard accounts shown like the 🏢 Units table (rnuAccHtml_ in p_rnm_units).
-     Also: who left the board in 2026 and which seats are up at the next AGM.
-     Dec 15, 2026: separate 🏅 Board by rank section (rnmBoardOrderHtml_): President, VP, Secretary, Treasurer, Members at Large,
-     board members, with open seats (b.vacant) shown in their place. -->
-<style>
-.rnb-row{padding:7px 0;border-bottom:1px solid var(--border-color);color:#1e3a8a}
-[data-theme="dark"] .rnb-row{color:var(--text-main)}
-.rnb-row .nm{font-weight:800;font-size:1.02rem}
-.rnb-row .ttl{font-weight:800;color:var(--primary)}
-.rnb-row .sub{display:block;font-weight:600;font-size:.9rem}
-.rnb-row .acc{display:block;margin-left:10px}
-.rnb-row .none{font-weight:700;opacity:.85}
-.rnb-h{font-weight:800;margin:10px 0 2px}
-</style>
-<script>
-function rnbRow_(m, acc) {
-  var es = typeof L_ === 'function' && L_('e', 's') === 's';
-  var t = m.t ? (es && m.tEs ? m.tEs : m.t) : '';
-  var h = '<div class="rnb-row" data-nt="1"><span class="nm">' + escapeHtml_(m.n) + '</span>' + (t ? ' · <span class="ttl">' + escapeHtml_(t) + '</span>' : '');
-  if (m.shared) return h + '<span class="sub">' + escapeHtml_(L_('The board’s shared TownSq account (not a person)', 'Cuenta compartida de la mesa directiva en TownSq (no es una persona)')) + '</span></div>';
-  if (m.note) h += '<span class="sub">' + escapeHtml_(es && m.noteEs ? m.noteEs : m.note) + '</span>';
-  if (!m.u) return h + '<span class="sub">' + escapeHtml_(L_('No unit found', 'Sin unidad encontrada')) + '</span></div>';
-  h += '<span class="sub">' + escapeHtml_(L_('Unit ', 'Unidad ') + m.u) + (m.as ? ' · ' + escapeHtml_(L_('TownSq lists this unit as “' + m.as + '”', 'TownSq lista esta unidad como “' + m.as + '”')) : '') + '</span>';
-  if (!acc) return h + '</div>';
-  return h + '<span class="sub">' + escapeHtml_(L_('Dashboard accounts:', 'Cuentas del dashboard:')) + '</span>' + rnuAccHtml_(acc[m.u]) + '</div>';
-}
-function rnmBoardHtml_(d, us) {
-  var b = d && d.unitInfo && d.unitInfo.board; if (!b || !b.list || !b.list.length) return '';
-  var acc = {};
-  (us || []).forEach(function (u) { (acc[u.unit] = acc[u.unit] || []).push(u); });
-  var h = '<p class="rnu-note" data-nt="1" style="font-weight:600">' + escapeHtml_(L_('From the 2026 board minutes (AGM Feb 25 and board meeting ' + b.asOf + ') and TownSq.', 'De las minutas 2026 (asamblea del 25 feb. y junta del ' + (b.asOfEs || b.asOf) + ') y TownSq.')) + '</p>';
-  b.list.forEach(function (m) { h += rnbRow_(m, acc); });
-  if (b.open) h += '<p class="rnu-note" data-nt="1">🗳️ ' + escapeHtml_(L_(b.open, b.openEs || b.open)) + '</p>';
-  if (b.left && b.left.length) {
-    h += '<p class="rnb-h" data-nt="1">' + escapeHtml_(L_('Left the board in 2026', 'Dejaron la mesa en 2026')) + '</p>';
-    b.left.forEach(function (m) { h += rnbRow_(m, acc); });
-  }
-  return '<details class="rnm-grp"' + (RNM_.bo ? ' open' : '') + ' ontoggle="RNM_.bo=this.open"><summary data-nt="1">🏛️ <strong>' + escapeHtml_(L_('Board', 'Mesa directiva')) + '</strong> (' + b.list.filter(function (m) { return !m.shared; }).length + ')</summary>' + h + '</details>';
-}
-// 🏅 Board by rank (separate section): highest office first; open seats shown where they belong
-var RNB_RANK = { 'President': 1, 'Vice President': 2, 'Secretary': 3, 'Treasurer': 4, 'Member at Large': 5, 'Board member': 6 };
-function rnmBoardOrderHtml_(d) {
-  var b = d && d.unitInfo && d.unitInfo.board; if (!b || !b.list || !b.list.length) return '';
-  var es = typeof L_ === 'function' && L_('e', 's') === 's', rk = function (t) { return RNB_RANK[t] || 9; };
-  var rows = b.list.filter(function (m) { return !m.shared; }).map(function (m) { return { r: rk(m.t), m: m }; })
-    .concat((b.vacant || []).map(function (v) { return { r: rk(v.t), v: v }; }));
-  rows.sort(function (x, y) { return x.r - y.r || (x.m ? 0 : 1) - (y.m ? 0 : 1); });
-  var n = 0, h = '<p class="rnu-note" data-nt="1" style="font-weight:600">' + escapeHtml_(L_('Highest office first. From the 2026 board minutes (as of ' + b.asOf + ').', 'Del cargo más alto al más bajo. Según las minutas 2026 (al ' + (b.asOfEs || b.asOf) + ').')) + '</p>';
-  rows.forEach(function (x) {
-    n++;
-    if (x.v) { h += '<div class="rnb-row" data-nt="1"><span class="nm">' + n + '. <span class="ttl">' + escapeHtml_(es && x.v.tEs ? x.v.tEs : x.v.t) + '</span></span> · <span class="none">' + escapeHtml_(L_('Open seat (elected at the next AGM)', 'Vacante (se elige en la próxima asamblea)')) + '</span></div>'; return; }
-    var m = x.m, t = es && m.tEs ? m.tEs : m.t;
-    h += '<div class="rnb-row" data-nt="1"><span class="nm">' + n + '. <span class="ttl">' + escapeHtml_(t || '') + '</span></span> · <strong>' + escapeHtml_(m.n) + '</strong>' +
-      (m.u ? ' · ' + escapeHtml_(L_('Unit ', 'Unidad ') + m.u) : '') + '</div>';
-  });
-  return '<details class="rnm-grp"' + (RNM_.br ? ' open' : '') + ' ontoggle="RNM_.br=this.open"><summary data-nt="1">🏅 <strong>' + escapeHtml_(L_('Board by rank', 'Mesa directiva por cargo')) + '</strong></summary>' + h + '</details>';
-}
-</script>
-
-<!-- p_auth_log: admin "Sign-in problems" list in Neighbor Access (Nov 28, 2026). Data = d.authLog from nbAdminData
-     (server office_auth.gs: nbAuthLog_ is called by nbSignIn / nbAccountCheck / nbCreateAccount in neighbors.gs).
-     Newest 30 shown; older ones are in the AuthLog tab of the sheet. Passwords are never saved. -->
-<script>
-function authLogHtml_(d) {
-  var a = d.authLog || { total: 0, recent: 0, list: [] }, es = typeof NB !== 'undefined' && NB.lang === 'es';
-  var h = '<details' + (a.recent ? ' open' : '') + '><summary><span class="nb-tag nb-tag-d">🚪</span><span data-nt="1">' + escapeHtml_(L_('Sign-in problems', 'Problemas para entrar')) + '</span> (' + a.total + ')' +
-    (a.recent ? ' <span class="nb-badge" data-nt="1">' + a.recent + ' ' + (es ? 'esta semana' : 'this week') + '</span>' : '') + '</summary>';
-  if (!a.total) h += '<p class="evsub" data-nt="1">' + escapeHtml_(L_('No failed sign-ins or sign-ups yet.', 'Aún no hay inicios de sesión ni registros fallidos.')) + '</p>';
-  else h += '<p class="evsub" data-nt="1">' + escapeHtml_(L_('Every failed sign-in or sign-up: what went wrong, the unit and user ID typed, and the device. Passwords are never saved.', 'Cada inicio de sesión o registro fallido: qué falló, la unidad y el ID escritos, y el dispositivo. Las contraseñas nunca se guardan.')) + '</p>';
-  a.list.forEach(function (x) {
-    h += '<div class="nb-row" data-nt="1">' + escapeHtml_(x.date) + ' · <strong>' + escapeHtml_(x.type) + '</strong>' +
-      '<br><span class="evsub">' + escapeHtml_((x.unit ? (es ? 'Unidad ' : 'Unit ') + x.unit : '') + (x.id ? ' · ID ' + x.id : '') + (x.info ? ' · ' + x.info : '') + (x.dev ? ' · ' + x.dev : '')) + '</span></div>';
-  });
-  if (a.total > a.list.length) h += '<p class="evsub" data-nt="1">' + escapeHtml_(L_('Older ones are in the AuthLog tab of the sheet.', 'Las más antiguas están en la hoja AuthLog.')) + '</p>';
-  return h + '</details>';
-}
-</script>
 
 <style>
 /* ============ Lists (Family Lists app inside the dashboard, Nov 29, 2026) ============ */
@@ -35383,75 +34391,6 @@ function skyInit_(tries) {
 })();
 </script>
 
-<style>
-/* Configure > Admin > Google usage (charges watch, charges.gs). Bright, bold text - never grey on dark, never black. */
-.cw-box .cw-note{margin:4px 0 8px;font-size:.9em;font-weight:600;line-height:1.35;color:var(--text-main)}
-.cw-row{padding:7px 0;border-top:1px solid rgba(127,127,127,.3)}
-.cw-row:first-of-type{border-top:0}
-.cw-top{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-weight:700;color:var(--text-main)}
-.cw-top .cw-n{white-space:nowrap;font-variant-numeric:tabular-nums}
-.cw-bar{height:8px;border-radius:6px;background:rgba(127,127,127,.28);margin:5px 0 3px;overflow:hidden}
-.cw-bar i{display:block;height:100%;border-radius:6px;background:#22c55e}
-.cw-bar.w i{background:#f59e0b}.cw-bar.s i{background:#ef4444}
-.cw-sub{font-size:.85em;font-weight:600;color:var(--text-main);line-height:1.35}
-.cw-tag{display:inline-block;margin-left:6px;padding:1px 8px;border-radius:999px;font-size:.82em;font-weight:800;background:#dbeafe;color:#1e3a8a;border:1px solid #3b82f6}
-.cw-tag.w{background:#fef3c7;border-color:#f59e0b}.cw-tag.s{background:#fee2e2;border-color:#ef4444;color:#1e3a8a}
-.cw-res{margin-top:5px;padding:5px 12px;border-radius:999px;border:2px solid #ef4444;background:#fff;color:#1e3a8a;font-weight:800;cursor:pointer;font-family:inherit}
-.cw-res.go{background:#ef4444;color:#fff}
-.cw-h{margin:10px 0 2px;font-weight:800;color:var(--text-main)}
-.cw-box a{color:var(--primary,#38bdf8);font-weight:800;text-decoration:underline}
-</style>
-<script>
-/* ---- Google usage panel (Nov 25, 2026): Configure > Admin. Data from cwInfo (charges.gs); Resume = cwResume.
- * Each Google price type: used / free this month, bar (green, amber from 80%, red when paused at 95%),
- * the scheduled jobs' own share, and a Resume button when paused. Gemini flyer scans: estimated $ (heads-up only).
- * Free daily items (warnings only). Preloaded at launch for admin (dkPreload_); re-pulled on open only when older than 5 min. */
-var CW_ = { d: null, at: 0, busy: false, arm: '' };
-function cwCfgHtml_() {
-  if (typeof NB === 'undefined' || !NB.token || NB.test || !(typeof cfgIsAdmin_ === 'function' && cfgIsAdmin_())) return '';
-  if (!CW_.busy && Date.now() - CW_.at > 5 * 60000) cwLoad_();
-  return '<div class="hlp-cfg cw-box"><strong>💲 ' + L_('Google usage this month', 'Uso de Google este mes') + '</strong><div id="cwBody">' + cwBodyHtml_() + '</div></div>';
-}
-function cwLoad_() {
-  CW_.busy = true;
-  nbRun_('cwInfo', [NB.token, NB.dev], function (r) { CW_.busy = false; if (r && r.ok) { CW_.d = r; CW_.at = Date.now(); } cwDraw_(); }, function () { CW_.busy = false; cwDraw_(); });
-}
-function cwDraw_() { var b = document.getElementById('cwBody'); if (b) b.innerHTML = cwBodyHtml_(); }
-function cwBodyHtml_() {
-  var d = CW_.d;
-  if (!d) return '<div class="cw-note">' + escapeHtml_(CW_.busy ? L_('Loading…', 'Cargando…') : L_('Could not load usage. Close and reopen Configure.', 'No se pudo cargar. Cierra y abre Configurar.')) + '</div>';
-  var fmt = function (n) { return Number(n || 0).toLocaleString(); };
-  var h = '<div class="cw-note">' + escapeHtml_(L_('Counted by the dashboard against Google\'s free amount for each type. ⚠️ flag at 80%; at 95% that type pauses until the 1st (saved data keeps working). Scheduled jobs stop at about 70% on their own. Resets on the 1st.',
-    'Contado por el tablero contra lo gratis de Google en cada tipo. ⚠️ aviso al 80%; al 95% ese tipo se pausa hasta el día 1 (lo guardado sigue funcionando). Las tareas programadas paran solas cerca del 70%. Se reinicia el día 1.')) + '</div>';
-  d.types.forEach(function (t) {
-    var pct = t.free ? t.used / t.free : 0, cls = t.stopped ? 's' : pct >= d.warn ? 'w' : '';
-    var tag = t.stopped ? '<span class="cw-tag s">⏸ ' + escapeHtml_(L_('Paused', 'En pausa')) + '</span>' : t.resumed ? '<span class="cw-tag w">▶ ' + escapeHtml_(L_('Resumed', 'Reanudado')) + '</span>'
-      : pct >= d.warn ? '<span class="cw-tag w">⚠️ ' + Math.round(pct * 100) + '%</span>' : '';
-    var cap = d.sched[t.k];
-    h += '<div class="cw-row"><div class="cw-top"><span>' + escapeHtml_(L_(t.en, t.es)) + tag + '</span><span class="cw-n">' + fmt(t.used) + ' / ' + fmt(t.free) + '</span></div>' +
-      '<div class="cw-bar ' + cls + '"><i style="width:' + Math.min(100, Math.round(pct * 100)) + '%"></i></div>' +
-      '<div class="cw-sub">' + escapeHtml_(t.sku) + (cap ? ' · ' + escapeHtml_(L_('scheduled ', 'programado ')) + fmt(t.sched) + ' / ' + fmt(cap) : '') + '</div>' +
-      (t.stopped ? '<button type="button" class="cw-res' + (CW_.arm === t.k ? ' go' : '') + '" onclick="cwResume_(\'' + t.k + '\')">' +
-        escapeHtml_(CW_.arm === t.k ? L_('Tap again: resume (may cost money past the free amount)', 'Toca otra vez: reanudar (puede costar después de lo gratis)') : L_('Resume', 'Reanudar')) + '</button>' : '') + '</div>';
-  });
-  var g = d.gemini, gp = g.cost / 5;
-  h += '<div class="cw-row"><div class="cw-top"><span>' + escapeHtml_(L_('Flyer scans (Gemini, estimated)', 'Escaneo de volantes (Gemini, estimado)')) + (g.cost >= g.warn ? '<span class="cw-tag w">⚠️</span>' : '') + '</span><span class="cw-n">$' + g.cost.toFixed(2) + ' / $5.00</span></div>' +
-    '<div class="cw-bar ' + (g.cost >= g.warn ? 'w' : '') + '"><i style="width:' + Math.min(100, Math.round(gp * 100)) + '%"></i></div>' +
-    '<div class="cw-sub">' + escapeHtml_(g.scans + L_(' scans · heads-up at $', ' escaneos · aviso a $') + g.warn.toFixed(2) + L_(', never stopped here (Google\'s own $5 Gemini limit stops it)', ', no se detiene aquí (el límite de $5 de Gemini de Google lo detiene)')) + '</div></div>';
-  h += '<div class="cw-h">' + escapeHtml_(L_('Free daily limits (never charged; warnings only)', 'Límites diarios gratis (nunca se cobran; solo avisos)')) + '</div>';
-  d.daily.forEach(function (x) {
-    var txt = x.used === '' ? '—' : x.left ? fmt(x.used) + L_(' left of ', ' de ') + fmt(x.limit) : fmt(x.used) + ' / ' + fmt(x.limit);
-    h += '<div class="cw-sub cw-top" style="font-weight:700"><span>' + escapeHtml_(L_(x.en, x.es)) + '</span><span class="cw-n">' + escapeHtml_(txt) + '</span></div>';
-  });
-  return h + '<div class="cw-sub" style="margin-top:8px">' + escapeHtml_(L_('Google Cloud budget: $5/month for the whole account, emails at $1, $4.50 and $5.', 'Presupuesto de Google Cloud: $5/mes para toda la cuenta, correos a $1, $4.50 y $5.')) +
-    ' <a href="https://console.cloud.google.com/billing/budgets" target="_blank" rel="noopener">' + escapeHtml_(L_('Open budgets ›', 'Abrir presupuestos ›')) + '</a></div>';
-}
-function cwResume_(k) {
-  if (CW_.arm !== k) { CW_.arm = k; cwDraw_(); setTimeout(function () { if (CW_.arm === k) { CW_.arm = ''; cwDraw_(); } }, 6000); return; }
-  CW_.arm = ''; CW_.busy = true; cwDraw_();
-  nbRun_('cwResume', [NB.token, NB.dev, k], function (r) { CW_.busy = false; if (r && r.ok) { CW_.d = r; CW_.at = Date.now(); } cwDraw_(); }, function () { CW_.busy = false; cwDraw_(); });
-}
-</script>
 
 <style>
 /* ============ COMPUTER POSTCARDS: weather panel with the Home photo (Nov 28, 2026; canvas artboard B+) ============
