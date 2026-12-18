@@ -16016,7 +16016,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '948', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '949', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -23520,6 +23520,7 @@ function funEatSecHtml_() {
 </script>
 
 <style>
+/* p_palapa_look (split from p_palapa, cleanup D2, Dec 17, 2026): La Palapa page look. */
 @import url('https://fonts.googleapis.com/css2?family=Cabin+Sketch:wght@700&text=LaPlLAP%20&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&display=swap'); /* menu titles (Dec 1, 2026 menu redesign) */
 /* ============ La Palapa / La Palapa (Nov 29, 2026) - menus, hours, events, staff of the Paraiso II pool bar ============
@@ -23694,6 +23695,7 @@ textarea.pal-in{min-height:52px;resize:vertical}
 [data-theme="dark"] .pal-pop .bx b{color:#fcd34d}
 .pal-pop .bx p{margin:0 0 14px;font-weight:600;line-height:1.45}
 </style>
+
 <script>
 /* ============ La Palapa (Nov 29, 2026) - page side; server palapa.gs ============
  * PAL_.d = saved data from palGet; PAL_.w = the working copy while Edit is on (saved whole by palSave).
@@ -24067,6 +24069,10 @@ function palScanErr_(r) {
     e === 'NOCREDIT' ? L_('Scanning is paused (Google limit reached). Try again later.', 'El escaneo está en pausa (límite de Google). Intenta más tarde.') :
     e === 'NOTSETUP' ? L_('Scanning isn\'t set up.', 'El escaneo no está configurado.') : L_('Something went wrong. Please try again.', 'Algo salió mal. Intenta de nuevo.');
 }
+</script>
+
+<script>
+/* p_palapa_ui (split from p_palapa, cleanup D2, Dec 17, 2026): La Palapa rendering, open/close, clicks, drag, server calls, buttons. State PAL_ + drawing in p_palapa. */
 /* ---------- rendering + open/close ---------- */
 function palRender_() {
   var ov = document.getElementById('palOv'); if (!ov) return;
