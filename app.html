@@ -7285,6 +7285,7 @@ function myEvGroupHtml_() {
 // With the "Favorites only" switch on, it shows only when one of your favorites matches.
 var PP_OPEN = false;
 var PP_RX_ = /para[i\u00ed]so\s+(costa\s+bonita\s+)?(ii|2|dos)\b|costa\s+bonita\s+(ii|2|dos)\b/i;
+
 function ppMatch_(e) {
   if (!e) return false;
   var parts = [], add = function (o) {
@@ -16017,7 +16018,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '952', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '953', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16627,6 +16628,7 @@ function appiClose_() { var o = document.getElementById('appiOv'); if (o) o.pare
 .usg-sel{font:inherit;font-size:.85rem;padding:3px 6px;border-radius:6px}
 @media (max-width:600px){ .usg-hide-m{display:none} .usg-wrap h2{font-size:1.4rem} }
 </style>
+
 <script>
 /* =================== Usage tracking (Nov 20, 2026) ===================
  * Silent for everyone: one visit = page opened until 30 min without use. Records start, last
@@ -16760,6 +16762,7 @@ function usgSend_() {
   window.addEventListener('pagehide', function () { usgTime_(); USG_.cur.at = 0; usgStore_(); usgSend_(); });
   setTimeout(usgSend_, 10000);
 })();
+
 
 /* =================== Admin: 📊 Usage panel =================== */
 function usgBtnHtml_() { // Neighbor Access card (p_nb_admin)
@@ -27933,6 +27936,7 @@ function skyInit_(tries) {
 
 
 <script>if (typeof PK_FILES !== "undefined" && PK_FILES.computer && (!(window.matchMedia && matchMedia('(max-width: 600px)').matches))) { PK_.st.computer = 1; PK_.sync['computer'] = 1; document.write('<script src="' + PK_FILES.computer + '"><\/script>'); }</script>
+
 
 
 
