@@ -159,7 +159,7 @@
     } }
   } };
 })();
-</script><script>window.PK_FILES={"admin": "pk/admin.dcbe98f473.js", "owner": "pk/owner.c5f7e87692.js", "office": "pk/office.fcc66da980.js", "docs": "pk/docs.d04fe7d55c.js", "computer": "pk/computer.07c6b1bfa5.js"};window.PK_STUBS={"docs": ["agOpen_", "agPdf_", "gdOpen_", "ogTry_", "ogOpen_", "ofgOpen_"]};</script>
+</script><script>window.PK_FILES={"admin": "pk/admin.dcbe98f473.js", "owner": "pk/owner.c5f7e87692.js", "office": "pk/office.fcc66da980.js", "docs": "pk/docs.1b881ad5e6.js", "computer": "pk/computer.07c6b1bfa5.js"};window.PK_STUBS={"docs": ["agOpen_", "agPdf_", "gdOpen_", "ogTry_", "ogOpen_", "ofgOpen_"]};</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mazatlán Dashboard</title>
@@ -12365,7 +12365,7 @@ function cfgLayout(dev, own) {
   [(CFG.siteDefault || {})[dev] || {}, own === undefined ? (cfgSaved_()[dev] || {}) : (own || {})].forEach(function (src) {
     CFG_MASTER.forEach(function (i) { if (src[i.key] && cfgValid_(i, src[i.key], dev)) out[i.key] = src[i.key]; });
     if (dev === 'phone' && typeof src.order === 'string' && src.order) out.order = src.order; // phone section order
-    if (dev === 'phone') ['apOrder', 'apHide'].forEach(function (k) { if (typeof src[k] === 'string' && src[k]) out[k] = src[k]; }); // Explore buttons order + hidden (p_app_tiles, Dec 10, 2026)
+    if (dev === 'phone') ['apOrder', 'apHide', 'apFav', 'apGOrder', 'apTitles'].forEach(function (k) { if (typeof src[k] === 'string' && src[k]) out[k] = src[k]; }); // Explore buttons order + hidden (p_app_tiles, Dec 10, 2026); Quick picks favorites, section order, titles switch (p_app_explore, Dec 18, 2026)
     if (dev === 'phone' && typeof src.tabs === 'string' && src.tabs) out.tabs = src.tabs; // phone bottom bar picks (Dec 1, 2026; 'none' = Home + Me only)
     if (dev === 'computer') ['dkOrder', 'dkHide'].forEach(function (k) { if (typeof src[k] === 'string' && src[k]) out[k] = src[k]; }); // computer postcards: button order + hidden buttons (p_desk)
   });
@@ -12842,6 +12842,7 @@ function cfgRender_(msg, ok) {
     else if (g.key === 'bio') body = call('bioCfgHtml_');
     else if (g.key === 'sections') body = '<p class="cfg-sub" style="margin:6px 0 2px">' + L_('Which sections show on your ', 'Qué secciones se ven en tu ') + devName(dev).toLowerCase() + L_(', and whether they start open or closed.', ', y si empiezan abiertas o cerradas.') + '</p>' + rowsIn('sections');
     else if (g.key === 'buttons') body = dev === 'phone' && typeof aptCfgHtml_ === 'function' ? aptCfgHtml_(rowOf) : rowsIn('buttons'); // phone: Explore buttons Show/Hide + ▲▼ (p_app_tiles, Dec 10, 2026)
+    else if (g.key === 'explore') body = dev === 'phone' && typeof apxCfgHtml_ === 'function' ? apxCfgHtml_() : ''; // phone Explore: titles, section + button order, Show/Hide (p_app_tiles, Dec 18, 2026)
     else if (g.key === 'dkbtns') body = dev === 'computer' ? call('dkCfgHtml_') : ''; // computer postcards (p_desk)
     else if (g.key === 'order') body = dev === 'phone' ? noTitle(cfgPOrderHtml_(lay)) : '';
     else if (g.key === 'tabs') body = dev === 'phone' ? cfgTabsHtml_(lay) : '';
@@ -12904,6 +12905,7 @@ var CFG_GROUPS = [
   { key: 'messaging', icon: '💬', en: 'Messaging & flyers',   es: 'Mensajes y volantes' },
   { key: 'admin',     icon: '🛡️', en: 'Admin settings',       es: 'Ajustes de administrador' },
   { key: 'bio',       icon: '🔐', en: 'Face / fingerprint lock', es: 'Bloqueo con rostro / huella' }, // Dec 13, 2026 (p_bio_lock; empty = hidden for people who can't use it)
+  { key: 'explore',   icon: '🧭', en: 'Explore buttons',      es: 'Botones de Explorar', dev: true }, // Dec 18, 2026: phone only, everyone (p_app_tiles)
   { key: 'dkbtns',    icon: '🗂️', en: 'Buttons',              es: 'Botones', dev: true },
   { key: 'sections',  icon: '🧩', en: 'Sections shown',       es: 'Secciones visibles', dev: true },
   { key: 'buttons',   icon: '🔘', en: 'Buttons & guides',     es: 'Botones y guías', dev: true },
@@ -13033,7 +13035,7 @@ function cfgDoSave_() {
 }
 // Reset layout (Nov 21, 2026: asked first via cfgResetAsk_). Layout only: sections, buttons, Tipping, phone order.
 // Kept: text size and the future-events switch (CFG_KEEP) and everything stored outside the layout.
-var CFG_KEEP = ['futureEv', 'textsize', 'homePic', 'heroSize', 'todaySize', 'calSize', 'conv'];
+var CFG_KEEP = ['futureEv', 'textsize', 'homePic', 'heroSize', 'todaySize', 'calSize', 'conv', 'apFav']; // apFav = Explore Quick picks favorites (Dec 18, 2026): Reset never clears favorites
 function cfgReset_(devs) {
   if (!devs || !devs.length) return;
   CFG.resetAsk = null;
@@ -15753,8 +15755,11 @@ var HELP_TIPS = [
     en: ['Tipping Guide', 'How much to tip in Mexico (in pesos), plus a quick calculator. ← Back to Dashboard or your phone\'s Back button closes it.'],
     es: ['Guía de propinas', 'Cuánto dejar de propina en México (en pesos), con una calculadora rápida. ← Volver al panel o el botón Atrás del teléfono la cierra.'] },
   { k: 'apphome', c: '#e0742e', ico: '📱', sel: ['#apExH'], at: 'in',
-    en: ['Explore', 'Tap a button to open it: Events, Nearby, News, Favorites, Tipping, Bus Routes, Cruise Ships, Fun Places, Contacts, Contractors and Phone, TV & Internet. The bar at the bottom always takes you Home.'],
-    es: ['Explorar', 'Toca un botón para abrirlo: Eventos, Cercanos, Noticias, Favoritos, Propinas, Camiones, Cruceros, Lugares divertidos, Contactos, Contratistas y Teléfono, TV e internet. La barra de abajo siempre te lleva a Inicio.'] },
+    en: ['Explore', 'Tap a button to open it. Quick picks on top are your favorites (or the ones you use most); the rest sit under Around town and Home support. Customize changes the order and what shows. The bar at the bottom always takes you Home.'],
+    es: ['Explorar', 'Toca un botón para abrirlo. Selección rápida arriba son tus favoritos (o los que más usas); los demás están en Por la ciudad y Apoyo del hogar. Personalizar cambia el orden y lo que se ve. La barra de abajo siempre te lleva a Inicio.'] },
+  { k: 'apxedit', c: '#e0742e', ico: '★', sel: ['#apxEdit'], at: 'in',
+    en: ['Quick picks', 'Tap Edit, then tap buttons to add or remove them (★). All your favorites show here, 2 per row. Tap Done when you finish.'],
+    es: ['Selección rápida', 'Toca Editar y luego toca botones para agregarlos o quitarlos (★). Todos tus favoritos salen aquí, 2 por fila. Toca Listo al terminar.'] },
   { k: 'appplaces', c: '#e0742e', ico: '📍', sel: ['#plTitle'], at: 'in',
     en: ['Places', 'Search, pick a distance, tap a category, or tap a place for directions, call and neighbor notes. The ♥ button at the top switches All → Mine → Neighbors (most-loved first).'],
     es: ['Lugares', 'Busca, elige una distancia, toca una categoría, o toca un lugar para cómo llegar, llamar y notas de vecinos. El botón ♥ de arriba cambia Todo → Míos → Vecinos (los más queridos primero).'] },
@@ -16027,7 +16032,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '957', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '958', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16299,7 +16304,7 @@ function ftCfg_(grp, tab) { if (!ftFn_('cfgOpen_')) return false; if (typeof CFG
 var FT_GO_ = {
   safety: function () { var p = document.getElementById('tickerPanel'); window.scrollTo(0, 0); if (p && !p.classList.contains('open')) ftFn_('toggleTickerPanel'); },
   paradise: function () { window.scrollTo(0, 0); ftFn_('gpToggle_'); },
-  cfg: function () { ftCfg_(); }, cfgTickers: function () { ftCfg_('tickers'); }, cfgNews: function () { ftCfg_('news'); }, cfgTabs: function () { ftCfg_('tabs', 'phone'); },
+  cfg: function () { ftCfg_(); }, cfgTickers: function () { ftCfg_('tickers'); }, cfgNews: function () { ftCfg_('news'); }, cfgTabs: function () { ftCfg_('tabs', 'phone'); }, cfgExplore: function () { ftCfg_('explore', 'phone'); },
   news: function () { ftScr_('news') || ftDk_('news'); },
   expat: function () { if (ftApp_()) nwOpenChip_('expat'); else ftDk_('expat'); },
   weather: function () { if (ftApp_()) appOpen_('weather'); else ftTop_(); },
@@ -18105,35 +18110,35 @@ function aphConv_(from) {
   if (from !== 'Mxn') m.value = aphR2_(pesos);
   if (k && c && from !== 'Cad') k.value = aphR2_(pesos / c);
 }
-// Explore (Dec 1, 2026, user's order): 4 themed rows - info / Paraiso life / getting around & money / home. Each row is its own grid so a
-// hidden tile (Configure, Fun Places not yet open, staff) never shifts the next row. Every tile is a drawn picture (aphArt_).
 // Dec 1, 2026: ONE list of Explore tiles - the Home grid rows AND the bottom-bar choices (Configure > Bottom bar, appTabsList_ in p_app_shell).
-function aphGridHtml_() { var t = aphTileList_(); return appGridHtml_(typeof aptArrange_ === 'function' ? aptArrange_(t) : t, 'art'); } // Dec 10, 2026: one grid in the person's order, hidden ones out (p_app_tiles)
+function aphGridHtml_() { return typeof apxHtml_ === 'function' ? apxHtml_() : appGridHtml_(aphTileList_(), 'art'); } // Dec 18, 2026: Quick picks + groups (p_app_explore)
 function aphTileList_() { return [].concat.apply([], aphTiles_()).filter(Boolean); } // flat, only tiles this person can see
 function aphTiles_() {
   var today = typeof gnToday_ === 'function' ? gnToday_() : '';
   var nToday = (today && typeof gnEvents_ === 'function') ? gnEvents_(today, today).filter(aphEvLeft_).length : 0; // only events not over yet (v531)
   var crPic = (typeof crBtnBg_ === 'function' && crBtnBg_()) ? crBtnBg_().replace('.jpg)', '.jpg) center/cover no-repeat #0A1522') : '';
   var A = aphArt_;
+  // Dec 18, 2026 phone Explore redesign: two groups (APX_GROUPS_ in p_app_explore) - Around town, then Home support. This is the default
+  // button order (Configure > Explore buttons changes it) and the bottom bar picker's list. Getting Around is "On the Move" on phones.
   var rows = [
     [{ k: 'news', ico: 'news', label: L_('News', 'Noticias'), color: A('news'), js: "appOpen_('news')" },
      { k: 'events', ico: 'cal', label: L_('Events', 'Eventos'), color: A('events'), badge: nToday || '', js: "appOpen_('events','today')" },
      { k: 'nearby', ico: 'pin', label: L_('Nearby', 'Cercanos'), color: A('nearby'), js: "appOpen_('places')" },
-     { k: 'fav', ico: 'heart', label: L_('Favorites', 'Favoritos'), color: A('fav'), js: "appOpen_('fav')" }],
-    [{ k: 'fun', ico: '🎡', label: L_('Fun Places', 'Lugares divertidos'), color: A('fun'), js: 'funOpen_()' }, // p_fun; hidden by CSS until allowed (body.fun-ok)
-     { k: 'palapa', ico: '🌴', label: 'La Palapa', color: A('palapa'), js: 'palOpen_()' }, // p_palapa
+     { k: 'fav', ico: 'heart', label: L_('Favorites', 'Favoritos'), color: A('fav'), js: "appOpen_('fav')" },
+     { k: 'fun', ico: '🎡', label: L_('Fun Places', 'Lugares divertidos'), color: A('fun'), js: 'funOpen_()' }, // p_fun; hidden until allowed (body.fun-ok)
+     { k: 'sky', ico: '🌙', label: L_('Sky Calendar', 'Calendario del cielo'), color: A('sky'), js: 'skyOpen_()' }, // p_sky
+     { k: 'cruise', ico: 'ship', label: L_('Cruise Ships', 'Cruceros'), color: crPic || A('cruise'), badge: (typeof crShips_ === 'function' && typeof crDay_ === 'function') ? (typeof crTodayN_ === 'function' ? crTodayN_() : crShips_(crDay_()).length) || '' : '', js: 'crBtn_()' }, // ship-day photo (bottom bar) when ships are in (v410)
+     { k: 'ga', ico: '🚕', label: L_('On the Move', 'En marcha'), color: A('ga'), js: 'gaOpen_()' }, // p_getting_around (page still called Getting Around)
+     { k: 'bus', ico: 'bus', label: L_('Bus Routes', 'Camiones'), color: A('bus'), js: 'busOpen_()' },
+     { k: 'tip', ico: 'cash', label: L_('Tipping', 'Propinas'), color: A('tip'), js: 'tipOpen_()' }],
+    [{ k: 'palapa', ico: '🌴', label: 'La Palapa', color: A('palapa'), js: 'palOpen_()' }, // p_palapa
      (typeof stfOk_ === 'function' && stfOk_()) ? { k: 'staff', lk: 'in', ico: '⭐', label: L_('Stellar Staff!', '¡Personal estelar!'), color: A('staff'), js: 'stfOpen_()' } : null, // p_staff
-     { k: 'sky', ico: '🌙', label: L_('Sky Calendar', 'Calendario del cielo'), color: A('sky'), js: 'skyOpen_()' }], // p_sky
-    [{ k: 'tip', ico: 'cash', label: L_('Tipping', 'Propinas'), color: A('tip'), js: 'tipOpen_()' },
-     { k: 'cruise', ico: 'ship', label: L_('Cruise Ships', 'Cruceros'), color: crPic || A('cruise'), badge: (typeof crShips_ === 'function' && typeof crDay_ === 'function') ? (typeof crTodayN_ === 'function' ? crTodayN_() : crShips_(crDay_()).length) || '' : '', js: 'crBtn_()' }, // ship-day photo when ships are in (v410)
-     { k: 'ga', ico: '🚕', label: L_('Getting Around', 'Cómo moverse'), color: A('ga'), js: 'gaOpen_()' }, // p_getting_around
-     { k: 'bus', ico: 'bus', label: L_('Bus Routes', 'Camiones'), color: A('bus'), js: 'busOpen_()' }],
-    [{ k: 'contractors', ico: 'tools', label: L_('Contractors', 'Contratistas'), color: A('contractors'), js: "appOpen_('contractors')" },
+     (typeof ownOk_ === 'function' && ownOk_()) ? { k: 'owners', lk: 'own', ico: '👑', label: L_('Owner\'s Page', 'Propietarios'), color: A('owners'), js: 'ownOpen_()' } : null, // owners + admin only (p_own_page)
+     (typeof ofcOk_ === 'function' && ofcOk_()) ? { k: 'office', lk: 'ofc', ico: '🗂️', label: L_('Office', 'Oficina'), color: A('office'), js: 'ofcOpen_()' } : null, // admin + Office only (p_ofc_page)
+     { k: 'contractors', ico: 'tools', label: L_('Contractors', 'Contratistas'), color: A('contractors'), js: "appOpen_('contractors')" },
      { k: 'svc', ico: '🧰', label: L_('Owner Services', 'Servicios de propietarios'), color: A('contractors'), js: 'svcOpen_()' }, // Dec 8, 2026 p_own_svc
      { k: 'contacts', ico: 'phone', label: L_('Contacts', 'Contactos'), color: A('contacts'), js: "appOpen_('contacts')" },
-     { k: 'tv', ico: 'tv', label: L_('Phone, TV & Internet', 'Teléfono, TV e internet'), color: A('tv'), js: "appOpen_('tv')" },
-     (typeof ownOk_ === 'function' && ownOk_()) ? { k: 'owners', lk: 'own', ico: '👑', label: L_('Owner\'s Page', 'Propietarios'), color: A('owners'), js: 'ownOpen_()' } : null, // Dec 1, 2026: owners + admin only (p_own_page)
-     (typeof ofcOk_ === 'function' && ofcOk_()) ? { k: 'office', lk: 'ofc', ico: '🗂️', label: L_('Office', 'Oficina'), color: A('office'), js: 'ofcOpen_()' } : null] // Dec 8, 2026: admin + Office only (p_ofc_page)
+     { k: 'tv', ico: 'tv', label: L_('Phone, TV & Internet', 'Teléfono, TV e internet'), color: A('tv'), js: "appOpen_('tv')" }]
   ];
   return rows;
 }
@@ -18284,9 +18289,14 @@ function aphCalTileIn_() {
 .apt-name{font-weight:700;min-width:0;overflow-wrap:anywhere}
 .apt-row.off .apt-name{text-decoration:line-through;text-decoration-thickness:2px}
 .apt-lock{font-size:.78rem;font-weight:700;color:#FFD34D;white-space:nowrap}
+.apt-sub{margin:12px 0 4px;font-weight:800;font-size:.95rem}
+.apt-row.grp{grid-template-columns:auto 1fr}
 </style>
 <script>
-/* Explore buttons (phone, admin only, Dec 10, 2026): Configure > Phone > Buttons & guides lists every Explore tile with
+/* Dec 18, 2026 (phone Explore redesign): the Explore settings moved to their own Configure group "Explore buttons" for EVERYONE
+ * (apxCfgHtml_ below, CFG_GROUPS 'explore'): Display section titles, Section order, Button order + Show/Hide. The grid itself is
+ * apxHtml_ (p_app_explore). Admin's Buttons & guides keeps only the Tipping Guide view + the other switches.
+ * Older notes: Explore buttons (phone, admin only, Dec 10, 2026): Configure > Phone > Buttons & guides lists every Explore tile with
  * Show / Hide and ▲▼ to change the order (user: the options belong in Buttons & guides). Customize next to Explore opens it (aptGo_).
  * Tiles that already had a Buttons & guides switch keep using it (APT_OLD_: cruiseShips, funPlaces..., Tipping Guide's Hide),
  * so there is one switch per button. The rest save with the phone layout (cfgLayout + nbCleanLayout_): apHide = 'h,k,...',
@@ -18298,7 +18308,7 @@ var APT_OLD_ = { cruise: 'cruiseShips', fun: 'funPlaces', ga: 'gettingAround', s
 function aptLay_() { return (typeof CFG !== 'undefined' && CFG.draft && CFG.draft.phone) || (typeof cfgLayout === 'function' ? cfgLayout('phone') : {}); }
 function aptOff_(lay, k) {
   if (APT_LOCK_.indexOf(k) >= 0) return false;
-  if (APT_OLD_[k]) return lay[APT_OLD_[k]] === 'hide' || lay[APT_OLD_[k]] === 'hidden';
+  if (APT_OLD_[k] && typeof cfgIsAdmin_ === 'function' && cfgIsAdmin_()) return lay[APT_OLD_[k]] === 'hide' || lay[APT_OLD_[k]] === 'hidden';
   return String(lay.apHide || '').split(',').slice(1).indexOf(k) >= 0;
 }
 // Full order: saved keys first, any tile not in it slotted in at its default spot (new tiles appear where they were added).
@@ -18311,44 +18321,61 @@ function aptOrder_(lay, keys) {
   });
   return saved;
 }
-// Tiles for the Home grid: admin's order, hidden ones left out.
-function aptArrange_(tiles) {
-  if (typeof cfgIsAdmin_ !== 'function' || !cfgIsAdmin_()) return tiles;
-  var lay = aptLay_(), keys = tiles.map(function (t) { return t.k; });
-  return aptOrder_(lay, keys).filter(function (k) { return keys.indexOf(k) >= 0 && !aptOff_(lay, k); }).map(function (k) { return tiles[keys.indexOf(k)]; });
-}
 function aptTiles_() { return (typeof aphTileList_ === 'function' ? aphTileList_() : []).filter(function (t) { return t.k !== 'fun' || document.body.classList.contains('fun-ok'); }); }
-// Body of Buttons & guides on the Phone tab: Tipping Guide's view choice, the Explore buttons, then the other switches.
+// Body of Buttons & guides on the Phone tab (admin): Tipping Guide's view choice, then the other switches (Explore buttons have their own group).
 function aptCfgHtml_(rowOf) {
-  var lay = aptLay_(), tiles = aptTiles_(), keys = tiles.map(function (t) { return t.k; }), olds = [];
-  Object.keys(APT_OLD_).forEach(function (k) { if (APT_OLD_[k] !== 'tipping') olds.push(APT_OLD_[k]); });
-  var ord = aptOrder_(lay, keys).filter(function (k) { return keys.indexOf(k) >= 0; });
+  var olds = []; Object.keys(APT_OLD_).forEach(function (k) { if (APT_OLD_[k] !== 'tipping') olds.push(APT_OLD_[k]); });
+  var items = typeof cfgItems_ === 'function' ? cfgItems_().filter(function (i) { return i.grp === 'buttons'; }) : [];
+  return items.filter(function (i) { return i.key === 'tipping'; }).map(rowOf).join('') + items.filter(function (i) { return i.key !== 'tipping' && olds.indexOf(i.key) < 0; }).map(rowOf).join('');
+}
+var APT_ARW_ = function (fn, k, n, len) {
+  return '<span class="apt-arws"><button type="button" onclick="' + fn + '(\'' + k + '\',-1)"' + (n ? '' : ' disabled') + ' aria-label="' + escapeHtml_(L_('Move up', 'Subir')) + '">▲</button>' +
+    '<button type="button" onclick="' + fn + '(\'' + k + '\',1)"' + (n < len - 1 ? '' : ' disabled') + ' aria-label="' + escapeHtml_(L_('Move down', 'Bajar')) + '">▼</button></span>';
+};
+// Configure > 📱 Explore buttons (phone, everyone): titles switch first, then the button arrangement options.
+function apxCfgHtml_() {
+  var lay = aptLay_(), tiles = aptTiles_(), keys = tiles.map(function (t) { return t.k; });
+  var tOn = typeof apxTitles_ === 'function' ? apxTitles_(lay) : true;
+  var sw = '<div class="cfg-row"><span class="cfg-name">🏷️ ' + L_('Display section titles', 'Mostrar títulos de secciones') + '</span><span class="cfg-seg">' +
+    '<button type="button" class="' + (tOn ? 'on' : '') + '" onclick="apxTitlesSet_(1)">' + L_('On', 'Sí') + '</button>' +
+    '<button type="button" class="' + (tOn ? '' : 'on') + '" onclick="apxTitlesSet_(0)">' + L_('Off', 'No') + '</button></span></div>' +
+    '<p class="cfg-sub" style="margin:4px 0 0">' + (tOn ? L_('Buttons sit under Around town and Home support, below Quick picks.', 'Los botones van bajo Por la ciudad y Apoyo del hogar, debajo de Selección rápida.')
+      : L_('Off: one plain block of buttons, no headings. Quick picks shows only when you have picked favorites (Edit on the Home screen).', 'No: un solo bloque de botones, sin títulos. Selección rápida sale solo si elegiste favoritos (Editar en Inicio).')) + '</p>';
+  var go = typeof apxGOrder_ === 'function' ? apxGOrder_(lay) : ['around', 'home'];
+  var secs = '<p class="apt-sub">↕️ ' + L_('Section order', 'Orden de secciones') + '</p>' + go.map(function (g, n) {
+    return '<div class="apt-row grp">' + APT_ARW_('apxGMove_', g, n, go.length) + '<span class="apt-name">' + escapeHtml_(typeof apxGName_ === 'function' ? apxGName_(g) : g) + '</span></div>';
+  }).join('');
+  var ord = aptOrder_(lay, keys).filter(function (k) { return keys.indexOf(k) >= 0; }), fav = typeof apxFavs_ === 'function' ? apxFavs_(lay) : [];
   var rows = ord.map(function (k, n) {
     var t = tiles[keys.indexOf(k)], off = aptOff_(lay, k), lock = APT_LOCK_.indexOf(k) >= 0;
     var seg = lock ? '<span class="apt-lock">🔒 ' + L_('Always shown', 'Siempre visible') + '</span>'
       : '<span class="cfg-seg"><button type="button" class="' + (off ? '' : 'on') + '" onclick="aptShow_(\'' + k + '\',1)">' + L_('Show', 'Mostrar') + '</button>' +
         '<button type="button" class="' + (off ? 'on' : '') + '" onclick="aptShow_(\'' + k + '\',0)">' + L_('Hide', 'Ocultar') + '</button></span>';
-    return '<div class="apt-row' + (off ? ' off' : '') + '"><span class="apt-arws">' +
-      '<button type="button" onclick="aptMove_(\'' + k + '\',-1)"' + (n ? '' : ' disabled') + ' aria-label="' + escapeHtml_(L_('Move up', 'Subir')) + '">▲</button>' +
-      '<button type="button" onclick="aptMove_(\'' + k + '\',1)"' + (n < ord.length - 1 ? '' : ' disabled') + ' aria-label="' + escapeHtml_(L_('Move down', 'Bajar')) + '">▼</button></span>' +
-      '<span class="apt-name">' + escapeHtml_(t.label) + '</span>' + seg + '</div>';
+    return '<div class="apt-row' + (off ? ' off' : '') + '">' + APT_ARW_('aptMove_', k, n, ord.length) + '<span class="apt-name">' + (fav.indexOf(k) >= 0 ? '★ ' : '') + escapeHtml_(t.label) + '</span>' + seg + '</div>';
   }).join('');
-  var items = typeof cfgItems_ === 'function' ? cfgItems_().filter(function (i) { return i.grp === 'buttons'; }) : [];
-  var tip = items.filter(function (i) { return i.key === 'tipping'; }).map(rowOf).join('');
-  var rest = items.filter(function (i) { return i.key !== 'tipping' && olds.indexOf(i.key) < 0; }).map(rowOf).join('');
-  var isDef = !lay.apOrder && !lay.apHide && !ord.some(function (k) { return aptOff_(lay, k); });
-  return tip + '<p class="apt-h">🧭 ' + L_('Explore buttons — Show / Hide, and ▲▼ to change the order (top = first)', 'Botones de Explorar — Mostrar / Ocultar, y ▲▼ para cambiar el orden (arriba = primero)') + '</p>' + rows +
+  var isDef = !lay.apOrder && !lay.apHide && !lay.apGOrder && !ord.some(function (k) { return aptOff_(lay, k); });
+  return sw + secs + '<p class="apt-sub">🔘 ' + L_('Button order — ▲▼ (top = first), Show / Hide', 'Orden de botones — ▲▼ (arriba = primero), Mostrar / Ocultar') + '</p>' +
+    '<p class="cfg-sub" style="margin:0 0 2px">' + L_('One order for everything: ★ Quick picks follow it on top, the rest follow it below (inside their sections when titles are on).',
+      'Un solo orden para todo: los ★ de Selección rápida lo siguen arriba y los demás abajo (dentro de su sección con títulos).') + '</p>' + rows +
     (isDef ? '' : '<div class="cfg-acts" style="justify-content:flex-start;margin-top:8px"><button type="button" onclick="aptDef_()">↺ ' +
-      L_('Back to the standard order, all shown', 'Volver al orden estándar, todos visibles') + '</button></div>') + rest;
+      L_('Back to the standard order, all shown', 'Volver al orden estándar, todos visibles') + '</button></div>');
+}
+function apxTitlesSet_(on) { if (!CFG.draft) return; if (on) delete CFG.draft.phone.apTitles; else CFG.draft.phone.apTitles = 'off'; aptSave_(); }
+function apxGMove_(g, d) {
+  if (!CFG.draft) return;
+  var o = apxGOrder_(CFG.draft.phone), i = o.indexOf(g), j = i + d; if (i < 0 || j < 0 || j >= o.length) return;
+  o.splice(i, 1); o.splice(j, 0, g); CFG.draft.phone.apGOrder = ['g'].concat(o).join(',');
+  aptSave_();
 }
 function aptSave_() {
   if (!CFG.draft) return;
-  CFG.dirty.phone = true; CFG.open.buttons = true;
+  CFG.dirty.phone = true; CFG.open.explore = true;
   cfgPreview_(); aptRefresh_(); cfgRender_(); cfgAutoSave_();
 }
 function aptShow_(k, on) {
   if (!CFG.draft || APT_LOCK_.indexOf(k) >= 0) return;
   var lay = CFG.draft.phone, o = APT_OLD_[k];
+  if (o && !cfgIsAdmin_()) o = null; // Dec 18, 2026: everyone else hides with apHide (old switches stay admin-only)
   if (o === 'tipping') { if (!on) lay.tipping = 'hidden'; else if (lay.tipping === 'hidden') lay.tipping = 'full'; }
   else if (o) lay[o] = on ? 'show' : 'hide';
   else {
@@ -18371,16 +18398,164 @@ function aptMove_(k, d) {
 }
 function aptDef_() {
   if (!CFG.draft) return;
-  var lay = CFG.draft.phone; delete lay.apOrder; delete lay.apHide;
+  var lay = CFG.draft.phone; delete lay.apOrder; delete lay.apHide; delete lay.apGOrder;
   Object.keys(APT_OLD_).forEach(function (k) { var o = APT_OLD_[k]; if (aptOff_(lay, k)) lay[o] = o === 'tipping' ? 'full' : 'show'; });
   aptSave_();
 }
 function aptRefresh_() { // redraw the Explore grid now (preview while Configure is open, and after Cancel / Reset)
   var g = document.getElementById('apGrid'); if (!g || typeof aphGridHtml_ !== 'function') return;
+  if (typeof apxRedraw_ === 'function') { apxRedraw_(); return; }
   var v = aphGridHtml_(); if (g._apV !== v) { g._apV = v; g.innerHTML = v; }
 }
-// "Customize" next to Explore: Configure opens on the Phone tab; admin gets Buttons & guides open.
-function aptGo_() { cfgOpen_(); if (typeof CFG !== 'undefined' && CFG.draft) { CFG.open.buttons = true; CFG.tab = 'phone'; cfgRender_(); } }
+// "Customize" next to Explore: Configure opens on the Phone tab with Explore buttons open (everyone, Dec 18, 2026).
+function aptGo_() { cfgOpen_(); if (typeof CFG !== 'undefined' && CFG.draft) { CFG.open.explore = true; CFG.tab = 'phone'; cfgRender_(); } }
+</script>
+
+<style>
+/* ============ Phone Explore redesign (Dec 18, 2026, user): Quick picks + groups (p_app_explore) ============
+   Dark navy cards, a colored icon circle, bold white label. No pictures behind text, no light-gray text. Phones only (#apGrid
+   lives in the phone app Home). Sizes are px inside .container, so Text size (zoom --mz-tz) scales everything. */
+#apGrid{container-type:inline-size}
+.apx-sec{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:2px 0 8px}
+#apGrid .apx-sec h3,#apGrid .apx-gh{font-family:'Baloo 2','Nunito Sans',sans-serif;font-size:18px;font-weight:800;color:#FFE08A;margin:0;text-align:left;text-transform:none;letter-spacing:0;line-height:1.2}
+#apGrid .apx-gh{font-size:16.5px;color:#9EDCFF;margin:0 0 6px}
+/* Light mode: headings in clearly-blue dark text (user rule: never near-black, never pale on light) */
+body:not([data-theme="dark"]) #apGrid .apx-sec h3{color:#0B4FA0}body:not([data-theme="dark"]) #apGrid .apx-gh{color:#12305A}
+body:not([data-theme="dark"]) .apx-hint{color:#12305A}
+.apx-ed{border:2px solid #FFE08A;background:#17305C;color:#FFE08A;border-radius:12px;padding:5px 14px;font:inherit;font-size:14px;font-weight:800;cursor:pointer;flex:0 0 auto}
+.apx-ed.on{background:#FFE08A;color:#0C2F66}
+.apx-hint{font-size:13.5px;font-weight:700;color:#EAF4FF;margin:0 0 8px;line-height:1.35}
+.apx-q{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 0 14px}
+.apx-rows{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px}
+.apx-g{min-width:0}
+.apx-g .apx-in{display:grid;gap:8px}
+#apGrid .apx-b{position:relative;min-width:0;min-height:84px;margin:0;border-radius:16px;border:1.5px solid #2C4A7E;background:#10264D;color:#fff;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:8px 4px;font-family:inherit;font-size:13px;font-weight:800;
+  line-height:1.15;text-align:center;cursor:pointer;text-shadow:none;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+#apGrid .apx-b:active{transform:scale(.97);background:#173468}
+#apGrid .apx-b .apx-c{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex:0 0 auto;color:#fff;font-size:20px;line-height:1}
+#apGrid .apx-b .apx-c svg{width:22px;height:22px}
+#apGrid .apx-b .apx-l{display:block;max-width:100%;overflow-wrap:break-word;hyphens:manual;font-family:inherit;font-weight:800;color:#fff;letter-spacing:0}
+#apGrid .apx-b .ap-dot{top:5px;right:5px;min-width:20px;height:20px;border-radius:10px;font-size:12px}
+#apGrid .apx-q .apx-b{flex-direction:row;justify-content:flex-start;min-height:62px;padding:8px 10px;gap:10px;text-align:left;font-size:15px}
+#apGrid .apx-q .apx-b .apx-c{width:40px;height:40px}
+#apGrid .apx-b .apx-st{position:absolute;top:4px;left:6px;font-size:18px;line-height:1;color:#FFE08A}
+#apGrid.apx-editing .apx-b{border-style:dashed;border-color:#FFE08A}
+#apGrid .apx-q .apx-b .apx-st{left:auto;right:6px}
+.apx-none{font-size:13.5px;font-weight:700;color:#EAF4FF;background:#10264D;border:1.5px dashed #2C4A7E;border-radius:14px;padding:10px 12px;margin:0 0 14px}
+/* narrow screens or big Text size: smaller circles and labels so 3 still fit (zoom then makes them bigger on screen) */
+@container (max-width:290px){#apGrid .apx-b{font-size:12px;min-height:78px;padding:6px 3px}#apGrid .apx-b .apx-c{width:32px;height:32px;font-size:17px}#apGrid .apx-b .apx-c svg{width:19px;height:19px}
+  #apGrid .apx-q .apx-b{font-size:13.5px;padding:7px 8px;gap:8px}#apGrid .apx-q .apx-b .apx-c{width:34px;height:34px}}
+@container (max-width:240px){#apGrid .apx-b{font-size:10.5px;padding:6px 1px;letter-spacing:-.2px}#apGrid .apx-q .apx-b{font-size:12.5px}.apx-rows{gap:10px 6px}}
+</style>
+<script>
+/* Phone Explore (Dec 18, 2026, user's settled design). Grid = aphGridHtml_ (p_app_home) -> apxHtml_. Tiles = aptTiles_ (p_app_tiles).
+ * TOP "Quick picks" + Edit: the person's ★ favorites (all of them, 2 per row, in the button order), or with none their 4 most-used
+ *   (counted on this phone in localStorage mzExUse; the list is read ONCE when the app starts - APX_.use0 - so it never moves while
+ *   open), topped up with defaults: owners Owner's Page, Favorites, La Palapa, Fun Places; everyone else Favorites, News, Events, La Palapa.
+ *   Edit is the only way to pick favorites: tap a button to star / unstar it, Done when finished. Saved at once in the phone layout (apFav).
+ * BELOW: 3 per row in groups (APX_GROUPS_: Around town, Home support), a button in Quick picks never repeated. A group shares a row
+ *   only when each WHOLE group fits in it; an empty group has no heading.
+ * Configure > Explore buttons (apxCfgHtml_ in p_app_tiles): "Display section titles" (apTitles=off -> one plain block, and the top shows
+ *   only when favorites are picked), section order (apGOrder), one ▲▼ button order (apOrder) + Show/Hide (apHide). */
+var APX_GROUPS_ = {
+  around: ['news', 'events', 'nearby', 'fav', 'fun', 'sky', 'cruise', 'ga', 'bus', 'tip'],
+  home: ['palapa', 'staff', 'owners', 'office', 'contractors', 'svc', 'contacts', 'tv']
+};
+var APX_GDEF_ = ['around', 'home'];
+var APX_CSS_K_ = { news: 'news', nearby: 'locations', events: 'events', tip: 'tipping', cruise: 'cruiseShips', fun: 'funPlaces', ga: 'gettingAround', sky: 'skyCalendar', bus: 'busRoutes' }; // Configure hides that act by body class
+var APX_COL_ = { sky: '#5B6FD6' }; // circle colors that differ from the tile picture's top color (too dark on navy)
+var APX_ = { edit: false, use0: (function () { try { return JSON.parse(localStorage.getItem('mzExUse') || '{}') || {}; } catch (e) { return {}; } })() };
+function apxGName_(g) { return g === 'home' ? L_('Home support', 'Apoyo del hogar') : L_('Around town', 'Por la ciudad'); }
+function apxList_(v) { return String(v || '').split(',').slice(1).filter(function (k, n, a) { return k && a.indexOf(k) === n; }); } // 'x,a,b' -> [a,b]
+function apxGroupOf_(k) { return APX_GROUPS_.home.indexOf(k) >= 0 ? 'home' : 'around'; }
+function apxGOrder_(lay) { var o = apxList_(lay.apGOrder).filter(function (g) { return APX_GDEF_.indexOf(g) >= 0; }); APX_GDEF_.forEach(function (g) { if (o.indexOf(g) < 0) o.push(g); }); return o; }
+function apxTitles_(lay) { return lay.apTitles !== 'off'; }
+// Every button this person can see, in their button order, hidden ones left out.
+function apxVis_(lay) {
+  var tiles = typeof aptTiles_ === 'function' ? aptTiles_() : [], keys = tiles.map(function (t) { return t.k; }), b = document.body.classList;
+  var ord = typeof aptOrder_ === 'function' ? aptOrder_(lay, keys) : keys;
+  return ord.filter(function (k) {
+    if (keys.indexOf(k) < 0) return false;
+    if (typeof aptOff_ === 'function' && aptOff_(lay, k)) return false;
+    return !(APX_CSS_K_[k] && b.contains('cfg-h-' + APX_CSS_K_[k]));
+  }).map(function (k) { return tiles[keys.indexOf(k)]; });
+}
+function apxFavs_(lay) { return apxList_(lay.apFav); }
+function apxTop_(lay, vis) { // [tiles] for Quick picks
+  var keys = vis.map(function (t) { return t.k; }), fav = apxFavs_(lay);
+  if (fav.length) return vis.filter(function (t) { return fav.indexOf(t.k) >= 0; });
+  if (!apxTitles_(lay)) return [];
+  var u = APX_.use0, top = keys.filter(function (k) { return u[k] > 0; }).sort(function (a, b) { return (u[b] || 0) - (u[a] || 0) || keys.indexOf(a) - keys.indexOf(b); }).slice(0, 4);
+  var own = typeof ownOk_ === 'function' && ownOk_();
+  (own ? ['owners', 'fav', 'palapa', 'fun'] : ['fav', 'news', 'events', 'palapa']).concat(keys).forEach(function (k) { if (top.length < 4 && keys.indexOf(k) >= 0 && top.indexOf(k) < 0) top.push(k); });
+  return top.map(function (k) { return vis[keys.indexOf(k)]; });
+}
+function apxUse_(k) { try { var u = JSON.parse(localStorage.getItem('mzExUse') || '{}') || {}; u[k] = (u[k] || 0) + 1; localStorage.setItem('mzExUse', JSON.stringify(u)); } catch (e) {} }
+function apxBtn_(t, fav) {
+  var c = APX_COL_[t.k] || (typeof APH_ART_ !== 'undefined' && APH_ART_[t.k] && APH_ART_[t.k][0]) || '#2E8FDA';
+  var ico = (typeof APP_ICO_ !== 'undefined' && APP_ICO_[t.ico]) ? appIco_(t.ico, 22) : '<span aria-hidden="true">' + escapeHtml_(t.ico || '') + '</span>';
+  var js = APX_.edit ? "apxStar_('" + t.k + "')" : "apxUse_('" + t.k + "');" + t.js;
+  var lbl = escapeHtml_(t.label), aria = APX_.edit ? (fav ? L_('Remove from Quick picks: ', 'Quitar de Selección rápida: ') : L_('Add to Quick picks: ', 'Agregar a Selección rápida: ')) + t.label : t.label;
+  return '<button type="button" class="ap-t apx-b" data-k="' + escapeHtml_(t.k) + '" aria-label="' + escapeHtml_(aria) + '" onclick="' + js + '">' +
+    (APX_.edit ? '<span class="apx-st" aria-hidden="true">' + (fav ? '★' : '☆') + '</span>' : '') +
+    '<span class="apx-c" style="background:' + c + '">' + ico + '</span><span class="apx-l">' + lbl + (t.lk && typeof akHtml_ === 'function' ? akHtml_(t.lk) : '') + '</span>' +
+    (t.badge && !APX_.edit ? '<span class="ap-dot">' + escapeHtml_(String(t.badge)) + '</span>' : '') + '</button>';
+}
+// Groups below the top: whole groups share a row only when they all fit in 3 columns; otherwise each takes full width.
+function apxGroupsHtml_(lay, rest, fav) {
+  var ins = function (ts) { return ts.map(function (t) { return apxBtn_(t, fav.indexOf(t.k) >= 0); }).join(''); };
+  if (!apxTitles_(lay)) {
+    var flat = []; apxGOrder_(lay).forEach(function (g) { rest.forEach(function (t) { if (apxGroupOf_(t.k) === g) flat.push(t); }); });
+    return flat.length ? '<div class="apx-rows">' + ins(flat) + '</div>' : '';
+  }
+  var gs = apxGOrder_(lay).map(function (g) { return { g: g, t: rest.filter(function (t) { return apxGroupOf_(t.k) === g; }) }; }).filter(function (x) { return x.t.length; });
+  var out = '', i = 0;
+  while (i < gs.length) {
+    var row = [gs[i]], sum = gs[i].t.length;
+    while (sum <= 3 && i + row.length < gs.length && sum + gs[i + row.length].t.length <= 3) { sum += gs[i + row.length].t.length; row.push(gs[i + row.length]); }
+    var share = row.length > 1;
+    row.forEach(function (x) {
+      var n = share ? x.t.length : 3;
+      out += '<div class="apx-g" style="grid-column:span ' + n + '"><h3 class="apx-gh">' + escapeHtml_(apxGName_(x.g)) + '</h3>' +
+        '<div class="apx-in" style="grid-template-columns:repeat(' + n + ',minmax(0,1fr))">' + ins(x.t) + '</div></div>';
+    });
+    i += row.length;
+  }
+  return out ? '<div class="apx-rows">' + out + '</div>' : '';
+}
+function apxHtml_() {
+  var lay = typeof aptLay_ === 'function' ? aptLay_() : {}, vis = apxVis_(lay), fav = apxFavs_(lay);
+  var g = document.getElementById('apGrid'); if (g) g.classList.toggle('apx-editing', APX_.edit);
+  var edBtn = '<button type="button" class="apx-ed' + (APX_.edit ? ' on' : '') + '" id="apxEdit" onclick="apxEdit_()">' + escapeHtml_(APX_.edit ? L_('Done', 'Listo') : L_('Edit', 'Editar')) + '</button>';
+  var head = '<div class="apx-sec"><h3>' + escapeHtml_(L_('Quick picks', 'Selección rápida')) + '</h3>' + edBtn + '</div>';
+  if (APX_.edit) {
+    var favT = vis.filter(function (t) { return fav.indexOf(t.k) >= 0; });
+    return head + '<p class="apx-hint">' + escapeHtml_(L_('Tap a button to add it to Quick picks (★). Tap a ★ one to take it off. Tap Done when you finish.',
+        'Toca un botón para agregarlo a Selección rápida (★). Toca uno con ★ para quitarlo. Toca Listo al terminar.')) + '</p>' +
+      (favT.length ? '<div class="apx-q">' + favT.map(function (t) { return apxBtn_(t, true); }).join('') + '</div>'
+                   : '<div class="apx-none">' + escapeHtml_(L_('No favorites yet — until you pick some, Quick picks shows the buttons you use most.', 'Aún no hay favoritos — hasta que elijas, Selección rápida muestra los botones que más usas.')) + '</div>') +
+      apxGroupsHtml_(lay, vis.filter(function (t) { return fav.indexOf(t.k) < 0; }), fav);
+  }
+  var top = apxTop_(lay, vis), topK = top.map(function (t) { return t.k; });
+  var rest = vis.filter(function (t) { return topK.indexOf(t.k) < 0; });
+  var topH = top.length ? head + '<div class="apx-q">' + top.map(function (t) { return apxBtn_(t, false); }).join('') + '</div>'
+    : '<div class="apx-sec" style="justify-content:flex-end">' + edBtn + '</div>'; // titles off + no favorites: the Edit button still has a home
+  return topH + apxGroupsHtml_(lay, rest, fav);
+}
+function apxRedraw_() { var g = document.getElementById('apGrid'); if (!g) return; var v = apxHtml_(); if (g._apV !== v) { g._apV = v; g.innerHTML = v; } }
+function apxEdit_() { APX_.edit = !APX_.edit; apxRedraw_(); var e = document.getElementById('apxEdit'); if (e && !APX_.edit) { try { document.getElementById('apExH').scrollIntoView({ block: 'start', behavior: 'smooth' }); } catch (x) {} } }
+// Star / unstar: saved to the phone layout at once (same path as the 👁 picture size, aphShrink_).
+function apxStar_(k) {
+  try {
+    var own = JSON.parse(JSON.stringify((cfgSaved_() || {}).phone || {})), f = apxList_(own.apFav), n = f.indexOf(k);
+    if (n >= 0) f.splice(n, 1); else f.push(k);
+    if (f.length) own.apFav = ['f'].concat(f).join(','); else delete own.apFav;
+    if (typeof CFG !== 'undefined' && CFG.draft && CFG.draft.phone) { if (f.length) CFG.draft.phone.apFav = own.apFav; else delete CFG.draft.phone.apFav; }
+    cfgSave({ phone: own }, null, false);
+  } catch (e) {}
+  apxRedraw_();
+}
 </script>
 
 <style>
