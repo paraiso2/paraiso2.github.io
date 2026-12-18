@@ -159,7 +159,7 @@
     } }
   } };
 })();
-</script><script>window.PK_FILES={"admin": "pk/admin.dcbe98f473.js", "owner": "pk/owner.376a0b609e.js", "office": "pk/office.fcc66da980.js", "docs": "pk/docs.a1e69218a9.js", "computer": "pk/computer.07c6b1bfa5.js"};window.PK_STUBS={"docs": ["agOpen_", "agPdf_", "gdOpen_", "ogTry_", "ogOpen_", "ofgOpen_"]};</script>
+</script><script>window.PK_FILES={"admin": "pk/admin.dcbe98f473.js", "owner": "pk/owner.376a0b609e.js", "office": "pk/office.fcc66da980.js", "docs": "pk/docs.d04fe7d55c.js", "computer": "pk/computer.07c6b1bfa5.js"};window.PK_STUBS={"docs": ["agOpen_", "agPdf_", "gdOpen_", "ogTry_", "ogOpen_", "ofgOpen_"]};</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mazatlán Dashboard</title>
@@ -1007,6 +1007,19 @@ function uid_(p) { return p + '-' + Date.now().toString(36) + Math.random().toSt
 
 <script>
 /* p_shared_page (split from p_shared, cleanup D2, Dec 17, 2026): full-screen page helpers - themed backgrounds, Back to Dashboard bar, Back button steps. */
+/* Palm side pictures (cleanup D1, Dec 17, 2026 - was copied into 4 pages): Owner's Page, Office, La Palapa, Stellar Staff!, guides.
+ *   sidesPut_(ov, colId, sd)  puts the two palm strips + the page column into the page (when the column isn't there yet) and sets
+ *                             the pictures; returns the column. No colId = always rebuild. sd = picture name start (default sidesSd_()).
+ *   sidesSd_(day)             'day' or 'sunset' pictures (sunset at La Palapa sunset time; day = true forces day). CSS: p_tk_page. */
+function sidesSd_(day) { return (typeof PAL_IMG_ !== 'undefined' ? PAL_IMG_ : 'https://paraiso2.github.io/palapa/') + (!day && typeof PAL_ !== 'undefined' && PAL_.d && typeof palSunset_ === 'function' && palSunset_() ? 'sunset' : 'day'); }
+function sidesPut_(ov, colId, sd) {
+  var col = colId ? document.getElementById(colId) : null;
+  if (!col) { ov.innerHTML = '<div class="pal-sd l"></div><div class="pal-sd r"></div><div class="pal-col"' + (colId ? ' id="' + colId + '"' : '') + '></div>'; col = ov.querySelector('.pal-col'); }
+  sd = sd || sidesSd_();
+  ov.querySelector('.pal-sd.l').style.backgroundImage = 'url(' + sd + '-left.jpg?v=617)'; // ?v= = new address, so phones drop any older cached copy
+  ov.querySelector('.pal-sd.r').style.backgroundImage = 'url(' + sd + '-right.jpg?v=617)';
+  return col;
+}
 /* ----- Themed page backgrounds (Nov 29, 2026) -----
  * Every full-screen page gets a fun background that matches the page (like Lists): its own colors plus floating
  * emoji doodles on the left and right. The page itself stays in a solid center column (painted as a background
@@ -1724,6 +1737,11 @@ body.app-on.tk-crit-up #tkStick{background:var(--ap-bg)}
 body.tk-crit-up #goodBar,body.tk-crit-up #gpPanel{display:none!important}
 /* Dec 4, 2026 (user): no side pictures on phones - the palm strips beside Owner's Page, La Palapa, Stellar Staff!, guides */
 @media(max-width:600px){html body .pal-sd{display:none!important}}
+/* Palm side pictures beside Owner's Page, Office, La Palapa, Stellar Staff!, guides (cleanup D1, Dec 17, 2026: one copy, was on 5 pages; JS sidesPut_ in p_shared_page) */
+#agOv .pal-sd,#ogOv .pal-sd,#ofcOv .pal-sd,#ownOv .pal-sd,#ownEdOv .pal-sd,#palOv .pal-sd,#stfOv .pal-sd{position:fixed;top:0;bottom:0;width:max(0px,calc(50vw - 490px));background-size:cover;pointer-events:none;z-index:0}
+#agOv .pal-sd.l,#ogOv .pal-sd.l,#ofcOv .pal-sd.l,#ownOv .pal-sd.l,#ownEdOv .pal-sd.l,#palOv .pal-sd.l,#stfOv .pal-sd.l{left:0;background-position:left top;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent);mask-image:linear-gradient(90deg,#000 55%,transparent)}
+#agOv .pal-sd.r,#ogOv .pal-sd.r,#ofcOv .pal-sd.r,#ownOv .pal-sd.r,#ownEdOv .pal-sd.r,#palOv .pal-sd.r,#stfOv .pal-sd.r{right:0;background-position:right top;-webkit-mask-image:linear-gradient(270deg,#000 55%,transparent);mask-image:linear-gradient(270deg,#000 55%,transparent)}
+@media(max-width:1020px){#agOv .pal-sd,#ogOv .pal-sd,#ofcOv .pal-sd,#ownOv .pal-sd,#ownEdOv .pal-sd,#palOv .pal-sd,#stfOv .pal-sd{width:22px;opacity:.95}}
 body.tk-crit-up #tickerBar{margin-bottom:0!important}body.tk-crit-up #tickerPanel{margin:6px 0 0!important}
 </style>
 <script>
@@ -15998,7 +16016,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '946', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '947', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -23514,13 +23532,9 @@ function funEatSecHtml_() {
 .pal-wrap-m{display:none}
 @media(max-width:600px){.pal-wrap-m{display:block;flex:0 1 auto;min-width:0}.tb-row-m{flex-wrap:wrap;row-gap:6px}}
 #palOv{padding:0;background:var(--bg-color)}
-#palOv .pal-sd{position:fixed;top:0;bottom:0;width:max(0px,calc(50vw - 490px));background-size:cover;pointer-events:none;z-index:0}
-#palOv .pal-sd.l{left:0;background-position:left top;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent);mask-image:linear-gradient(90deg,#000 55%,transparent)}
-#palOv .pal-sd.r{right:0;background-position:right top;-webkit-mask-image:linear-gradient(270deg,#000 55%,transparent);mask-image:linear-gradient(270deg,#000 55%,transparent)}
-@media(max-width:1020px){#palOv .pal-sd{width:22px;opacity:.95}}
 .pal-col{position:relative;z-index:1;max-width:960px;min-height:100%;margin:0 auto;padding:10px 14px 60px;box-sizing:border-box;background:var(--bg-color);color:var(--text-main)}
 @media(max-width:1020px){.pal-col{margin:0 22px;padding:8px 8px 50px}}
-@media(max-width:600px){.pal-col{margin:0 8px;padding:8px 6px 50px}#palOv .pal-sd,#stfOv .pal-sd{width:8px}} /* Dec 1, 2026: phones are compact - thin palm accent, content gets the width (La Palapa + Stellar Staff) */
+@media(max-width:600px){.pal-col{margin:0 8px;padding:8px 6px 50px}} /* Dec 1, 2026: phones are compact - thin palm accent, content gets the width (La Palapa + Stellar Staff) */
 .pal-hero{position:relative;border-radius:16px;overflow:hidden;height:250px;background:#0c4a6e}
 .pal-hero img{width:100%;height:100%;object-fit:cover;object-position:center 40%;display:block}
 .pal-hero .ph-ov{position:absolute;left:0;right:0;bottom:0;padding:50px 18px 14px;background:linear-gradient(180deg,rgba(12,45,107,0),rgba(12,45,107,.9) 70%);display:flex;align-items:flex-end;justify-content:space-between;gap:10px;flex-wrap:wrap}
@@ -24058,12 +24072,7 @@ function palRender_() {
   var ov = document.getElementById('palOv'); if (!ov) return;
   var col = document.getElementById('palCol'), y = ov.scrollTop, d = palD_(), sun = d ? palSunset_() : false;
   var sd = PAL_IMG_ + (sun ? 'sunset' : 'day');
-  if (!col) {
-    ov.innerHTML = '<div class="pal-sd l"></div><div class="pal-sd r"></div><div class="pal-col" id="palCol"></div>';
-    col = document.getElementById('palCol');
-  }
-  ov.querySelector('.pal-sd.l').style.backgroundImage = 'url(' + sd + '-left.jpg?v=617)'; // ?v= = new address, so phones drop any older cached copy
-  ov.querySelector('.pal-sd.r').style.backgroundImage = 'url(' + sd + '-right.jpg?v=617)';
+  col = sidesPut_(ov, 'palCol', sd);
   col.innerHTML = palHtml_();
   ov.scrollTop = y;
 }
@@ -24743,10 +24752,6 @@ function palFlyClick_(e) {
 <style>
 /* ============ Stellar Staff! (Nov 29, 2026) - Paraiso II staff by section; open to everyone, editing admin ============ */
 #stfOv{padding:0;background:var(--bg-color)}
-#stfOv .pal-sd{position:fixed;top:0;bottom:0;width:max(0px,calc(50vw - 490px));background-size:cover;pointer-events:none;z-index:0}
-#stfOv .pal-sd.l{left:0;background-position:left top;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent);mask-image:linear-gradient(90deg,#000 55%,transparent)}
-#stfOv .pal-sd.r{right:0;background-position:right top;-webkit-mask-image:linear-gradient(270deg,#000 55%,transparent);mask-image:linear-gradient(270deg,#000 55%,transparent)}
-@media(max-width:1020px){#stfOv .pal-sd{width:22px;opacity:.95}}
 .stf-hero{position:relative;border-radius:16px;overflow:hidden;margin:8px 0 12px;padding:22px 16px 18px;text-align:center;color:#fff;
   background:radial-gradient(circle at 15% 25%,rgba(255,255,255,.9) 0 1.5px,transparent 2.5px),radial-gradient(circle at 70% 18%,rgba(255,255,255,.8) 0 1.2px,transparent 2.2px),
   radial-gradient(circle at 85% 65%,rgba(255,255,255,.85) 0 1.5px,transparent 2.5px),radial-gradient(circle at 35% 75%,rgba(255,255,255,.7) 0 1px,transparent 2px),
@@ -24900,13 +24905,7 @@ function stfItHtml_(p, s, n, len) {
 function stfRender_() {
   var ov = document.getElementById('stfOv'); if (!ov) return;
   var y = ov.scrollTop, col = document.getElementById('stfCol');
-  if (!col) {
-    ov.innerHTML = '<div class="pal-sd l"></div><div class="pal-sd r"></div><div class="pal-col" id="stfCol"></div>';
-    col = document.getElementById('stfCol');
-    var sd = (typeof PAL_IMG_ !== 'undefined' ? PAL_IMG_ : 'https://paraiso2.github.io/palapa/') + (typeof PAL_ !== 'undefined' && PAL_.d && typeof palSunset_ === 'function' && palSunset_() ? 'sunset' : 'day');
-    ov.querySelector('.pal-sd.l').style.backgroundImage = 'url(' + sd + '-left.jpg?v=617)';
-    ov.querySelector('.pal-sd.r').style.backgroundImage = 'url(' + sd + '-right.jpg?v=617)';
-  }
+  if (!col) col = sidesPut_(ov, 'stfCol');
   col.innerHTML = stfHtml_();
   ov.scrollTop = y;
 }
@@ -25100,11 +25099,7 @@ window.addEventListener('load', stfBoot_);
 <style>
 /* ============ Owner's page (Dec 1, 2026) - Stellar Staff with real photos, full names, bios; owners + admin only ============ */
 #ownOv,#ownEdOv{padding:0;background:var(--bg-color)}
-#ownOv .pal-sd,#ownEdOv .pal-sd{position:fixed;top:0;bottom:0;width:max(0px,calc(50vw - 490px));background-size:cover;pointer-events:none;z-index:0}
-#ownOv .pal-sd.l,#ownEdOv .pal-sd.l{left:0;background-position:left top;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent);mask-image:linear-gradient(90deg,#000 55%,transparent)}
-#ownOv .pal-sd.r,#ownEdOv .pal-sd.r{right:0;background-position:right top;-webkit-mask-image:linear-gradient(270deg,#000 55%,transparent);mask-image:linear-gradient(270deg,#000 55%,transparent)}
-@media(max-width:1020px){#ownOv .pal-sd,#ownEdOv .pal-sd{width:22px;opacity:.95}}
-@media(max-width:600px){#ownOv .pal-sd,#ownEdOv .pal-sd{width:8px}#ownOv .pal-staff{grid-template-columns:repeat(2,minmax(0,1fr))}.own-hero h2{font-size:1.75rem}}
+@media(max-width:600px){#ownOv .pal-staff{grid-template-columns:repeat(2,minmax(0,1fr))}.own-hero h2{font-size:1.75rem}}
 .own-hero{position:relative;border-radius:16px;overflow:hidden;margin:8px 0 12px;padding:20px 16px 16px;text-align:center;color:#fff;
   background:radial-gradient(circle at 12% 20%,rgba(253,224,71,.35),transparent 40%),radial-gradient(circle at 88% 80%,rgba(253,224,71,.3),transparent 45%),linear-gradient(160deg,#1e3a8a,#1d4ed8 55%,#0e7490)}
 .own-hero .cr{font-size:2rem;line-height:1}
@@ -25176,12 +25171,6 @@ function ownSecOf_(p) { if (OWN_.pal.indexOf(p) >= 0) return { en: 'La Palapa', 
 function ownP_(p, real) { var r = (real || OWN_.real)[p.id] || {}, o = {}; for (var k in p) o[k] = p[k]; o.name = r.full || p.name; o.photo = r.photo || p.photo; if (r.thumb) o.pic = 'data:image/jpeg;base64,' + r.thumb; o.bioEn = r.bioEn || ''; o.bioEs = r.bioEs || ''; return o; }
 function ownLive_(l) { return (l || []).filter(function (p) { return !p.arch; }); } // Dec 8, 2026: archived staff (p.arch = date) are kept but never shown
 function ownCount_() { var d = OWN_.d; return d ? ownLive_(d.people).length + (d.sections.some(function (s) { return s.pal; }) ? ownLive_(OWN_.pal).length : 0) : 0; }
-function ownSides_(ov) {
-  ov.innerHTML = '<div class="pal-sd l"></div><div class="pal-sd r"></div><div class="pal-col"></div>';
-  var sd = (typeof PAL_IMG_ !== 'undefined' ? PAL_IMG_ : 'https://paraiso2.github.io/palapa/') + (typeof PAL_ !== 'undefined' && PAL_.d && typeof palSunset_ === 'function' && palSunset_() ? 'sunset' : 'day');
-  ov.querySelector('.pal-sd.l').style.backgroundImage = 'url(' + sd + '-left.jpg?v=617)';
-  ov.querySelector('.pal-sd.r').style.backgroundImage = 'url(' + sd + '-right.jpg?v=617)';
-}
 function ownPicCss_(u) { return u ? ' style="background-image:url(\'' + u + '\')"' : ''; }
 
 /* ---------- the Owner's page ---------- */
@@ -25250,7 +25239,7 @@ function ownView_(v) {
 }
 function ownRender_() {
   var ov = document.getElementById('ownOv'); if (!ov) return;
-  var y = ov.scrollTop; if (!ov.querySelector('.pal-col')) ownSides_(ov);
+  var y = ov.scrollTop; if (!ov.querySelector('.pal-col')) sidesPut_(ov);
   ov.querySelector('.pal-col').innerHTML = ownHtml_(); ov.scrollTop = y;
 }
 function ownFlash_(t, err) {
@@ -25364,7 +25353,7 @@ function ownEdOpen_() {
   var ov = document.createElement('div'); ov.id = 'ownEdOv'; ov.className = 'tip-ov tk-cover'; ov.setAttribute('data-nt', '1');
   document.body.appendChild(ov); document.body.classList.add('tip-lock');
   ov.addEventListener('click', ownEdClick_); ov.addEventListener('input', ownEdInput_);
-  ownSides_(ov); ownEdRender_();
+  sidesPut_(ov); ownEdRender_();
   if (typeof tkCoverPlace_ === 'function') tkCoverPlace_();
   tkBackOpen_('ownEd', ownEdClose_);
   if (!OWN_.d || OWN_.key !== ownTok_() || Date.now() - OWN_.at > 60000) { OWN_.at = 0; ownFetch_(false); }
@@ -25512,11 +25501,7 @@ function srFetch_(force) {
      Staff data = the Owner's Page data (OWN_ / ownGet in own_staff.gs, KEEP device copy); restore = ofcRestore (ofc_staff.gs). -->
 <style>
 #ofcOv{padding:0;background:var(--bg-color);z-index:199} /* one below the pages it opens (Lists is preloaded earlier in the page, so it must sit on top by z-index) */
-#ofcOv .pal-sd{position:fixed;top:0;bottom:0;width:max(0px,calc(50vw - 490px));background-size:cover;pointer-events:none;z-index:0}
-#ofcOv .pal-sd.l{left:0;background-position:left top;-webkit-mask-image:linear-gradient(90deg,#000 55%,transparent);mask-image:linear-gradient(90deg,#000 55%,transparent)}
-#ofcOv .pal-sd.r{right:0;background-position:right top;-webkit-mask-image:linear-gradient(270deg,#000 55%,transparent);mask-image:linear-gradient(270deg,#000 55%,transparent)}
-@media(max-width:1020px){#ofcOv .pal-sd{width:22px;opacity:.95}}
-@media(max-width:600px){#ofcOv .pal-sd{display:none}#ofcOv .pal-staff{grid-template-columns:repeat(2,minmax(0,1fr))}.ofc-hero h2{font-size:1.75rem}}
+@media(max-width:600px){#ofcOv .pal-staff{grid-template-columns:repeat(2,minmax(0,1fr))}.ofc-hero h2{font-size:1.75rem}}
 .ofc-hero{position:relative;border-radius:16px;overflow:hidden;margin:8px 0 12px;padding:20px 16px 16px;text-align:center;color:#fff;
   background:radial-gradient(circle at 14% 22%,rgba(253,224,71,.32),transparent 40%),radial-gradient(circle at 86% 78%,rgba(125,227,240,.35),transparent 45%),linear-gradient(160deg,#0f766e,#0e7490 55%,#1d4ed8)}
 .ofc-hero .cr{font-size:2rem;line-height:1}
@@ -25633,7 +25618,7 @@ function ofcArchHtml_() {
 }
 function ofcRender_() {
   var ov = document.getElementById('ofcOv'); if (!ov) return;
-  var y = ov.scrollTop; if (!ov.querySelector('.pal-col')) ownSides_(ov);
+  var y = ov.scrollTop; if (!ov.querySelector('.pal-col')) sidesPut_(ov);
   ov.querySelector('.pal-col').innerHTML = ofcHtml_(); ov.scrollTop = y;
 }
 function ofcFlash_(t, err) { OFC_.msg = t; OFC_.msgErr = !!err; ofcRender_(); clearTimeout(OFC_.mt); OFC_.mt = setTimeout(function () { OFC_.msg = ''; ofcRender_(); }, 6000); }
