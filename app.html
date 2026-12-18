@@ -159,7 +159,7 @@
     } }
   } };
 })();
-</script><script>window.PK_FILES={"admin": "pk/admin.dcbe98f473.js", "owner": "pk/owner.e64f80cbe5.js", "office": "pk/office.b1eb31d109.js", "docs": "pk/docs.a1e69218a9.js", "computer": "pk/computer.9f874c346d.js"};window.PK_STUBS={"docs": ["agOpen_", "agPdf_", "gdOpen_", "ogTry_", "ogOpen_", "ofgOpen_"]};</script>
+</script><script>window.PK_FILES={"admin": "pk/admin.dcbe98f473.js", "owner": "pk/owner.376a0b609e.js", "office": "pk/office.fcc66da980.js", "docs": "pk/docs.a1e69218a9.js", "computer": "pk/computer.07c6b1bfa5.js"};window.PK_STUBS={"docs": ["agOpen_", "agPdf_", "gdOpen_", "ogTry_", "ogOpen_", "ofgOpen_"]};</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mazatlán Dashboard</title>
@@ -975,6 +975,38 @@ function tkCoverPlace_() {
   window.addEventListener('scroll', tkCoverPlace_, { passive: true }); // panel top follows the tickers, never shows a gap (v435)
   document.body.addEventListener('click', function () { if (document.querySelector('.tk-cover')) setTimeout(tkCoverPlace_, 50); }, true);
 }
+/* ---- Small shared helpers (cleanup Phase D1, Dec 17, 2026) - were copied into several pieces. Use these, never another copy.
+ *   ymdAdd_(ymd, n)   'yyyy-mm-dd' moved n days (n may be negative), noon UTC so time zones never shift the day
+ *   mapsQ_(q)         Google Maps search link for a place name / address
+ *   driveImg_(id, w)  Drive picture (thumbnail service) w pixels wide (default 1280)
+ *   fold_(s)          lowercase without accents, for searching (Mazatlán -> mazatlan)
+ *   foldKey_(s)       fold_ + letters/digits only, for matching names
+ *   jsq_(s)           text safe inside a quoted JS string inside an onclick="..." attribute
+ *   locale_()         'es-MX' or 'en-US' for the viewer's language (toLocaleDateString etc.)
+ *   tok_()            the sign-in token for server calls ('' when signed out or in a preview)
+ *   appTop_()         the phone app screen on top of the stack (null when none)
+ *   evItems_()        the loaded events list (lastEvents.items)
+ *   evFind_(id)       an event (current or archived) by id
+ *   uid_(prefix)      a short new id: prefix-<time><random> */
+function ymdAdd_(ymd, n) { var d = new Date(ymd + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
+function mapsQ_(q) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q); }
+function driveImg_(id, w) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (w || 1280); }
+function fold_(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+function foldKey_(s) { return fold_(s).replace(/[^a-z0-9]/g, ''); }
+function jsq_(s) { return escapeHtml_(String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")); }
+function locale_() { return typeof NB !== 'undefined' && NB.lang === 'es' ? 'es-MX' : 'en-US'; }
+function tok_() { return (typeof NB !== 'undefined' && NB.token && !NB.preview) ? NB.token : ''; }
+function appTop_() { return (typeof APP_ !== 'undefined' && APP_.on && APP_.stack.length) ? APP_.stack[APP_.stack.length - 1] : null; }
+function evItems_() { return (typeof lastEvents !== 'undefined' && lastEvents && lastEvents.items) || []; }
+function evFind_(id) {
+  var le = (typeof lastEvents !== 'undefined' && lastEvents) || {};
+  return ((le.items || []).concat(le.archived || [])).filter(function (e) { return e.id === id; })[0] || null;
+}
+function uid_(p) { return p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+</script>
+
+<script>
+/* p_shared_page (split from p_shared, cleanup D2, Dec 17, 2026): full-screen page helpers - themed backgrounds, Back to Dashboard bar, Back button steps. */
 /* ----- Themed page backgrounds (Nov 29, 2026) -----
  * Every full-screen page gets a fun background that matches the page (like Lists): its own colors plus floating
  * emoji doodles on the left and right. The page itself stays in a solid center column (painted as a background
@@ -1221,6 +1253,10 @@ function tkHome_() {
 // Start watching as soon as the page is up.
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', tkbHook_); else setTimeout(tkbHook_, 0);
 
+</script>
+
+<script>
+/* p_shared_ui (split from p_shared, cleanup D2, Dec 17, 2026): phone country codes, Maps app hand-off, scroll guard, instant tap feedback. */
 /* Phone country code (Dec 2, 2026): EVERY phone field has a REQUIRED +52 / +1 dropdown.
  *   ccWrap_(inputHtml, value)  turns the form's own phone <input> into a hidden one (the form reads it as before) and puts a
  *                              code dropdown + a number box in front; they write "+52 669 123 4567" into the hidden input
@@ -1447,6 +1483,7 @@ function tapBusyStart_() { // called by nbRun_: returns a "done" function, or nu
   return done;
 }
 </script>
+
 
 <style>
 /* Dec 15, 2026 (moved from p_nb_vaphone, Dec 17): inside the admin phone preview copy (?vp=1) no computer scrollbars - phones draw none */
@@ -2755,7 +2792,7 @@ function nbDoSuggest_() {
   var limit = 5, mine = nbSugQRecent_();
   if (mine.length >= limit) {
     var next = mine.map(function (x) { return x.at; }).sort(function (a, b) { return a - b; })[mine.length - limit] + 86400000;
-    var when = new Date(next).toLocaleString(NB.lang === 'es' ? 'es-MX' : 'en-US', { timeZone: 'America/Mazatlan', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
+    var when = new Date(next).toLocaleString(locale_(), { timeZone: 'America/Mazatlan', weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' });
     nbMsg_(L_('Limit reached: you can send up to ' + limit + ' suggestions every 24 hours.\nYou can send another starting ' + when + ' (Mazatlán time).\nYour text is still here so you can send it then.',
       'Límite alcanzado: puede enviar hasta ' + limit + ' sugerencias cada 24 horas.\nPodrá enviar otra a partir del ' + when + ' (hora de Mazatlán).\nSu texto sigue aquí para que lo pueda enviar después.'));
     return;
@@ -2840,7 +2877,7 @@ function nbStars_(n) { n = Math.round(Number(n) || 0); return n ? '★★★★�
 // A comment's date in Mazatlán time (the date it was last saved or edited).
 function nbRevDate_(ms) {
   if (!ms) return '';
-  try { return new Date(Number(ms)).toLocaleDateString(NB.lang === 'es' ? 'es-MX' : 'en-US', { timeZone: 'America/Mazatlan', month: 'short', day: 'numeric', year: 'numeric' }); }
+  try { return new Date(Number(ms)).toLocaleDateString(locale_(), { timeZone: 'America/Mazatlan', month: 'short', day: 'numeric', year: 'numeric' }); }
   catch (e) { return ''; }
 }
 var nbRevOld_ = false; // false: newest first (default); undated comments always go last
@@ -5849,7 +5886,7 @@ function initDiningRefresh() {
                         name: t.name,
                         type: type,
                         desc: t.cuisine ? type + ' featuring ' + String(t.cuisine).replace(/;/g, ', ') + ' cuisine.' : type + ' located in Mazatlán.',
-                        website: t.website || t['contact:website'] || 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(t.name + ' Mazatlan'),
+                        website: t.website || t['contact:website'] || mapsQ_(t.name + ' Mazatlan'),
                         mapLink: 'https://www.openstreetmap.org/' + el.type + '/' + el.id,
                         lat: lat,
                         lon: lon
@@ -6490,7 +6527,6 @@ function lfSync_() { // labels in the dashboard language
 }
 
 /* ---------- Search ---------- */
-function lfNorm_(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
 function lfQuery_() { return LF_.q; }
 function lfQBtn_() { var x = document.getElementById('lfQX'); if (x) x.style.visibility = LF_.q ? 'visible' : 'hidden'; }
 function lfQIn_() {
@@ -6498,7 +6534,7 @@ function lfQIn_() {
   LF_.timer = setTimeout(function () {
     LF_.timer = null;
     var inp = document.getElementById('lfQ');
-    LF_.q = lfNorm_(inp ? inp.value : '').trim().replace(/\s+/g, ' ');
+    LF_.q = fold_(inp ? inp.value : '').trim().replace(/\s+/g, ' ');
     lfQBtn_();
     if (LF_.q !== LF_.qShown) renderDiningUI();
   }, 180);
@@ -6509,7 +6545,7 @@ function lfMatch_(item, q) {
   if (item.__lfHay === undefined || item.__lfFix !== item.fix || item.__lfData !== globalDiningData || item.__lfVer !== diningFixVer_) {
     var parts = [item.name, kindOf_(item), item.type];
     itemKinds_(item).forEach(function (x) { parts.push(x.g, x.k); });
-    item.__lfHay = lfNorm_(parts.join(' ')); item.__lfFix = item.fix; item.__lfData = globalDiningData; item.__lfVer = diningFixVer_;
+    item.__lfHay = fold_(parts.join(' ')); item.__lfFix = item.fix; item.__lfData = globalDiningData; item.__lfVer = diningFixVer_;
   }
   var w = q.split(' ');
   for (var i = 0; i < w.length; i++) if (item.__lfHay.indexOf(w[i]) === -1) return false;
@@ -7847,7 +7883,6 @@ var GN_VIBES_ = [
   ['🌅', 'Catch the sunset from the beach', 'Disfruta el atardecer desde la playa']
 ];
 function gnToday_() { try { var d = wxNowMzt_().day; if (d) return d; } catch (e) {} return new Date().toISOString().slice(0, 10); }
-function gnAdd_(ymd, n) { var d = new Date(ymd + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 function gnEaster_(y) { // Gregorian Easter Sunday as YYYY-MM-DD
   var a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25);
   var g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4;
@@ -7863,13 +7898,13 @@ function gnSeasonal_(ymd) {
         if (inR) out.push([s[2], L_(s[3], s[4]), 'p:' + s[0] + '_' + s[1]]);
   });
   var ea = gnEaster_(Number(ymd.slice(0, 4)));
-  var cs = gnAdd_(ea, -52), ce = gnAdd_(ea, -47); // Mazatlán Carnaval: Thursday through Fat Tuesday
+  var cs = ymdAdd_(ea, -52), ce = ymdAdd_(ea, -47); // Mazatlán Carnaval: Thursday through Fat Tuesday
   if (ymd >= cs && ymd <= ce) out.unshift(['🎭', L_('It’s Carnaval! Parades and the Combate Naval fireworks along the Malecón', '¡Es Carnaval! Desfiles y el Combate Naval en el Malecón'), 'p:carnaval']);
-  else if (ymd >= gnAdd_(cs, -21) && ymd < cs) {
+  else if (ymd >= ymdAdd_(cs, -21) && ymd < cs) {
     var n = Math.round((new Date(cs + 'T12:00:00Z') - new Date(ymd + 'T12:00:00Z')) / 86400000);
     out.push(['🎭', L_('Carnaval starts in ' + n + ' day' + (n === 1 ? '' : 's') + '!', '¡Faltan ' + n + ' día' + (n === 1 ? '' : 's') + ' para el Carnaval!'), 'p:carnaval-soon']);
   }
-  if (ymd >= gnAdd_(ea, -7) && ymd <= ea) out.push(['✝️', L_('Semana Santa — a festive week with busy beaches', 'Semana Santa: semana festiva con playas llenas'), 'p:semana-santa']);
+  if (ymd >= ymdAdd_(ea, -7) && ymd <= ea) out.push(['✝️', L_('Semana Santa — a festive week with busy beaches', 'Semana Santa: semana festiva con playas llenas'), 'p:semana-santa']);
   return out;
 }
 function gnEvents_(from, to) { // events from the events list that run on any day from..to
@@ -7925,7 +7960,7 @@ function gnOpenEv_(id) {
   var find = function () { return document.querySelector('#eventsContainer [data-evid="' + (window.CSS && CSS.escape ? CSS.escape(id) : id) + '"]'); };
   var el = find();
   if (!el && typeof EV_GRP_VARS_ !== 'undefined') { Object.keys(EV_GRP_VARS_).forEach(function (k) { window[EV_GRP_VARS_[k]] = true; }); try { renderLocalEvents_(); } catch (e) {} el = find(); }
-  if (!el) { var e = (typeof qaFindEv_ === 'function') ? qaFindEv_(id) : null; if (e && e.link) window.open(safeUrl_(e.link), '_blank', 'noopener'); return false; }
+  if (!el) { var e = (typeof evFind_ === 'function') ? evFind_(id) : null; if (e && e.link) window.open(safeUrl_(e.link), '_blank', 'noopener'); return false; }
   for (var d = el.parentElement; d; d = d.parentElement) if (d.tagName === 'DETAILS') d.open = true;
   if (typeof evToggle_ === 'function' && el.hasAttribute('data-evk')) evToggle_(el, true); // shows all its details (p_calendar_events)
   setTimeout(function () { el.scrollIntoView({ block: 'center', behavior: 'smooth' }); el.classList.add('ev-flash'); setTimeout(function () { el.classList.remove('ev-flash'); }, 2600); }, 80);
@@ -7976,13 +8011,13 @@ function twAdd_() {
   var box = document.getElementById('articlesContainer');
   if (!box) return;
   var old = document.getElementById('twBox'); if (old) old.remove();
-  var today = gnToday_(), end = gnAdd_(today, 6);
+  var today = gnToday_(), end = ymdAdd_(today, 6);
   var twOnly = typeof evOnly_ === 'function' && evOnly_('week');
   var ev = gnEvents_(today, end).filter(function (e) { return !twOnly || (e.id && evFav_(e.id)); });
   if (typeof ppPinTop_ === 'function') ev = ppPinTop_(ev); // Paraiso II first (Dec 8, 2026)
   ev = ev.slice(0, 12);
   var seen = {}, seas = [];
-  if (!twOnly) for (var d = 0; d < 7; d++) gnSeasonal_(gnAdd_(today, d)).forEach(function (s) { if (!seen[s[1]]) { seen[s[1]] = 1; seas.push(s); } });
+  if (!twOnly) for (var d = 0; d < 7; d++) gnSeasonal_(ymdAdd_(today, d)).forEach(function (s) { if (!seen[s[1]]) { seen[s[1]] = 1; seas.push(s); } });
   var html = '<div class="tw-box" id="twBox" data-nt="1"><h3>📅 ' + L_('This week in Mazatlán', 'Esta semana en Mazatlán') + '</h3>' +
     ((typeof evOnlySwHtml_ === 'function') ? '<div class="ev-only-row">' + evOnlySwHtml_('week') + '</div>' : '');
   if (typeof lastEvents === 'undefined' || !lastEvents) html += '<p class="tw-sub">' + L_('Loading events…', 'Cargando eventos…') + '</p>';
@@ -9285,8 +9320,6 @@ var EV_FORM_OPEN_ = false, EV_WHO_OPEN_ = false, EV_ACC_OPEN_ = false, EV_NBE_OP
 
 function evIsAdmin_() { return typeof NB !== 'undefined' && NB.role === 'admin' && !!NB.token && !NB.preview && !NB.test; }
 function evSignedIn_() { return typeof NB !== 'undefined' && !!NB.token && !NB.preview && (NB.role === 'admin' || NB.role === 'neighbor'); }
-function evAllItems_() { return (typeof lastEvents !== 'undefined' && lastEvents && lastEvents.items) || []; }
-
 /* ---- admin Showing/Hidden on the "See all" lists ---- */
 function tcBtnHtml_(key, showing, title) {
   if (!evIsAdmin_()) return '';
@@ -9353,7 +9386,7 @@ function gnSerKey_(e) { var t = String((e && e.title) || '').toLowerCase().repla
 function gnInSeries_(e) { var t = gnSerKey_(e); return !!(t && GN_SER_[t] > 1); }
 function gnTickerEvents_() {
   var today = gnToday_(), fut = gnFutureOn_(), seen = {};
-  var out = evAllItems_().filter(function (e) {
+  var out = evItems_().filter(function (e) {
     var m = evMode_(e), end = e.end || e.start;
     if (m === 'hide') return false;
     if (typeof ppSpot_ === 'function' && ppSpot_(e)) return !e.start || end >= today; // Paraiso II spotlight: from posting until it ends (p_calendar_events)
@@ -9366,7 +9399,7 @@ function gnTickerEvents_() {
     .sort(function (a, b) { return (a.start || '') < (b.start || '') ? -1 : (a.start || '') > (b.start || '') ? 1 : 0; })
     .filter(function (e) { var t = gnSerKey_(e); if (!t) return true; if (seen[t]) return false; seen[t] = 1; return true; });
   // how many upcoming dates each title has: a series shows its date/time in the ticker (gnListBase_)
-  GN_SER_ = {}; evAllItems_().forEach(function (e) { var t = gnSerKey_(e); if (t) GN_SER_[t] = (GN_SER_[t] || 0) + 1; });
+  GN_SER_ = {}; evItems_().forEach(function (e) { var t = gnSerKey_(e); if (t) GN_SER_[t] = (GN_SER_[t] || 0) + 1; });
   return out.filter(function (e) { return !gnIsFuture_(e); }).concat(out.filter(gnIsFuture_)); // future ones last
 }
 // Paradise "See all" > Today: today's active events (admin also sees ones set to Hide, to turn back on).
@@ -9589,7 +9622,7 @@ function evVenueItems_() {
 }
 function nfEvList_() {
   var c = NF_.counts || {};
-  return evAllItems_().concat(evVenueItems_()).filter(function (e) { return e.id && c['ev:' + e.id]; })
+  return evItems_().concat(evVenueItems_()).filter(function (e) { return e.id && c['ev:' + e.id]; })
     .sort(function (a, b) { return (c['ev:' + b.id] - c['ev:' + a.id]) || String(a.start || '').localeCompare(String(b.start || '')); });
 }
 function nfEventsRowHtml_() {
@@ -10619,7 +10652,7 @@ function evSplitOpen_(id, parts, why) {
 function evSplitShow_(id, parts, offer, note) {
   EVS_.id = id; EVS_.offer = !!offer;
   if (parts) EVS_.rows = parts.map(function (p) { return { on: true, start: p.start || '', end: (p.end && p.end !== p.start) ? p.end : '', time: p.time || '', endTime: p.endTime || '' }; });
-  var e = (typeof qaFindEv_ === 'function') ? qaFindEv_(id) : null;
+  var e = (typeof evFind_ === 'function') ? evFind_(id) : null;
   var ov = document.getElementById('evsOv');
   if (!ov) { ov = document.createElement('div'); ov.id = 'evsOv'; ov.className = 'fly-ov'; ov.onclick = function (x) { if (x.target === ov) evSplitClose_(); }; document.body.appendChild(ov); }
   var h = '<div class="fly-box" role="dialog" aria-modal="true" data-nt="1"><button type="button" class="fly-x" onclick="evSplitClose_()" aria-label="Close">✕</button>' +
@@ -10840,13 +10873,13 @@ function hapRowHtml_(e, D) {
   var flag = e.flag ? '<span class="hap-tag warn">' + escapeHtml_(e.flag === 'not this week' ? L_('Not this week', 'No esta semana') :
     e.flag === 'likely sold out' ? L_('Likely sold out', 'Probablemente agotado') : e.flag === 'private posada tonight' ? L_('Private posada tonight', 'Posada privada hoy') : e.flag === 'not confirmed' ? L_('Not confirmed', 'Sin confirmar') : e.flag) + '</span>' : '';
   var up = e.inUp ? '<span class="hap-tag">' + escapeHtml_(L_('In Upcoming events', 'En Próximos eventos')) + '</span>' : '';
-  var vs = hapShort_(e.venue), map = vs && !(typeof evAtHome_ === 'function' && evAtHome_(e)) ? '<a href="https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(vs + ', Mazatlán') + '" target="_blank" rel="noopener">🗺️ ' + escapeHtml_(L_('Map: ', 'Mapa: ') + vs) + '</a>' : '';
+  var vs = hapShort_(e.venue), map = vs && !(typeof evAtHome_ === 'function' && evAtHome_(e)) ? '<a href="' + mapsQ_(vs + ', Mazatlán') + '" target="_blank" rel="noopener">🗺️ ' + escapeHtml_(L_('Map: ', 'Mapa: ') + vs) + '</a>' : '';
   var more = (e.link ? '<a href="' + safeUrl_(e.link) + '" target="_blank" rel="noopener">🔗 ' + escapeHtml_(L_('Website', 'Sitio web')) + '</a>' : '') +
     (e.pic ? '<a href="' + safeUrl_(e.pic) + '" target="_blank" rel="noopener">🖼️ ' + escapeHtml_(L_('See the flyer', 'Ver el volante')) + '</a>' : '');
   var srcs = [e.src, e.src2].filter(Boolean).map(function (s) { return '<a href="' + safeUrl_(s.url) + '" target="_blank" rel="noopener">' + escapeHtml_(s.name === 'Flyer' ? L_('Flyer', 'Volante') : s.name) + '</a>'; }).join(' · ');
   var meta = HAP_.by === 'type' ? '📍 ' + L_(ar[0], ar[1]) : T[0] + ' ' + L_(T[1], T[2]);
   var s = [e.title, e.venue, e.info, T[1], T[2], ar[0], ar[1]].join(' ');
-  return '<div class="hap-row' + (e.flag === 'not this week' ? ' hap-off' : '') + '" data-s="' + escapeHtml_(hapNorm_(s)) + '">' +
+  return '<div class="hap-row' + (e.flag === 'not this week' ? ' hap-off' : '') + '" data-s="' + escapeHtml_(fold_(s)) + '">' +
     '<div><span class="t">' + escapeHtml_(e.timeTxt || '') + ' · ' + escapeHtml_(e.title) + '</span>' + flag + up + '</div>' +
     '<div class="s">' + escapeHtml_(meta) + (e.venue ? ' · ' + escapeHtml_(e.venue) : '') + '</div>' +
     (e.info ? '<div class="s">' + escapeHtml_(e.info) + '</div>' : '') +
@@ -10854,7 +10887,6 @@ function hapRowHtml_(e, D) {
     '<div class="s" style="font-size:.78em;margin-top:3px;">' + escapeHtml_(L_('Source', 'Fuente')) + ': ' + srcs + '</div></div>';
 }
 function hapShort_(v) { return String(v || '').replace(/\s*\([^)]*\)\s*/g, ' ').trim(); } // place name without its (notes)
-function hapNorm_(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, ''); }
 function hapViewHtml_(where) {
   var days = hapData_(), D = hapDay_();
   if (!D) return '<p class="ev-p">' + escapeHtml_(L_('Nothing listed right now.', 'Nada por ahora.')) + '</p>';
@@ -10885,7 +10917,7 @@ function hapViewHtml_(where) {
   return h + '<p class="hap-none ev-p" style="display:none">' + escapeHtml_(L_('Nothing matches.', 'Nada coincide.')) + '</p></div>';
 }
 function hapFind_(inp) { // filters the rows already on screen (no redraw, so the keyboard stays up)
-  var q = hapNorm_(inp.value).trim(), box = inp.closest('.hap-box'), any = false;
+  var q = fold_(inp.value).trim(), box = inp.closest('.hap-box'), any = false;
   box.querySelectorAll('.hap-grp').forEach(function (g) {
     var n = 0;
     g.querySelectorAll('.hap-row').forEach(function (r) { var on = !q || r.getAttribute('data-s').indexOf(q) >= 0; r.style.display = on ? '' : 'none'; if (on) n++; });
@@ -11239,7 +11271,7 @@ function tipHtml_() {
  * chain has 2+ stores: new Walmart/Sam's = Marina by Galerías/Liverpool, old Sam's = Av. Reforma by Gran Plaza, old Walmart = Rafael Buelna,
  * Home Depot/Soriana = Av. Insurgentes; the newer Home Depot on Av. del Delfín is not on these routes). */
 var BUS_ = { open: false, rt: -1, stone: false, to: '', more: false }; // to = picked destination, more = other routes open (Dec 6, 2026)
-function busMap_(q) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q + ', Mazatlán, Sinaloa'); }
+function busMap_(q) { return mapsQ_(q + ', Mazatlán, Sinaloa'); }
 // [English, Spanish, Google Maps search or '' for no link]
 var BUS_ROWS = [
   { d: [['Home Depot', 'Home Depot', 'The Home Depot, Av. Insurgentes'], ['Soriana', 'Soriana', 'Soriana, Av. Insurgentes 1198, Villas del Estero']],
@@ -11701,11 +11733,10 @@ var CR_LINES_ = [[/royal caribbean/i, 'https://www.royalcaribbean.com'], [/princ
   [/virgin/i, 'https://www.virginvoyages.com'], [/hapag/i, 'https://www.hl-cruises.com'], [/lindblad|national geographic/i, 'https://world.expeditions.com'],
   [/crystal/i, 'https://www.crystalcruises.com'], [/explora/i, 'https://explorajourneys.com'], [/american (cruise|queen)/i, 'https://www.americancruiselines.com']];
 var CR_LIVE_ = 'https://www.cruisemapper.com/ports/mazatlan-port-855';
-var CR_TERM_ = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent('Terminal de Cruceros, Mazatlán, Sinaloa');
+var CR_TERM_ = mapsQ_('Terminal de Cruceros, Mazatlán, Sinaloa');
 
 function crData_(d) { CR_.d = (d && d.ships) ? d : CR_.d; crRefresh_(); }
 function crDay_() { try { if (typeof gnToday_ === 'function') return gnToday_(); } catch (e) {} return new Date().toISOString().slice(0, 10); }
-function crAddDay_(ymd, n) { var d = new Date(ymd + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 function crNow_() { return typeof wxNowMin_ === 'function' ? wxNowMin_() : (new Date().getHours() * 60 + new Date().getMinutes()); }
 function crMin_(hm) { var m = /^(\d{1,2}):(\d{2})/.exec(hm || ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; }
 function crName_(s) { return String(s || '').replace(/ (Of|The|De|La|Del)\b/g, function (w) { return w.toLowerCase(); }); }
@@ -11727,7 +11758,7 @@ function crShipsTxt_(n) { return n + ' ' + (n === 1 ? L_('ship', 'barco') : L_('
 // Ships still in port today (empty once the last one has left).
 function crActive_() { var l = crShips_(crDay_()), now = crNow_(); return l.length && now < Math.max.apply(null, l.map(function (s) { return s.dep; })) ? l : []; }
 // Day before: no ships today, ships tomorrow.
-function crTomorrow_() { var t = crDay_(); return crShips_(t).length ? [] : crShips_(crAddDay_(t, 1)); }
+function crTomorrow_() { var t = crDay_(); return crShips_(t).length ? [] : crShips_(ymdAdd_(t, 1)); }
 
 /* ---------- Paradise ticker ---------- */
 function crTickerItem_() {
@@ -11741,7 +11772,7 @@ function crTickerItem_() {
 /* ---------- Today's ships panel (#3); also tomorrow's when opened from the tomorrow card ---------- */
 function crPanelHtml_(ymd) {
   var today = crDay_(), isT = ymd === today, l = crShips_(ymd), now = crNow_();
-  var k = isT ? L_('CRUISE SHIPS TODAY', 'CRUCEROS HOY') : ymd === crAddDay_(today, 1) ? L_('ARRIVING TOMORROW', 'LLEGAN MAÑANA') : L_('CRUISE SHIPS', 'CRUCEROS');
+  var k = isT ? L_('CRUISE SHIPS TODAY', 'CRUCEROS HOY') : ymd === ymdAdd_(today, 1) ? L_('ARRIVING TOMORROW', 'LLEGAN MAÑANA') : L_('CRUISE SHIPS', 'CRUCEROS');
   var pax = crPax_(l);
   var a0 = Math.min.apply(null, l.map(function (s) { return s.arr; })), d1 = Math.max.apply(null, l.map(function (s) { return s.dep; }));
   var st = Math.min(6 * 60, Math.floor(a0 / 60) * 60), en = Math.max(20 * 60, Math.ceil(d1 / 60) * 60), sp = en - st;
@@ -11801,10 +11832,10 @@ function crMonAdd_(ym, n) { var y = Number(ym.slice(0, 4)), m = Number(ym.slice(
 function crMonLast_() { var r = (CR_.d && CR_.d.ships) || [], t = crDay_().slice(0, 7); return r.length ? (r[r.length - 1][0].slice(0, 7) > t ? r[r.length - 1][0].slice(0, 7) : t) : t; }
 function crMonth_(ym, marks) {
   var today = crDay_(), wd = L_('MON TUE WED THU FRI SAT SUN', 'LUN MAR MIÉ JUE VIE SÁB DOM').split(' ');
-  var first = ym + '-01', last = crAddDay_(crMonAdd_(ym, 1) + '-01', -1);
+  var first = ym + '-01', last = ymdAdd_(crMonAdd_(ym, 1) + '-01', -1);
   var h = '<div class="cr-cal">' + wd.map(function (w) { return '<span class="wd">' + w + '</span>'; }).join('');
   for (var i = (new Date(first + 'T12:00:00Z').getUTCDay() + 6) % 7; i > 0; i--) h += '<span class="c e"></span>';
-  for (var d = first; d <= last; d = crAddDay_(d, 1)) {
+  for (var d = first; d <= last; d = ymdAdd_(d, 1)) {
     var n = marks[d] || 0, cls = 'c' + (n ? ' s' : '') + (d === today ? ' t' : '') + (d < today ? ' p' : '');
     var inner = '<b>' + Number(d.slice(8)) + '</b>' + (n ? CR_SHIP_SVG_ + (n > 1 ? '<span class="n">' + n + '</span>' : '') : '');
     h += n ? '<button type="button" class="' + cls + '" onclick="crOpen_(\'' + d + '\')" aria-label="' + escapeHtml_(crDate_(d) + ': ' + crShipsTxt_(n) + ' — ' + L_('details', 'detalles')) + '">' + inner + '</button>'
@@ -11813,7 +11844,7 @@ function crMonth_(ym, marks) {
   return h + '</div>';
 }
 function crUpHtml_() {
-  var today = crDay_(), tom = crAddDay_(today, 1), marks = crMarks_(), cur = today.slice(0, 7), lastM = crMonLast_();
+  var today = crDay_(), tom = ymdAdd_(today, 1), marks = crMarks_(), cur = today.slice(0, 7), lastM = crMonLast_();
   if (!CR_.mon || CR_.mon < cur) CR_.mon = cur; if (CR_.mon > lastM) CR_.mon = lastM;
   var ph = window.innerWidth <= 600, act = crActive_();
   var next = Object.keys(marks).filter(function (d) { return d > today || (d === today && act.length); }).sort()[0];
@@ -11830,7 +11861,7 @@ function crUpHtml_() {
     '<button type="button" class="cr-nb" aria-label="' + escapeHtml_(L_('Next month', 'Mes siguiente')) + '" onclick="crUpMon_(1)"' + (CR_.mon >= lastM ? ' disabled' : '') + '>›</button></div>';
   var week = '';
   for (var i = 0; i < 7; i++) {
-    var d = crAddDay_(today, i), l = crShips_(d), dt = new Date(d + 'T12:00:00');
+    var d = ymdAdd_(today, i), l = crShips_(d), dt = new Date(d + 'T12:00:00');
     var badge = '<div class="cr-db"><span>' + escapeHtml_(dt.toLocaleDateString(L_('en-US', 'es-MX'), { weekday: 'short' }).replace('.', '').toUpperCase()) + '</span><b>' + dt.getDate() + '</b></div>';
     var lab = i === 0 ? L_('Today', 'Hoy') : i === 1 ? L_('Tomorrow', 'Mañana') : dt.toLocaleDateString(L_('en-US', 'es-MX'), { weekday: 'long', month: 'short', day: 'numeric' });
     if (l.length) {
@@ -11898,8 +11929,8 @@ function crBtn_() {
 /* ---------- Tomorrow card (day before) ---------- */
 function crTomHtml_(cls) {
   var ps = window.innerWidth <= 600 ? crPhState_() : null; // phones: from dusk, tomorrow's ships even on a ship day
-  var l = ps && /^tom/.test(ps.k) ? (ps.test ? crTestShips_(ps.n) : crShips_(crAddDay_(crDay_(), 1))) : crTomorrow_(); if (!l.length) return '';
-  var tom = crAddDay_(crDay_(), 1), v = Math.round(crPax_(l) / 100) * 100;
+  var l = ps && /^tom/.test(ps.k) ? (ps.test ? crTestShips_(ps.n) : crShips_(ymdAdd_(crDay_(), 1))) : crTomorrow_(); if (!l.length) return '';
+  var tom = ymdAdd_(crDay_(), 1), v = Math.round(crPax_(l) / 100) * 100;
   return '<div class="cr-tom ' + (cls || '') + '" data-nt="1"><div class="tk"><b>' + escapeHtml_(L_('ARRIVING TOMORROW', 'LLEGAN MAÑANA')) + '</b><span>' + escapeHtml_(crDate_(tom)) + '</span></div>' +
     '<div class="tt">' + escapeHtml_(crShipsTxt_(l.length)) + (v ? ' · ~' + crNum_(v) + ' ' + escapeHtml_(L_('visitors', 'visitantes')) : '') + '</div>' +
     l.map(function (s) { return '<div class="tr"><span>' + escapeHtml_(s.ship) + '</span><span>' + escapeHtml_(crTimes_(s, true)) + '</span></div>'; }).join('') +
@@ -11936,7 +11967,7 @@ function crPhState_() {
   if (tc === 'off') return { k: '', n: 0 };
   if (tc) { var tp = typeof rnTest_ === 'function' ? rnTest_() : null; // admin test: arriving tomorrow + a night Photo pick = the v486 night version
     return { k: tc.charAt(0) === 's' ? 'port' : (tp && /^n\d$/.test(tp.ph || '') ? 'tomn' : 'tom'), n: Number(tc.slice(-1)) || 1, test: true }; }
-  var t = crDay_(), now = crNow_(), T = crShips_(t), N = crShips_(crAddDay_(t, 1));
+  var t = crDay_(), now = crNow_(), T = crShips_(t), N = crShips_(ymdAdd_(t, 1));
   var w = typeof lastWx_ !== 'undefined' ? lastWx_ : null, ss = (w && w.sunset && typeof wxMin_ === 'function') ? wxMin_(w.sunset) : null;
   if (ss === null) ss = 18 * 60 + 15;
   if (now >= ss && N.length) return { k: now < ss + 30 ? 'tom' : 'tomn', n: N.length }; // v486: sunset ship photo until 30 min after sunset, then the night photo with the ships' lights
@@ -12018,7 +12049,7 @@ function crHero_() { // {photo, alt, html, hideSun} or null (app Home = phones: 
 }
 function crsTom_(ps, pic) { // tomorrow's ships as tap spots on the evening-before pictures (p_cruise_tap)
   if (typeof crsHtml_ !== 'function') return '';
-  return crsHtml_(pic, ps.test ? crTestShips_(ps.n) : crShips_(crAddDay_(crDay_(), 1)), ps.test ? ((crTestShips_(1)[0] || {}).d || crDay_()) : crAddDay_(crDay_(), 1));
+  return crsHtml_(pic, ps.test ? crTestShips_(ps.n) : crShips_(ymdAdd_(crDay_(), 1)), ps.test ? ((crTestShips_(1)[0] || {}).d || crDay_()) : ymdAdd_(crDay_(), 1));
 }
 
 /* ---------- Buttons ---------- */
@@ -12168,7 +12199,7 @@ function crsShow_(i) {
   var s = CRS_.l[i]; if (!s || document.getElementById('crsPop')) return;
   var ymd = CRS_.ymd, today = crDay_(), isT = ymd === today, now = crNow_(), lu = crLineUrl_(s.line);
   var st = isT ? (now < s.arr ? L_('Arrives today at ', 'Llega hoy a las ') + crClock_(s.arr) : now < s.dep ? L_('In port now', 'En el puerto ahora') : L_('Already left', 'Ya salió'))
-    : ymd === crAddDay_(today, 1) ? L_('Arrives tomorrow', 'Llega mañana') : crDate_(ymd);
+    : ymd === ymdAdd_(today, 1) ? L_('Arrives tomorrow', 'Llega mañana') : crDate_(ymd);
   var A = function (u, t) { return '<a href="' + escapeHtml_(u) + '" target="_blank" rel="noopener">' + escapeHtml_(t) + '</a>'; };
   var p = document.createElement('div'); p.id = 'crsPop'; p.className = 'flt-pop sky crs-pop'; p.setAttribute('role', 'dialog'); p.setAttribute('data-nt', '1');
   p.innerHTML = '<div class="bx"><h3>🚢 ' + escapeHtml_(s.ship) + '</h3>' +
@@ -13466,10 +13497,10 @@ function chatWho_(pid, unit, name) {
 var CH_TZ = 'America/Mazatlan';
 function chatDay_(ms) { return new Date(ms).toLocaleDateString('en-CA', { timeZone: CH_TZ }); } // 'yyyy-mm-dd' Mazatlán
 function chatDayStart_(day) { return new Date(day + 'T00:00:00-07:00').getTime(); }
-function chatTime_(ms) { return new Date(ms).toLocaleTimeString(NB.lang === 'es' ? 'es-MX' : 'en-US', { timeZone: CH_TZ, hour: 'numeric', minute: '2-digit' }); }
+function chatTime_(ms) { return new Date(ms).toLocaleTimeString(locale_(), { timeZone: CH_TZ, hour: 'numeric', minute: '2-digit' }); }
 function chatWhen_(ms) {
   if (!ms) return '';
-  var loc = NB.lang === 'es' ? 'es-MX' : 'en-US', d = chatDay_(ms), today = chatDay_(Date.now());
+  var loc = locale_(), d = chatDay_(ms), today = chatDay_(Date.now());
   if (d === today) return chatTime_(ms);
   if (Date.now() - ms < 6 * 86400000) return new Date(ms).toLocaleDateString(loc, { timeZone: CH_TZ, weekday: 'short' });
   return new Date(ms).toLocaleDateString(loc, { timeZone: CH_TZ, month: 'short', day: 'numeric' });
@@ -13947,7 +13978,7 @@ function chatDays_() {
   });
 }
 function chatDayLbl_(day) {
-  var loc = NB.lang === 'es' ? 'es-MX' : 'en-US', d = new Date(chatDayStart_(day) + 12 * 3600000);
+  var loc = locale_(), d = new Date(chatDayStart_(day) + 12 * 3600000);
   var s = d.toLocaleDateString(loc, { timeZone: CH_TZ, weekday: 'short', month: 'short', day: 'numeric' }).replace(',', ' ·').toUpperCase();
   return day === chatDay_(Date.now()) ? L_('TODAY', 'HOY') + ' · ' + s : s;
 }
@@ -14842,10 +14873,6 @@ function chatWithLine_(c) {
 <script>
 /* Nov 17, 2026: "Message the host" / "See messages" were replaced by public Event Q&A (p_event_qa).
    This piece keeps the Archived events group and the un-favorite warnings. */
-function evChatFind_(id) {
-  var le = (typeof lastEvents !== 'undefined' && lastEvents) || {};
-  return ((le.items || []).concat(le.archived || [])).filter(function (e) { return e.id === id; })[0] || null;
-}
 function evMine_(id) { return typeof EVA_ !== 'undefined' && (EVA_.mine || []).indexOf(id) !== -1; }
 
 /* ---- Archived events group (bottom of Local Events) ---- */
@@ -14867,13 +14894,13 @@ function evArchGroupHtml_() {
 
 /* ---- un-favoriting an ended event: warning, plus a second "are you sure" for your own events ---- */
 function evArchUnfavCheck_(id) { // true = handled here (asking first)
-  var e = evChatFind_(id);
+  var e = evFind_(id);
   if (!e || !e.archived || !(typeof evFav_ === 'function' && evFav_(id))) return false;
   evArchAsk_(id, 1);
   return true;
 }
 function evArchAsk_(id, step) {
-  var e = evChatFind_(id) || {}, mine = evMine_(id);
+  var e = evFind_(id) || {}, mine = evMine_(id);
   var ov = document.getElementById('evcOv');
   if (!ov) { ov = document.createElement('div'); ov.id = 'evcOv'; ov.className = 'ch-ov'; document.body.appendChild(ov); }
   var txt = step === 1
@@ -14889,7 +14916,7 @@ function evArchAsk_(id, step) {
 // Un-favorite after the warning. Past its 30 days, the event is purged from the sheet right away
 // when nobody else still favorites it (qaFavGone, event_qa.gs).
 function evArchRemove_(id) {
-  var e = evChatFind_(id);
+  var e = evFind_(id);
   evFavSet_(id, false);
   if (e && e.old && typeof NB !== 'undefined' && NB.token) {
     nbRun_('qaFavGone', [NB.token, id, NB.dev], function () { try { loadLocalEvents(); } catch (x) {} }, function () {});
@@ -14937,17 +14964,12 @@ function evArchRemove_(id) {
 </style>
 <script>
 var QA_ = { sum: null, tok: null, id: null, data: null, mode: '', edit: null, dup: null, ask: '', evEdit: false, conf: '', msg: '', msgKind: '', mod: null, barOpen: false };
-function qaT_() { return (typeof NB !== 'undefined' && NB.token && !NB.preview) ? NB.token : ''; }
 function qaDev_() { return (typeof NB !== 'undefined') ? NB.dev : ''; }
 function qaLang_() { return (typeof NB !== 'undefined' && NB.lang === 'es') ? 'es' : 'en'; }
-function qaFindEv_(id) {
-  var le = (typeof lastEvents !== 'undefined' && lastEvents) || {};
-  return ((le.items || []).concat(le.archived || [])).filter(function (e) { return e.id === id; })[0] || null;
-}
 
 /* ---- summary: counts on every event, indicators, admin moderation count ---- */
 function qaSumLoad_() {
-  var tok = qaT_();
+  var tok = tok_();
   QA_.tok = tok;
   nbRun_('qaSummary', [tok, qaDev_()], function (r) {
     if (!r || !r.ok || QA_.tok !== tok) return;
@@ -15040,7 +15062,7 @@ function qaOpen_(id) {
 function qaOpenEdit_(id) { qaOpen_(id); QA_.evEdit = true; }
 function qaLoad_() {
   var id = QA_.id;
-  nbRun_('qaGet', [qaT_(), id, qaDev_()], function (r) {
+  nbRun_('qaGet', [tok_(), id, qaDev_()], function (r) {
     if (QA_.id !== id || QA_.mode !== 'ev') return;
     if (!r || !r.ok) {
       qaOv_().innerHTML = '<div class="qa-pn"><div class="qa-hd"><h3>💬 ' + L_('Q&A', 'Preguntas') + '</h3><button class="qa-x" onclick="qaClose_()">✕</button></div><p>' +
@@ -15060,7 +15082,7 @@ function qaKeepTyping_() { // remember what is typed in the open boxes across re
 function qaRender_() {
   var d = QA_.data; if (!d) return;
   var keep = qaKeepTyping_();
-  var ev = d.ev, e = qaFindEv_(ev.id) || {}, admin = d.admin;
+  var ev = d.ev, e = evFind_(ev.id) || {}, admin = d.admin;
   var h = '<div class="qa-pn" role="dialog" aria-label="Q&A">';
   h += '<div class="qa-hd"><h3>💬 ' + L_('Q&A', 'Preguntas') + ': ' + (e.title ? evTitleH_(e, true) : escapeHtml_(ev.title)) + '</h3><button class="qa-x" onclick="qaClose_()" aria-label="Close">✕</button></div>';
   h += '<div class="qa-sub">' + escapeHtml_(e.when || ev.when || '') + (admin && ev.host ? ' · ' + L_('Posted by ', 'Publicado por ') + escapeHtml_(ev.host) : '') + '</div>';
@@ -15209,7 +15231,7 @@ function qaAsk_(force) {
   var ta = document.getElementById('qaAsk'), text = ta ? ta.value.trim() : (QA_.dup && QA_.dup.text) || '';
   if (!text) return;
   var btn = document.getElementById('qaAskBtn'); if (btn) btn.disabled = true;
-  nbRun_('qaPost', [qaT_(), QA_.id, { text: text, lang: qaLang_(), force: !!force }, qaDev_()], function (r) {
+  nbRun_('qaPost', [tok_(), QA_.id, { text: text, lang: qaLang_(), force: !!force }, qaDev_()], function (r) {
     if (r && r.dup) { QA_.dup = { kind: r.dup, ids: r.ids || [], text: text }; QA_.msg = ''; qaRender_(); return; }
     if (!r || !r.ok) { qaFail_(r); return; }
     var a = document.getElementById('qaAsk'); if (a) a.value = '';
@@ -15219,7 +15241,7 @@ function qaAsk_(force) {
 function qaReply_(qid, pre) {
   var ta = document.getElementById(pre + 'qaR_' + qid), text = ta ? ta.value.trim() : '';
   if (!text) return;
-  nbRun_('qaPost', [qaT_(), QA_.id, { parent: qid, text: text, lang: qaLang_() }, qaDev_()], function (r) {
+  nbRun_('qaPost', [tok_(), QA_.id, { parent: qid, text: text, lang: qaLang_() }, qaDev_()], function (r) {
     if (!r || !r.ok) { qaFail_(r); return; }
     if (ta) ta.value = '';
     if (QA_.dup) { var a = document.getElementById('qaAsk'); if (a) a.value = ''; }
@@ -15229,11 +15251,11 @@ function qaReply_(qid, pre) {
 function qaSaveEdit_(id) {
   var ta = document.getElementById('qaEd_' + id), text = ta ? ta.value.trim() : '';
   if (!text) return;
-  nbRun_('qaEditPost', [qaT_(), id, text, qaLang_(), qaDev_()], function (r) { if (!r || !r.ok) { qaFail_(r); return; } qaDone_(r, L_('Saved.', 'Guardado.')); }, qaFail_);
+  nbRun_('qaEditPost', [tok_(), id, text, qaLang_(), qaDev_()], function (r) { if (!r || !r.ok) { qaFail_(r); return; } qaDone_(r, L_('Saved.', 'Guardado.')); }, qaFail_);
 }
 function qaDelPost_(id, req) {
   if (!confirmInline_(req ? L_('Ask Admin to delete this?', '¿Pedir al Admin que lo borre?') : L_('Delete this?', '¿Borrar esto?'))) return;
-  nbRun_('qaDeletePost', [qaT_(), id, qaDev_()], function (r) { if (!r || !r.ok) { qaFail_(r); return; } qaDone_(r, L_('Deleted.', 'Borrado.')); }, qaFail_);
+  nbRun_('qaDeletePost', [tok_(), id, qaDev_()], function (r) { if (!r || !r.ok) { qaFail_(r); return; } qaDone_(r, L_('Deleted.', 'Borrado.')); }, qaFail_);
 }
 // Small yes/no for single posts: a second click on the same link within 4 seconds confirms.
 var QA_CONF_ = { k: '', t: 0 };
@@ -15246,7 +15268,7 @@ function confirmInline_(txt) {
 }
 function qaMute_() {
   var on = !QA_.data.muted;
-  nbRun_('qaMute', [qaT_(), QA_.id, on, qaDev_()], function (r) {
+  nbRun_('qaMute', [tok_(), QA_.id, on, qaDev_()], function (r) {
     if (!r || !r.ok) { qaFail_(r); return; }
     if (r.std) { qaDone_(r); return; }
     QA_.data.muted = on;
@@ -15259,23 +15281,23 @@ function qaSaveEv_(revert) {
   var g = function (k) { var el = document.getElementById('qaE_' + k); return el ? el.value.trim() : ''; };
   var f = revert ? { revert: 1 } : { title: g('title'), desc: g('desc'), start: g('start'), end: g('end') || g('start'), time: g('time'), endTime: g('time') ? g('endTime') : '', place: g('place'), address: g('addr'), link: g('link') };
   var abEl = !revert && document.getElementById('qaE_about'), ab = abEl ? abEl.value.trim() : null, ab0 = ((QA_.data && QA_.data.ev.fields) || {}).about || '';
-  nbRun_('qaEventEdit', [qaT_(), QA_.id, f, qaDev_()], function (r) {
+  nbRun_('qaEventEdit', [tok_(), QA_.id, f, qaDev_()], function (r) {
     if (!r || !r.ok) { qaFail_(r); return; }
-    if (ab !== null && ab !== ab0) nbRun_('evAboutSet', [qaT_(), QA_.id, ab, qaDev_()], function () { try { loadLocalEvents(); } catch (e) {} }, function () {}); // About box (event_pics.gs)
+    if (ab !== null && ab !== ab0) nbRun_('evAboutSet', [tok_(), QA_.id, ab, qaDev_()], function () { try { loadLocalEvents(); } catch (e) {} }, function () {}); // About box (event_pics.gs)
     if (!r.pending && !r.std) try { loadLocalEvents(); } catch (e) {}
     qaDone_(r, L_('Event updated.', 'Evento actualizado.'));
   }, qaFail_);
 }
 function qaCancelEv_() {
   var el = document.getElementById('qaCxWhy'), why = el ? el.value.trim() : '';
-  nbRun_('qaEventCancel', [qaT_(), QA_.id, why, qaDev_()], function (r) {
+  nbRun_('qaEventCancel', [tok_(), QA_.id, why, qaDev_()], function (r) {
     if (!r || !r.ok) { qaFail_(r); return; }
     try { loadLocalEvents(); } catch (e) {}
     qaDone_(r, L_('Event cancelled.', 'Evento cancelado.'));
   }, qaFail_);
 }
 function qaDelEv_() {
-  nbRun_('qaEventDelete', [qaT_(), QA_.id, qaDev_()], function (r) {
+  nbRun_('qaEventDelete', [tok_(), QA_.id, qaDev_()], function (r) {
     if (!r || !r.ok) { qaFail_(r); return; }
     if (r.deleted) { try { loadLocalEvents(); } catch (e) {} qaClose_(); return; }
     qaDone_(r);
@@ -15284,13 +15306,13 @@ function qaDelEv_() {
 function qaMergeQ_(keep, from) {
   if (!keep) return;
   if (!confirmInline_(L_('Merge this question into the one you picked?', '¿Unir esta pregunta a la que elegiste?'))) return;
-  nbRun_('qaMergeQ', [qaT_(), keep, from, qaDev_()], function (r) { if (!r || !r.ok) { qaFail_(r); return; } qaDone_(r, L_('Questions merged.', 'Preguntas unidas.')); }, qaFail_);
+  nbRun_('qaMergeQ', [tok_(), keep, from, qaDev_()], function (r) { if (!r || !r.ok) { qaFail_(r); return; } qaDone_(r, L_('Questions merged.', 'Preguntas unidas.')); }, qaFail_);
 }
 function qaMergeEv_() {
   var sel = document.getElementById('qaMergeEvSel'), from = sel ? sel.value : '';
   if (!from) return;
   if (!confirmInline_(L_('Merge that event into this one? Its Q&A and favorites move here and it disappears.', '¿Unir ese evento a este? Sus preguntas y favoritos pasan aquí y desaparece.'))) return;
-  nbRun_('qaMergeEv', [qaT_(), QA_.id, from, qaDev_()], function (r) {
+  nbRun_('qaMergeEv', [tok_(), QA_.id, from, qaDev_()], function (r) {
     if (!r || !r.ok) { qaFail_(r); return; }
     try { loadLocalEvents(); } catch (e) {}
     try { if (typeof evAccessLoad_ === 'function') evAccessLoad_(true); } catch (e) {}
@@ -15302,7 +15324,7 @@ function qaMergeEv_() {
 function qaModOpen_() {
   QA_.mode = 'mod'; QA_.id = null; qaReset_();
   qaOv_().innerHTML = '<div class="qa-pn"><div class="qa-hd"><h3>🛡️ ' + L_('Q&A moderation', 'Moderación') + '</h3><button class="qa-x" onclick="qaClose_()">✕</button></div><p class="qa-sub">' + L_('Loading…', 'Cargando…') + '</p></div>';
-  nbRun_('qaModData', [qaT_(), qaDev_()], function (r) {
+  nbRun_('qaModData', [tok_(), qaDev_()], function (r) {
     if (QA_.mode !== 'mod') return;
     if (!r || !r.ok) { qaFail_(r); return; }
     QA_.mod = r; qaModRender_();
@@ -15344,9 +15366,9 @@ function qaModRender_() {
 }
 function qaModFail_(r) { if (r && r.error === 'SIGNIN') { qaClose_(); nbSignInExpired_(); return; } qaMsg_((r && r.error) || L_('Could not save.', 'No se pudo guardar.'), 'err'); qaModRender_(); }
 function qaModAfter_(txt) { qaMsg_(txt, 'ok'); qaModOpen2_(); }
-function qaModOpen2_() { var keep = QA_.msg, kind = QA_.msgKind; nbRun_('qaModData', [qaT_(), qaDev_()], function (r) { if (r && r.ok) { QA_.mod = r; QA_.msg = keep; QA_.msgKind = kind; qaModRender_(); } }, function () {}); }
+function qaModOpen2_() { var keep = QA_.msg, kind = QA_.msgKind; nbRun_('qaModData', [tok_(), qaDev_()], function (r) { if (r && r.ok) { QA_.mod = r; QA_.msg = keep; QA_.msgKind = kind; qaModRender_(); } }, function () {}); }
 function qaModDecide_(id, ok) {
-  nbRun_('qaModDecide', [qaT_(), id, ok, qaDev_()], function (r) {
+  nbRun_('qaModDecide', [tok_(), id, ok, qaDev_()], function (r) {
     if (!r || !r.ok) { qaModFail_(r); return; }
     try { loadLocalEvents(); } catch (e) {}
     qaModAfter_(ok ? L_('Approved.', 'Aprobado.') : L_('Rejected.', 'Rechazado.'));
@@ -15356,10 +15378,10 @@ function qaBan_() {
   var who = (document.getElementById('qaBanWho') || {}).value || '', kind = (document.getElementById('qaBanKind') || {}).value || 'qa', until = (document.getElementById('qaBanUntil') || {}).value || '';
   var i = who.indexOf('/');
   if (i < 1) { qaMsg_(L_('Pick an account.', 'Elige una cuenta.'), 'err'); qaModRender_(); return; }
-  nbRun_('qaBanSet', [qaT_(), who.slice(0, i), who.slice(i + 1), kind, until, qaDev_()], function (r) { if (!r || !r.ok) { qaModFail_(r); return; } qaModAfter_(L_('Ban saved.', 'Bloqueo guardado.')); }, qaModFail_);
+  nbRun_('qaBanSet', [tok_(), who.slice(0, i), who.slice(i + 1), kind, until, qaDev_()], function (r) { if (!r || !r.ok) { qaModFail_(r); return; } qaModAfter_(L_('Ban saved.', 'Bloqueo guardado.')); }, qaModFail_);
 }
 function qaBanLift_(pid, kind) {
-  nbRun_('qaBanLift', [qaT_(), pid, kind, qaDev_()], function (r) { if (!r || !r.ok) { qaModFail_(r); return; } qaModAfter_(L_('Ban lifted.', 'Bloqueo quitado.')); }, qaModFail_);
+  nbRun_('qaBanLift', [tok_(), pid, kind, qaDev_()], function (r) { if (!r || !r.ok) { qaModFail_(r); return; } qaModAfter_(L_('Ban lifted.', 'Bloqueo quitado.')); }, qaModFail_);
 }
 </script>
 
@@ -15383,7 +15405,6 @@ function qaBanLift_(pid, kind) {
 </style>
 <script>
 var NS = { data: null, tok: null, lang: null, loading: false, msg: '', msgOk: false, busy: false };
-function nsTok_() { return (typeof NB !== 'undefined' && NB.token && !NB.preview) ? NB.token : ''; }
 function nsLocalHides_() { try { var a = JSON.parse(localStorage.getItem('mzNewsHide') || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function nsHides_() { return (NS.data && NS.data.signed) ? NS.data.hides : nsLocalHides_(); }
 function nsHidden_(key) { return nsHides_().indexOf(key) >= 0; }
@@ -15393,7 +15414,7 @@ function nsDefLabel_(src) {
   return m && m.label ? m.label : src;
 }
 function nsLoad_(after) {
-  var tok = nsTok_(), lang = (typeof NB !== 'undefined' && NB.lang === 'es') ? 'es' : 'en';
+  var tok = tok_(), lang = (typeof NB !== 'undefined' && NB.lang === 'es') ? 'es' : 'en';
   NS.tok = tok; NS.lang = lang; NS.loading = true;
   // Signed in on a browser that had hidden sources while signed out: move them to the account.
   var local = nsLocalHides_();
@@ -15416,7 +15437,7 @@ function nsRedraw_() {
 }
 // Called by renderAllNews_ after the default sources: promoted sources, then your added ones.
 function nsSections_(container, reopen) {
-  if (NS.tok !== nsTok_() || NS.lang !== ((typeof NB !== 'undefined' && NB.lang === 'es') ? 'es' : 'en')) { if (!NS.loading) nsLoad_(); }
+  if (NS.tok !== tok_() || NS.lang !== ((typeof NB !== 'undefined' && NB.lang === 'es') ? 'es' : 'en')) { if (!NS.loading) nsLoad_(); }
   var d = NS.data; if (!d) return;
   var want = function (x) { return newsFilter_ === 'all' || (newsFilter_ === 'paid') === !!x.pay; };
   var shown = {};
@@ -15446,7 +15467,7 @@ function nsSections_(container, reopen) {
 function nsCfgHtml_() {
   if (typeof NB === 'undefined') return '';
   if (!NS.data && !NS.loading) nsLoad_();
-  var d = NS.data, signed = !!nsTok_();
+  var d = NS.data, signed = !!tok_();
   var keep = { u: (document.getElementById('nsUrl') || {}).value || '', l: (document.getElementById('nsLbl') || {}).value || '', p: !!(document.getElementById('nsPay') || {}).checked };
   if (NS.clear) { keep = { u: '', l: '', p: false }; NS.clear = false; }
   var h = '<div class="ch-cfg ns-cfg" data-nt="1"><strong>📰 ' + L_('News sources', 'Fuentes de noticias') + '</strong>' +
@@ -15493,7 +15514,7 @@ function nsCfgHtml_() {
 }
 function nsSay_(t, ok) { NS.msg = t || ''; NS.msgOk = !!ok; nsRedraw_(); }
 function nsHideTap_(btn, hide) {
-  var key = btn.getAttribute('data-k'), tok = nsTok_();
+  var key = btn.getAttribute('data-k'), tok = tok_();
   if (!tok) {
     var a = nsLocalHides_().filter(function (k) { return k !== key; });
     if (hide) a.push(key);
@@ -15511,7 +15532,7 @@ function nsAddTap_(btn) {
   var url = (document.getElementById('nsUrl') || {}).value || '', lbl = (document.getElementById('nsLbl') || {}).value || '', pay = !!(document.getElementById('nsPay') || {}).checked;
   if (!url.trim()) { nsSay_(L_('Type the web address of the news site.', 'Escribe la dirección del sitio de noticias.')); return; }
   NS.busy = true; nsSay_(L_('Checking the source… this can take a few seconds.', 'Revisando la fuente… puede tardar unos segundos.'), true);
-  nbRun_('nsAdd', [nsTok_(), url, lbl, pay, NB.lang === 'es' ? 'es' : 'en', NB.dev], function (r) {
+  nbRun_('nsAdd', [tok_(), url, lbl, pay, NB.lang === 'es' ? 'es' : 'en', NB.dev], function (r) {
     NS.busy = false;
     if (r && r.ok) {
       var m = r.reused === 'default' ? L_('Added — that is one of the default sources, now shown under your label.', 'Agregada — es una fuente predeterminada, ahora con tu nombre.')
@@ -15527,13 +15548,13 @@ function nsRemoveTap_(btn) {
   var id = btn.getAttribute('data-id');
   if (NS.data) NS.data.mine = NS.data.mine.filter(function (x) { return x.id !== id; });
   nsSay_(L_('Removed.', 'Quitada.'), true);
-  nbRun_('nsRemove', [nsTok_(), id, NB.dev], function () {}, function () { nsSay_(L_('Could not remove — please try again.', 'No se pudo quitar — inténtalo de nuevo.')); });
+  nbRun_('nsRemove', [tok_(), id, NB.dev], function () {}, function () { nsSay_(L_('Could not remove — please try again.', 'No se pudo quitar — inténtalo de nuevo.')); });
 }
 function nsLabelTap_(inp) {
   var id = inp.getAttribute('data-id'), v = inp.value.replace(/\s+/g, ' ').trim().slice(0, 40);
   if (!v) return;
   if (NS.data) NS.data.mine.forEach(function (x) { if (x.id === id) x.label = v; });
-  nbRun_('nsLabel', [nsTok_(), id, v, NB.dev], function (r) { nsSay_(r && r.ok ? L_('Label saved.', 'Nombre guardado.') : L_('Could not save — please try again.', 'No se pudo guardar — inténtalo de nuevo.'), r && r.ok); }, function () {});
+  nbRun_('nsLabel', [tok_(), id, v, NB.dev], function (r) { nsSay_(r && r.ok ? L_('Label saved.', 'Nombre guardado.') : L_('Could not save — please try again.', 'No se pudo guardar — inténtalo de nuevo.'), r && r.ok); }, function () {});
 }
 
 /* ---------------- Neighbor Access (admin) ---------------- */
@@ -15977,7 +15998,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '945', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '946', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -18147,7 +18168,7 @@ function aphDayBadge_(e, k) {
 }
 function aphWeekHtml_() {
   if (typeof lastEvents === 'undefined' || !lastEvents) return '<div class="ap-card ap-mu">' + escapeHtml_(L_('Loading events…', 'Cargando eventos…')) + '</div>';
-  var today = gnToday_(), ev = gnEvents_(today, gnAdd_(today, 6)).slice().sort(function (a, b) { return String(a.sort || a.start || '') < String(b.sort || b.start || '') ? -1 : 1; }).slice(0, 4);
+  var today = gnToday_(), ev = gnEvents_(today, ymdAdd_(today, 6)).slice().sort(function (a, b) { return String(a.sort || a.start || '') < String(b.sort || b.start || '') ? -1 : 1; }).slice(0, 4);
   if (!ev.length) return '<div class="ap-card ap-mu">' + escapeHtml_(L_('No events listed for this week yet.', 'Aún no hay eventos para esta semana.')) + '</div>';
   return '<div class="ap-card ap-week">' + ev.map(function (e, k) {
     var mi = (e.miles === null || e.miles === undefined || (typeof evAtHome_ === 'function' && evAtHome_(e))) ? '' : ' · ' + fmtDist_(e.miles);
@@ -19046,7 +19067,7 @@ function apfMine_() {
   var box = document.getElementById('apFavBody'); if (!box) return;
   var h = '';
   // Upcoming events you created or hearted, soonest first (same rows as the Events tab)
-  var all = (typeof apEvItems_ === 'function') ? apEvItems_() : [], mine = (typeof EVA_ !== 'undefined' && EVA_.mine) || [];
+  var all = (typeof evItems_ === 'function') ? evItems_() : [], mine = (typeof EVA_ !== 'undefined' && EVA_.mine) || [];
   var ev = all.filter(function (e) { return e.id && (mine.indexOf(e.id) !== -1 || (typeof evFav_ === 'function' && evFav_(e.id))); })
     .sort(function (a, b) { return String(a.sort || a.start || '') < String(b.sort || b.start || '') ? -1 : 1; });
   h += apfSecHtml_(L_('Upcoming events', 'Próximos eventos'), ev.length, ev.length > 4 ? '<button type="button" class="pl-lk" onclick="apfEvMine_()">' + escapeHtml_(L_('See all ›', 'Ver todo ›')) + '</button>' : '');
@@ -19493,9 +19514,8 @@ APP_SCR.ctAdd = {
     ]), { btn: L_('Share with neighbors', 'Compartir con vecinos'), go: 'ctaGo_', note: L_('Shows up right away. Your name is never shown to neighbors.', 'Aparece de inmediato. Tu nombre nunca se muestra a los vecinos.') });
   }
 };
-function ctNorm_(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, ''); }
 function ctaDup_(inp) {
-  var n = ctNorm_(inp.value), hit = n.length >= 3 && (CT_.list || []).filter(function (c) { var k = ctNorm_(c.name); return k === n || (n.length >= 5 && k.indexOf(n) !== -1); })[0];
+  var n = foldKey_(inp.value), hit = n.length >= 3 && (CT_.list || []).filter(function (c) { var k = foldKey_(c.name); return k === n || (n.length >= 5 && k.indexOf(n) !== -1); })[0];
   afDup_('ctaF', 'name', hit ? escapeHtml_(L_('Already listed? ', '¿Ya está? ') + hit.name + ' · ' + ctCatName_(hit.cats[0] || 'other') + L_(' — rate it instead ›', ' — califícalo ›')) : '',
     hit ? function () { appOpen_('ct', hit.id); } : null);
 }
@@ -19597,8 +19617,8 @@ function ctInit_(name) { var w = String(name || '').trim().split(/\s+/); return 
 function ctPrice_(p) { return p ? '$$$'.slice(0, p) : ''; }
 function ctMatch_(c, q) {
   if (!q) return true;
-  var t = ctNorm_(c.name + ' ' + ctTrades_(c).map(function (x) { return x.n + ' ' + (CT_CAT_NAMES[x.k] ? CT_CAT_NAMES[x.k][0] + ' ' + CT_CAT_NAMES[x.k][1] : ''); }).join(' '));
-  return t.indexOf(ctNorm_(q)) !== -1;
+  var t = foldKey_(c.name + ' ' + ctTrades_(c).map(function (x) { return x.n + ' ' + (CT_CAT_NAMES[x.k] ? CT_CAT_NAMES[x.k][0] + ' ' + CT_CAT_NAMES[x.k][1] : ''); }).join(' '));
+  return t.indexOf(foldKey_(q)) !== -1;
 }
 function ctRender_() {
   var b = document.getElementById('ctBody'); if (!b || !CT_.list) return;
@@ -19632,9 +19652,9 @@ function ctPick_(k) {
 }
 function ctList_() { // just the list, so typing in search keeps the keyboard open
   var box = document.getElementById('ctList'); if (!box || !CT_.list) return;
-  var eh = document.getElementById('ctEmptyHit'), q = ctNorm_(CT_.q || ''); // search also finds trades no one is listed in yet
+  var eh = document.getElementById('ctEmptyHit'), q = foldKey_(CT_.q || ''); // search also finds trades no one is listed in yet
   if (eh) {
-    var hits = q.length >= 3 && !CT_.more ? CT_ORDER_.filter(function (k) { var n = CT_CAT_NAMES[k]; return ctNorm_(n[0] + ' ' + n[1]).indexOf(q) !== -1 && !CT_.list.some(function (c) { return ctIn_(c, k); }); }) : [];
+    var hits = q.length >= 3 && !CT_.more ? CT_ORDER_.filter(function (k) { var n = CT_CAT_NAMES[k]; return foldKey_(n[0] + ' ' + n[1]).indexOf(q) !== -1 && !CT_.list.some(function (c) { return ctIn_(c, k); }); }) : [];
     eh.innerHTML = hits.length ? '<p class="ctg-note">' + escapeHtml_(L_('No one listed yet. Tap to be the first to recommend.', 'Aún no hay nadie. Toca para ser el primero en recomendar.')) + '</p><div class="ctg">' + hits.map(ctEmptyTile_).join('') + '</div>' : '';
   }
   var list = CT_.list.filter(function (c) { return (!CT_.cat || ctIn_(c, CT_.cat)) && ctMatch_(c, CT_.q); }).map(function (c) { return { c: c, a: ctAvg_(c.id) }; });
@@ -19963,7 +19983,6 @@ Object.assign(APP_ICO_, {
   paw2: '<circle cx="8" cy="8" r="2"/><circle cx="16" cy="8" r="2"/><circle cx="5" cy="13" r="1.6"/><circle cx="19" cy="13" r="1.6"/><path d="M12 13c-3 0-5 3-5 5s2 2 5 1c3 1 5 1 5-1s-2-5-5-5z"/>'
 });
 var EM_ADDR_ = 'Costa Bonita, Paraiso II, Avenida Sábalo Cerritos 2800, Col. Altablos Cerritos, C.P. 82112, Mazatlán, Sinaloa, México';
-function emMap_(q) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q); }
 var EM_DATA = [
   { g: ['Medical and fire', 'Médico y bomberos'], tl: ['Medical', 'Médico'], ic: 'plus', c: '#DC2626', rows: [
     { n: ['Cruz Roja Mazatlán (Red Cross ambulance)', 'Cruz Roja Mazatlán (ambulancias)'], d: ['Av. Ignacio Zaragoza 1801, Centro', 'Av. Ignacio Zaragoza 1801, Centro'], web: 'https://www.cruzrojamexicana.org.mx',
@@ -19999,7 +20018,7 @@ function emFill_() { // classic card (#emContainer): same data, old row markup
   var h = row(L_('Emergency (police, fire, ambulance)', 'Emergencias (policía, bomberos, ambulancia)'), L_('All emergencies — 24/7, free from any phone', 'Todas las emergencias — 24/7, gratis desde cualquier teléfono'), 'https://www.gob.mx/911', '<a href="tel:911">911</a>');
   EM_DATA.forEach(function (g) { g.rows.forEach(function (r) {
     var nums = (r.nums || []).map(function (x) { return '<a href="tel:' + x[1] + '">' + x[0] + '</a>' + (x[2] ? '<span class="em-lab">' + escapeHtml_(emL_(x[2])) + '</span>' : ''); }).join('') + (r.wa ? '<a href="https://wa.me/' + r.wa + '" target="_blank" rel="noopener">' + r.waTxt + '</a><span class="em-lab">WhatsApp</span>' : '');
-    h += row(emL_(r.n), emL_(r.d), r.web || (r.map ? emMap_(r.map) : ''), nums);
+    h += row(emL_(r.n), emL_(r.d), r.web || (r.map ? mapsQ_(r.map) : ''), nums);
   }); });
   box.innerHTML = h + '<p class="em-note" style="margin-top:8px">' + escapeHtml_(L_('Tap a name for its website, or a number to call.', 'Toca un nombre para su sitio, o un número para llamar.')) + '</p>';
 }
@@ -20021,7 +20040,7 @@ function emCardHtml_(r, ic, c) {
     (r.wa ? '<a class="pri" href="https://wa.me/' + r.wa + '" target="_blank" rel="noopener">' + escapeHtml_(L('Message on WhatsApp · ', 'Mensaje por WhatsApp · ')) + '<span style="white-space:nowrap">' + escapeHtml_(r.waTxt) + '</span></a>' : '') +
     (r.web && r.webBtn ? '<a href="' + r.web + '" target="_blank" rel="noopener">' + escapeHtml_(emL_(r.webBtn)) + '</a>' : '') +
     (r.go ? '<button type="button" class="' + (r.nums || r.wa ? '' : 'pri') + '" onclick="' + r.go[0] + '">' + escapeHtml_(emL_(r.go[1])) + '</button>' : '') +
-    (r.map ? '<a href="' + emMap_(r.map) + '" target="_blank" rel="noopener">' + escapeHtml_(L('Open on the map', 'Abrir en el mapa')) + '</a>' : '') + '</div></div></div>';
+    (r.map ? '<a href="' + mapsQ_(r.map) + '" target="_blank" rel="noopener">' + escapeHtml_(L('Open on the map', 'Abrir en el mapa')) + '</a>' : '') + '</div></div></div>';
 }
 function emTo_(i) { var el = document.getElementById('emg' + i); if (el) try { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (e) { el.scrollIntoView(); } }
 function emPageHtml_() {
@@ -20033,7 +20052,7 @@ function emPageHtml_() {
       (en ? '<div class="s" data-nt="1">“Necesito ayuda en Costa Bonita, Paraíso Dos, avenida Sábalo Cerritos dos mil ochocientos' + (u ? ', unidad ' + escapeHtml_(u) : '') + '.”</div>' +
         '<div class="p">' + escapeHtml_('Say: neh-seh-SEE-toh ah-YOO-dah en KOHS-tah boh-NEE-tah, pah-rah-EE-soh DOHS, ah-veh-NEE-dah SAH-bah-loh seh-REE-tohs, dohs MEEL oh-choh-see-EN-tohs') + '</div>' +
         '<div class="emp-d" style="margin-top:6px">' + escapeHtml_('“I need help at Costa Bonita, Paraiso II, 2800 Sábalo Cerritos Avenue.”') + '</div>' : '') +
-      '<div class="emp-bt"><a href="' + emMap_('Costa Bonita Paraiso II, Av. Sábalo Cerritos 2800, Mazatlán') + '" target="_blank" rel="noopener">' + escapeHtml_(L('Open on the map', 'Abrir en el mapa')) + '</a></div></div>';
+      '<div class="emp-bt"><a href="' + mapsQ_('Costa Bonita Paraiso II, Av. Sábalo Cerritos 2800, Mazatlán') + '" target="_blank" rel="noopener">' + escapeHtml_(L('Open on the map', 'Abrir en el mapa')) + '</a></div></div>';
   // Jump to: the four contact groups scroll down; Pets and Home services open their own screens
   h += '<div class="emp-ttl">' + escapeHtml_(L('Jump to', 'Ir a')) + '</div><div class="emp-tiles">' + EM_DATA.map(function (g, i) {
     return '<button type="button" class="emp-tl" onclick="emTo_(' + i + ')">' + emIc_(g.ic, g.c) + escapeHtml_(emL_(g.tl)) + '</button>';
@@ -20070,7 +20089,6 @@ try { emFill_(); } catch (e) {}
 function gdStep_(n, t, p, links) {
   return '<div class="gd-step"><span class="gd-n">' + n + '</span><div><b>' + escapeHtml_(t) + '</b><p>' + p + '</p>' + (links || '') + '</div></div>';
 }
-function gdMap_(q) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q); }
 APP_SCR.stone = {
   t: ['Stone Island', 'Isla de la Piedra'],
   build: function (body) {
@@ -20084,7 +20102,7 @@ APP_SCR.stone = {
         a('https://www.mazatlanpulse.com.mx/bus-routes/sabalo-centro', L_('Route & stops', 'Ruta y paradas'))) +
       gdStep_(2, L_('Catch a panga (water taxi)', 'Toma una panga (lancha)'),
         escapeHtml_(L_('Playa Sur dock ("Gabriel Leyva"), Av. Emilio Barragán. Boats leave as they fill — about 5 minutes across. Pay at the booth and keep your return stub.', 'Embarcadero de Playa Sur ("Gabriel Leyva"), Av. Emilio Barragán. Salen al llenarse — unos 5 minutos de cruce. Paga en la caseta y guarda tu boleto de regreso.')),
-        a(gdMap_('Embarcadero Isla de la Piedra, Playa Sur, Mazatlán'), L_('Dock on map', 'Embarcadero en el mapa'))) +
+        a(mapsQ_('Embarcadero Isla de la Piedra, Playa Sur, Mazatlán'), L_('Dock on map', 'Embarcadero en el mapa'))) +
       gdStep_(3, L_('Walk or ride to the beach', 'Camina o ve en carrito a la playa'),
         escapeHtml_(L_('From the island dock it\'s a short walk across to the beach and palapa restaurants; small trucks and carts offer rides — agree on the price first.', 'Desde el muelle de la isla es una caminata corta a la playa y las palapas; hay camionetas y carritos — acuerda el precio antes.'))) +
       gdStep_(4, L_('Head back before dark', 'Regresa antes de que oscurezca'),
@@ -20759,7 +20777,7 @@ function plListHtml_() {
     '<button type="button" class="pl-sort" onclick="plSort_()" aria-label="' + escapeHtml_(L_('Sort: ', 'Orden: ') + sortLab) + '">' + escapeHtml_(sortLab) + ' ▾</button></div>';
   if (!plItems_().length) return h + '<div class="pl-none">' + escapeHtml_(L_('Places are still loading…', 'Los lugares aún se están cargando…')) + '</div>';
   if (hm === 'nb' && !hmSigned_()) return h + hmSignHtml_();
-  if (hm === 'nb' && !hmNbReady_()) { hmNbLoad_(function (ok) { if (ok) { var t = plTop_(); if (t && t.id === 'places') plRedraw_(); } else { var w = document.getElementById('plListWrap'); if (w) w.innerHTML = hmFailHtml_(); } }); return h + hmLoadingHtml_(); }
+  if (hm === 'nb' && !hmNbReady_()) { hmNbLoad_(function (ok) { if (ok) { var t = appTop_(); if (t && t.id === 'places') plRedraw_(); } else { var w = document.getElementById('plListWrap'); if (w) w.innerHTML = hmFailHtml_(); } }); return h + hmLoadingHtml_(); }
   if (!f.list.length) {
     var msg = hm === 'mine' ? L_('No favorites here yet. Tap the heart on any place to add it.', 'Aún no hay favoritos aquí. Toca el corazón de cualquier lugar.')
       : hm === 'nb' ? L_('No neighbor favorites here yet.', 'Aún no hay favoritos de vecinos aquí.')
@@ -20803,7 +20821,7 @@ APP_SCR.places = {
   t: ['Nearby', 'Cercanos'], bare: true,
   build: function (body) {
     if (!PL_.visit) { PL_.visit = true; PL_.dist = 0.5; PL_.cat = 'all'; PL_.hm = 'all'; PL_.sort = 'near'; PL_.q = ''; PL_.qRaw = ''; PL_.shown = 30; } // every visit starts at 0.5 mi, all categories
-    var tp = plTop_(); // Favorites buttons open with 'f:<mine|nb>:<category>' (applied once, then normal)
+    var tp = appTop_(); // Favorites buttons open with 'f:<mine|nb>:<category>' (applied once, then normal)
     if (tp && tp.id === 'places' && /^f:/.test(tp.arg || '') && !tp.done) {
       var a = tp.arg.split(':'); tp.done = true;
       PL_.hm = a[1] === 'nb' ? 'nb' : 'mine'; PL_.cat = a[2] && a[2] !== 'all' ? a[2] : 'all'; PL_.sort = PL_.hm === 'nb' ? 'loved' : 'near';
@@ -20813,7 +20831,6 @@ APP_SCR.places = {
     plHubBuild_(body);
   }
 };
-function plTop_() { return (typeof APP_ !== 'undefined' && APP_.on && APP_.stack.length) ? APP_.stack[APP_.stack.length - 1] : null; }
 function plRedraw_() { // redraw the open Places screen, keeping its scroll spot
   var ov = document.getElementById('appScr'); if (!ov) return;
   var y = ov.scrollTop; appRender_(); ov.scrollTop = y;
@@ -20826,7 +20843,7 @@ function plSort_() { PL_.sort = PL_.hm === 'nb' ? { loved: 'near', near: 'name',
 function plHm_(m) {
   PL_.hm = m; PL_.shown = 30;
   PL_.sort = m === 'nb' ? 'loved' : (PL_.sort === 'loved' ? 'near' : PL_.sort);
-  if (m === 'nb' && hmSigned_() && !hmNbReady_()) hmNbLoad_(function (ok) { if (ok && plTop_() && plTop_().id === 'places') plRedraw_(); });
+  if (m === 'nb' && hmSigned_() && !hmNbReady_()) hmNbLoad_(function (ok) { if (ok && appTop_() && appTop_().id === 'places') plRedraw_(); });
   plRedraw_();
 }
 // Favorites screen buttons: open the Places list on your (mine) or neighbors' (nb) favorites in one category ('all' = every category).
@@ -20836,7 +20853,7 @@ function plQIn_(inp) {
   if (PL_.tmr) clearTimeout(PL_.tmr);
   PL_.tmr = setTimeout(function () {
     PL_.tmr = null;
-    PL_.q = (typeof lfNorm_ === 'function' ? lfNorm_(PL_.qRaw) : String(PL_.qRaw).toLowerCase()).trim().replace(/\s+/g, ' ');
+    PL_.q = (typeof fold_ === 'function' ? fold_(PL_.qRaw) : String(PL_.qRaw).toLowerCase()).trim().replace(/\s+/g, ' ');
     PL_.shown = 30;
     var x = document.getElementById('plQX'); if (x) x.style.visibility = PL_.q ? 'visible' : 'hidden';
     plListOnly_();
@@ -20853,14 +20870,14 @@ function plOpenKey_(key, name) {
   if (typeof APP_ === 'undefined' || !APP_.on) return false;
   appOpen_('places');
   if (plFind_(key)) { appOpen_('place', key); return true; }
-  PL_.qRaw = name || ''; PL_.q = (typeof lfNorm_ === 'function' ? lfNorm_(PL_.qRaw) : PL_.qRaw.toLowerCase()).trim(); plRedraw_();
+  PL_.qRaw = name || ''; PL_.q = (typeof fold_ === 'function' ? fold_(PL_.qRaw) : PL_.qRaw.toLowerCase()).trim(); plRedraw_();
   return true;
 }
 // Hooks from the Nearby Locations code
-function plDataReady_() { var t = plTop_(); if (t && (t.id === 'places' || t.id === 'place')) plRedraw_(); }
-function plRefresh_() { var t = plTop_(); if (t && t.id === 'places') plRedraw_(); }
+function plDataReady_() { var t = appTop_(); if (t && (t.id === 'places' || t.id === 'place')) plRedraw_(); }
+function plRefresh_() { var t = appTop_(); if (t && t.id === 'places') plRedraw_(); }
 function plCardsChanged_(items, keep) {
-  var t = plTop_(); if (!t || (t.id !== 'places' && t.id !== 'place')) return;
+  var t = appTop_(); if (!t || (t.id !== 'places' && t.id !== 'place')) return;
   var ov = document.getElementById('appScr');
   if (keep && ov && ov.contains(keep)) return; // the button tapped here already shows the change
   if (t.id === 'place') { var it = plFind_(t.arg); if (!it || (items || []).indexOf(it) === -1) return; }
@@ -21005,7 +21022,7 @@ function pdFormTog_() {
   var t = f.querySelector('textarea, input'); if (t) try { t.focus(); f.scrollIntoView({ block: 'center', behavior: 'smooth' }); } catch (e) {}
 }
 function pdRevSaved_() {
-  var t = plTop_(); if (!t || t.id !== 'place' || !PD_.it) return;
+  var t = appTop_(); if (!t || t.id !== 'place' || !PD_.it) return;
   var box = document.getElementById('pdNotes'); if (!box) return;
   setTimeout(function () { box.innerHTML = pdNotesHtml_(PD_.it); }, 900); // after the green "Saved" flash
 }
@@ -21121,9 +21138,7 @@ body.app-on[data-theme="dark"] .ev-addb{color:#0B2A5B}
  * Data = lastEvents (getLocalEvents; items now carry venue/time/endTime). Hooks: apEvRefresh_ (renderLocalEvents_),
  * apEvQaSync_ (qaRefreshBtns_), edAfterQa_ (qaClose_), apEvOpenJs_ (app Home / Favorites event rows). */
 var APEV_ = { day: '', chip: 'all', hm: 'all', q: '', qOn: false, list: [], qaOpen: false, tmr: null, ed: null };
-function apEvItems_() { return (typeof lastEvents !== 'undefined' && lastEvents && lastEvents.items) || []; }
 function apEvToday_() { return (typeof gnToday_ === 'function') ? gnToday_() : new Date().toISOString().slice(0, 10); }
-function apEvAdd_(ymd, n) { var d = new Date(ymd + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 function apEvOnDay_(e, day) { var s = e.start || day, en = e.end || s; return s <= day && day <= en; }
 function apEvT_(e) { var t = e.time || String(e.sort || '').slice(11, 16); return /^\d{2}:\d{2}$/.test(t) && t !== '99:99' ? t : ''; }
 function apEvMin_(t) { return t ? Number(t.slice(0, 2)) * 60 + Number(t.slice(3, 5)) : null; }
@@ -21132,8 +21147,7 @@ function apEvLoc_() { return (typeof NB !== 'undefined' && NB.lang === 'es') ? '
 function apEvDayFmt_(ymd, o) { try { var y = (o && o.month && o.day && String(ymd).slice(0, 4) !== apEvToday_().slice(0, 4)) ? { year: 'numeric' } : {}; return new Date(ymd + 'T12:00:00Z').toLocaleDateString(apEvLoc_(), Object.assign({ timeZone: 'UTC' }, o, y)); } catch (e) { return ymd; } }
 function apEvMine_(e) { return !!(e && e.id && typeof EVA_ !== 'undefined' && (EVA_.mine || []).indexOf(e.id) !== -1); }
 function apEvFav_(e) { return !!(e && e.id && typeof evFav_ === 'function' && evFav_(e.id)); }
-function apEvEsc_(s) { return escapeHtml_(String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")); }
-function apEvOpenJs_(e) { return e && e.id ? "appOpen_('evd','" + apEvEsc_(e.id) + "')" : "appOpen_('events')"; }
+function apEvOpenJs_(e) { return e && e.id ? "appOpen_('evd','" + jsq_(e.id) + "')" : "appOpen_('events')"; }
 function apEvClock_(t) { var m = apEvMin_(t); return m === null ? null : { n: ((Math.floor(m / 60) % 12) || 12) + ':' + ('0' + (m % 60)).slice(-2), ap: m < 720 ? L_('AM', 'a.m.') : L_('PM', 'p.m.') }; }
 function apEvClockTxt_(t) { var c = apEvClock_(t); return c ? c.n.replace(/:00$/, '') + ' ' + c.ap : ''; }
 // What kind of event (tile color + icon + label), from its text
@@ -21214,15 +21228,15 @@ function apEvNbHtml_(items, venues) {
   return l.map(function (e, k) { return apEvRowHtml_(e, true).replace('<div class="ev-tl"><div class="ev-tm d">', '<div class="ev-tl"><div class="ev-tm d"><span class="hm-rank" style="margin:0 0 4px auto">' + (k + 1) + '</span>'); }).join('');
 }
 function apEvDays_() {
-  var today = apEvToday_(), last = apEvAdd_(today, 6);
-  apEvItems_().forEach(function (e) { var en = e.end || e.start; if (en && en > last) last = en; });
-  var cap = apEvAdd_(today, 44); if (last > cap) last = cap;
+  var today = apEvToday_(), last = ymdAdd_(today, 6);
+  evItems_().forEach(function (e) { var en = e.end || e.start; if (en && en > last) last = en; });
+  var cap = ymdAdd_(today, 44); if (last > cap) last = cap;
   var out = [], d = today;
-  for (var i = 0; i < 60 && d <= last; i++) { out.push(d); d = apEvAdd_(d, 1); }
+  for (var i = 0; i < 60 && d <= last; i++) { out.push(d); d = ymdAdd_(d, 1); }
   return out;
 }
 function apEvStripHtml_() {
-  var items = apEvItems_(), today = apEvToday_();
+  var items = evItems_(), today = apEvToday_();
   return '<div class="ev-strip" id="evStrip">' + apEvDays_().map(function (d) {
     var on = APEV_.chip === 'all' && !APEV_.q && APEV_.day === d, has = false, fav = false;
     for (var i = 0; i < items.length; i++) if (apEvOnDay_(items[i], d)) { has = true; if (apEvFav_(items[i])) { fav = true; break; } }
@@ -21250,7 +21264,7 @@ function apEvQaBarHtml_() {
     if (x.n) bits.push(x.n + ' ' + L_('new', 'nuevo' + (x.n > 1 ? 's' : '')));
     if (x.cancel) bits.push(L_('cancelled', 'cancelado'));
     if (x.changed) bits.push(L_('date/time changed', 'cambió fecha/hora'));
-    return '<button type="button" onclick="appOpen_(\'evd\',\'' + apEvEsc_(id) + '\')">' + escapeHtml_(x.title + ' — ' + bits.join(', ')) + '</button>';
+    return '<button type="button" onclick="appOpen_(\'evd\',\'' + jsq_(id) + '\')">' + escapeHtml_(x.title + ' — ' + bits.join(', ')) + '</button>';
   }).join('') + '</div>';
   return h + '</div>';
 }
@@ -21285,7 +21299,7 @@ function apEvVenuesHtml_(kind, only) {
 }
 function apEvBodyHtml_() {
   APEV_.list = [];
-  var items = apEvItems_(), today = apEvToday_(), T = L_;
+  var items = evItems_(), today = apEvToday_(), T = L_;
   if (typeof lastEvents === 'undefined' || !lastEvents) return '<div class="ev-empty">' + escapeHtml_(T('Loading events…', 'Cargando eventos…')) + '</div>';
   if (APEV_.q) {
     var w = APEV_.q.split(' ');
@@ -21336,7 +21350,7 @@ APP_SCR.events = {
   build: function (body, arg) {
     var today = apEvToday_();
     if (!APEV_.visit || arg === 'today' || arg === 'nb') { APEV_.visit = true; APEV_.day = arg === 'today' ? today : ''; APEV_.chip = 'all'; APEV_.q = ''; APEV_.qOn = false; APEV_.hm = arg === 'nb' ? 'nb' : 'all'; }
-    if (arg === 'today' || arg === 'nb') { var tp = apEvTop_(); if (tp && tp.id === 'events') tp.arg = undefined; } // Home Events tile (today) / Favorites > Neighbors > Events (nb): once, then normal
+    if (arg === 'today' || arg === 'nb') { var tp = appTop_(); if (tp && tp.id === 'events') tp.arg = undefined; } // Home Events tile (today) / Favorites > Neighbors > Events (nb): once, then normal
     if (APEV_.day && APEV_.day < today) APEV_.day = today;
     var mon = apEvDayFmt_(APEV_.day || today, { month: 'long', year: 'numeric' });
     var h = '<div data-nt="1"><div class="ev-top"><div class="ev-tt"><h2 id="evwTitle">' + escapeHtml_(L_('Events', 'Eventos')) + '</h2><div class="ev-sub">' + escapeHtml_(mon.charAt(0).toUpperCase() + mon.slice(1)) + '</div></div>' +
@@ -21350,9 +21364,8 @@ APP_SCR.events = {
     if (sel && sel.offsetLeft > st.clientWidth) st.scrollLeft = sel.offsetLeft - 6;
   }
 };
-function apEvTop_() { return (typeof APP_ !== 'undefined' && APP_.on && APP_.stack.length) ? APP_.stack[APP_.stack.length - 1] : null; }
 function apEvRedraw_() {
-  var t = apEvTop_(); if (!t || t.id !== 'events') return;
+  var t = appTop_(); if (!t || t.id !== 'events') return;
   var ov = document.getElementById('appScr'), y = ov ? ov.scrollTop : 0, st = document.getElementById('evStrip'), x = st ? st.scrollLeft : 0;
   appRender_();
   if (ov) ov.scrollTop = y; st = document.getElementById('evStrip'); if (st && x) st.scrollLeft = x;
@@ -21373,10 +21386,10 @@ function apEvQIn_(inp) {
   }, 250);
 }
 // Hooks
-function apEvRefresh_() { var t = apEvTop_(); if (t && t.id === 'events' && !APEV_.tmr && document.activeElement && document.activeElement.id !== 'evQ') apEvRedraw_(); }
+function apEvRefresh_() { var t = appTop_(); if (t && t.id === 'events' && !APEV_.tmr && document.activeElement && document.activeElement.id !== 'evQ') apEvRedraw_(); }
 function apEvQaSync_() {
   document.querySelectorAll('[data-apq]').forEach(function (s) { s.textContent = L_('Q&A', 'Preguntas') + ' (' + apEvQaN_(s.getAttribute('data-apq')) + ')'; });
-  var t = apEvTop_(); if (t && t.id === 'events' && !document.querySelector('#appScr .ev-qa') !== !apEvQaBarHtml_()) apEvRedraw_();
+  var t = appTop_(); if (t && t.id === 'events' && !document.querySelector('#appScr .ev-qa') !== !apEvQaBarHtml_()) apEvRedraw_();
 }
 // Leaving Events resets it for the next visit
 (function () {
@@ -21397,9 +21410,9 @@ APP_SCR.evList = { t: ['All events', 'Todos los eventos'], host: function () { r
 
 /* ---------------- Event detail ---------------- */
 APP_SCR.evd = {
-  t: function (id) { var e = (typeof qaFindEv_ === 'function') ? qaFindEv_(id) : null; return e ? e.title : L_('Event', 'Evento'); }, bare: true,
+  t: function (id) { var e = (typeof evFind_ === 'function') ? evFind_(id) : null; return e ? e.title : L_('Event', 'Evento'); }, bare: true,
   build: function (body, id) {
-    var e = (typeof qaFindEv_ === 'function') ? qaFindEv_(id) : null;
+    var e = (typeof evFind_ === 'function') ? evFind_(id) : null;
     APEV_.ed = { id: id, d: null };
     if (!e) { body.innerHTML = '<div class="ev-top"><button type="button" class="pl-cb" onclick="appBack_()">' + appIco_('back', 22) + '</button></div><div class="ev-empty">' + escapeHtml_(L_('This event is no longer listed.', 'Este evento ya no aparece.')) + '</div>'; return; }
     edBuild_(body, e);
@@ -21463,7 +21476,7 @@ function edBuild_(body, e) {
   if (e.link && !acts) { var host = ''; try { host = new URL(e.link).hostname.replace(/^www\./, ''); } catch (x) {} h += '<a class="ed-src" href="' + safeUrl_(e.link) + '" target="_blank" rel="noopener">' + escapeHtml_(L_('Source: ', 'Fuente: ') + (host || L_('event page', 'página del evento'))) + ' ›</a>'; }
   if (typeof evAlsoH_ === 'function') h += evAlsoH_(e); // same event on other sites (p_ev_split)
   var adm = '';
-  if (typeof evEditBtnH_ !== 'function' && e.manual && (apEvMine_(e) || (typeof NB !== 'undefined' && NB.role === 'admin' && !NB.std)) && typeof qaOpenEdit_ === 'function') adm += '<button type="button" class="qa-btn" onclick="qaOpenEdit_(\'' + apEvEsc_(e.id) + '\')">✏️ ' + escapeHtml_(L_('Edit event', 'Editar evento')) + '</button>';
+  if (typeof evEditBtnH_ !== 'function' && e.manual && (apEvMine_(e) || (typeof NB !== 'undefined' && NB.role === 'admin' && !NB.std)) && typeof qaOpenEdit_ === 'function') adm += '<button type="button" class="qa-btn" onclick="qaOpenEdit_(\'' + jsq_(e.id) + '\')">✏️ ' + escapeHtml_(L_('Edit event', 'Editar evento')) + '</button>';
   if (typeof evhBtnHtml_ === 'function') adm += evhBtnHtml_(e); // admin + the event's poster: Change picture (p_app_evhero)
   if (typeof evFlyBtnH_ === 'function') adm += evFlyBtnH_(e); // admin + poster: 📷 Add flyer (p_ev_split)
   if (typeof evRowBtns_ === 'function') adm += evRowBtns_(e); // admin: ticker Auto/Show/Hide + Delete
@@ -21473,21 +21486,21 @@ function edBuild_(body, e) {
   body.innerHTML = h;
 }
 function edShare_() {
-  var e = APEV_.ed && qaFindEv_(APEV_.ed.id); if (!e) return;
+  var e = APEV_.ed && evFind_(APEV_.ed.id); if (!e) return;
   if (typeof apShare_ === 'function') apShare_(e.title, e.title + ' — ' + (e.when || '') + (e.venue ? ' · ' + e.venue : '') + (e.link ? '\n' + e.link : ''), '');
 }
 // Q&A: a preview of the first questions (full panel = qaOpen_, p_event_qa)
 function edQaLoad_(id) {
-  if (typeof nbRun_ !== 'function' || typeof qaT_ !== 'function') return;
-  nbRun_('qaGet', [qaT_(), id, qaDev_()], function (r) {
+  if (typeof nbRun_ !== 'function' || typeof tok_ !== 'function') return;
+  nbRun_('qaGet', [tok_(), id, qaDev_()], function (r) {
     if (!APEV_.ed || APEV_.ed.id !== id) return;
     APEV_.ed.d = (r && r.ok) ? r : { fail: true };
     if (r && r.ok && QA_.sum && QA_.sum.ind && QA_.sum.ind[id]) { delete QA_.sum.ind[id]; if (typeof qaRefreshBtns_ === 'function') qaRefreshBtns_(); }
-    var box = document.getElementById('edQa'), e = qaFindEv_(id); if (box && e) box.innerHTML = edQaHtml_(e);
+    var box = document.getElementById('edQa'), e = evFind_(id); if (box && e) box.innerHTML = edQaHtml_(e);
   }, function () {});
 }
 function edQaHtml_(e) {
-  var d = APEV_.ed && APEV_.ed.d, id = apEvEsc_(e.id), n = d && d.qs ? d.qs.length : apEvQaN_(e.id);
+  var d = APEV_.ed && APEV_.ed.d, id = jsq_(e.id), n = d && d.qs ? d.qs.length : apEvQaN_(e.id);
   var h = '<div class="ed-qh"><h3>' + escapeHtml_(L_('Questions', 'Preguntas')) + ' <small>(' + n + ')</small></h3>' +
     (d && d.signedIn && !d.std && !d.fail ? '<button type="button" onclick="edMute_()">' + escapeHtml_(d.muted ? L_('Unmute', 'Activar avisos') : L_('Mute', 'Silenciar')) + '</button>' : '') + '</div>';
   if (!d) return h + '<div class="ed-q" style="cursor:default"><div class="no">' + escapeHtml_(L_('Loading…', 'Cargando…')) + '</div></div>';
@@ -21515,15 +21528,15 @@ function edAsk_() {
 function edMute_() {
   var ed = APEV_.ed, d = ed && ed.d; if (!d) return;
   var on = !d.muted;
-  nbRun_('qaMute', [qaT_(), ed.id, on, qaDev_()], function (r) {
+  nbRun_('qaMute', [tok_(), ed.id, on, qaDev_()], function (r) {
     if (!r || !r.ok || r.std) return;
     d.muted = on;
     if (QA_.sum) { QA_.sum.muted = (QA_.sum.muted || []).filter(function (x) { return x !== ed.id; }); if (on) QA_.sum.muted.push(ed.id); }
-    var box = document.getElementById('edQa'), e = qaFindEv_(ed.id); if (box && e) box.innerHTML = edQaHtml_(e);
+    var box = document.getElementById('edQa'), e = evFind_(ed.id); if (box && e) box.innerHTML = edQaHtml_(e);
   }, function () {});
 }
 // force: skip the typing guard (after a save). While a box on the page is being typed in, background redraws wait (they wiped the box and its Paste menu).
-function edAfterQa_(id, force) { if (!force && appTyping_()) return; var t = apEvTop_(); if (t && t.id === 'evd' && t.arg === id) { var ov = document.getElementById('appScr'), y = ov ? ov.scrollTop : 0; appRender_(); if (ov) ov.scrollTop = y; } }
+function edAfterQa_(id, force) { if (!force && appTyping_()) return; var t = appTop_(); if (t && t.id === 'evd' && t.arg === id) { var ov = document.getElementById('appScr'), y = ov ? ov.scrollTop : 0; appRender_(); if (ov) ov.scrollTop = y; } }
 </script>
 
 <style>
@@ -21665,13 +21678,13 @@ function evhCan_(e) { return !!(e && e.id && ((typeof NB !== 'undefined' && NB.r
 // Event-site events also get ✏️ Edit description (hand-added events already edit their Details with ✏️ Edit event).
 function evhBtnHtml_(e) {
   if (!evhCan_(e)) return '';
-  return '<button type="button" class="qa-btn" onclick="evhToggle_(\'' + apEvEsc_(e.id) + '\')">🖼️ ' + escapeHtml_(L_('Change picture', 'Cambiar imagen')) + '</button>' +
-    (e.manual ? '' : '<button type="button" class="qa-btn" onclick="evhAbToggle_(\'' + apEvEsc_(e.id) + '\')">✏️ ' + escapeHtml_(L_('Edit description', 'Editar descripción')) + '</button>');
+  return '<button type="button" class="qa-btn" onclick="evhToggle_(\'' + jsq_(e.id) + '\')">🖼️ ' + escapeHtml_(L_('Change picture', 'Cambiar imagen')) + '</button>' +
+    (e.manual ? '' : '<button type="button" class="qa-btn" onclick="evhAbToggle_(\'' + jsq_(e.id) + '\')">✏️ ' + escapeHtml_(L_('Edit description', 'Editar descripción')) + '</button>');
 }
 function evhToggle_(id) { EVH_.open = EVH_.open === id ? '' : id; EVH_.ab = ''; evhRedraw_(id); }
 // Its own pop-up over the page (like Q&A): typing inside the event screen bounced and lost taps on phones (Nov 27, 2026)
 function evhAbToggle_(id) {
-  var e = qaFindEv_(id); if (!e || !evhCan_(e)) return;
+  var e = evFind_(id); if (!e || !evhCan_(e)) return;
   EVH_.open = ''; EVH_.abTx = null; EVH_.ab = id; evhRedraw_(id);
   var ov = document.getElementById('evhAbOv');
   if (!ov) {
@@ -21685,7 +21698,7 @@ function evhAbToggle_(id) {
 function evhAbClose_() { var ov = document.getElementById('evhAbOv'); if (ov) ov.remove(); EVH_.ab = ''; EVH_.abTx = null; }
 // cursor ready at the end of the box (tap Paste or type right away)
 function evhAbFocus_() { var t = document.getElementById('evhAbTx'); if (!t) return; try { t.focus(); t.selectionStart = t.selectionEnd = t.value.length; } catch (e) {} }
-function evhRedraw_(id) { var b = document.getElementById('evhPick'), e = qaFindEv_(id); if (b && e) b.innerHTML = evhPickHtml_(e); }
+function evhRedraw_(id) { var b = document.getElementById('evhPick'), e = evFind_(id); if (b && e) b.innerHTML = evhPickHtml_(e); }
 function evhPickHtml_(e) {
   if (EVH_.open !== e.id || !evhCan_(e)) return '';
   var th = evhThemes_(), cur = e.pic && e.pic.k === 'theme' ? e.pic.v : '', tiles = '';
@@ -21712,9 +21725,9 @@ function evhAbHtml_(e) {
 function evhAbSave_() {
   var id = EVH_.ab, t = document.getElementById('evhAbTx'); if (!id || !t) return;
   evhMsg_(L_('Saving…', 'Guardando…'));
-  nbRun_('evAboutSet', [qaT_(), id, t.value, qaDev_()], function (r) {
+  nbRun_('evAboutSet', [tok_(), id, t.value, qaDev_()], function (r) {
     if (!r || !r.ok) return evhMsg_(r && r.error === 'SIGNIN' ? L_('Sign in again to edit the description.', 'Inicia sesión de nuevo para editar la descripción.') : (r && r.error) || L_('Could not save. Try again.', 'No se pudo guardar. Intenta de nuevo.'));
-    var e = qaFindEv_(id); if (e) { if (r.about) e.about = r.about; else delete e.about; }
+    var e = evFind_(id); if (e) { if (r.about) e.about = r.about; else delete e.about; }
     evhAbClose_();
     if (typeof edAfterQa_ === 'function') edAfterQa_(id, true);
   }, function () { evhMsg_(L_('Could not save. Try again.', 'No se pudo guardar. Intenta de nuevo.')); });
@@ -21734,9 +21747,9 @@ function evhSave_(kind, val) {
   var id = EVH_.open; if (!id) return;
   if (kind === 'link' && !/^https:\/\/\S+$/i.test(String(val || '').trim())) return evhMsg_(L_('Paste a link that starts with https://', 'Pega un enlace que empiece con https://'));
   evhMsg_(L_('Saving…', 'Guardando…'));
-  nbRun_('evPicSet', [qaT_(), id, kind, val, qaDev_()], function (r) {
+  nbRun_('evPicSet', [tok_(), id, kind, val, qaDev_()], function (r) {
     if (!r || !r.ok) return evhMsg_(r && r.error === 'SIGNIN' ? L_('Sign in again to change the picture.', 'Inicia sesión de nuevo para cambiar la imagen.') : (r && r.error) || L_('Could not save. Try again.', 'No se pudo guardar. Intenta de nuevo.'));
-    var e = qaFindEv_(id); if (e) { if (r.pic) e.pic = r.pic; else delete e.pic; if (r.pic && r.pic.v) delete EVH_.bad[r.pic.v]; }
+    var e = evFind_(id); if (e) { if (r.pic) e.pic = r.pic; else delete e.pic; if (r.pic && r.pic.v) delete EVH_.bad[r.pic.v]; }
     EVH_.open = '';
     if (typeof edAfterQa_ === 'function') edAfterQa_(id);
     if (typeof appHomeSoon_ === 'function') appHomeSoon_();
@@ -21813,11 +21826,10 @@ function nwPick_(k) {
   });
   return out.filter(function (a) { var key = a.link || a.title; if (seen[key]) return false; seen[key] = 1; return true; });
 }
-function nwEsc_(s) { return escapeHtml_(String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'")); }
 function nwStoryHtml_(a) {
   var key = a.link || a.title, open = !!NW_.open[key], src = String(a.source || ''), paid = nwPaid_(src + ' ' + (a.link || ''));
   var col = NW_SRC_COL_[src] || '#4B6475';
-  return '<div class="nw-st' + (open ? ' open' : '') + '" role="button" tabindex="0" onclick="nwTog_(this,\'' + nwEsc_(key) + '\')" onkeydown="if(event.key===\'Enter\')nwTog_(this,\'' + nwEsc_(key) + '\')">' +
+  return '<div class="nw-st' + (open ? ' open' : '') + '" role="button" tabindex="0" onclick="nwTog_(this,\'' + jsq_(key) + '\')" onkeydown="if(event.key===\'Enter\')nwTog_(this,\'' + jsq_(key) + '\')">' +
     '<div class="src" data-nt="1"><i style="background:' + col + '"></i><span data-nt="1">' + escapeHtml_(src) + '</span>' + (paid ? ' · 🔒 ' + escapeHtml_(L_('Subscription', 'Suscripción')) : '') +
     (a.category && a.category !== src ? ' · ' + escapeHtml_(L_(a.category, a.category === 'Tourism & Events' ? 'Turismo y eventos' : a.category === 'Local & Safety' ? 'Local y seguridad' : a.category)) : '') + '</div>' +
     '<b class="t">' + escapeHtml_(a.title) + '</b>' + (a.snippet ? '<p>' + escapeHtml_(a.snippet) + '</p>' : '') +
@@ -21940,8 +21952,7 @@ APP_SCR.newsClassic = {
   build: function () { if (typeof newsFilter_ !== 'undefined' && !newsFilter_) newsFilter_ = 'all'; if (typeof filterFeed === 'function') filterFeed('News', null); },
   host: function () { return [document.getElementById('mainFeedCard')]; }
 };
-function nwTop_() { return (typeof APP_ !== 'undefined' && APP_.on && APP_.stack.length) ? APP_.stack[APP_.stack.length - 1] : null; }
-function nwRedraw_() { var t = nwTop_(); if (!t || t.id !== 'news') return; var ov = document.getElementById('appScr'), y = ov ? ov.scrollTop : 0; appRender_(); if (ov) ov.scrollTop = y; }
+function nwRedraw_() { var t = appTop_(); if (!t || t.id !== 'news') return; var ov = document.getElementById('appScr'), y = ov ? ov.scrollTop : 0; appRender_(); if (ov) ov.scrollTop = y; }
 function nwOpenChip_(c) { NW_.visit = true; NW_.chip = c; NW_.q = ''; NW_.qRaw = ''; NW_.qOn = false; NW_.open = {}; appOpen_('news'); } // Features > Take me there
 function nwChip_(c) { NW_.chip = c; NW_.q = ''; NW_.qRaw = ''; var ov = document.getElementById('appScr'); nwRedraw_(); if (ov) ov.scrollTop = 0; }
 function nwSearchTog_() { NW_.qOn = !NW_.qOn; if (!NW_.qOn) { NW_.q = ''; NW_.qRaw = ''; } nwRedraw_(); }
@@ -22314,7 +22325,7 @@ function wxoAirportHtml_(w) { // "Thunderstorm near the airport · 12:12 PM" - o
 }
 function wxoRepHtml_(w) { // v524 signed-in residents: [🌧️ Rain] "Paraiso II: tap if raining" / [☀️ Stop] "Rain since 4:52 PM · tap if stopped"
   var rep = w && w.reported, t = '';
-  if (rep) { var d = new Date(rep.at); if (!isNaN(d.getTime())) t = d.toLocaleTimeString(typeof NB !== 'undefined' && NB && NB.lang === 'es' ? 'es-MX' : 'en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Mazatlan' }); }
+  if (rep) { var d = new Date(rep.at); if (!isNaN(d.getTime())) t = d.toLocaleTimeString(locale_(), { hour: 'numeric', minute: '2-digit', timeZone: 'America/Mazatlan' }); }
   var since = L_('Rain since ', 'Lluvia desde ') + t, signed = !(typeof NB === 'undefined' || !NB || !NB.token);
   if (!signed) return rep ? '<div class="wx-rep-row" data-nt="1"><span class="wx-rep-note">🌧️ ' + escapeHtml_('Paraiso II: ' + since) + '</span></div>' : '';
   var btn = rep ? L_('☀️ Stop', '☀️ Paró') : L_('🌧️ Rain', '🌧️ Lluvia');
@@ -22981,7 +22992,6 @@ var FUN_CREDIT_ = 'https://mazatlan4sale.com/things-to-do-in-mazatlan/';
 // El Faro's icon: a small drawn red-and-white lighthouse (🗼 is Tokyo Tower). Use funIco_() wherever a place icon is shown.
 var FUN_FARO_SVG_ = '<svg viewBox="0 0 40 48" width="28" height="34" aria-hidden="true"><path d="M14 44 L16 16 H24 L26 44 Z" fill="#fff" stroke="#1e3a8a" stroke-width="1.5"/><path d="M15.2 26 H24.8 L25.4 34 H14.6 Z" fill="#dc2626"/><rect x="14" y="12" width="12" height="5" rx="1" fill="#1e3a8a"/><path d="M15 12 L20 5 L25 12 Z" fill="#dc2626"/><circle cx="20" cy="14.5" r="1.8" fill="#fbbf24"/><path d="M22 14 L38 9 L38 20 Z M18 14 L2 9 L2 20 Z" fill="#fde68a" opacity=".8"/><path d="M8 46 H32" stroke="#0e7490" stroke-width="3" stroke-linecap="round"/></svg>';
 function funIco_(p) { return p.ico === 'svg:faro' ? FUN_FARO_SVG_ : p.ico; }
-function funMaps_(q) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q); }
 function funDir_(q) { return 'https://www.google.com/maps/dir/?api=1&origin=' + FUN_HOME_ + '&destination=' + encodeURIComponent(q); }
 // One entry per place. Text pairs are [English, Spanish]. bus = Bus Routes covers it (Sábalo-Centro); near = [EN, ES, Maps search].
 var FUN_PLACES = [
@@ -23252,7 +23262,7 @@ function funSpotsHtml_(p) {
 function funBodyHtml_(p) {
   var L = L_, tab = FUN_.tab, h = '';
   if (tab === 'about') {
-    h = '<p>' + escapeHtml_(funT_(p.about)) + '</p>' + funSpotsHtml_(p) + '<div class="fn-lk"><a href="' + funMaps_(p.q) + '" target="_blank" rel="noopener">📍 ' + L('On the map', 'En el mapa') + ' ›</a>' +
+    h = '<p>' + escapeHtml_(funT_(p.about)) + '</p>' + funSpotsHtml_(p) + '<div class="fn-lk"><a href="' + mapsQ_(p.q) + '" target="_blank" rel="noopener">📍 ' + L('On the map', 'En el mapa') + ' ›</a>' +
       (p.site ? '<a href="' + p.site[0] + '" target="_blank" rel="noopener">🔗 ' + escapeHtml_(L(p.site[1], p.site[2])) + ' ›</a>' : '') + '</div>';
   } else if (tab === 'go') {
     h = '<div class="fn-lk"><a href="' + funDir_(p.dirQ || p.q) + '" target="_blank" rel="noopener">🗺️ ' + L('Directions from Paraiso II', 'Cómo llegar desde Paraiso II') + ' ›</a>' +
@@ -23263,7 +23273,7 @@ function funBodyHtml_(p) {
   } else if (tab === 'tips') {
     h = '<ul>' + p.tips.map(function (t) { return '<li>' + escapeHtml_(funT_(t)) + '</li>'; }).join('') + '</ul>';
   } else if (tab === 'near') {
-    h = '<div class="fn-lk">' + p.near.map(function (n) { return '<a href="' + funMaps_(n[2]) + '" target="_blank" rel="noopener">' + escapeHtml_(L(n[0], n[1])) + ' ›</a>'; }).join('') + '</div>' +
+    h = '<div class="fn-lk">' + p.near.map(function (n) { return '<a href="' + mapsQ_(n[2]) + '" target="_blank" rel="noopener">' + escapeHtml_(L(n[0], n[1])) + ' ›</a>'; }).join('') + '</div>' +
       '<p class="fn-note">' + L('Opens Google Maps with what\'s there right now — hours, reviews and directions.', 'Abre Google Maps con lo que hay ahí ahora mismo — horarios, reseñas y cómo llegar.') + '</p>';
   }
   return h;
@@ -23691,7 +23701,6 @@ function palT_(x, k, lg) { // text in the chosen menu language, or lg ('en'/'es'
   return a || b || '';
 }
 function palDrive_(id, w) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (w || 800); }
-function palUid_(p) { return p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
 /* ---------- Mazatlán time ---------- */
 function palNow_() {
   var o = {};
@@ -24094,7 +24103,7 @@ function palPickTab_(force) {
   var ms = PAL_.d.menus || [], now = palNow_();
   var on = ms.filter(function (m) { return palIsOpen_(m, now); })[0], pick = on;
   for (var k = 0; !pick && k < 8; k++) {
-    var wd = (now.wd + k) % 7, day = { ymd: k ? palAddDays_(now.ymd, k) : now.ymd, wd: wd };
+    var wd = (now.wd + k) % 7, day = { ymd: k ? ymdAdd_(now.ymd, k) : now.ymd, wd: wd };
     pick = ms.filter(function (m) {
       var f = palMin_(m.from);
       return f !== null && palMin_(m.to) !== null && palStarted_(m, day) && palWdOn_(m, day) && (k > 0 || f > now.min);
@@ -24102,7 +24111,6 @@ function palPickTab_(force) {
   }
   PAL_.tab = pick ? pick.id : (ms[0] || {}).id || 'events';
 }
-function palAddDays_(ymd, n) { var d = new Date(ymd + 'T12:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); }
 function palFetch_(bg) {
   if (!palOk_()) { if (!PAL_.open) { PAL_.d = null; PAL_.key = ''; } return; }
   if (bg && (PAL_.open || (PAL_.d && PAL_.key === NB.token && Date.now() - PAL_.at < 5 * 60000))) return;
@@ -24227,18 +24235,18 @@ function palClick_(e) {
     case 'mvIt': palMoveIt_(v, dir); break;
     case 'delIt': if (!confirm(L('Delete this item from both the English and Spanish menus?', '¿Borrar este platillo de los menús en inglés y español?'))) return;
       w.items = w.items.filter(function (x) { return x.id !== v; }); break;
-    case 'addIt': var ni = { id: palUid_('i'), sec: v, en: '', es: '', dEn: '', dEs: '', p: '', p2: '', isNew: false, hide: false };
+    case 'addIt': var ni = { id: uid_('i'), sec: v, en: '', es: '', dEn: '', dEs: '', p: '', p2: '', isNew: false, hide: false };
       palInsertNew_(ni, v); PAL_.it = ni.id; PAL_.shut[v] = false; break;
     case 'mvSec': var ms = palFind_(w.sections, v), sib = w.sections.filter(function (s) { return s.menu === ms.menu; }), si = sib.indexOf(ms) + dir;
       if (si >= 0 && si < sib.length) { var x1 = w.sections.indexOf(ms), x2 = w.sections.indexOf(sib[si]); w.sections[x1] = sib[si]; w.sections[x2] = ms; } break;
     case 'delSec': w.sections = w.sections.filter(function (s) { return s.id !== v; }); break;
-    case 'addSec': w.sections.push({ id: palUid_('s'), menu: v, en: '', es: '', two: false }); break;
+    case 'addSec': w.sections.push({ id: uid_('s'), menu: v, en: '', es: '', two: false }); break;
     case 'mvMenu': palMove_(w.menus, v, dir); break;
     case 'delMenu': w.menus = w.menus.filter(function (m) { return m.id !== v; }); break;
-    case 'addMenu': var nm = { id: palUid_('m'), en: 'New menu', es: 'Menú nuevo', from: '', to: '', start: '' }; w.menus.push(nm); PAL_.tab = nm.id; break;
-    case 'addEv': w.events.push({ id: palUid_('e'), en: '', es: '', dEn: '', dEs: '', days: '', daysEs: '', wd: '', time: '', to: '', owners: false }); break;
+    case 'addMenu': var nm = { id: uid_('m'), en: 'New menu', es: 'Menú nuevo', from: '', to: '', start: '' }; w.menus.push(nm); PAL_.tab = nm.id; break;
+    case 'addEv': w.events.push({ id: uid_('e'), en: '', es: '', dEn: '', dEs: '', days: '', daysEs: '', wd: '', time: '', to: '', owners: false }); break;
     case 'delEv': w.events = w.events.filter(function (x) { return x.id !== v; }); break;
-    case 'addSt': w.staff.push({ id: palUid_('p'), name: '', nick: '', roleEn: '', roleEs: '', photo: '', bioEn: '', bioEs: '', stock: '', fig: '' }); break;
+    case 'addSt': w.staff.push({ id: uid_('p'), name: '', nick: '', roleEn: '', roleEs: '', photo: '', bioEn: '', bioEs: '', stock: '', fig: '' }); break;
     case 'delSt': if (!confirm(L('Archive this person? They come off the staff pages but are kept - restore them anytime from the Office page.', '¿Archivar a esta persona? Sale de las páginas del personal pero se guarda - restáurala cuando quieras desde la página de Oficina.'))) return;
       var ax = palFind_(w.staff, v); if (ax) { ax.arch = typeof stfToday_ === 'function' ? stfToday_() : new Date().toISOString().slice(0, 10); w.staff = w.staff.filter(function (x) { return x !== ax; }).concat([ax]); } break; // Dec 8, 2026 (user): archived (kept at the end), never deleted
     case 'mvSt': palMove_(w.staff, v, dir); break;
@@ -24950,7 +24958,6 @@ function stfFetch_(bg) {
 function stfLang_() { if (STF_.open) stfRender_(); } // from the Tipping Guide's language watcher (p_tipping)
 
 /* ---------- edits ---------- */
-function stfUid_(p) { return p + '-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
 function stfInput_(e) {
   var t = e.target, k = t && t.getAttribute && t.getAttribute('data-k');
   if (!k || !STF_.edit) return;
@@ -24983,13 +24990,13 @@ function stfClick_(e) {
     case 'palEdit': stfClose_(); if (!STF_.open && typeof palOpen_ === 'function') palOpen_(); return; // La Palapa staff are edited on the La Palapa page
     case 'cancel': if (stfDirty_() && !confirm(L('Drop your changes?', '¿Descartar tus cambios?'))) return; STF_.edit = false; STF_.w = null; STF_.esec = ''; break;
     case 'save': stfSave_(); return;
-    case 'addSec': if (!stfCan_()) return; if (!STF_.edit) { STF_.w = stfCopy_(STF_.d); STF_.edit = true; } w = STF_.w; var ns = { id: stfUid_('s'), en: '', es: '', pal: false }; w.sections.push(ns); STF_.esec = ns.id; break; // a new section opens in Edit
+    case 'addSec': if (!stfCan_()) return; if (!STF_.edit) { STF_.w = stfCopy_(STF_.d); STF_.edit = true; } w = STF_.w; var ns = { id: uid_('s'), en: '', es: '', pal: false }; w.sections.push(ns); STF_.esec = ns.id; break; // a new section opens in Edit
     case 'mvSec': var i = w.sections.findIndex(function (s) { return s.id === v; }), j = i + dir; if (i >= 0 && j >= 0 && j < w.sections.length) { var t = w.sections[i]; w.sections[i] = w.sections[j]; w.sections[j] = t; } break;
     case 'delSec':
       var n = stfLive_(w.people).filter(function (p) { return p.sec === v; }).length; // Dec 8, 2026 (user): people are never deleted - they're archived
       if (!confirm(n ? L('Remove this section? Its ' + n + ' people will be archived (restore them from the Office page).', '¿Quitar esta sección? Sus ' + n + ' personas se archivarán (se pueden restaurar desde la página de Oficina).') : L('Remove this section?', '¿Quitar esta sección?'))) return;
       w.sections = w.sections.filter(function (s) { return s.id !== v; }); w.people.forEach(function (p) { if (p.sec === v && !p.arch) p.arch = stfToday_(); }); delete w.order[v]; break;
-    case 'addP': var np = { id: stfUid_('p'), sec: v, name: '', nick: '', roleEn: '', roleEs: '', photo: '', bioEn: '', bioEs: '', stock: '', fig: '' }; w.people.push(np); stfPlace_(w, np.id, v, null); break;
+    case 'addP': var np = { id: uid_('p'), sec: v, name: '', nick: '', roleEn: '', roleEs: '', photo: '', bioEn: '', bioEs: '', stock: '', fig: '' }; w.people.push(np); stfPlace_(w, np.id, v, null); break;
     case 'delP': if (!confirm(L('Archive this person? They come off the staff pages but are kept - restore them anytime from the Office page.', '¿Archivar a esta persona? Sale de las páginas del personal pero se guarda - restáurala cuando quieras desde la página de Oficina.'))) return;
       w.people.forEach(function (p) { if (p.id === v) p.arch = stfToday_(); }); break; // Dec 8, 2026 (user): archived, never deleted
     case 'mvP': var mp = stfFindP_(v), ms = mp && stfSecOf_(mp.sec); if (!ms) return;
@@ -25608,7 +25615,7 @@ function ofcArch_() {
 }
 function ofcDay_(d) { // 'yyyy-mm-dd' -> Dec 8, 2026 / 8 dic 2026
   var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); if (!m) return d || '';
-  try { return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString(typeof NB !== 'undefined' && NB.lang === 'es' ? 'es-MX' : 'en-US', { month: 'short', day: 'numeric', year: 'numeric' }); } catch (e) { return d; }
+  try { return new Date(+m[1], +m[2] - 1, +m[3]).toLocaleDateString(locale_(), { month: 'short', day: 'numeric', year: 'numeric' }); } catch (e) { return d; }
 }
 function ofcArchHtml_() {
   var E = escapeHtml_, L = L_, list = ofcArch_();
@@ -26064,7 +26071,6 @@ var GA_ = { open: false, tab: 'from', more: false, way: '', info: null, loading:
 var GA_WALK_MAX = 45; // minutes: longer walks are not shown (one setting for the guide and the Nearby cards)
 var GA_HOME_ = '23.2811694,-106.4698177'; // Paraiso II (CONDO_LAT/CONDO_LON in Code.gs)
 function gaDir_(q, mode) { return 'https://www.google.com/maps/dir/?api=1&origin=' + GA_HOME_ + '&destination=' + encodeURIComponent(q) + (mode ? '&travelmode=' + mode : ''); }
-function gaMap_(q) { return 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(q); }
 // Destinations (same keys as GA_DESTS in transport.gs). top = shown before "Show more". bus = a city bus goes there (Bus Routes).
 var GA_PLACES = [
   { k: 'marina', n: ['Marina / El Cid', 'Marina / El Cid'], q: 'Marina El Cid, Mazatlán', top: true, bus: true, boat: true },
@@ -26156,7 +26162,7 @@ function gaCruiseToday_() { try { return (typeof crShips_ === 'function' && type
 /* ---------------- Tab 1: From Paraiso II ---------------- */
 function gaDestCard_(p) {
   var r = gaRoute_(p.k), km = r && r.dkm;
-  var h = '<div class="ga-card"><div class="ga-dh">' + (typeof gaIcoHtml_ === 'function' ? gaIcoHtml_(p.k) : '') + '<div class="ga-hd"><a href="' + gaMap_(p.q) + '" target="_blank" rel="noopener">' + escapeHtml_(L_(p.n[0], p.n[1])) + '</a><span>' + escapeHtml_(gaKm_(km)) + '</span></div></div>' +
+  var h = '<div class="ga-card"><div class="ga-dh">' + (typeof gaIcoHtml_ === 'function' ? gaIcoHtml_(p.k) : '') + '<div class="ga-hd"><a href="' + mapsQ_(p.q) + '" target="_blank" rel="noopener">' + escapeHtml_(L_(p.n[0], p.n[1])) + '</a><span>' + escapeHtml_(gaKm_(km)) + '</span></div></div>' +
     '<div class="ga-tm">' + escapeHtml_(gaTimeTxt_(r)) + ' · <a class="ga-rt" href="' + gaDir_(p.q) + '" target="_blank" rel="noopener">📍 ' + escapeHtml_(L_('Route on map ›', 'Ruta en el mapa ›')) + '</a></div>' + gaFareGrid_(km, p.bus);
   if (p.boat) h += '<div class="ga-tip">⛵ <b>' + escapeHtml_(L_('No car? Possible shortcut:', '¿Sin auto? Posible atajo:')) + '</b> ' +
     escapeHtml_(L_('a small boat across the marina channel saves the long walk around (not verified yet) — ', 'una lanchita cruza el canal de la marina y te ahorra la vuelta (aún sin verificar) — ')) +
@@ -26211,7 +26217,7 @@ function gaWays_() {
     { k: 'eco', ico: '🚕', n: L('ECO taxi (green or red)', 'Eco taxi (verde o rojo)'), s: L('No meter — agree on the price first · Tip: not expected; round up', 'Sin taxímetro — acuerda el precio antes · Propina: no se espera; redondea'), tag: ['eco', L('Call', 'Llamar')],
       b: function () { return '<p>' + escapeHtml_(L('Hail one on Av. Sábalo-Cerritos, find a taxi stand (“sitio”), or call dispatch. There\'s no meter, so ask “¿Cuánto cuesta a …?” before you get in; compare with the Uber price.',
           'Para uno en Av. Sábalo-Cerritos, búscalo en un sitio o llama a la central. No hay taxímetro: pregunta “¿Cuánto cuesta a …?” antes de subir y compáralo con Uber.')) + '</p>' +
-        '<div class="ga-btns"><a class="ga-btn" href="tel:+526699861111">' + telIco_() + ' ' + escapeHtml_(telVerb_() + ' ' + L('Eco Taxi Verde', 'Eco Taxi Verde')) + '</a><a class="ga-btn" href="' + gaMap_('Ecotaxis Rojos Mazatlán') + '" target="_blank" rel="noopener">' + escapeHtml_(L('ECO Taxis Rojos ›', 'Eco Taxis Rojos ›')) + '</a></div>' +
+        '<div class="ga-btns"><a class="ga-btn" href="tel:+526699861111">' + telIco_() + ' ' + escapeHtml_(telVerb_() + ' ' + L('Eco Taxi Verde', 'Eco Taxi Verde')) + '</a><a class="ga-btn" href="' + mapsQ_('Ecotaxis Rojos Mazatlán') + '" target="_blank" rel="noopener">' + escapeHtml_(L('ECO Taxis Rojos ›', 'Eco Taxis Rojos ›')) + '</a></div>' +
         '<p class="ga-note" style="text-align:left">' + escapeHtml_(L('Note the taxi number before you ride.', 'Anota el número del taxi antes de subir.')) + '</p>'; } },
     { k: 'pulmonia', ico: '🛺', n: L('Pulmonía (open-air cart)', 'Pulmonía'), s: L('Often a bit more than a taxi · Tip: round up / small tip', 'Suele costar un poco más que un taxi · Propina: redondea o deja algo'), tag: ['pulmonia', L('Fun', 'Divertido')],
       b: function () { return '<p>' + escapeHtml_(L('Mazatlán\'s famous open-air ride. There\'s no fixed fare, so agree on the price before you get in. By the hour (Malecón and Centro tour): about $500–700 (2026).',
@@ -26226,7 +26232,7 @@ function gaWays_() {
         return '<div class="ga-warn">' + escapeHtml_(L('Not verified yet — a neighbor knows of a small-fee boat across the channel near the marina. Ask at the El Cid marina dock for times and price, go in daylight, and have a backup (bus or Uber).',
           'Aún sin verificar — un vecino sabe de una lancha con cuota pequeña que cruza el canal cerca de la marina. Pregunta en el muelle de Marina El Cid horarios y precio, ve de día y ten un plan B (camión o Uber).')) + '</div>' +
           (r1 && r1.wmin ? '<div class="ga-mini"><div><b>' + escapeHtml_(L('Walking around by road', 'Rodeando a pie')) + '</b><br>' + r1.wmin + ' min · ' + escapeHtml_(gaKm_(r1.wkm)) + '</div><div><b>' + escapeHtml_(L('Driving', 'En auto')) + '</b><br>' + r1.dmin + ' min</div></div>' : '') +
-          '<div class="ga-btns"><a class="ga-btn" href="' + gaMap_('Marina El Cid Mazatlán') + '" target="_blank" rel="noopener">📍 ' + escapeHtml_(L('Marina on the map', 'Marina en el mapa')) + '</a><a class="ga-btn" href="tel:+526699163468">' + telIco_() + ' ' + escapeHtml_(telVerb_() + ' Marina El Cid') + '</a></div>' +
+          '<div class="ga-btns"><a class="ga-btn" href="' + mapsQ_('Marina El Cid Mazatlán') + '" target="_blank" rel="noopener">📍 ' + escapeHtml_(L('Marina on the map', 'Marina en el mapa')) + '</a><a class="ga-btn" href="tel:+526699163468">' + telIco_() + ' ' + escapeHtml_(telVerb_() + ' Marina El Cid') + '</a></div>' +
           '<p>' + escapeHtml_(L('Walking the beach? Check the tide first. Backup: the Sábalo-Centro bus or Uber.', '¿Caminas por la playa? Revisa la marea antes. Plan B: camión Sábalo-Centro o Uber.')) + '</p>' + gaPaidHtml_('boat');
       } },
     { k: 'stone', ico: '🏝️', n: L('Water taxi — Stone Island', 'Lancha — Isla de la Piedra'), s: L('From the dock near Centro · about 5 min across · Tip: small tip', 'Desde el embarcadero cerca del Centro · unos 5 min · Propina: algo'),
@@ -26234,7 +26240,7 @@ function gaWays_() {
     { k: 'car', ico: '🚗', n: L('Rental car', 'Auto de renta'), s: L('Airport and Golden Zone agencies · Mexican liability insurance required', 'Agencias en el aeropuerto y la Zona Dorada · seguro mexicano obligatorio'),
       b: function () { return '<p>' + escapeHtml_(L('Mexican liability insurance is required by law — your US/Canadian policy or credit card usually doesn\'t cover it, so expect it to be added at the counter. The toll road (cuota) to Culiacán costs about $228 at the Costa Rica booth (2026).',
           'El seguro de responsabilidad civil mexicano es obligatorio — el de EE. UU./Canadá o la tarjeta normalmente no lo cubre, así que lo agregan en el mostrador. La autopista (cuota) a Culiacán cuesta unos $228 en la caseta Costa Rica (2026).')) + '</p>' +
-        '<div class="ga-btns"><a class="ga-btn" href="' + gaMap_('car rental Zona Dorada Mazatlán') + '" target="_blank" rel="noopener">' + escapeHtml_(L('Agencies near us ›', 'Agencias cerca ›')) + '</a></div>'; } }
+        '<div class="ga-btns"><a class="ga-btn" href="' + mapsQ_('car rental Zona Dorada Mazatlán') + '" target="_blank" rel="noopener">' + escapeHtml_(L('Agencies near us ›', 'Agencias cerca ›')) + '</a></div>'; } }
   ];
 }
 function gaWaysHtml_() {
@@ -26257,9 +26263,8 @@ var GA_CO_INFO = { // extra details for known companies, by normalized name (Con
   kingdavidtours: { web: 'https://www.kingdavid.com.mx', d: ['Private vans and groups · office Av. Camarón Sábalo 333', 'Vans privadas y grupos · oficina Av. Camarón Sábalo 333'], meet: true },
   amstarmazatlan: { web: 'https://www.amstardmc.com/en/destinations/mexico/mazatlan/mazatlan-airport-transportation', d: ['Private and shared shuttles · book online · 24/7 help (US number)', 'Privado y compartido · reserva en línea · ayuda 24/7 (número de EE. UU.)'], meet: true }
 };
-function gaNorm_(s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/[^a-z0-9]/g, ''); }
 function gaCoHtml_(c) {
-  var L = L_, x = GA_CO_INFO[gaNorm_(c.name)] || {}, a = typeof ctAvg_ === 'function' ? ctAvg_(c.id) : { n: 0, c: 0 };
+  var L = L_, x = GA_CO_INFO[foldKey_(c.name)] || {}, a = typeof ctAvg_ === 'function' ? ctAvg_(c.id) : { n: 0, c: 0 };
   var tel = typeof ctTel_ === 'function' ? ctTel_(c.phone) : '', wa = c.wa && typeof ctWa_ === 'function' ? ctWa_(c.wa) : '';
   var app = typeof APP_ !== 'undefined' && APP_.on;
   var rate = a.n ? '★ ' + a.avg.toFixed(1) + ' (' + a.n + ')' + (a.c ? ' · ' + a.c + ' ' + L('comments', 'comentarios') : '') : L('No neighbor ratings yet', 'Aún sin calificaciones de vecinos');
@@ -26309,7 +26314,7 @@ function gaAirportHtml_() {
      L('Bringing guests? Book a transfer ahead — taxis can run short when several flights land together.', '¿Vienen invitados? Reserven transporte antes — los taxis escasean cuando llegan varios vuelos juntos.'),
      L('Tips: airport taxi — round up; transfer driver — a tip is customary, more for help with bags.', 'Propinas: taxi del aeropuerto — redondea; chofer de transporte — se acostumbra propina, más si ayuda con maletas.')]
       .map(function (t) { return '<li>' + escapeHtml_(t) + '</li>'; }).join('') + '</ul></div>';
-  h += '<p class="ga-note">' + escapeHtml_(L('Rules last checked: Nov 22, 2026', 'Reglas revisadas: 22 nov 2026')) + ' · <a href="' + gaMap_('Aeropuerto Internacional de Mazatlán') + '" target="_blank" rel="noopener">' + escapeHtml_(L('Airport on the map', 'Aeropuerto en el mapa')) + ' ›</a> · <a href="https://www.oma.aero" target="_blank" rel="noopener">' + escapeHtml_(L('Airport operator (OMA)', 'Operador del aeropuerto (OMA)')) + ' ›</a></p>';
+  h += '<p class="ga-note">' + escapeHtml_(L('Rules last checked: Nov 22, 2026', 'Reglas revisadas: 22 nov 2026')) + ' · <a href="' + mapsQ_('Aeropuerto Internacional de Mazatlán') + '" target="_blank" rel="noopener">' + escapeHtml_(L('Airport on the map', 'Aeropuerto en el mapa')) + ' ›</a> · <a href="https://www.oma.aero" target="_blank" rel="noopener">' + escapeHtml_(L('Airport operator (OMA)', 'Operador del aeropuerto (OMA)')) + ' ›</a></p>';
   return h;
 }
 
@@ -26960,7 +26965,7 @@ function svcFormHtml_() {
     SVC_PERKS_.map(function (p, i) { return '<button type="button" data-a="perk" data-v="' + i + '">' + escapeHtml_(L_(p[0], p[1])) + '</button>'; }).join('') + '</div>' +
     '<input type="text" data-w="perk" aria-label="' + escapeHtml_(L_('Owners-only perk', 'Beneficio para propietarios')) + '" value="' + escapeHtml_(w.perk || '') + '" style="margin-top:6px;width:100%;box-sizing:border-box;padding:10px;border:2px solid #e0b48a;border-radius:10px;font-size:1rem;color:#12355b;font-family:inherit"></div>' +
     '<div style="font-weight:800">📷 ' + L_('Photos', 'Fotos') + (w.ph.length ? ' (' + w.ph.length + ')' : '') + '</div>' +
-    (w.ph.length ? '<div class="svc-phs">' + w.ph.map(function (p, i) { return '<div class="it" style="background-image:url(\'' + (p.src || bdDrive_(p.id, 300)) + '\')"><button type="button" data-a="rmph" data-v="' + i + '" aria-label="' + escapeHtml_(L_('Remove photo', 'Quitar foto')) + '">✕</button></div>'; }).join('') + '</div>' : '') +
+    (w.ph.length ? '<div class="svc-phs">' + w.ph.map(function (p, i) { return '<div class="it" style="background-image:url(\'' + (p.src || driveImg_(p.id, 300)) + '\')"><button type="button" data-a="rmph" data-v="' + i + '" aria-label="' + escapeHtml_(L_('Remove photo', 'Quitar foto')) + '">✕</button></div>'; }).join('') + '</div>' : '') +
     (SVC_.up ? '<div class="svc-tip">' + L_('Uploading photos… ', 'Subiendo fotos… ') + SVC_.up + '</div>' : '') +
     '<button type="button" class="svc-b blue" data-a="addph">🖼️ ' + L_('Add photos', 'Agregar fotos') + '</button>' +
     '<button type="button" class="svc-b go" data-a="save"' + (SVC_.up || SVC_.busy ? ' disabled' : '') + '>' + (SVC_.busy ? L_('Saving…', 'Guardando…') : (w.id ? L_('Save changes', 'Guardar cambios') : L_('List it', 'Publicarlo'))) + '</button>' +
@@ -27089,7 +27094,6 @@ function svcFromAd_(w) {
 </style>
 <script>
 // Drive picture link, shared with the Owner's Market (moved here from p_own_market, Dec 17, 2026 - that one is in the owner pack)
-function bdDrive_(id, w) { return 'https://drive.google.com/thumbnail?id=' + encodeURIComponent(id) + '&sz=w' + (w || 1280); }
 /* ---------- Owner Services / Servicios de propietarios (Dec 8, 2026; user) ----------
  * Opened from: Home Base postcard (computer, DK_BTNS 'svc' in p_desk), a phone tile next to Contractors (p_app_home), and the
  * 'services' card on the Owner's Market board (BD_SVC_ in p_own_market). Everyone sees the list: ONE line per owner (name or company +
@@ -27166,7 +27170,7 @@ function svcOneHtml_() {
   var a = svcGet_(SVC_.id); if (!a) return svcMsgHtml_() + '<div class="svc-empty">' + L_('This listing was removed.', 'Este anuncio fue eliminado.') + '</div>';
   var dig = (a.cc + a.phone).replace(/\D/g, ''), nm = escapeHtml_(a.name), perk = svcTx_(a, 'perk');
   var h = svcMsgHtml_() + '<div class="svc-card">';
-  if (a.ph && a.ph.length && typeof bdDrive_ === 'function') h += '<div class="svc-pics">' + a.ph.map(function (p) { return '<img src="' + bdDrive_(p, 600) + '" alt="' + nm + '" loading="lazy">'; }).join('') + '</div>';
+  if (a.ph && a.ph.length && typeof driveImg_ === 'function') h += '<div class="svc-pics">' + a.ph.map(function (p) { return '<img src="' + driveImg_(p, 600) + '" alt="' + nm + '" loading="lazy">'; }).join('') + '</div>';
   h += '<h3>' + nm + '</h3><div class="svc-who">' + L_('Run by an owner', 'De un propietario') + ' · ' + L_('Unit ', 'Unidad ') + escapeHtml_(typeof bdUnitTx_ === 'function' ? bdUnitTx_(a.unit) : a.unit) + '</div>' +
     '<div class="svc-chips">' + svcSvcs_(a).map(function (s) { return '<span>' + escapeHtml_(s) + '</span>'; }).join('') + '</div>';
   if (svcTx_(a, 'desc')) h += '<div style="font-size:1rem;line-height:1.45;white-space:pre-line">' + escapeHtml_(svcTx_(a, 'desc')) + '</div>';
