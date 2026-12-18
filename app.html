@@ -1796,7 +1796,8 @@ span.ak.ak-ofc.ak-open{border:2.5px solid #5EEAD4}span.ak.ak-ofc.ak-open svg{str
  *   'own' = blue lock with an O: owner level (owners, co-owners, Office). Closed for guests/visitors, open for owners.
  *   'ofc' = teal lock with an S (Dec 8, 2026): Office level (Office staff + admin, e.g. the Office page). Open for them; only they see those buttons.
  * No lock for features open to everyone or admin-only. Locks never change who sees what - only add them to buttons people can already see.
- * Tapping a lock (or hovering on a computer) shows a short note in the viewer's language; the tap does not open the button.
+ * Tapping a CLOSED lock (or hovering with a mouse) shows a short note in the viewer's language; that tap does not open the button.
+ * Tapping an OPEN lock inside a button just opens the button (Dec 17, 2026).
  * RULE: every new sign-in-only or owner-level button gets the matching lock, and its FT_USER line gets lk:'in' / lk:'own'. */
 function akSigned_() { return typeof NB !== 'undefined' && !!(NB.token || NB.local); }
 function akOwner_() { return typeof NB !== 'undefined' && !!NB.token && (NB.std || NB.role === 'admin' || NB.kind !== 'guest'); }
@@ -1833,13 +1834,18 @@ function akShow_(el) {
   clearTimeout(AK_.t); AK_.t = setTimeout(akHide_, 3500);
 }
 function akHide_() { var d = document.getElementById('akTip'); if (d) d.style.display = 'none'; }
+// Dec 17, 2026 (user, phone): an OPEN lock (you have access) inside a button no longer swallows the tap - on a phone the thumb
+// often lands on the lock, so the button needed a second tap. Open lock = the tap goes to the button; closed lock = note only.
 document.addEventListener('click', function (e) {
   var el = e.target && e.target.closest ? e.target.closest('span.ak') : null;
   if (!el) { akHide_(); return; }
+  if (el.classList.contains('ak-open') && el.closest('button,a,[onclick]')) { akHide_(); return; }
   e.preventDefault(); e.stopPropagation(); akShow_(el);
 }, true);
+// Hover notes: real mouse only (some phones say they "can hover"; a finger tap must never pop the note).
+document.addEventListener('touchstart', function () { AK_.tch = Date.now(); }, { capture: true, passive: true });
 document.addEventListener('mouseover', function (e) {
-  if (!window.matchMedia || !window.matchMedia('(hover: hover)').matches) return;
+  if (!window.matchMedia || !window.matchMedia('(hover: hover) and (pointer: fine)').matches || Date.now() - (AK_.tch || 0) < 1500) return;
   var el = e.target && e.target.closest ? e.target.closest('span.ak') : null;
   if (el) akShow_(el);
 });
@@ -16021,7 +16027,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '956', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '957', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
