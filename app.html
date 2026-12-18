@@ -11727,6 +11727,7 @@ body.wxbg-on.cr-tomday #crHz{display:block}
 .ap-hero img.crn{filter:none!important;pointer-events:none}.ap-hero.hr img.crn{opacity:.75}.ap-hero.hhv img.crn,.ap-hero.hst img.crn{opacity:.55}
 .ap-hero img.crpl{filter:none!important;mix-blend-mode:screen;opacity:0;pointer-events:none;transition:opacity .6s}.ap-hero.hcs.hhv img.crpl{opacity:.7}.ap-hero.hcs.hsv img.crpl{opacity:.85} /* in-port lit rooms (v480: individual random rooms, brighter - close-up view), heavy rain / storm only */
 </style>
+
 <script>
 /* ============ Cruise Ships / Cruceros (Nov 21, 2026) ============
  * Data: getLocalEvents() -> d.cruise (cruise.gs; schedule refreshed weekly from CruiseTimetables, CruiseMapper backup).
@@ -16016,7 +16017,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '951', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '952', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -17355,6 +17356,7 @@ body.app-on .tk-back::after{display:none}
 body.ap-typing #appTabs{display:none!important}
 .ap-ico{display:inline-block;vertical-align:middle;flex:0 0 auto}
 </style>
+
 <script>
 /* ============ App-style phone layout (Nov 20, 2026) — shell ============
  * Phones only. Turns on with the stacked phone layout (mAccCheck_ in p_phone_layout) unless the person chose
@@ -20590,6 +20592,7 @@ body.app-on[data-theme="dark"] .pd-cta{color:#2A1405}
 .pd-gsays .gsays{margin-top:8px;font-size:13px;font-weight:700;color:var(--ap-mu);display:flex;flex-wrap:wrap;gap:8px}
 .pd-gsays .gsays a{color:var(--ap-ac);font-weight:800}
 </style>
+
 <script>
 /* ============ App-feel Places (Nov 22, 2026) ============
  * The Places tab (and the Home "Nearby" tile) open APP_SCR.places: search, distance (0.5 / 1 / 2 / 5 mi; km labels in km mode),
@@ -21145,6 +21148,7 @@ body.app-on[data-theme="dark"] .ev-addb{color:#0B2A5B}
 .ed-sheet{padding-bottom:24px}
 .ed-sheet .qa-cx{margin:0}
 </style>
+
 <script>
 /* ============ App-feel Events (Nov 22, 2026) ============
  * Events tab = APP_SCR.events: a strip of days (today first, swipe for later days; a dot = something that day, pink = one of
@@ -22990,6 +22994,7 @@ body:not(.fun-ok) #funBtnD,body:not(.fun-ok) .fun-wrap-m,body:not(.fun-ok) .ap-t
   #funOv .fp-sb{padding:8px 6px}
 }
 </style>
+
 <script>
 /* ============ Fun Places / Lugares divertidos (Nov 22, 2026; postcards + sections Nov 30, 2026) ============
  * The landmarks visitors get sent to, one template each: About · Getting there · Tips · Things to do (only where useful).
