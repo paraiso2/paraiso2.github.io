@@ -2477,6 +2477,7 @@ function nbSuggestCount_() {
   var t = document.getElementById('nbSuggestText'), c = document.getElementById('nbSuggestCount');
   if (t && c) c.textContent = t.value.length + ' / 1000';
 }
+
 // Sending a suggestion (instant send + background queue): p_nb_sugq (Dec 16, 2026).
 
 /* ---------------- test mode (Family only, test unit 7777!) ----------------
@@ -12597,6 +12598,7 @@ function cfgTidy_() {
 }
 
 
+
 /* ---------------- Phone section order (Nov 14, 2026) ----------------
    Phones only. Each block of the stacked phone page can be moved (drag the ≡ grip or use ▲▼ in Configure > Phone).
    Saved with the phone layout as order: 'weather,tools,...' (account when signed in, else like the rest of Configure).
@@ -12909,6 +12911,7 @@ function cfgGrp_(k) {
   else cfgRender_();
 }
 function cfgResetAsk_(v) { CFG.resetAsk = v; cfgRender_(); }
+
 /* ---------- Bottom bar buttons (phone, Dec 1, 2026) ----------
  * Pick up to 3 Explore buttons to sit between Home and Me. Saved as layout.phone.tabs ('a,b,c', 'none' = none,
  * no value = the default News, Events, Places). Tiles = aphTileList_ (p_app_home); bar = appTabsRender_ (p_app_shell). */
@@ -16018,7 +16021,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '953', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '954', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
