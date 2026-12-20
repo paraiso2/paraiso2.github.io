@@ -12047,7 +12047,22 @@ function crHzPlace_() {
     x = (sideR >= sideL ? cxR : cxL);
     if (Math.abs(x - L.sx) < w && Math.min(sideL, sideR) >= w + 40) x = x === cxR ? cxL : cxR;
   } else x = Math.abs(W * 0.8 - L.sx) < w ? W * 0.2 : W * 0.8;
-  hz.style.width = w + 'px'; hz.style.left = Math.round(x - w / 2) + 'px'; hz.style.top = Math.round(L.hz - w * 0.42) + 'px';
+  var top = L.hz - w * 0.42;
+  if (typeof crHzMoon_ === 'function') { var mv = crHzMoon_(L, W, x, top, w); x = mv.x; top = mv.top; } // Dec 20, 2026: never on top of the moon
+  hz.style.width = w + 'px'; hz.style.left = Math.round(x - w / 2) + 'px'; hz.style.top = Math.round(top) + 'px';
+}
+// Dec 20, 2026: keep the horizon ship (with its ring) off the moon. First slide it across its open strip, away from the moon;
+// if the strip is too narrow, drop it onto the water just below the moon.
+function crHzMoon_(L, W, x, top, w) {
+  if (!(L.mx > -999)) return { x: x, top: top };
+  var r = (L.mr || 30) + 10, hw = w / 2 + 12, hh = w * 0.5 + 10; // ring margins included
+  var hit = function (cx, ty) { return Math.abs(cx - L.mx) < hw + r && ty - 10 < L.my + r && ty + hh > L.my - r; };
+  if (!hit(x, top)) return { x: x, top: top };
+  var col = L.col || { l: 0, r: W }, right = L.mx >= col.r, lo = right ? col.r : 0, hi = right ? W : col.l;
+  var nx = L.mx - lo > hi - L.mx ? lo + hw : hi - hw; // far side of the strip
+  nx = Math.max(hw, Math.min(W - hw, nx));
+  if (!hit(nx, top)) return { x: nx, top: top };
+  return { x: x, top: Math.max(top, L.my + r + 12) };
 }
 
 /* ---------- App Home banner (p_app_home aphHeroHtml_ / aphTideHtml_) ---------- */
@@ -16032,7 +16047,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '958', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '959', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
