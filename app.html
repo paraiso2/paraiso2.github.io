@@ -159,7 +159,7 @@
     } }
   } };
 })();
-</script><script>window.PK_FILES={"admin": "pk/admin.dcbe98f473.js", "owner": "pk/owner.c5f7e87692.js", "office": "pk/office.fcc66da980.js", "docs": "pk/docs.1b881ad5e6.js", "computer": "pk/computer.07c6b1bfa5.js"};window.PK_STUBS={"docs": ["agOpen_", "agPdf_", "gdOpen_", "ogTry_", "ogOpen_", "ofgOpen_"]};</script>
+</script><script>window.PK_FILES={"admin": "pk/admin.dcbe98f473.js", "owner": "pk/owner.c5f7e87692.js", "office": "pk/office.fcc66da980.js", "docs": "pk/docs.ccf8d5ea78.js", "computer": "pk/computer.07c6b1bfa5.js"};window.PK_STUBS={"docs": ["agOpen_", "agPdf_", "gdOpen_", "ogTry_", "ogOpen_", "ofgOpen_"]};</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mazatlán Dashboard</title>
@@ -10843,28 +10843,33 @@ function evAlsoSep_(b) {
 .hap-cr a,.hap-row a{color:#29a3d6;font-weight:600}
 .hap-bar{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0}
 .hap-bar .evchoice{padding:4px 11px;font-size:.85em}
+.hap-bar .evchoice{flex:0 0 auto}
+@media (max-width:760px){.hap-bar{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:4px 0;-webkit-overflow-scrolling:touch}.hap-bar::-webkit-scrollbar{display:none}} /* phones: one swipeable line each */
 .hap-q{width:100%;box-sizing:border-box;margin:4px 0 8px;padding:8px 12px;border-radius:18px;border:1.5px solid #29a3d6;font:inherit;font-size:.95em}
 .hap-h{font-weight:700;margin:12px 0 4px;color:#29a3d6;font-size:1.02em}
-.hap-row{margin:0 0 8px;padding:7px 10px;border:1px solid rgba(41,163,214,.45);border-radius:10px;line-height:1.4}
+.hap-row{margin:0 0 6px;padding:6px 10px;border:1px solid rgba(41,163,214,.45);border-radius:10px;line-height:1.4}
 .hap-row .t{font-weight:700}
 .hap-row .s{font-size:.88em}
 .hap-tag{display:inline-block;margin-left:6px;padding:0 7px;border-radius:9px;font-size:.75em;font-weight:700;background:#29a3d6;color:#fff}
 .hap-tag.warn{background:#d97706}
 .hap-btns{display:flex;flex-wrap:wrap;gap:6px;margin-top:5px}
 .hap-btns a{display:inline-block;padding:3px 10px;border-radius:14px;border:1.5px solid #29a3d6;font-size:.82em;text-decoration:none}
+.hap-past{opacity:.75}
+.hap-hol{border-color:#d97706}
+.hap-btns .src{border:0;padding:3px 2px;font-weight:400}
 .hap-off{opacity:.6;text-decoration:line-through}
 .hap-good{margin:4px 0 10px}
 .hap-good summary{cursor:pointer;font-weight:700;color:#29a3d6}
 .hap-good p{margin:6px 0 0 8px;font-size:.9em}
 </style>
 <script>
-/* AROUND TOWN (Dec 8, 2026): Robin Walker Tomlinson's "Happenings in Mazatlán" lists + weekly regulars from flyers
+/* AROUND TOWN (Dec 8, 2026; Dec 21: live feed, music styles, finished events fade to the end, holiday dinners): Robin & Cindie's "Happenings in Mazatlán" lists + weekly regulars from flyers
  * (data: lastEvents.hap from getLocalEvents, built in hap.gs). One view used in two places: the "Around Town" group in
  * Local Events (hapGroupHtml_, computer + phone accordion) and the Around Town chip on the app Events screen (p_app_events).
  * Browse By area (nearest to Paraiso II first; areas with fewer than 3 that day fold into Other places) or By type,
  * tap a chip to narrow it, or type in the search box. Every entry credits and links its source. Never in the Paradise ticker.
  * Entries also listed in Upcoming events are merged there (hap.gs) and tagged "In Upcoming events" here. */
-var HAP_ = { by: 'area', f: '', day: '' }, HAP_OPEN = false;
+var HAP_ = { by: 'area', f: '', day: '', h: '' }, HAP_OPEN = false;
 var HAP_TYPE_L = { music: ['🎵', 'Live music', 'Música en vivo'], fitness: ['🧘', 'Fitness & wellness', 'Ejercicio y bienestar'],
   sports: ['🏓', 'Sports', 'Deportes'], games: ['🃏', 'Games & trivia', 'Juegos y trivia'], food: ['🍽️', 'Food & markets', 'Comida y mercados'],
   classes: ['🎨', 'Classes & arts', 'Clases y arte'], community: ['💛', 'Community & giving', 'Comunidad y donaciones'],
@@ -10894,6 +10899,39 @@ function hapTel_(e) {
   if (e.wa) h += '<a href="https://wa.me/' + escapeHtml_(e.tel.replace(/\D/g, '')) + '" target="_blank" rel="noopener">💬 ' + escapeHtml_(L_('WhatsApp ', 'WhatsApp a ') + who) + '</a>';
   return h;
 }
+function hapOver_(e, D) { // finished (3 hours after the start when no end is given), Mazatlán time
+  if (!D._now) {
+    try {
+      var v = {}; new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Mazatlan', year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' })
+        .formatToParts(new Date()).forEach(function (p) { v[p.type] = p.value; });
+      D._now = { d: v.year + '-' + v.month + '-' + v.day, m: Number(v.hour) * 60 + Number(v.minute) };
+    } catch (x) { D._now = { d: '', m: 0 }; }
+    setTimeout(function () { D._now = null; }, 60000);
+  }
+  if (D._now.d !== D.day || !/^\d\d:\d\d$/.test(e.time || '')) return false;
+  var mn = function (t) { return Number(t.slice(0, 2)) * 60 + Number(t.slice(3)); }, s = mn(e.time), n;
+  if (s < 300) s += 1440; // 12:30am = the end of that night
+  n = /^\d\d:\d\d$/.test(e.end || '') ? mn(e.end) : s + 180;
+  while (n < s) n += 1440;
+  return D._now.m >= n;
+}
+var HAP_HOL_L = { xmas: ['🎄', 'Christmas dinners', 'Cenas de Navidad'], ny: ['🎆', "New Year's Eve", 'Fin de Año'] };
+function hapHol_() { var le = (typeof lastEvents !== 'undefined' && lastEvents) || {}; return (le.hap && le.hap.hol) || {}; }
+function hapHolHtml_(list) { // restaurants first, then dinners to take home
+  var row = function (x) {
+    var b = x.p.map(function (p) {
+      var d = p.replace(/\D/g, ''); return '<a href="tel:' + (p.charAt(0) === '+' ? '+' : '+52') + d + '">📞 ' + escapeHtml_(L_('Call ', 'Llamar a ') + x.n + (x.p.length > 1 ? ' ' + p : '')) + '</a>';
+    }).join('') + (x.m ? '<a href="' + mapsQ_(x.m + ', Mazatlán') + '" target="_blank" rel="noopener">🗺️ ' + escapeHtml_(L_('Map: ', 'Mapa: ') + x.n) + '</a>' : '') +
+      x.i.map(function (u, i) { return '<a href="' + safeUrl_(u) + '" target="_blank" rel="noopener">🖼️ ' + escapeHtml_(L_('See the flyer', 'Ver el volante') + (x.i.length > 1 ? ' ' + (i + 1) : '')) + '</a>'; }).join('') +
+      x.l.map(function (l) { return '<a href="' + safeUrl_(l[1]) + '" target="_blank" rel="noopener">🔗 ' + escapeHtml_(l[0]) + '</a>'; }).join('');
+    return '<div class="hap-row hap-hol" data-s="' + escapeHtml_(fold_([x.n, x.t].concat(x.f).join(' '))) + '"><div class="t">' + escapeHtml_(x.n) + '</div><div class="s">' + escapeHtml_(x.f.concat(x.t || []).join(' · ')) + '</div>' +
+      (b ? '<div class="hap-btns">' + b + '</div>' : '') + '</div>';
+  };
+  return [[0, '🍽️ ' + L_('Dine out', 'Para salir')], [1, '🥡 ' + L_('Order for home', 'Para llevar a casa')]].map(function (g) {
+    var a = list.filter(function (x) { return x.h === g[0]; });
+    return a.length ? '<div class="hap-grp"><div class="hap-h">' + escapeHtml_(g[1]) + ' (' + a.length + ')</div>' + a.map(row).join('') + '</div>' : '';
+  }).join('');
+}
 function hapRowHtml_(e, D) {
   var T = HAP_TYPE_L[e.type] || HAP_TYPE_L.music, ar = HAP_AREA_L[e.area] || HAP_AREA_L.other;
   var flag = e.flag ? '<span class="hap-tag warn">' + escapeHtml_(e.flag === 'not this week' ? L_('Not this week', 'No esta semana') :
@@ -10902,45 +10940,51 @@ function hapRowHtml_(e, D) {
   var vs = hapShort_(e.venue), map = vs && !(typeof evAtHome_ === 'function' && evAtHome_(e)) ? '<a href="' + mapsQ_(vs + ', Mazatlán') + '" target="_blank" rel="noopener">🗺️ ' + escapeHtml_(L_('Map: ', 'Mapa: ') + vs) + '</a>' : '';
   var more = (e.link ? '<a href="' + safeUrl_(e.link) + '" target="_blank" rel="noopener">🔗 ' + escapeHtml_(L_('Website', 'Sitio web')) + '</a>' : '') +
     (e.pic ? '<a href="' + safeUrl_(e.pic) + '" target="_blank" rel="noopener">🖼️ ' + escapeHtml_(L_('See the flyer', 'Ver el volante')) + '</a>' : '');
-  var srcs = [e.src, e.src2].filter(Boolean).map(function (s) { return '<a href="' + safeUrl_(s.url) + '" target="_blank" rel="noopener">' + escapeHtml_(s.name === 'Flyer' ? L_('Flyer', 'Volante') : s.name) + '</a>'; }).join(' · ');
-  var meta = HAP_.by === 'type' ? '📍 ' + L_(ar[0], ar[1]) : T[0] + ' ' + L_(T[1], T[2]);
-  var s = [e.title, e.venue, e.info, T[1], T[2], ar[0], ar[1]].join(' ');
-  return '<div class="hap-row' + (e.flag === 'not this week' ? ' hap-off' : '') + '" data-s="' + escapeHtml_(fold_(s)) + '">' +
+  var srcs = [e.src || { name: 'Happenings', url: (D.posts[0] || {}).url }, e.src2].filter(Boolean).map(function (s) { return '<a href="' + safeUrl_(s.url) + '" target="_blank" rel="noopener">' + escapeHtml_(s.name === 'Flyer' ? L_('Flyer', 'Volante') : s.name) + '</a>'; }).join(' · ');
+  var kind = T[0] + ' ' + (e.style || L_(T[1], T[2])), meta = HAP_.by === 'type' ? (e.style ? e.style + ' · ' : '') + '📍 ' + L_(ar[0], ar[1]) : kind;
+  var s = [e.title, e.venue, e.info, e.style, T[1], T[2], ar[0], ar[1]].join(' ');
+  return '<div class="hap-row' + (e.flag === 'not this week' ? ' hap-off' : hapOver_(e, D) ? ' hap-past' : '') + '" data-s="' + escapeHtml_(fold_(s)) + '">' +
     '<div><span class="t">' + escapeHtml_(e.timeTxt || '') + ' · ' + escapeHtml_(e.title) + '</span>' + flag + up + '</div>' +
     '<div class="s">' + escapeHtml_(meta) + (e.venue ? ' · ' + escapeHtml_(e.venue) : '') + '</div>' +
     (e.info ? '<div class="s">' + escapeHtml_(e.info) + '</div>' : '') +
-    '<div class="hap-btns">' + map + hapTel_(e) + more + '</div>' +
-    '<div class="s" style="font-size:.78em;margin-top:3px;">' + escapeHtml_(L_('Source', 'Fuente')) + ': ' + srcs + '</div></div>';
+    '<div class="hap-btns">' + map + hapTel_(e) + more + '<span class="s">' + escapeHtml_(L_('Source', 'Fuente')) + ': ' + srcs.replace(/<a /g, '<a class="src" ') + '</span></div></div>';
 }
 function hapShort_(v) { return String(v || '').replace(/\s*\([^)]*\)\s*/g, ' ').trim(); } // place name without its (notes)
 function hapViewHtml_(where) {
   var days = hapData_(), D = hapDay_();
   if (!D) return '<p class="ev-p">' + escapeHtml_(L_('Nothing listed right now.', 'Nada por ahora.')) + '</p>';
-  var cr = D.posts.length ? D.posts.map(function (p) {
-    return L_('From ', 'De ') + '<a href="' + safeUrl_(p.url) + '" target="_blank" rel="noopener">Happenings in Mazatlán</a> ' + escapeHtml_(L_('by ', 'por ') + p.by) +
-      ' (<a href="https://www.facebook.com/groups/MazatlanExpats" target="_blank" rel="noopener">' + escapeHtml_(p.group) + '</a>)';
-  }).join('<br>') + '<br>' + escapeHtml_(L_('Thank you, Robin! Check her post for her latest corrections.', '¡Gracias, Robin! Revisa su publicación para sus últimas correcciones.')) :
+  var P = D.posts[0], tm = P && P.at ? new Date(P.at).toLocaleString(locale_(), { timeZone: 'America/Mazatlan', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) : '';
+  var cr = P ? L_('From ', 'De ') + '<a href="' + safeUrl_(P.url) + '" target="_blank" rel="noopener">Happenings in Mazatlán</a> ' + escapeHtml_(L_('by Robin & Cindie', 'por Robin y Cindie')) +
+    ' · <a href="' + safeUrl_(P.group) + '" target="_blank" rel="noopener">' + escapeHtml_(L_('Facebook group', 'Grupo de Facebook')) + '</a>' + (tm ? ' · ' + escapeHtml_(L_('updated ', 'actualizada ') + tm) : '') +
+    ' · ' + escapeHtml_(L_('Check with the place before you go.', 'Confirma con el lugar antes de ir.')) :
     escapeHtml_(L_('Weekly regulars from their flyers.', 'Habituales semanales de sus volantes.'));
   var h = '<div class="hap-box ' + (where === 'app' ? 'ev-hap-app' : 'ev-hap-list') + '"><div class="hap-cr">' + cr + '</div>';
   if (days.length > 1) h += '<div class="hap-bar">' + days.map(function (d) {
     var lab = (typeof evDayLabel_ === 'function') ? evDayLabel_(d.day) : d.day;
-    return '<button type="button" class="evchoice' + (d === D ? ' on' : '') + '" onclick="hapSet_(\'day\',\'' + d.day + '\')">' + escapeHtml_(lab) + ' (' + d.events.length + ')</button>';
+    return '<button type="button" class="evchoice' + (d === D && !HAP_.h ? ' on' : '') + '" onclick="hapSet_(\'day\',\'' + d.day + '\')">' + escapeHtml_(lab) + ' (' + d.events.length + ')</button>';
   }).join('') + '</div>';
+  var hol = hapHol_(), hk = Object.keys(HAP_HOL_L).filter(function (k) { return hol[k] && hol[k].length; });
+  if (HAP_.h && hk.indexOf(HAP_.h) < 0) HAP_.h = '';
+  var hb = hk.map(function (k) { var l = HAP_HOL_L[k];
+    return '<button type="button" class="evchoice' + (HAP_.h === k ? ' on' : '') + '" onclick="hapSet_(\'h\',\'' + (HAP_.h === k ? '' : k) + '\')">' + l[0] + ' ' + escapeHtml_(L_(l[1], l[2])) + ' (' + hol[k].length + ')</button>'; }).join('');
+  var find = '<input type="search" class="hap-q" placeholder="' + escapeHtml_(L_('Search Around Town (band, place, yoga…)', 'Buscar (grupo, lugar, yoga…)')) + '" aria-label="' + escapeHtml_(L_('Search Around Town', 'Buscar por la ciudad')) + '" oninput="hapFind_(this)">';
+  var none = '<p class="hap-none ev-p" style="display:none">' + escapeHtml_(L_('Nothing matches.', 'Nada coincide.')) + '</p></div>';
+  if (HAP_.h) return h + '<div class="hap-bar">' + hb + '</div>' + find + hapHolHtml_(hol[HAP_.h]) + none;
   h += '<div class="hap-bar"><button type="button" class="evchoice' + (HAP_.by === 'area' ? ' on' : '') + '" onclick="hapSet_(\'by\',\'area\')">📍 ' + escapeHtml_(L_('By area', 'Por zona')) + '</button>' +
-    '<button type="button" class="evchoice' + (HAP_.by === 'type' ? ' on' : '') + '" onclick="hapSet_(\'by\',\'type\')">🎭 ' + escapeHtml_(L_('By type', 'Por tipo')) + '</button></div>';
+    '<button type="button" class="evchoice' + (HAP_.by === 'type' ? ' on' : '') + '" onclick="hapSet_(\'by\',\'type\')">🎭 ' + escapeHtml_(L_('By type', 'Por tipo')) + '</button>' + hb + '</div>';
   var groups = {}, order = HAP_.by === 'type' ? Object.keys(HAP_TYPE_L) : HAP_AREA_ORDER;
   D.events.forEach(function (e) { var k = HAP_.by === 'type' ? (HAP_TYPE_L[e.type] ? e.type : 'music') : hapAreaOf_(e, D); (groups[k] = groups[k] || []).push(e); });
   var keys = order.filter(function (k) { return groups[k]; });
   if (HAP_.f && !groups[HAP_.f]) HAP_.f = '';
   h += '<div class="hap-bar"><button type="button" class="evchoice' + (!HAP_.f ? ' on' : '') + '" onclick="hapSet_(\'f\',\'\')">' + escapeHtml_(L_('All', 'Todos')) + ' (' + D.events.length + ')</button>' +
     keys.map(function (k) { return '<button type="button" class="evchoice' + (HAP_.f === k ? ' on' : '') + '" onclick="hapSet_(\'f\',\'' + k + '\')">' + escapeHtml_(hapKeyL_(k)) + ' (' + groups[k].length + ')</button>'; }).join('') + '</div>';
-  h += '<input type="search" class="hap-q" placeholder="' + escapeHtml_(L_('Search Around Town (band, place, yoga…)', 'Buscar (grupo, lugar, yoga…)')) + '" aria-label="' + escapeHtml_(L_('Search Around Town', 'Buscar por la ciudad')) + '" oninput="hapFind_(this)">';
+  h += find;
   if (D.notices.length) h += '<details class="hap-good"><summary>💡 ' + escapeHtml_(L_('Good to know', 'Bueno saber')) + ' (' + D.notices.length + ')</summary>' +
     D.notices.map(function (n) { return '<p>• ' + escapeHtml_(n.text) + '</p>'; }).join('') + '</details>';
   keys.filter(function (k) { return !HAP_.f || HAP_.f === k; }).forEach(function (k) {
-    h += '<div class="hap-grp"><div class="hap-h">' + escapeHtml_(hapKeyL_(k)) + ' (' + groups[k].length + ')</div>' + groups[k].map(function (e) { return hapRowHtml_(e, D); }).join('') + '</div>';
+    h += '<div class="hap-grp"><div class="hap-h">' + escapeHtml_(hapKeyL_(k)) + ' (' + groups[k].length + ')</div>' + groups[k].filter(function (e) { return !hapOver_(e, D); }).concat(groups[k].filter(function (e) { return hapOver_(e, D); })).map(function (e) { return hapRowHtml_(e, D); }).join('') + '</div>';
   });
-  return h + '<p class="hap-none ev-p" style="display:none">' + escapeHtml_(L_('Nothing matches.', 'Nada coincide.')) + '</p></div>';
+  return h + none;
 }
 function hapFind_(inp) { // filters the rows already on screen (no redraw, so the keyboard stays up)
   var q = fold_(inp.value).trim(), box = inp.closest('.hap-box'), any = false;
@@ -10952,7 +10996,8 @@ function hapFind_(inp) { // filters the rows already on screen (no redraw, so th
   var no = box.querySelector('.hap-none'); if (no) no.style.display = any ? 'none' : '';
 }
 function hapSet_(k, v) {
-  HAP_[k] = v; if (k === 'by') HAP_.f = '';
+  setTimeout(function () { document.querySelectorAll('.hap-bar .on').forEach(function (b) { var p = b.parentNode; p.scrollLeft = Math.max(0, b.offsetLeft - p.offsetLeft - 40); }); }, 60); // keep the picked one in view
+  HAP_[k] = v; if (k === 'by') HAP_.f = ''; if (k !== 'h') HAP_.h = '';
   if (document.querySelector('.ev-hap-app') && typeof apEvRedraw_ === 'function') apEvRedraw_();
   if (document.querySelector('#eventsContainer .ev-hap-list') && typeof renderLocalEvents_ === 'function') { HAP_OPEN = true; renderLocalEvents_(); }
 }
@@ -16047,7 +16092,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '959', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '960', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
