@@ -16093,7 +16093,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '962', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '963', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16712,7 +16712,7 @@ function appiClose_() { var o = document.getElementById('appiOv'); if (o) o.pare
  * 10 s after opening and whenever the page is hidden/closed. Admin and Test mode are never kept
  * (the server drops them). No timers besides the one 10 s send.
  * ===================================================================== */
-var USG_ = { v: null, sentSig: '', cur: { k: '', at: 0 },
+var USG_ = { v: null, sentSig: '', cur: { k: '', at: 0, tap: false, tapAt: 0, ready: false },
   admin: { open: false, days: 1, data: null, busy: false, kind: 'all', group: 'uu', col: 'last', dir: -1, cats: {}, openRow: '' } };
 var USG_IDLE_CAP = 5 * 60000; // v537 time per section: at most 5 min counted between two uses of the page
 var USG_GAP = 30 * 60000;
@@ -16720,17 +16720,29 @@ var USG_GAP = 30 * 60000;
 var USG_SECS = [
   ['tipping', '#tipOv,#tipBtnD,#tipBtnM,.tip-wrap-m'], ['bus', '#busOv,#busBtnD,#busBtnM,.bus-wrap-m'], ['cruise', '#crOv,#crUp,#crBtnD,#crBtnM,#crHz,#crTomPop,.ap-t[data-k="cruise"]'], ['fun', '#funOv,#funBtnD,#funBtnM,.ap-t[data-k="fun"]'], ['sky', '#skyOv,#skyBtnD,#skyBtnM,.ap-t[data-k="sky"]'], ['ga', '#gaOv,#gaBtnD,#gaBtnM,.ap-t[data-k="ga"]'], ['drivers', '#drvOv'], ['board', '#bdOv'], ['flights', '#fltOv'], ['sugg', '#ossOv'], ['vote', '#vfmOv'], ['ride', '#rsOv'], ['forum', '#fmOv'],
   ['acctGuide', '#agOv'], ['ownerServices', '#svcOv,.ap-t[data-k="svc"]'], ['ownerGuide', '#ogOv'], ['office', '#ofcOv,.ap-t[data-k="office"]'], ['favorites', '#nfOv,#nfBtn'], ['configure', '#cfgOv,#cfgBtn'], ['chat', '#chatOv,#chatBtn'],
-  ['contractors', '#appScr[data-scr="contractors"],#appScr[data-scr="ct"],#appScr[data-scr="ctAdd"],#appScr[data-scr="ctEdit"]'], ['addPlace', '#appScr[data-scr="placeAdd"]'],
-  ['guides', '#appScr[data-scr="stone"],#appScr[data-scr="tv"],#appScr[data-scr="ftv"]'], ['appPlaces', '#appScr[data-scr="places"],#appScr[data-scr="place"]'],
-  ['appEvents', '#appScr[data-scr="events"],#appScr[data-scr="evd"],#appScr[data-scr="evAdd"],#appScr[data-scr="evList"]'], ['appNews', '#appScr[data-scr="news"],#appScr[data-scr="newsClassic"]'], ['appWeather', '#appScr[data-scr="weather"],#appScr[data-scr="wxClassic"]'],
-  ['appContacts', '#appScr[data-scr="contacts"]'], ['appFav', '#appScr[data-scr="fav"]'], ['appHome', '#appHome,#appTop,#appTabs'],
-  ['features', '#ftOv,#ftLinks'], ['eventQa', '#qaOv,#qaBar'], ['safety', '#tickerBar'], ['signIn', '#nbHdr']
+  ['contractors', '#appScr[data-scr="contractors"],#appScr[data-scr="ct"],#appScr[data-scr="ctEdit"]'], ['addContractor', '#appScr[data-scr="ctAdd"]'], ['addPlace', '#appScr[data-scr="placeAdd"]'],
+  ['stone', '#appScr[data-scr="stone"]'], ['tvNet', '#appScr[data-scr="tv"]'], ['fireTv', '#appScr[data-scr="ftv"]'], ['appPlaces', '#appScr[data-scr="places"],#appScr[data-scr="place"]'],
+  ['appEvents', '#appScr[data-scr="events"],#appScr[data-scr="evd"],#appScr[data-scr="evList"]'], ['addEvent', '#appScr[data-scr="evAdd"]'], ['appNews', '#appScr[data-scr="news"],#appScr[data-scr="newsClassic"]'], ['appWeather', '#appScr[data-scr="weather"],#appScr[data-scr="wxClassic"]'],
+  ['appContacts', '#appScr[data-scr="contacts"]'], ['appFav', '#appScr[data-scr="fav"],#appScr[data-scr="nfEv"]'], ['meTab', '#appScr[data-scr="me"]'],
+  // Dec 22, 2026 (user: everything tracked separately): Home, top bar and bottom buttons are three lines (old visits keep the combined 'appHome').
+  ['homeScreen', '#appHome'], ['topBar', '#appTop'], ['bottomBar', '#appTabs'],
+  ['palapa', '#palOv,.ap-t[data-k="palapa"]'], ['staff', '#stfOv'], ['ownerPage', '#ownOv'], ['ownerStaff', '#ownEdOv'], ['pets', '#petOv,#appScr[data-scr="pets"]'], ['lists', '#flOv'], ['suggAdmin', '#ossmOv'], ['usagePanel', '#usgOv'],
+  ['news', '#appScr[data-scr="dkNews"]'], ['emergency', '#appScr[data-scr="dkEm"]'], ['homesvc', '#appScr[data-scr="dkHs"]'], ['requests', '#appScr[data-scr="requests"],#appScr[data-scr="dkReq"]'], ['suggInbox', '#appScr[data-scr="dkSug"]'], ['whosWho', '#appScr[data-scr="dkWho"]'], ['googleUse', '#appScr[data-scr="dkGoogle"]'], ['calendar', '#appScr[data-scr="calendar"]'], ['nbaccess', '#appScr[data-scr="access"]'], ['refresh', '#appScr[data-scr="refresh"]'],
+  ['features', '#ftOv,#ftdOv,#ftLinks'], ['eventQa', '#qaOv,#qaBar'], ['safety', '#tickerBar'], ['signIn', '#nbHdr']
 ];
 var USG_ACT = { ctAdd: 'contractorAdd', apAdd: 'placeAdd', nbSetFavorite: 'favorite', nbSetEvFav: 'eventFav', saveNeighborReview: 'review', nbAddEvent: 'eventAdd',
   flyerScan: 'flyerScan', qaPost: 'qaPost', nsAdd: 'newsSource', nbSuggest: 'suggestion', nbHelpRequest: 'helpRequest',
   nbSignIn: 'signIn', nbCreateAccount: 'newAccount', nbChatInit: 'chatOpen' };
 var USG_NAMES = {
-  contractors: ['Contractors', 'Contratistas'], addPlace: ['Add a place', 'Agregar un lugar'], guides: ['Stone Island / Phone, TV & Internet', 'Isla / Teléfono, TV e internet'], appHome: ['App Home & tabs', 'Inicio y barra (app)'], appPlaces: ['Places (app)', 'Lugares (app)'], appEvents: ['Events (app)', 'Eventos (app)'], appNews: ['News (app)', 'Noticias (app)'], appWeather: ['Weather (app)', 'Clima (app)'], appContacts: ['Contacts (app)', 'Contactos (app)'], appFav: ['Favorites (app)', 'Favoritos (app)'],
+  contractors: ['Contractors', 'Contratistas'], addPlace: ['Add a place', 'Agregar un lugar'], addContractor: ['Add a contractor', 'Agregar un contratista'], addEvent: ['Add an event', 'Agregar un evento'],
+  guides: ['Stone Island + Phone/TV guides (before Dec 22)', 'Isla + guías de TV (antes del 22 dic)'], appHome: ['Home + both bars (before Dec 22)', 'Inicio + barras (antes del 22 dic)'],
+  homeScreen: ['Home screen (app)', 'Pantalla de Inicio (app)'], topBar: ['Top bar (app)', 'Barra de arriba (app)'], bottomBar: ['Bottom buttons (app)', 'Botones de abajo (app)'], meTab: ['Me (app)', 'Yo (app)'],
+  dashMain: ['Main dashboard page', 'Página principal'], otherPage: ['Other page', 'Otra página'],
+  stone: ['Stone Island', 'Isla de la Piedra'], tvNet: ['Phone, TV & Internet', 'Teléfono, TV e internet'], fireTv: ['Fire TV guide', 'Guía del Fire TV'],
+  palapa: ['La Palapa', 'La Palapa'], staff: ['Stellar Staff', 'Personal estelar'], ownerPage: ["Owner's Page", 'Página de propietarios'], ownerStaff: ['Staff editor', 'Editor de personal'], pets: ['Pets', 'Mascotas'], lists: ['Lists', 'Listas'],
+  ownerServices: ["Owner's services", 'Servicios para propietarios'], forum: ["Owner's Forum", 'Foro de propietarios'], suggAdmin: ['Suggestions manager', 'Administrar sugerencias'], suggInbox: ['Suggestions inbox', 'Buzón de sugerencias'],
+  usagePanel: ['Usage panel', 'Panel de uso'], whosWho: ["Who's Who", 'Quién es quién'], googleUse: ['Google Usage', 'Uso de Google'],
+  appPlaces: ['Places (app)', 'Lugares (app)'], appEvents: ['Events (app)', 'Eventos (app)'], appNews: ['News (app)', 'Noticias (app)'], appWeather: ['Weather (app)', 'Clima (app)'], appContacts: ['Contacts (app)', 'Contactos (app)'], appFav: ['Favorites (app)', 'Favoritos (app)'],
   acctGuide: ['Account guide', 'Guía de cuenta'], office: ['Office page', 'Página de Oficina'], ownerGuide: ["Owner's Guide", 'Guía para propietarios'], board: ["Owner's Market", 'Mercado de propietarios'], flights: ['Paradise Flight Tracker', 'Rastreador de vuelos del Paraíso'], sugg: ['Owner Suggestions', 'Sugerencias de propietarios'], vote: ['Vote for Me', 'Vota por mí'], ride: ['Ride Share', 'Viajes compartidos'],
   tipping: ['Tipping Guide', 'Guía de propinas'], bus: ['Bus Routes', 'Rutas de camión'], cruise: ['Cruise Ships', 'Cruceros'], fun: ['Fun Places', 'Lugares divertidos'], ga: ['Getting Around', 'Cómo moverse'], drivers: ['My drivers', 'Mis choferes'], sky: ['Sky Calendar', 'Calendario del cielo'], favorites: ['Neighbor Favorites', 'Favoritos de vecinos'],
   configure: ['Configure', 'Configurar'], chat: ['Chat', 'Chat'], features: ['Features', 'Funciones'], eventQa: ['Event Q&A', 'Preguntas de eventos'],
@@ -16779,24 +16791,41 @@ function usgTouch_() {
   USG_.v.en = now;
 }
 function usgBump_(bag, k) { if (!USG_.v || !k) return; usgTouch_(); USG_.v[bag][k] = (USG_.v[bag][k] || 0) + 1; usgStore_(); }
-/* v537 time per section: the section last tapped keeps collecting time while the page is used
- * (taps/scrolls, max 5 min between uses), until another place is tapped, the section closes, or the page is hidden. */
+/* Time per page (v537; Dec 22, 2026: goes to the page actually ON SCREEN, not the last thing tapped). A full-screen page or, in the phone app,
+ * the Home screen gets the time while it shows. On the main dashboard page (computer / classic) the section last tapped gets it, else 'dashMain'.
+ * At most 5 min between two uses. The bars only count taps: nobody stays on them. */
 function usgLive_(k) {
-  for (var i = 0; i < USG_SECS.length; i++) if (USG_SECS[i][0] === k) {
+  for (var i = 0; i < USG_SECS.length; i++) if (USG_SECS[i][0] === k && USG_SECS[i][1].indexOf('#appScr') !== 0) { // app screens are pages (usgScr_), not dashboard sections
     try { var els = document.querySelectorAll(USG_SECS[i][1].split(',')[0]); for (var j = 0; j < els.length; j++) if (els[j].getClientRects().length) return true; } catch (e) {}
     return false;
   }
   return true; // Configure sections stay on the page
 }
-function usgTime_(k) {
+function usgTime_() { // credit the time since the last use to the current page
   var c = USG_.cur, now = Date.now();
   if (USG_.v && c.k && c.at) {
     var add = Math.min(now - c.at, USG_IDLE_CAP);
     if (add > 0) { if (!USG_.v.tm) USG_.v.tm = {}; USG_.v.tm[c.k] = Math.round(((USG_.v.tm[c.k] || 0) + add / 1000) * 10) / 10; }
-    if (k === undefined && !usgLive_(c.k)) c.k = '';
   }
-  c.at = now;
-  if (k !== undefined) c.k = k;
+  if (c.k) c.at = now;
+}
+function usgScr_() { // the page on top right now ('' = the main dashboard page)
+  var els = document.querySelectorAll('.tk-cover,#cfgOv,#chatOv,#qaOv,#nfOv'), top = null, tz = -1;
+  for (var i = 0; i < els.length; i++) {
+    if (!els[i].getClientRects().length) continue;
+    var z = parseInt(getComputedStyle(els[i]).zIndex, 10) || 0;
+    if (z >= tz) { tz = z; top = els[i]; }
+  }
+  if (top) return usgSecOf_(top) || 'otherPage';
+  return typeof APP_ !== 'undefined' && APP_.on ? 'homeScreen' : '';
+}
+function usgSync_(tapK) { // after a tap, Back, or a page opening/closing by itself: switch the clock only when the page changed
+  var c = USG_.cur; if (!c.ready || document.visibilityState === 'hidden') return;
+  var s = usgScr_(), k = s || tapK || (c.tap && usgLive_(c.k) ? c.k : 'dashMain');
+  if (k === c.k) return;
+  if (c.k) usgTime_(); else if (!c.at) c.at = Date.now();
+  c.k = k; c.tap = !s && k !== 'dashMain';
+  if (s && s !== 'homeScreen' && Date.now() - c.tapAt < 10000) usgBump_('sec', s); // opened by the person: counts even if they only read it
 }
 function usgAct_(fn) { if (USG_ACT[fn]) usgBump_('act', USG_ACT[fn]); } // called from nbRun_ (p_nb_core)
 function usgSecOf_(el) {
@@ -16827,15 +16856,26 @@ function usgSend_() {
 (function usgBoot_() {
   try { USG_.v = JSON.parse(sessionStorage.getItem('mzUsg') || 'null'); } catch (e) { USG_.v = null; }
   if (!USG_.v || !USG_.v.id || Date.now() - (USG_.v.en || 0) > USG_GAP) usgNew_(); else usgTouch_();
-  document.addEventListener('click', function (e) { var k = usgSecOf_(e.target); usgTime_(k); if (k) usgBump_('sec', k); else usgTouch_(); }, true);
-  var lastScroll = 0;
-  window.addEventListener('scroll', function () { var n = Date.now(); if (n - lastScroll > 5000) { lastScroll = n; usgTime_(); usgTouch_(); usgStore_(); } }, { passive: true });
+  var c = USG_.cur, sync = function () { usgSync_(); }, syT = 0;
+  c.at = document.visibilityState === 'hidden' ? 0 : Date.now();
+  document.addEventListener('click', function (e) {
+    var k = usgSecOf_(e.target); usgTime_(); c.tapAt = Date.now(); if (k) usgBump_('sec', k); else usgTouch_();
+    setTimeout(function () { usgSync_(k); }, 120);
+  }, true);
+  window.addEventListener('popstate', function () { setTimeout(sync, 300); });
+  var lastUse = 0, use = function () { var n = Date.now(); if (n - lastUse > 5000) { lastUse = n; usgTime_(); usgTouch_(); usgStore_(); } };
+  window.addEventListener('scroll', use, { passive: true });
+  ['touchmove', 'wheel'].forEach(function (ev) { document.addEventListener(ev, use, { passive: true, capture: true }); }); // reading inside a full-screen page (its scroll never reaches window)
+  setTimeout(function () { // the first screen is up: start its clock (from the opening) and watch for pages opening/closing
+    c.ready = true; usgSync_();
+    if (typeof pageWatch_ === 'function') pageWatch_(function () { if (!syT) syT = setTimeout(function () { syT = 0; usgSync_(); }, 300); });
+  }, 1500);
   document.addEventListener('visibilitychange', function () {
     if (document.visibilityState === 'hidden') { usgTime_(); USG_.cur.at = 0; usgStore_(); usgSend_(); }
-    else { if (USG_.cur.k) USG_.cur.at = Date.now(); if (USG_.v && Date.now() - USG_.v.en > USG_GAP) { usgNew_(); setTimeout(usgSend_, 10000); } }
+    else { USG_.cur.at = Date.now(); usgSync_(); if (USG_.v && Date.now() - USG_.v.en > USG_GAP) { usgNew_(); setTimeout(usgSend_, 10000); } }
   });
   window.addEventListener('pagehide', function () { usgTime_(); USG_.cur.at = 0; usgStore_(); usgSend_(); });
-  setTimeout(usgSend_, 10000);
+  setTimeout(function () { if (document.visibilityState !== 'hidden') usgTime_(); usgSend_(); }, 10000);
 })();
 
 
@@ -16944,8 +16984,9 @@ function usgWho_(p, g, accName) {
 function usgDevTxt_(p) {
   return (p.phone ? '📱' + p.phone : '') + (p.phone && p.comp ? ' ' : '') + (p.comp ? '💻' + p.comp : '') + (Object.keys(p.os).length ? ' · ' + Object.keys(p.os).join(', ') : '');
 }
+function usgKeys_(a, b) { return Object.keys(Object.assign({}, a, b)); } // tapped or only looked at
 function usgUsed_(p) { // top 3 by time (then visits)
-  var t = Object.keys(p.sec).map(function (k) { return [k, p.tm[k] || 0, p.sec[k]]; }).sort(function (x, y) { return y[1] - x[1] || y[2] - x[2]; });
+  var t = usgKeys_(p.sec, p.tm).map(function (k) { return [k, p.tm[k] || 0, p.sec[k] || 0]; }).sort(function (x, y) { return y[1] - x[1] || y[2] - x[2]; });
   return t.slice(0, 3).map(function (x) { return usgName_(x[0]) + (x[1] ? ' ' + usgDur_(x[1]) : ''); }).join(', ');
 }
 // [key, English, Spanish, numeric (starts high-to-low), hide on phones]
@@ -17030,7 +17071,7 @@ function usgRowsHtml_(cat, rows, g, accName) {
         (tmL ? '<br><strong>' + escapeHtml_(L_('Time on each feature', 'Tiempo en cada función')) + ':</strong> ' + escapeHtml_(tmL) : '') +
         (acts ? '<br><strong>' + escapeHtml_(L_('Did', 'Hizo')) + ':</strong> ' + escapeHtml_(acts) : '') + '<br>';
       p.visits.slice().sort(function (x, y) { return y[0] - x[0]; }).forEach(function (v) {
-        var sc = Object.keys(v[9] || {}).map(function (k) { return usgName_(k) + (v[11] && v[11][k] ? ' ' + usgDur_(v[11][k]) : ''); }).join(', ');
+        var sc = usgKeys_(v[9], v[11]).map(function (k) { return usgName_(k) + (v[11] && v[11][k] ? ' ' + usgDur_(v[11][k]) : ''); }).join(', ');
         var who = v[3] ? usgUserTxt_(v[2] + '|' + v[3], v[4], accName) : L_('not signed in', 'sin sesión') + ' #' + String(v[6]).slice(-4);
         h += '<div data-nt="1">' + escapeHtml_(usgFmt_(v[0], 'dw') + ' · ' + usgFmt_(v[0], 't') + '–' + usgFmt_(v[1], 't') + ' · ' + usgMin_(Math.max(0, (v[1] - v[0]) / 60000)) +
           ' · ' + (g !== 'uu' ? who + ' · ' : '') + v[7] + ' · ' + v[8].toUpperCase()) + (sc ? ' · <span class="evsub">' + escapeHtml_(sc) + '</span>' : '') + '</div>';
