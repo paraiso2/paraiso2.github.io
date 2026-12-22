@@ -159,7 +159,7 @@
     } }
   } };
 })();
-</script><script>window.PK_FILES={"admin": "pk/admin.dcbe98f473.js", "owner": "pk/owner.c5f7e87692.js", "office": "pk/office.fcc66da980.js", "docs": "pk/docs.ccf8d5ea78.js", "computer": "pk/computer.07c6b1bfa5.js"};window.PK_STUBS={"docs": ["agOpen_", "agPdf_", "gdOpen_", "ogTry_", "ogOpen_", "ofgOpen_"]};</script>
+</script><script>window.PK_FILES={"admin": "pk/admin.dcbe98f473.js", "owner": "pk/owner.16f8fdf7d1.js", "office": "pk/office.fcc66da980.js", "docs": "pk/docs.df0092665f.js", "computer": "pk/computer.07c6b1bfa5.js"};window.PK_STUBS={"docs": ["agOpen_", "agPdf_", "gdOpen_", "ogTry_", "ogOpen_", "ofgOpen_"]};</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mazatlán Dashboard</title>
@@ -6761,6 +6761,7 @@ function renderLiveInfo_(info) {
     convertCurrency('usd');
   }
   if (typeof appHomeSoon_ === 'function') appHomeSoon_(); // app Home weather/tide/sunset (p_app_home)
+  if (typeof fltWxDraw_ === 'function') fltWxDraw_(); // Flight Tracker airport line (p_flt_wx)
 }
 /* Every 10 minutes, or every 5 in storm mode (server sets info.storm when rain/storms/strong wind
  * are here or due within 3 hours; Nov 25, 2026). One timer, re-armed after each load. Open-Meteo, free, no Google credits. */
@@ -16092,7 +16093,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '961', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '962', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -27487,6 +27488,7 @@ function svcDel_(id) {
 }
 (function () { var go = function () { svcSoon_(9000); }; if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', go); else go(); })(); // public list: after the first screen (S5)
 </script>
+
 
 
 
