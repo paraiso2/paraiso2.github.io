@@ -159,7 +159,7 @@
     } }
   } };
 })();
-</script><script>window.PK_FILES={"admin": "pk/admin.dcbe98f473.js", "owner": "pk/owner.16f8fdf7d1.js", "office": "pk/office.fcc66da980.js", "docs": "pk/docs.df0092665f.js", "computer": "pk/computer.07c6b1bfa5.js"};window.PK_STUBS={"docs": ["agOpen_", "agPdf_", "gdOpen_", "ogTry_", "ogOpen_", "ofgOpen_"]};</script>
+</script><script>window.PK_FILES={"admin": "pk/admin.dcbe98f473.js", "owner": "pk/owner.16f8fdf7d1.js", "office": "pk/office.fcc66da980.js", "docs": "pk/docs.5a8cf3c525.js", "computer": "pk/computer.07c6b1bfa5.js"};window.PK_STUBS={"docs": ["agOpen_", "agPdf_", "gdOpen_", "ogTry_", "ogOpen_", "ofgOpen_"]};</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mazatlán Dashboard</title>
@@ -2278,7 +2278,10 @@ var whoLine = '<p class="nb-note"><span>Unit</span> <b data-nt="1">' + escapeHtm
       nbLink_("nbGo_('signin')", 'Back') + forgot + (typeof gdNbLink_ === 'function' ? gdNbLink_() : '');
   } else if (m === 'approved') {
     h += '<h3><span data-nt="1">' + escapeHtml_(L_('🎉 You\u2019re approved!', '🎉 ¡Tu cuenta fue aprobada!')) + '</span>' + close + '</h3>' + whoLine +
-      ('<p class="nb-note" data-nt="1">' + escapeHtml_(L_('Your account is ready. Sign in to save your favorites, ratings and comments.',
+      (nbSI_.auto ? '<p class="nb-note" data-nt="1">' + escapeHtml_(L_('You\u2019re signed in and ready to go - no password needed on this device. Your favorites, ratings and comments will be saved.',
+        'Ya iniciaste sesión y todo está listo - no necesitas contraseña en este dispositivo. Tus favoritos, calificaciones y comentarios se guardarán.')) + '</p>' +
+      '<button class="btn nb-go" type="button" data-nt="1" onclick="nbClosePanel_()">' + escapeHtml_(L_('Let\u2019s go!', '¡Vamos!')) + '</button>'
+      : '<p class="nb-note" data-nt="1">' + escapeHtml_(L_('Your account is ready. Sign in to save your favorites, ratings and comments.',
         'Tu cuenta está lista. Inicia sesión para guardar tus favoritos, calificaciones y comentarios.')) + '</p>' +
       '<button class="btn nb-go" type="button" data-nt="1" onclick="nbGo_(\'pw\')">' + escapeHtml_(L_('Sign in', 'Iniciar sesión')) + '</button>' +
       '<p class="nb-note"><button type="button" class="nb-link" data-nt="1" onclick="nbClosePanel_()">' + escapeHtml_(L_('Maybe later', 'Más tarde')) + '</button></p>');
@@ -2689,7 +2692,7 @@ function nbPendCheck_() {
   if (nbPendBusy_ || document.hidden) return;
   var p = null;
   try { p = JSON.parse(localStorage.getItem('mzPendingAcct') || 'null'); } catch (e) {}
-  if (!p || !p.u || !p.id) return;
+  if (!p || !p.u || !p.id) { nbAutoDevCheck_(); return; }
   if (NB.role) { nbPendSave_(''); return; } // already signed in on this device
   nbPendBusy_ = true;
   nbRun_('nbAccountCheck', [p.u, p.k, p.id, NB.dev], function (r) {
@@ -2700,11 +2703,30 @@ function nbPendCheck_() {
     if (document.getElementById('nbOverlay')) return; // busy in a panel: try again on the next check
     nbPendSave_('');
     nbSI_ = { kind: p.k, unit: r.unit || p.u, id: r.userId || p.id, family: false, reset: false };
-    nbOpenPanel_('approved'); // Dec 15, 2026 (user): no automatic sign-in after approval - they sign in with their password
+    nbAutoIn_(p.u, p.id, function () { nbOpenPanel_('approved'); }); // the sign-up device is signed in for them
   }, function () { nbPendBusy_ = false; });
 }
-/* Dec 15, 2026 (user): the Dec 11 automatic sign-in after approval (nbAutoIn_/nbAutoDevCheck_) was removed -
- * an approved account signs in with its password like everyone else. */
+/* ---- Dec 11, 2026 (off Dec 15-23): automatic sign-in after approval (server: acct_auto.gs nbAutoSignIn) ----
+ * The device that signed up is signed in by itself once the account is approved (never-used accounts only),
+ * then the "You're approved!" pop-up says so. nbAutoDevCheck_ also asks once per signed-out session, for
+ * devices that no longer hold the waiting request (older sign-ups, or the pop-up was closed with Maybe later). */
+function nbAutoIn_(unit, id, fallback) {
+  if (NB.preview || NB.test || NB.role) { if (fallback) fallback(); return; }
+  nbRun_('nbAutoSignIn', [NB.dev, unit || '', id || ''], function (r) {
+    if (r && r.ok && r.token && !NB.role) {
+      nbSignedIn_(r);
+      nbSI_ = { kind: r.kind === 'guest' ? 'guest' : 'owner', unit: r.unit, id: r.name, family: false, reset: false, auto: true };
+      if (!document.getElementById('nbOverlay')) nbOpenPanel_('approved');
+      return;
+    }
+    if (fallback) fallback();
+  }, function () { if (fallback) fallback(); });
+}
+function nbAutoDevCheck_() {
+  if (NB.role || NB.preview || NB.test) return;
+  try { if (sessionStorage.getItem('mzAutoIn')) return; sessionStorage.setItem('mzAutoIn', '1'); } catch (e) { return; }
+  nbAutoIn_('', '', null);
+}
 /* ---- "Create a new password" pop-up (v533) ----
  * After a Forgot-password help request, this device remembers it (mzPwHelp, max 30 days). Once the admin clears
  * the password (server lets only this device set the new one), the app opens Create a new password by itself -
@@ -16093,7 +16115,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '963', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '964', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
