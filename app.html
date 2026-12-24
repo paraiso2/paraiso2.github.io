@@ -18,7 +18,7 @@
     nbUnitData: 1, nsMine: 1, qaSummary: 1, nbDeployInfo: 1, getOurCalendar: 1, palFlyImgs: 1, ownGet: 1, drvGet: 1, bdGet: 1, bdThumbs: 1, svcGet: 1, fltGet: 1, ossGet: 1, vfmGet: 1, rsGet: 1, fmGet: 1, vaPhones: 1, ofcSchedGet: 1, ownRealGet: 1 };
   // LIVE = reads that stay fresh on purpose (admin alerts, live conversations, one-off history pop-ups). Every read the page
   // makes must be in SAVED, KEEP or LIVE - the safety check stops a deploy with a new read that isn't sorted.
-  var LIVE = { ossNotices: 1, getTickerSummary: 1, nbAdminData: 1, nbFlyerHistory: 1, nbReenableStatus: 1, palLog: 1, qaGet: 1, qaModData: 1, usgLog: 1, bioGet: 1, bioAdminList: 1 }; // bio*: lock on/off must be current (admin can turn one off)
+  var LIVE = { ossNotices: 1, getTickerSummary: 1, nbAdminData: 1, nbHistory: 1, nbFlyerHistory: 1, nbReenableStatus: 1, palLog: 1, qaGet: 1, qaModData: 1, usgLog: 1, bioGet: 1, bioAdminList: 1 }; // bio*: lock on/off must be current (admin can turn one off)
   /* ONE CALL FOR THE BACKGROUND SECTIONS (Dec 17, 2026, cleanup B2): the Owner / Office / staff reads in BATCH that start within
      a moment of each other (they all start together after sign-in and on page load) go to the server as ONE "what changed" call
      (gsr.gs gsrBatch_ - same list as GSR_BATCH_ there); each still gets its own answer ({same} or a new copy). A lone one goes alone. */
@@ -159,7 +159,7 @@
     } }
   } };
 })();
-</script><script>window.PK_FILES={"admin": "pk/admin.dcbe98f473.js", "owner": "pk/owner.16f8fdf7d1.js", "office": "pk/office.fcc66da980.js", "docs": "pk/docs.5a8cf3c525.js", "computer": "pk/computer.07c6b1bfa5.js"};window.PK_STUBS={"docs": ["agOpen_", "agPdf_", "gdOpen_", "ogTry_", "ogOpen_", "ofgOpen_"]};</script>
+</script><script>window.PK_FILES={"admin": "pk/admin.f7f58e360a.js", "owner": "pk/owner.16f8fdf7d1.js", "office": "pk/office.fcc66da980.js", "docs": "pk/docs.ce4052d935.js", "computer": "pk/computer.830a30c260.js"};window.PK_STUBS={"docs": ["agOpen_", "agPdf_", "gdOpen_", "ogTry_", "ogOpen_", "ofgOpen_"]};</script>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Mazatlán Dashboard</title>
@@ -1041,7 +1041,7 @@ var TKBG_ = [
   ['fm', '#fmOv', 820, '#c4b5fd,#fdba74,#7dd3fc', '#3b0764,#7c2d12,#0c4a6e', '💬🌴🗨️☀️🏝️📣'], // Owner's Forum (p_own_forum, Dec 14, 2026)
   ['rs', '#rsOv', 760, '#86efac,#fdba74,#7dd3fc', '#14532d,#7c2d12,#0c4a6e', '🚗🌴✈️🛒🏖️🙋'], // Ride Share (p_own_ride, Dec 12, 2026)
   ['vfm', '#vfmOv', 760, '#c4b5fd,#fdba74,#a5f3fc', '#3b0764,#7c2d12,#164e63', '🗳️👍🌴💬✨🏝️'], // Vote for Me (p_vfm, Dec 6, 2026)
-  ['usage', '#usgOv', 1160, '#93c5fd,#a5f3fc,#bbf7d0', '#1e3a8a,#164e63,#14532d', '📊📈👥🌴📅☀️'],
+  ['usage', '#usgOv,#hstOv', 1160, '#93c5fd,#a5f3fc,#bbf7d0', '#1e3a8a,#164e63,#14532d', '📊📈👥🌴📅☀️'],
   ['nf', '#nfOv.nf-full', 760, '#fda4af,#f9a8d4,#fde68a', '#881337,#831843,#713f12', '❤️💖⭐🏠🌺🥰'],
   ['loc', 'body.loc-full #diningView,#appScr[data-scr="places"],#appScr[data-scr="place"],#appScr[data-scr="placeAdd"],#appScr[data-scr="fav"]', 1160,
     '#86efac,#5eead4,#fde68a', '#14532d,#134e4a,#713f12', '📍🍽️🛍️🏧💊🌮'],
@@ -1794,6 +1794,7 @@ span.ak.ak-ofc.ak-open{border:2.5px solid #5EEAD4}span.ak.ak-ofc.ak-open svg{str
  * ONE shared lock for every restricted button. Call akHtml_('in') or akHtml_('own') right after the button's label text.
  *   'in'  = yellow lock: needs to be signed in. Closed (solid) when signed out, open (outline) when signed in.
  *   'own' = blue lock with an O: owner level (owners, co-owners, Office). Closed for guests/visitors, open for owners.
+ *   'opg' = the blue lock on the Owner's Page button itself: also stays closed while the account waits for approval (NB.wait, p_nb_wait).
  *   'ofc' = teal lock with an S (Dec 8, 2026): Office level (Office staff + admin, e.g. the Office page). Open for them; only they see those buttons.
  * No lock for features open to everyone or admin-only. Locks never change who sees what - only add them to buttons people can already see.
  * Tapping a CLOSED lock (or hovering with a mouse) shows a short note in the viewer's language; that tap does not open the button.
@@ -1802,13 +1803,13 @@ span.ak.ak-ofc.ak-open{border:2.5px solid #5EEAD4}span.ak.ak-ofc.ak-open svg{str
 function akSigned_() { return typeof NB !== 'undefined' && !!(NB.token || NB.local); }
 function akOwner_() { return typeof NB !== 'undefined' && !!NB.token && (NB.std || NB.role === 'admin' || NB.kind !== 'guest'); }
 function akOffice_() { return typeof NB !== 'undefined' && !!NB.token && (NB.role === 'admin' || NB.unit === 'OFFICE'); }
-function akOpen_(kind) { return kind === 'ofc' ? akOffice_() : kind === 'own' ? akOwner_() : akSigned_(); }
+function akOpen_(kind) { return kind === 'opg' ? akOwner_() && !NB.wait : kind === 'ofc' ? akOffice_() : kind === 'own' ? akOwner_() : akSigned_(); }
 function akHtml_(kind) {
-  if (kind !== 'in' && kind !== 'own' && kind !== 'ofc') return '';
+  if (kind !== 'in' && kind !== 'own' && kind !== 'ofc' && kind !== 'opg') return '';
   var open = akOpen_(kind);
   var sh = open ? 'M8 11V9a4 4 0 00-7.5-2' : 'M8 11V8a4 4 0 018 0v3';
   var o = kind !== 'in' ? '<text x="12" y="21" text-anchor="middle" font-size="12" font-weight="900" font-family="Arial,sans-serif" fill="' + (open ? (kind === 'ofc' ? '#99F6E4' : '#93C5FD') : '#fff') + '" stroke="none">' + (kind === 'ofc' ? 'S' : 'O') + '</text>' : '';
-  return '<span class="ak ak-' + kind + (open ? ' ak-open' : '') + '" data-ak="' + kind + '" data-nt="1" role="img" aria-label="' + escapeHtml_(akTx_(kind)) + '">' +
+  return '<span class="ak ak-' + (kind === 'opg' ? 'own' : kind) + (open ? ' ak-open' : '') + '" data-ak="' + kind + '" data-nt="1" role="img" aria-label="' + escapeHtml_(akTx_(kind)) + '">' +
     '<svg viewBox="-3 0 27 24" fill="none" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="' + sh + '"/>' +
     '<rect x="4" y="10.5" width="16" height="12" rx="2"/>' + o + '</svg></span>';
 }
@@ -1820,14 +1821,15 @@ function akRefresh_() {
   });
 }
 function akTx_(kind) {
+  if (typeof NB !== 'undefined' && NB.wait && (kind === 'opg' || kind === 'ofc')) return L_('Opens once your account is approved', 'Se abre cuando aprueben tu cuenta');
   if (kind === 'ofc') return L_('Office staff only — owners, guests and visitors can’t see this', 'Solo personal de la Oficina — propietarios, invitados y visitantes no lo ven');
-  return kind === 'own' ? L_('Owners only — guests and visitors can’t see this', 'Solo propietarios — los invitados y visitantes no lo ven')
+  return kind === 'own' || kind === 'opg' ? L_('Owners only — guests and visitors can’t see this', 'Solo propietarios — los invitados y visitantes no lo ven')
     : L_('Signed-in neighbors only', 'Solo vecinos con sesión iniciada');
 }
 var AK_ = { t: 0 };
 function akShow_(el) {
   var d = document.getElementById('akTip'); if (!d) { d = document.createElement('div'); d.id = 'akTip'; d.setAttribute('role', 'status'); d.setAttribute('data-nt', '1'); document.body.appendChild(d); }
-  var k = el.getAttribute('data-ak'); d.className = k === 'own' || k === 'ofc' ? k : ''; d.textContent = akTx_(k); d.style.display = 'block';
+  var k = el.getAttribute('data-ak'); d.className = k === 'opg' ? 'own' : k === 'own' || k === 'ofc' ? k : ''; d.textContent = akTx_(k); d.style.display = 'block';
   var r = el.getBoundingClientRect(), w = d.offsetWidth, h = d.offsetHeight;
   d.style.left = Math.max(8, Math.min(r.left - 10, window.innerWidth - w - 8)) + 'px';
   d.style.top = (r.bottom + 8 + h > window.innerHeight ? Math.max(8, r.top - h - 8) : r.bottom + 8) + 'px';
@@ -1840,6 +1842,7 @@ document.addEventListener('click', function (e) {
   var el = e.target && e.target.closest ? e.target.closest('span.ak') : null;
   if (!el) { akHide_(); return; }
   if (el.classList.contains('ak-open') && el.closest('button,a,[onclick]')) { akHide_(); return; }
+  if (NB.wait && /^(opg|ofc)$/.test(el.getAttribute('data-ak') || '') && el.closest('button,a,[onclick]')) { akHide_(); return; } // waiting for approval: the button's own message explains it
   e.preventDefault(); e.stopPropagation(); akShow_(el);
 }, true);
 // Hover notes: real mouse only (some phones say they "can hover"; a finger tap must never pop the note).
@@ -1950,6 +1953,7 @@ var NB = (function () {
   s.local = s.token ? '' : get('mzLocalTest');
   s.guest = !!s.local;
   s.kind = s.token ? get('mzKind') : ''; // 'owner', 'guest' or 'admin'
+  s.wait = s.token ? get('mzWait') : ''; // 'owner' / 'office': signed in, Owner's Page / Office wait for approval (p_nb_wait)
   try { s.gdata = JSON.parse(get('mzGuestData') || '{}') || {}; } catch (e) { s.gdata = {}; }
   if (!Array.isArray(s.gdata.fav)) s.gdata.fav = [];
   if (!s.gdata.atm || typeof s.gdata.atm !== 'object') s.gdata.atm = {};
@@ -1988,7 +1992,7 @@ function nbSet_(k, v) { if (NB.preview || NB.test || NB.va) return; // NB.va = a
   try { if (v) localStorage.setItem(k, v); else localStorage.removeItem(k); } catch (e) {} }
 function nbSave_() {
   if (!NB.std) { // Standard view is never saved on the device: a refresh comes back as admin
-  nbSet_('mzToken', NB.token); nbSet_('mzRole', NB.role); nbSet_('mzUnit', NB.unit); nbSet_('mzName', NB.name); nbSet_('mzKind', NB.kind || '');
+  nbSet_('mzToken', NB.token); nbSet_('mzRole', NB.role); nbSet_('mzUnit', NB.unit); nbSet_('mzName', NB.name); nbSet_('mzKind', NB.kind || ''); nbSet_('mzWait', NB.wait || '');
   nbSet_('mzPrefs', NB.token ? JSON.stringify(NB.prefs || {}) : '');
   }
   document.body.classList.toggle('nb-admin', NB.role === 'admin');
@@ -1998,7 +2002,7 @@ if (typeof mAccPlace_ === 'function') mAccPlace_(); // phones: show/hide the adm
 }
 function nbForget_() {
   if (NB.va) return; // admin View as: a looking-only key must never drop the view (Back to Admin does that)
-  NB.token = ''; NB.role = ''; NB.unit = ''; NB.name = ''; NB.kind = ''; NB.prefs = {}; NB.reviews = {};
+  NB.token = ''; NB.role = ''; NB.unit = ''; NB.name = ''; NB.kind = ''; NB.wait = ''; NB.prefs = {}; NB.reviews = {};
   nbSave_();
 }
 // Text for alerts (page text is translated automatically; pop-up alerts are not).
@@ -2093,6 +2097,7 @@ function nbShowUnit_(u) {
 u = String(u || '');
 if (!u || /^(family|familia|admin)$/i.test(u)) return '103A';
 if (NB.test) return 'TEST'; // admin test mode shows Unit TEST (Nov 27, 2026)
+if (u === 'OFFICE-NEW') return 'OFFICE'; // Office account waiting for approval (p_nb_wait)
 return u.replace(/!+$/, ''); // never show the sign-in "!"
 }
 /* Admin only: tap the unit number to switch between the admin view and the Standard view
@@ -2216,6 +2221,7 @@ var whoLine = '<p class="nb-note"><span>Unit</span> <b data-nt="1">' + escapeHtm
   var h = '<div class="nb-card" role="dialog" aria-modal="true">';
   if (m === 'pwtip' && typeof nbPwTipHtml_ === 'function') h += nbPwTipHtml_(close, whoLine); // p_nb_pwtip (Dec 16, 2026)
   else if (m === 'devcode' || m === 'devices' || m === 'codein') h += nbDevPanel_(m, close, whoLine); // p_nb_devices (Nov 30, 2026)
+  else if (/^wait/.test(m) && typeof nbWaitHtml_ === 'function') h += nbWaitHtml_(m, close); // p_nb_wait (Dec 23, 2026)
   else if (m === 'sughelp') {
     h += '<h3><span>Suggestions/Help</span>' + close + '</h3>' +
       '<p class="nb-note">What would you like to send?</p>' +
@@ -2237,12 +2243,12 @@ var whoLine = '<p class="nb-note"><span>Unit</span> <b data-nt="1">' + escapeHtm
       '<p class="nb-note" data-nt="1">' + escapeHtml_(L_('Those account tools are off in Demo. Demo shows everything owners, guests and the Office can see, and anything saved in Demo is wiped when you leave it.', 'Esas herramientas están apagadas en Demo. Demo muestra todo lo que ven propietarios, invitados y la oficina, y todo lo guardado se borra al salir.')) + '</p>';
   } else if (m === 'account') {
     h +='<h3><span>Your account</span>' + close + '</h3>' +
-      '<p class="nb-note"><span>Unit</span> <b data-nt="1">' + escapeHtml_(NB.unit) + '</b> · <b data-nt="1">' + escapeHtml_(NB.name) + '</b>' +
+      '<p class="nb-note"><span>Unit</span> <b data-nt="1">' + escapeHtml_(nbShowUnit_(NB.unit)) + '</b> · <b data-nt="1">' + escapeHtml_(NB.name) + '</b>' +
       (NB.kind === 'guest' ? ' · <span>Guest</span>' : '') + '</p>' +
       '<p class="nb-note">Signed in on this device.</p>' +
       '<p class="nb-note">Neighbors see your ratings and comments without your name.</p>' +
       nbDevTilesHtml_() + (typeof nbRenSelfBtnHtml_ === 'function' ? nbRenSelfBtnHtml_() : '') + // 🆔 Change my user ID (p_nb_rename, Dec 6, 2026)
-      (NB.kind === 'owner' ? '<div id="nbUnitBox" class="nb-unit-box"><p class="evsub">Loading your unit…</p></div>' : '') +
+      (NB.wait ? '<p class="nb-note" data-nt="1">⏳ ' + escapeHtml_(nbWaitTx_()) + '</p>' : NB.kind === 'owner' ? '<div id="nbUnitBox" class="nb-unit-box"><p class="evsub">Loading your unit…</p></div>' : '') +
       nbLink_("nbGo_('sughelp')", 'Need help? Suggestions/Help');
   } else if (m === 'localtest') {
     h += '<h3><span>Try it first (Test)</span>' + close + '</h3>' + whoLine +
@@ -2319,8 +2325,8 @@ var whoLine = '<p class="nb-note"><span>Unit</span> <b data-nt="1">' + escapeHtm
       nbField_('nbCode2', 'Type the password again', 'password', 'autocomplete="new-password" onkeydown="if(event.key===\'Enter\')nbDoCreate_()"') +
       (!reset && nbIsOffice_() ? nbField_('nbJob', L_('Your job function (for example: front desk, maintenance, manager)', 'Tu puesto (por ejemplo: recepción, mantenimiento, gerente)'), 'text', 'maxlength="60" autocomplete="organization-title"') : '') +
       '<button class="btn nb-go" type="button" onclick="nbDoCreate_()">' + (reset ? 'Save password' : 'Create account') + '</button>' +
-      (!reset ? '<p class="nb-note">' + (nbIsOffice_() ? L_('New Office accounts are approved by the site admin before they can be used.', 'Las cuentas nuevas de la oficina las aprueba el administrador antes de poder usarse.') : nbSI_.kind === 'owner' ? 'New accounts are approved by the site admin, or by the unit’s original owner for a second owner, before they can be used.'
-        : 'New guest accounts are approved by the unit’s owner (or the site admin) before they can be used.') + '</p>' : '') +
+      (!reset ? '<p class="nb-note" data-nt="1">' + escapeHtml_(nbIsOffice_() ? L_('You can use the app right away. The Office page opens once the site admin approves your account.', 'Puedes usar la app de inmediato. La página de la Oficina se abre cuando el administrador apruebe tu cuenta.') : nbSI_.kind === 'owner' ? L_('You can use the app right away. The Owner\'s Page opens once your account is approved.', 'Puedes usar la app de inmediato. La página de propietarios se abre cuando aprueben tu cuenta.')
+        : L_('You can use the app right away.', 'Puedes usar la app de inmediato.')) + '</p>' : '') +
       (!reset ? '<p class="nb-or">or</p><button class="btn nb-guest" type="button" onclick="nbGo_(\'localtest\')">\u{1F9EA} <span>Try it first (Test, this device only)</span></button>' : '') +
       nbLink_("nbGo_('signin2')", 'Choose a different ID');
   } else { // 'signin'
@@ -2435,9 +2441,9 @@ function nbDoCreate_() {
   if (!nbSI_.reset && nbIsOffice_() && nbVal_('nbJob').length < 2) { nbMsg_(L_('Please tell us your job function.', 'Por favor indica tu puesto.')); return; }
   nbBusy_(true);
   var job = nbVal_('nbJob');
-  nbRun_('nbCreateAccount', [nbSI_.unit, nbSI_.kind, nbSI_.id, code, NB.lang, NB.dev, false, job], function (r) {
+  nbRun_('nbCreateAccount', [nbSI_.unit, nbSI_.kind, nbSI_.id, code, NB.lang, NB.dev, false, job, nbDeviceInfo_()], function (r) {
     nbBusy_(false);
-    if (r && r.ok) { nbSignedIn_(r); nbClosePanel_(); return; }
+    if (r && r.ok) { nbSignedIn_(r); nbClosePanel_(); if (r.created && typeof nbWaitHtml_ === 'function') nbOpenPanel_('waitwelcome'); return; }
     if (r && r.error === 'ID_TAKEN') { nbSI_.reset = false; nbGo_('pw'); nbMsg_('That user ID already has a password. Enter it, or choose a different ID.'); return; }
     nbErr_(r);
   }, nbFail_);
@@ -2589,7 +2595,7 @@ function nbSignedIn_(r) {
   if (NB.local) nbClearLocal_();
   NB.guest = false;
   NB.unitWaiting = r.unitWaiting || 0; NB.rank = r.rank || ''; NB.primary = r.primary !== false;
-  NB.token = r.token; NB.role = r.role; NB.unit = r.unit; NB.name = r.name; NB.kind = r.kind || ''; NB.prefs = r.prefs || {};
+  NB.token = r.token; NB.role = r.role; NB.unit = r.unit; NB.name = r.name; NB.kind = r.kind || ''; NB.wait = r.wait || ''; NB.prefs = r.prefs || {};
   nbApplyAccountLook_(NB.prefs);
   nbSave_();
   nbAfterAuth_();
@@ -2659,13 +2665,14 @@ function nbInit_() {
   nbRun_('nbWhoAmI', [NB.token, NB.dev], function (r) {
     if (NB.preview) return;
     if (!r || !r.ok) { var was = NB.role; nbForget_(); if (was) nbAfterAuth_(); return; }
-    var changed = r.role !== NB.role;
-    NB.role = r.role; NB.unit = r.unit; NB.name = r.name; NB.kind = r.kind || '';
+    var opened = !!NB.wait && !r.wait; // approved since the last visit (p_nb_wait)
+    var changed = r.role !== NB.role || (NB.wait || '') !== (r.wait || '');
+    NB.role = r.role; NB.unit = r.unit; NB.name = r.name; NB.kind = r.kind || ''; NB.wait = r.wait || '';
     NB.prefs = r.prefs || {};
     NB.unitWaiting = r.unitWaiting || 0; NB.rank = r.rank || ''; NB.primary = r.primary !== false;
     nbApplyAccountLook_(NB.prefs);
     nbSave_();
-    if (changed) { nbAfterAuth_(); return; }
+    if (changed) { nbAfterAuth_(); if (opened && typeof nbWaitOpened_ === 'function') nbWaitOpened_(); return; }
     nbLoadReviews_();
     nbLoadAdmin_();
     if (NB.role === 'neighbor' && globalDiningData.length) { nbDecorate_(globalDiningData); nbRerenderDining_(); }
@@ -2690,6 +2697,7 @@ function nbPendCheck_() {
   if (typeof nbPwHelpCheck_ === 'function') nbPwHelpCheck_(); // v533 password-reset pop-up
   if (typeof nbReenCheck_ === 'function') nbReenCheck_();   // v535 turn-back-on answer
   if (nbPendBusy_ || document.hidden) return;
+  if (NB.wait && typeof nbWaitCheck_ === 'function') { nbWaitCheck_(); return; } // approved yet? (p_nb_wait)
   var p = null;
   try { p = JSON.parse(localStorage.getItem('mzPendingAcct') || 'null'); } catch (e) {}
   if (!p || !p.u || !p.id) { nbAutoDevCheck_(); return; }
@@ -3434,6 +3442,47 @@ function nbPwTipHtml_(close, whoLine) {
     '<button class="btn" type="button" data-nt="1" style="width:100%;margin-top:8px" onclick="nbPwTipHelp_()">' + escapeHtml_(L_('🛟 No other device - send a help request', '🛟 No tengo otro dispositivo: enviar solicitud de ayuda')) + '</button>';
 }
 function nbPwTipHelp_() { var f = NBPT_.fb; NBPT_.fb = null; if (typeof f === 'function') f(); else nbOpenHelp_(); }
+
+/* ============ WAITING FOR APPROVAL (Dec 23, 2026, user) ============
+ * New accounts are signed in right away. Until an owner / Office account is approved only the Owner's Page (NB.wait 'owner') or the
+ * Office page (NB.wait 'office') stays closed: its button is there, with a closed lock, and opens a message instead (nbWaitNote_).
+ * Panel modes (nbRenderPanel_ in p_nb_signin): waitwelcome = just signed up, waitinfo = tapped the closed page, waitopen = approved.
+ * Approval is noticed on the next open (nbInit_) or within 2 minutes while the app is on screen (nbPendCheck_ -> nbWaitCheck_).
+ * Server: acct_wait.gs (the Owner's Page and Office answers stay closed there too, not just the buttons). */
+function nbWaitOn_(k) { return typeof NB !== 'undefined' && !!NB.token && NB.wait === k; }
+function nbWaitPage_() { return NB.wait === 'office' || NB.unit === 'OFFICE' ? L_('Office page', 'página de la Oficina') : L_('Owner\'s Page', 'página de propietarios'); }
+function nbWaitTx_() { return L_('The ' + nbWaitPage_() + ' opens once your account is approved.', 'La ' + nbWaitPage_() + ' se abre cuando aprueben tu cuenta.'); }
+// First line of ownOpen_ / ofcOpen_: true = still waiting, the message is on screen.
+function nbWaitNote_(k) { if (!nbWaitOn_(k)) return false; nbOpenPanel_('waitinfo'); return true; }
+function nbWaitHtml_(m, close) {
+  var E = escapeHtml_, p = nbWaitPage_(), ic = NB.unit === 'OFFICE' || NB.wait === 'office' ? '🗂️' : '👑';
+  var box = function (t, lines, btn, js, later) {
+    return '<div data-nt="1"><h3><span>' + E(t) + '</span>' + close + '</h3>' + lines.map(function (x) { return '<p class="nb-note" style="font-size:1rem">' + E(x) + '</p>'; }).join('') +
+      '<button class="btn nb-go" type="button" onclick="' + js + '">' + E(btn) + '</button>' + (later ? nbLink_('nbClosePanel_()', E(later)) : '') + '</div>';
+  };
+  if (m === 'waitopen') return box(L_('🎉 You\u2019re approved!', '🎉 ¡Tu cuenta fue aprobada!'), [L_('The ' + p + ' is now open to you.', 'La ' + p + ' ya está abierta para ti.')],
+    ic + ' ' + L_('Open the ' + p, 'Abrir la ' + p), 'nbClosePanel_();' + (NB.unit === 'OFFICE' ? 'ofcOpen_()' : 'ownOpen_()'), L_('Maybe later', 'Más tarde'));
+  if (m === 'waitinfo') return box('⏳ ' + L_('Waiting for approval', 'Esperando aprobación'), [
+    L_('Access to the ' + p + ' will be granted once your account is approved.', 'Tendrás acceso a la ' + p + ' cuando aprueben tu cuenta.'),
+    L_('We have your request, so there\u2019s no need to sign up again. Enjoy the rest of the features in the meantime!', 'Ya tenemos tu solicitud, no necesitas registrarte otra vez. ¡Mientras tanto, disfruta todo lo demás!')],
+    L_('Keep exploring', 'Seguir explorando'), 'nbClosePanel_()');
+  return box(L_('🎉 You\u2019re in!', '🎉 ¡Ya entraste!'), [L_('Your account is ready and you\u2019re signed in on this device.', 'Tu cuenta está lista y ya iniciaste sesión en este dispositivo.')].concat(NB.wait ? [
+    L_('Access to the ' + p + ' will be granted once your account is approved. Enjoy the rest of the features in the meantime!', 'Tendrás acceso a la ' + p + ' cuando aprueben tu cuenta. ¡Mientras tanto, disfruta todo lo demás!')] : []),
+    L_('Start exploring', 'Empezar a explorar'), 'nbClosePanel_()');
+}
+function nbWaitOpened_() { if (!document.getElementById('nbOverlay')) nbOpenPanel_('waitopen'); }
+function nbWaitCheck_() {
+  if (nbPendBusy_ || NB.preview || NB.test || NB.va || NB.std) return;
+  nbPendBusy_ = true;
+  nbRun_('nbWhoAmI', [NB.token, NB.dev], function (r) {
+    nbPendBusy_ = false;
+    if (!NB.wait || (r && r.error === 'PAUSED')) return;
+    if (!r || !r.ok) { nbForget_(); nbAfterAuth_(); return; } // turned down
+    if (r.wait) return;
+    NB.unit = r.unit; NB.kind = r.kind || ''; NB.wait = ''; NB.rank = r.rank || ''; NB.unitWaiting = r.unitWaiting || 0;
+    nbSave_(); nbAfterAuth_(); nbWaitOpened_();
+  }, function () { nbPendBusy_ = false; });
+}
 
 </script>
 <!-- p_nb_rename sits mid-script (after p_nb_devices): close it, add ours, reopen -->
@@ -15808,8 +15857,8 @@ var HELP_TIPS = [
     en: ['Admin / Standard view', 'Tap your unit number to see the dashboard as a regular owner does, and tap again to come back.'],
     es: ['Vista admin / normal', 'Toca tu número de unidad para ver el tablero como un dueño normal, y otra vez para regresar.'] },
   { k: 'account', c: '#29a3d6', ico: '🔑', sel: ['#nbHdr button[onclick="nbOpenPanel_()"]'], at: 'in',
-    en: ['Your account', 'Sign in to save favorites, ratings, comments and settings on all your devices. New accounts are approved by your unit\'s owner. Forgot your password? Use "Forgot password?" on the sign-in screen.'],
-    es: ['Tu cuenta', 'Inicia sesión para guardar favoritos, calificaciones, comentarios y ajustes en todos tus equipos. El dueño de tu unidad aprueba las cuentas nuevas. ¿Olvidaste tu contraseña? Usa "¿Olvidaste tu contraseña?" al iniciar sesión.'] },
+    en: ['Your account', 'Sign in to save favorites, ratings, comments and settings on all your devices. New accounts work right away; the Owner\'s Page opens once your account is approved. Forgot your password? Use "Forgot password?" on the sign-in screen.'],
+    es: ['Tu cuenta', 'Inicia sesión para guardar favoritos, calificaciones, comentarios y ajustes en todos tus equipos. Las cuentas nuevas funcionan de inmediato; la página de propietarios se abre cuando aprueben tu cuenta. ¿Olvidaste tu contraseña? Usa "¿Olvidaste tu contraseña?" al iniciar sesión.'] },
   { k: 'configure', c: '#f39c34', ico: '⚙️', sel: ['#cfgBtn'], at: 'in',
     en: ['Configure', 'Pick which sections show and whether they open expanded, separately for phone and computer. Also language, dark/light colors, the weather background, show or hide either ticker (the safety one returns for an emergency alert), and miles or km for distances. Changes save by themselves when you\'re signed in.'],
     es: ['Configurar', 'Elige qué secciones se ven y si abren expandidas, por separado en teléfono y computadora. También idioma, colores oscuros/claros, el fondo del clima, mostrar u ocultar cada barra (la de seguridad vuelve con una alerta de emergencia) y millas o km para las distancias. Se guarda solo cuando has iniciado sesión.'] },
@@ -16115,7 +16164,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '964', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '965', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -16748,7 +16797,7 @@ var USG_SECS = [
   ['appContacts', '#appScr[data-scr="contacts"]'], ['appFav', '#appScr[data-scr="fav"],#appScr[data-scr="nfEv"]'], ['meTab', '#appScr[data-scr="me"]'],
   // Dec 22, 2026 (user: everything tracked separately): Home, top bar and bottom buttons are three lines (old visits keep the combined 'appHome').
   ['homeScreen', '#appHome'], ['topBar', '#appTop'], ['bottomBar', '#appTabs'],
-  ['palapa', '#palOv,.ap-t[data-k="palapa"]'], ['staff', '#stfOv'], ['ownerPage', '#ownOv'], ['ownerStaff', '#ownEdOv'], ['pets', '#petOv,#appScr[data-scr="pets"]'], ['lists', '#flOv'], ['suggAdmin', '#ossmOv'], ['usagePanel', '#usgOv'],
+  ['palapa', '#palOv,.ap-t[data-k="palapa"]'], ['staff', '#stfOv'], ['ownerPage', '#ownOv'], ['ownerStaff', '#ownEdOv'], ['pets', '#petOv,#appScr[data-scr="pets"]'], ['lists', '#flOv'], ['suggAdmin', '#ossmOv'], ['usagePanel', '#usgOv,#hstOv'],
   ['news', '#appScr[data-scr="dkNews"]'], ['emergency', '#appScr[data-scr="dkEm"]'], ['homesvc', '#appScr[data-scr="dkHs"]'], ['requests', '#appScr[data-scr="requests"],#appScr[data-scr="dkReq"]'], ['suggInbox', '#appScr[data-scr="dkSug"]'], ['whosWho', '#appScr[data-scr="dkWho"]'], ['googleUse', '#appScr[data-scr="dkGoogle"]'], ['calendar', '#appScr[data-scr="calendar"]'], ['nbaccess', '#appScr[data-scr="access"]'], ['refresh', '#appScr[data-scr="refresh"]'],
   ['features', '#ftOv,#ftdOv,#ftLinks'], ['eventQa', '#qaOv,#qaBar'], ['safety', '#tickerBar'], ['signIn', '#nbHdr']
 ];
@@ -17260,6 +17309,7 @@ function usgRender_() {
 
 
 
+
 <style>
 /* ============ Lists (Family Lists app inside the dashboard, Nov 29, 2026) ============ */
 /* Nov 29, 2026 Paradise look: the app fills the whole panel and draws the sunset palm photo + see-through frosted panel
@@ -17281,7 +17331,7 @@ function flOfficeUnit_() { return /^(office|oficina)$/i.test(String(NB.unit || '
 var FL_GUESTS_ = ['103A|lionne']; // Dec 2, 2026: guests allowed in Lists (same list as FL_GUESTS in lists_auth.gs)
 function flGuestOk_() { return FL_GUESTS_.indexOf(String(NB.unit || '').toUpperCase() + '|' + String(NB.name || '').trim().toLowerCase()) !== -1; }
 function flCan_() { // Nov 29, 2026: every signed-in owner, co-owner and Office user (+ admin and Standard view); guests not yet (the Lists app has no guest lists)
-  return typeof NB !== 'undefined' && !!NB.token && !NB.test && !NB.local && (NB.std || NB.role === 'admin' || NB.kind !== 'guest' || flOfficeUnit_() || flGuestOk_());
+  return typeof NB !== 'undefined' && !!NB.token && !NB.test && !NB.local && NB.wait !== 'office' && (NB.std || NB.role === 'admin' || NB.kind !== 'guest' || flOfficeUnit_() || flGuestOk_());
 }
 function flBtnHtml_() { // computer header + classic phone header (nbRenderHeader_ in p_nb_core)
   if (!flCan_()) return '';
@@ -18257,8 +18307,8 @@ function aphTiles_() {
      { k: 'tip', ico: 'cash', label: L_('Tipping', 'Propinas'), color: A('tip'), js: 'tipOpen_()' }],
     [{ k: 'palapa', ico: '🌴', label: 'La Palapa', color: A('palapa'), js: 'palOpen_()' }, // p_palapa
      (typeof stfOk_ === 'function' && stfOk_()) ? { k: 'staff', lk: 'in', ico: '⭐', label: L_('Stellar Staff!', '¡Personal estelar!'), color: A('staff'), js: 'stfOpen_()' } : null, // p_staff
-     (typeof ownOk_ === 'function' && ownOk_()) ? { k: 'owners', lk: 'own', ico: '👑', label: L_('Owner\'s Page', 'Propietarios'), color: A('owners'), js: 'ownOpen_()' } : null, // owners + admin only (p_own_page)
-     (typeof ofcOk_ === 'function' && ofcOk_()) ? { k: 'office', lk: 'ofc', ico: '🗂️', label: L_('Office', 'Oficina'), color: A('office'), js: 'ofcOpen_()' } : null, // admin + Office only (p_ofc_page)
+     (typeof ownBtn_ === 'function' && ownBtn_()) ? { k: 'owners', lk: 'opg', ico: '👑', label: L_('Owner\'s Page', 'Propietarios'), color: A('owners'), js: 'ownOpen_()' } : null, // owners + admin only (p_own_page)
+     (typeof ofcBtn_ === 'function' && ofcBtn_()) ? { k: 'office', lk: 'ofc', ico: '🗂️', label: L_('Office', 'Oficina'), color: A('office'), js: 'ofcOpen_()' } : null, // admin + Office only (p_ofc_page)
      { k: 'contractors', ico: 'tools', label: L_('Contractors', 'Contratistas'), color: A('contractors'), js: "appOpen_('contractors')" },
      { k: 'svc', ico: '🧰', label: L_('Owner Services', 'Servicios de propietarios'), color: A('contractors'), js: 'svcOpen_()' }, // Dec 8, 2026 p_own_svc
      { k: 'contacts', ico: 'phone', label: L_('Contacts', 'Contactos'), color: A('contacts'), js: "appOpen_('contacts')" },
@@ -25475,7 +25525,7 @@ var OWN_ = { view: 'hub', v: '', open: false, ed: false, d: null, pal: [], real:
 function ownTok_() { return (typeof NB !== 'undefined' && NB.token) || ''; }
 function ownOk_() { // owners, co-owners, admin (and admin Standard view) - never guests or Office
   if (typeof NB === 'undefined' || !NB.token || NB.preview) return false;
-  return NB.role === 'admin' || !!NB.std || (NB.kind !== 'guest' && NB.unit !== 'OFFICE');
+  return NB.role === 'admin' || !!NB.std || (NB.kind !== 'guest' && !NB.wait && NB.unit !== 'OFFICE'); // NB.wait = not approved yet (p_nb_wait)
 }
 function ownEdOk_() { return typeof NB !== 'undefined' && !!NB.token && !NB.preview && (NB.role === 'admin' || NB.unit === 'OFFICE'); }
 function ownList_(sec) { // same order logic as Stellar Staff! (stfList_)
@@ -25568,7 +25618,9 @@ function ownFlash_(t, err) {
   OWN_.msg = t; OWN_.msgErr = !!err; ownRender_(); ownEdRender_();
   clearTimeout(OWN_.mt); OWN_.mt = setTimeout(function () { OWN_.msg = ''; ownRender_(); ownEdRender_(); }, 6000);
 }
+function ownBtn_() { return ownOk_() || (typeof nbWaitOn_ === 'function' && nbWaitOn_('owner')); } // the button also shows, locked, while waiting for approval
 function ownOpen_() {
+  if (typeof nbWaitNote_ === 'function' && nbWaitNote_('owner')) return;
   if (OWN_.open || !ownOk_()) return;
   if (typeof bioGate_ === 'function' && bioGate_(ownOpen_, 'own')) return; // Dec 13, 2026 face/fingerprint lock, once per app session (p_bio_lock)
   OWN_.open = true; OWN_.view = 'hub';
@@ -25608,7 +25660,7 @@ function ownClick_(e) {
 function ownSoon_(ms) { ownAuthSync_(); clearTimeout(OWN_.st); OWN_.st = setTimeout(function () { ownFetch_(true); }, ms || 3000); }
 // Sign-in changes: redraw the computer buttons / phone tiles when the Owner's page appears or disappears.
 function ownAuthSync_() {
-  var vis = ownOk_();
+  var vis = ownOk_() ? 'open' : ownBtn_() ? 'wait' : '';
   if (OWN_.key && OWN_.key !== ownTok_()) { OWN_.d = null; OWN_.real = {}; OWN_.key = ''; OWN_.v = ''; }
 
   if (vis === OWN_.vis) return;
@@ -25944,7 +25996,9 @@ function ofcRender_() {
   ov.querySelector('.pal-col').innerHTML = ofcHtml_(); ov.scrollTop = y;
 }
 function ofcFlash_(t, err) { OFC_.msg = t; OFC_.msgErr = !!err; ofcRender_(); clearTimeout(OFC_.mt); OFC_.mt = setTimeout(function () { OFC_.msg = ''; ofcRender_(); }, 6000); }
+function ofcBtn_() { return ofcOk_() || (typeof nbWaitOn_ === 'function' && nbWaitOn_('office')); } // the button also shows, locked, while waiting for approval
 function ofcOpen_() {
+  if (typeof nbWaitNote_ === 'function' && nbWaitNote_('office')) return;
   if (OFC_.open || !ofcOk_()) return;
   if (typeof bioGate_ === 'function' && bioGate_(ofcOpen_, 'ofc')) return; // Dec 13, 2026 face/fingerprint lock, once per app session (p_bio_lock)
   OFC_.open = true; OFC_.view = 'hub'; OFC_.arch = false;
@@ -26007,9 +26061,9 @@ function ofcRestore_(id) {
   }, fail);
 }
 function ofcAuthSync_() { // sign-in changes: redraw the computer buttons / phone tiles when the Office page appears or disappears
-  var vis = ofcOk_(); if (vis === OFC_.vis) return; OFC_.vis = vis;
-  if (vis && typeof schSoon_ === 'function') schSoon_(); // Staff Schedule background load
-  if (!vis && OFC_.open) ofcClose_();
+  var ok = ofcOk_(), vis = ok ? 'open' : ofcBtn_() ? 'wait' : ''; if (vis === OFC_.vis) return; OFC_.vis = vis;
+  if (ok && typeof schSoon_ === 'function') schSoon_(); // Staff Schedule background load
+  if (!ok && OFC_.open) ofcClose_();
   try { if (typeof dkRender_ === 'function') dkRender_(); } catch (e) {}
   try { if (typeof appHomeSoon_ === 'function') appHomeSoon_(); } catch (e) {}
 }
