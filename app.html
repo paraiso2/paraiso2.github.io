@@ -16164,7 +16164,7 @@ body.nb-admin #verTag{display:block}
   var info = null, newer = 0, ready = false, waiting = false;
   // Version of the page code this device is running: deploy/publish_gh.py writes the deployed number here.
   // Left as is (Google-hosted page, local checks) = unknown, so the newest logged version is shown.
-  var PV = '965', pageVer = /^\d+$/.test(PV) ? +PV : 0;
+  var PV = '966', pageVer = /^\d+$/.test(PV) ? +PV : 0;
   function es() { try { return NB && NB.lang === 'es'; } catch (e) { return false; } }
   function fmt(at) {
     var m = /^(\d{4})-(\d\d)-(\d\d) (\d\d):(\d\d)$/.exec(at || '');
@@ -17024,14 +17024,15 @@ function usgAgg_(list, g) {
   var rows = {};
   list.forEach(function (v) {
     var k = usgKey_(v, g);
-    var p = rows[k] || (rows[k] = { key: k, unit: v[2], users: {}, out: {}, visits: [], days: {}, min: 0, phone: 0, comp: 0, os: {}, lang: {}, sec: {}, tm: {}, act: {}, last: 0, first: Infinity, kind: v[5], quick: 0, bot: 0 });
+    var p = rows[k] || (rows[k] = { key: k, unit: v[2], users: {}, out: {}, visits: [], days: {}, min: 0, phone: 0, comp: 0, os: {}, lang: {}, sec: {}, tm: {}, act: {}, last: 0, first: Infinity, kind: v[5], quick: 0, bot: 0, pre: 0, sout: 0 });
     p.visits.push(v); p.days[usgFmt_(v[0], 'ymd')] = 1;
     p.min += Math.max(0, (v[1] - v[0]) / 60000);
     if (/^phone/.test(v[7])) p.phone++; else p.comp++;
     var os = v[7].split(' · ')[1] || ''; if (os) p.os[os] = 1;
     if (os === 'Bot') p.bot++; else if (v[1] - v[0] < 2000) p.quick++;
     p.lang[v[8]] = 1;
-    if (v[3]) p.users[v[2] + '|' + v[3]] = v[4] || ''; else p.out[v[6]] = 1;
+    if (v[12] === 1) p.pre++; else if (v[12]) p.sout++;
+    if (v[3]) p.users[v[2] + '|' + v[3]] = v[4] || ''; else p.out[v[6]] = v[13] || 1;
     Object.keys(v[9] || {}).forEach(function (x) { p.sec[x] = (p.sec[x] || 0) + 1; });
     Object.keys(v[11] || {}).forEach(function (x) { p.tm[x] = (p.tm[x] || 0) + v[11][x]; });
     Object.keys(v[10] || {}).forEach(function (x) { p.act[x] = (p.act[x] || 0) + v[10][x]; });
@@ -17045,11 +17046,16 @@ function usgUserTxt_(k, nm, accName) {
   var t = id + (nm && nm !== id ? ' (' + nm + ')' : '');
   return nm && typeof rnmTxt_ === 'function' ? rnmTxt_(k.split('|')[0], nm, t) : t; // 👤 Names mode: real name (p_realnames)
 }
+// Dec 24, 2026: visits made while not signed in, shown under the device's account (usage_devs.gs).
+function usgPreTxt_(m) { return m === 1 ? L_('before first sign-in', 'antes de iniciar sesión') : L_('signed out', 'sin sesión'); }
+function usgSharedTxt_(l, accName) { // more than one account on that device: say who, don't guess
+  return l && l.length ? ' · ' + L_('shared by', 'compartido por') + ' ' + l.map(function (x) { return usgUserTxt_(x[0] + '|' + x[1], x[2], accName); }).join(' / ') : '';
+}
 function usgWho_(p, g, accName) {
   var names = Object.keys(p.users).map(function (k) { return usgUserTxt_(k, p.users[k], accName); });
   var outs = Object.keys(p.out);
   if (g === 'dev') return '#' + p.key.slice(2).slice(-4) + (names.length ? ' · ' + names.join(', ') : '');
-  if (outs.length) names.push(g === 'uu' ? L_('Not signed in', 'Sin sesión') + ' #' + outs[0].slice(-4) : outs.length + ' ' + L_('not signed in', 'sin sesión'));
+  if (outs.length) names.push(g === 'uu' ? L_('Not signed in', 'Sin sesión') + ' #' + outs[0].slice(-4) + usgSharedTxt_(p.out[outs[0]], accName) : outs.length + ' ' + L_('not signed in', 'sin sesión'));
   return names.join(', ');
 }
 function usgDevTxt_(p) {
@@ -17123,6 +17129,8 @@ function usgRowsHtml_(cat, rows, g, accName) {
     var tags = '';
     if (g !== 'unit' && Object.keys(p.users).length) tags += ' <span class="usg-kind">' + escapeHtml_(usgKindTxt_(p.kind)) + '</span>';
     if (Object.keys(p.days).length > 1) tags += ' <span class="usg-kind">' + escapeHtml_(L_('returning', 'regresa')) + '</span>';
+    if (p.pre) tags += ' <span class="usg-kind">' + p.pre + ' ' + escapeHtml_(usgPreTxt_(1)) + '</span>';
+    if (p.sout) tags += ' <span class="usg-kind">' + p.sout + ' ' + escapeHtml_(usgPreTxt_(2)) + '</span>';
     if (cat === 'idle') {
       if (p.bot) tags += ' <span class="usg-kind">🤖 ' + p.bot + ' ' + escapeHtml_(L_('automatic', 'automático')) + '</span>';
       if (p.quick) tags += ' <span class="usg-kind">' + p.quick + ' ' + escapeHtml_(L_('opened only', 'solo abrió')) + '</span>';
@@ -17143,9 +17151,9 @@ function usgRowsHtml_(cat, rows, g, accName) {
         (acts ? '<br><strong>' + escapeHtml_(L_('Did', 'Hizo')) + ':</strong> ' + escapeHtml_(acts) : '') + '<br>';
       p.visits.slice().sort(function (x, y) { return y[0] - x[0]; }).forEach(function (v) {
         var sc = usgKeys_(v[9], v[11]).map(function (k) { return usgName_(k) + (v[11] && v[11][k] ? ' ' + usgDur_(v[11][k]) : ''); }).join(', ');
-        var who = v[3] ? usgUserTxt_(v[2] + '|' + v[3], v[4], accName) : L_('not signed in', 'sin sesión') + ' #' + String(v[6]).slice(-4);
+        var who = v[3] ? usgUserTxt_(v[2] + '|' + v[3], v[4], accName) : L_('not signed in', 'sin sesión') + ' #' + String(v[6]).slice(-4) + usgSharedTxt_(v[13], accName);
         h += '<div data-nt="1">' + escapeHtml_(usgFmt_(v[0], 'dw') + ' · ' + usgFmt_(v[0], 't') + '–' + usgFmt_(v[1], 't') + ' · ' + usgMin_(Math.max(0, (v[1] - v[0]) / 60000)) +
-          ' · ' + (g !== 'uu' ? who + ' · ' : '') + v[7] + ' · ' + v[8].toUpperCase()) + (sc ? ' · <span class="evsub">' + escapeHtml_(sc) + '</span>' : '') + '</div>';
+          ' · ' + (g !== 'uu' ? who + ' · ' : '') + (v[12] ? usgPreTxt_(v[12]) + ' · ' : '') + v[7] + ' · ' + v[8].toUpperCase()) + (sc ? ' · <span class="evsub">' + escapeHtml_(sc) + '</span>' : '') + '</div>';
       });
       h += '</td></tr>';
     }
@@ -17176,8 +17184,8 @@ function usgGroupsHtml_(vis, d, accName, people) {
   var showNone = a.kind === 'all' || a.kind === 'owner' || a.kind === 'guest';
   var none = showNone ? (d.accounts || []).filter(function (x) { return !people[x[0] + '|' + x[1]] && (a.kind === 'all' || x[3] === a.kind); }) : [];
   var cats = [
-    ['acct', '✅', L_('Signed in · used the app', 'Con sesión · usaron la app'), acctV],
-    ['out', '👀', L_('Not signed in · used the app', 'Sin sesión · usaron la app'), outV],
+    ['acct', '✅', L_('Has an account · used the app', 'Con cuenta · usaron la app'), acctV],
+    ['out', '👀', L_('Not known yet · used the app', 'Aún sin identificar · usaron la app'), outV],
     ['idle', '💤', L_('Opened, didn\'t tap anything', 'Abrieron, no tocaron nada'), idleV]
   ];
   var any = Object.keys(a.cats).some(function (k) { return a.cats[k]; });
